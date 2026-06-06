@@ -1,5 +1,5 @@
 ---
-title: Agents
+title: 代理
 ---
 
 import AgentInvocationThreadAndContextJs from '/snippets/code-samples/agent-invocation-thread-and-context-js.mdx';
@@ -15,11 +15,11 @@ import AgentsPlanningDelegationPy from '/snippets/code-samples/agents-planning-d
 import AgentsSteeringJs from '/snippets/code-samples/agents-steering-js.mdx';
 import AgentsSteeringPy from '/snippets/code-samples/agents-steering-py.mdx';
 
-An agent is a model calling tools in a loop until a given task is complete.
+代理是一个模型在循环中调用工具，直到给定任务完成。
 
 <img
     src="/oss/images/core_agent_loop.png"
-    alt="Core agent loop diagram"
+    alt="核心代理循环图"
     style={{height: "200px", width: "auto", justifyContent: "center"}}
     className="rounded-lg block mx-auto"
 />
@@ -27,12 +27,12 @@ An agent is a model calling tools in a loop until a given task is complete.
 <Note>
 **Agent = Model + Harness**
 
-The job of a harness: get the model the right context at the right time for the given task.
+Harness 的职责：在给定任务中，在正确的时间向模型提供正确上下文。
 </Note>
 
-A harness is everything around that loop: the model, its prompt, its tools, and any middleware that shapes its behavior.
+Harness 是该循环周围的一切：模型、prompt、工具，以及任何塑造其行为的 middleware。
 
-@[`create_agent`] is a highly configurable harness. At its simplest:
+@[`create_agent`] 是高度可配置的 harness。最简单的形式如下：
 
 :::python
 ```python
@@ -49,13 +49,13 @@ const agent = createAgent({ model: "openai:gpt-5.4", tools });
 ```
 :::
 
-Configure the basics directly — `model=`, `tools=`, `system_prompt=`. For more advanced capabilities, extend the harness with [middleware](#configure-the-harness).
+直接配置基础项：`model=`、`tools=`、`system_prompt=`。如需更高级能力，请使用 [middleware](#configure-the-harness) 扩展 harness。
 
-## Core components
+## 核心组件
 
 ### Model
 
-Pass a model identifier string (`"provider:model"`) or an initialized model instance. See [Models](/oss/langchain/models) for parameters, provider setup, and dynamic model selection.
+传入模型标识符字符串（`"provider:model"`）或已初始化的模型实例。参数、provider 设置和动态模型选择请参阅 [Models](/oss/langchain/models)。
 
 :::python
 ```python
@@ -74,7 +74,7 @@ const agent = createAgent({ model: "openai:gpt-5.4", tools });
 
 ### Tools
 
-Pass any Python callable, LangChain tool, or tool dict. See [Tools](/oss/langchain/tools) for tool definition, context access, and dynamic tool selection.
+传入任意 Python callable、LangChain tool 或 tool dict。工具定义、context 访问和动态工具选择请参阅 [Tools](/oss/langchain/tools)。
 
 :::python
 ```python
@@ -105,7 +105,7 @@ const agent = createAgent({ model: "openai:gpt-5.4", tools: [search] });
 
 ### System prompt
 
-Shape how the agent approaches tasks. Accepts a string or `SystemMessage`. For dynamic prompts at runtime, use [middleware](/oss/langchain/middleware).
+塑造代理处理任务的方式。接受字符串或 `SystemMessage`。如需运行时动态 prompts，请使用 [middleware](/oss/langchain/middleware)。
 
 :::python
 ```python
@@ -126,9 +126,9 @@ const agent = createAgent({
 ```
 :::
 
-### Structured output
+### 结构化输出
 
-Return a validated schema from the agent using `response_format=`. See [Structured output](/oss/langchain/structured-output) for strategies and examples.
+使用 `response_format=` 从代理返回经过验证的 schema。策略和示例请参阅 [Structured output](/oss/langchain/structured-output)。
 
 :::python
 ```python
@@ -158,7 +158,7 @@ result.structuredResponse; // { summary: ..., confidence: ... }
 
 ### Name
 
-Optional identifier used as the node name when embedding this agent as a subgraph in [multi-agent](/oss/langchain/multi-agent) systems.
+可选标识符。在 [multi-agent](/oss/langchain/multi-agent) 系统中将此代理作为 subgraph 嵌入时，它会用作节点名称。
 
 :::python
 ```python
@@ -173,20 +173,20 @@ const agent = createAgent({ model: "openai:gpt-5.4", tools, name: "research_assi
 
 
 <Tip>
-To extend the agent's state schema with custom fields, use [`state_schema`](/oss/langchain/long-term-memory) on `create_agent` or define it via middleware. See [Memory](/oss/langchain/long-term-memory) for details.
+要用自定义字段扩展代理的状态 schema，请在 `create_agent` 上使用 [`state_schema`](/oss/langchain/long-term-memory)，或通过 middleware 定义它。详情请参阅 [Memory](/oss/langchain/long-term-memory)。
 </Tip>
-## Invocation
+## 调用
 
 <Tip>
-Trace each step of this loop, debug tool calls, and evaluate agent outputs with [LangSmith](https://smith.langchain.com). Follow the [tracing quickstart](/langsmith/trace-with-langchain) to get set up. We recommend you also set up [LangSmith Engine](/langsmith/engine) which monitors your traces, detects issues, and proposes fixes.
+使用 [LangSmith](https://smith.langchain.com) 跟踪该循环的每一步、调试工具调用并评估代理输出。按照 [tracing quickstart](/langsmith/trace-with-langchain) 完成设置。也建议设置 [LangSmith Engine](/langsmith/engine)，它会监控 traces、检测问题并提出修复建议。
 </Tip>
 
 
 :::python
-You can invoke an agent by passing an update to its [`State`](/oss/langgraph/graph-api#state). All agents include a [sequence of messages](/oss/langgraph/use-graph-api#messagesstate) in their state; to invoke the agent, pass a new message along with a `thread_id` so the agent can persist and resume conversation history:
+可以通过向代理的 [`State`](/oss/langgraph/graph-api#state) 传入更新来调用代理。所有代理的状态中都包含一个[消息序列](/oss/langgraph/use-graph-api#messagesstate)；要调用代理，请传入一条新消息以及 `thread_id`，让代理可以持久化并恢复对话历史：
 :::
 :::js
-You can invoke an agent by passing an update to its [`State`](/oss/langgraph/graph-api#state). All agents include a [sequence of messages](/oss/langgraph/use-graph-api#messagesvalue) in their state; to invoke the agent, pass a new message along with a `thread_id` so the agent can persist and resume conversation history:
+可以通过向代理的 [`State`](/oss/langgraph/graph-api#state) 传入更新来调用代理。所有代理的状态中都包含一个[消息序列](/oss/langgraph/use-graph-api#messagesvalue)；要调用代理，请传入一条新消息以及 `thread_id`，让代理可以持久化并恢复对话历史：
 :::
 
 :::python
@@ -201,27 +201,27 @@ You can invoke an agent by passing an update to its [`State`](/oss/langgraph/gra
 :::
 
 <Note>
-Persisting conversation history with `thread_id` requires the agent to be configured with a [checkpointer](/oss/langchain/long-term-memory). When deployed on [LangSmith](/langsmith/deployment), a checkpointer is provisioned automatically. Locally, pass one explicitly, for example `create_agent(..., checkpointer=InMemorySaver())`.
+使用 `thread_id` 持久化对话历史要求代理配置 [checkpointer](/oss/langchain/long-term-memory)。部署到 [LangSmith](/langsmith/deployment) 时，会自动配置 checkpointer。在本地，请显式传入一个，例如 `create_agent(..., checkpointer=InMemorySaver())`。
 </Note>
 
 :::python
-If you also need to pass per-run configuration (such as a user ID, API keys, or feature flags) to tools and middleware, pass it as `context` alongside `config`. Define the shape of that data with `context_schema` and access it through `runtime.context`:
+如果还需要向工具和 middleware 传入每次运行的配置（例如用户 ID、API keys 或 feature flags），请将其作为 `context` 与 `config` 一起传入。使用 `context_schema` 定义这些数据的形状，并通过 `runtime.context` 访问：
 
 <AgentInvocationThreadAndContextPy />
 
-`thread_id` scopes the *conversation* (message history, checkpoints), while `context` carries *per-run* data your tools and middleware read at invocation time. Both are commonly passed together. See [tool context](/oss/langchain/tools#context) and [Runtime](/oss/langchain/runtime) for more.
+`thread_id` 限定*对话*范围（消息历史、checkpoints），而 `context` 携带工具和 middleware 在调用时读取的*每次运行*数据。二者通常一起传入。更多信息请参阅 [tool context](/oss/langchain/tools#context) 和 [Runtime](/oss/langchain/runtime)。
 :::
 :::js
-If you also need to pass per-run configuration (such as a user ID, API keys, or feature flags) to tools and middleware, pass it as `context` alongside the config. Define the shape of that data with `contextSchema` and access it through `runtime.context`:
+如果还需要向工具和 middleware 传入每次运行的配置（例如用户 ID、API keys 或 feature flags），请将其作为 `context` 与 config 一起传入。使用 `contextSchema` 定义这些数据的形状，并通过 `runtime.context` 访问：
 
 <AgentInvocationThreadAndContextJs />
 
-`thread_id` scopes the *conversation* (message history, checkpoints), while `context` carries *per-run* data your tools and middleware read at invocation time. Both are commonly passed together. See [tool context](/oss/langchain/tools#context) and [Runtime](/oss/langchain/runtime) for more.
+`thread_id` 限定*对话*范围（消息历史、checkpoints），而 `context` 携带工具和 middleware 在调用时读取的*每次运行*数据。二者通常一起传入。更多信息请参阅 [tool context](/oss/langchain/tools#context) 和 [Runtime](/oss/langchain/runtime)。
 :::
 
-### Streaming
+### 流式传输
 
-We've seen how the agent can be called with `invoke` to get a final response. If the agent executes multiple steps, this may take a while. To show intermediate progress, we can stream back messages as they occur.
+前面展示了如何使用 `invoke` 调用代理以获取最终响应。如果代理执行多个步骤，可能需要一段时间。要显示中间进度，可以在消息产生时将其流式传回。
 
 :::python
 ```python
@@ -267,49 +267,49 @@ for await (const chunk of stream) {
 :::
 
 <Tip>
-For more details on streaming, see [Streaming](/oss/langchain/streaming).
+更多流式传输详情请参阅 [Streaming](/oss/langchain/streaming)。
 </Tip>
 
-## Configure the harness
+## 配置 harness
 
-`create_agent` is highly extensible. Middleware is the primitive for customization: each piece handles one concern, hooks into the agent loop at the right moment, and composes freely with any other. Take exactly what your use case needs — skip the rest.
+`create_agent` 具有很强的扩展性。Middleware 是自定义的原语：每个部分处理一个关注点，在正确时刻接入代理循环，并可与其他部分自由组合。只选择用例需要的能力，跳过其余部分。
 
-Common patterns are pre-built as first-class middleware. Anything custom is [one middleware away](/oss/langchain/middleware/custom).
+常见模式已作为一等 middleware 预构建。任何自定义能力都可以通过[编写一个 middleware](/oss/langchain/middleware/custom) 实现。
 
 <img
     src="/oss/images/middleware_final.png"
-    alt="Middleware lifecycle diagram"
+    alt="Middleware 生命周期图"
     style={{height: "300px", width: "auto", justifyContent: "center"}}
     className="rounded-lg mx-auto"
 />
 
-As agents take on complex work, they need support across a few key areas. The middleware ecosystem covers each:
+当代理承担复杂工作时，需要在几个关键领域获得支持。Middleware 生态系统覆盖了这些领域：
 
 
 <CardGroup cols={2}>
-  <Card title="Execution environment" icon="bolt" href="#execution-environment">
-    Tools, filesystem, sandboxes, and code execution
+  <Card title="执行环境" icon="bolt" href="#execution-environment">
+    工具、文件系统、sandboxes 和代码执行
   </Card>
-  <Card title="Context management" icon="database" href="#context-management">
-    Summarization, memory, skills, and prompt caching
+  <Card title="上下文管理" icon="database" href="#context-management">
+    Summarization、memory、skills 和 prompt caching
   </Card>
-  <Card title="Planning and delegation" icon="sitemap" href="#planning-and-delegation">
-    Todo lists and subagents for parallel, isolated work
+  <Card title="规划与委派" icon="sitemap" href="#planning-and-delegation">
+    用于并行、隔离工作的 todo lists 和 subagents
   </Card>
-  <Card title="Fault tolerance" icon="shield" href="#fault-tolerance">
-    Retries, fallbacks, and call limits
+  <Card title="容错" icon="shield" href="#fault-tolerance">
+    重试、fallbacks 和调用限制
   </Card>
   <Card title="Guardrails" icon="lock" href="#guardrails">
-    PII detection and content controls
+    PII detection 和内容控制
   </Card>
-  <Card title="Steering" icon="user" href="#steering">
-    Human-in-the-loop approval before high-impact actions
+  <Card title="引导" icon="user" href="#steering">
+    高影响动作前的 human-in-the-loop 审批
   </Card>
 </CardGroup>
 
-### Execution environment
+### 执行环境
 
-Agents are useful when they can take action — not just generate text. The execution environment gives the agent a workspace: tools it can call, a filesystem for reading and writing files across turns, and code execution for running scripts or shell commands.
+当代理可以采取动作，而不仅仅是生成文本时，它们才真正有用。执行环境为代理提供工作区：可调用的工具、可跨轮次读写文件的文件系统，以及用于运行脚本或 shell 命令的代码执行能力。
 
 :::python
 ```python
@@ -337,11 +337,11 @@ const agent = createAgent({
 ```
 :::
 
-See @[`FilesystemMiddleware`], [Sandboxes](/oss/deepagents/sandboxes), [Interpreters](/oss/deepagents/interpreters).
+请参阅 @[`FilesystemMiddleware`]、[Sandboxes](/oss/deepagents/sandboxes)、[Interpreters](/oss/deepagents/interpreters)。
 
-### Context management
+### 上下文管理
 
-Every model call has a fixed context window. As an agent runs — accumulating history, tool results, and intermediate steps — that window fills. Summarization compresses history before overflow hits; memory loads persistent instructions at startup so knowledge carries across sessions; skills surface domain knowledge on demand rather than loading everything upfront.
+每次模型调用都有固定上下文窗口。随着代理运行并累积历史、工具结果和中间步骤，该窗口会逐渐填满。Summarization 会在溢出前压缩历史；memory 会在启动时加载持久指令，让知识跨会话保留；skills 会按需浮现领域知识，而不是预先加载所有内容。
 
 :::python
 ```python
@@ -383,11 +383,11 @@ const agent = createAgent({
 ```
 :::
 
-See @[`SummarizationMiddleware`], @[`MemoryMiddleware`], @[`SkillsMiddleware`], [Context engineering](/oss/deepagents/context-engineering).
+请参阅 @[`SummarizationMiddleware`]、@[`MemoryMiddleware`]、@[`SkillsMiddleware`]、[Context engineering](/oss/deepagents/context-engineering)。
 
-### Planning and delegation
+### 规划与委派
 
-Complex tasks often exceed what one context window can handle. Delegation lets the main agent break work into pieces, hand them to subagents that each run in their own isolated context, and stay focused on coordination rather than execution. Work can run in parallel; the main agent's context stays clean.
+复杂任务通常会超出单个上下文窗口可处理的范围。委派让主代理可以将工作拆分成多个部分，交给各自在隔离上下文中运行的 subagents，并专注于协调而不是执行。工作可以并行运行，主代理的上下文保持干净。
 
 :::python
 <AgentsPlanningDelegationPy />
@@ -396,11 +396,11 @@ Complex tasks often exceed what one context window can handle. Delegation lets t
 <AgentsPlanningDelegationJs />
 :::
 
-See @[`SubAgentMiddleware`], [Subagents](/oss/deepagents/subagents).
+请参阅 @[`SubAgentMiddleware`]、[Subagents](/oss/deepagents/subagents)。
 
-### Fault tolerance
+### 容错
 
-Agents in production encounter failures that rarely appear in development: rate limits, model timeouts, transient API errors. Fault tolerance middleware handles these at the infrastructure level so your tools and business logic don't need try/catch around every call.
+生产环境中的代理会遇到开发中很少出现的故障：rate limits、模型超时、瞬时 API 错误。容错 middleware 会在基础设施层处理这些问题，因此你的工具和业务逻辑不需要为每次调用包裹 try/catch。
 
 :::python
 <AgentsFaultTolerancePy />
@@ -410,16 +410,16 @@ Agents in production encounter failures that rarely appear in development: rate 
 :::
 
 :::python
-See @[`ModelRetryMiddleware`], @[`ToolRetryMiddleware`], [Prebuilt middleware](/oss/langchain/middleware/built-in).
+请参阅 @[`ModelRetryMiddleware`]、@[`ToolRetryMiddleware`]、[Prebuilt middleware](/oss/langchain/middleware/built-in)。
 :::
 
 :::js
-See @[`modelRetryMiddleware`], @[`toolRetryMiddleware`], [Prebuilt middleware](/oss/langchain/middleware/built-in).
+请参阅 @[`modelRetryMiddleware`]、@[`toolRetryMiddleware`]、[Prebuilt middleware](/oss/langchain/middleware/built-in)。
 :::
 
 ### Guardrails
 
-Some policies can't live in a prompt — they need to be enforced deterministically regardless of what the model does. Guardrails intercept data as it flows through the agent loop, applying compliance rules or content policies before tool results reach the model's context.
+有些策略不能只写在 prompt 中，它们需要无论模型怎么做都能确定性执行。Guardrails 会在数据流经代理循环时拦截它，在工具结果进入模型上下文之前应用合规规则或内容策略。
 
 :::python
 <AgentsGuardrailsPy />
@@ -429,16 +429,16 @@ Some policies can't live in a prompt — they need to be enforced deterministica
 :::
 
 :::python
-See @[`PIIMiddleware`], [Prebuilt middleware](/oss/langchain/middleware/built-in).
+请参阅 @[`PIIMiddleware`]、[Prebuilt middleware](/oss/langchain/middleware/built-in)。
 :::
 
 :::js
-See @[`piiMiddleware`], [Prebuilt middleware](/oss/langchain/middleware/built-in).
+请参阅 @[`piiMiddleware`]、[Prebuilt middleware](/oss/langchain/middleware/built-in)。
 :::
 
-### Steering
+### 引导
 
-Full autonomy isn't always appropriate. Steering lets you place humans at specific decision points — before destructive writes, expensive API calls, or anything requiring judgment — without restructuring your agent. The agent pauses and waits; a human approves, edits, or rejects; execution continues.
+完全自主并不总是合适。Steering 让你无需重构代理，就能将人工放在特定决策点上，例如破坏性写入、昂贵 API 调用或任何需要判断的操作之前。代理会暂停并等待；人工批准、编辑或拒绝；执行继续。
 
 :::python
 <AgentsSteeringPy />
@@ -448,19 +448,19 @@ Full autonomy isn't always appropriate. Steering lets you place humans at specif
 :::
 
 :::python
-See @[`HumanInTheLoopMiddleware`], [Human-in-the-loop](/oss/deepagents/human-in-the-loop).
+请参阅 @[`HumanInTheLoopMiddleware`]、[Human-in-the-loop](/oss/deepagents/human-in-the-loop)。
 :::
 
 :::js
-See @[`humanInTheLoopMiddleware`], [Human-in-the-loop](/oss/deepagents/human-in-the-loop).
+请参阅 @[`humanInTheLoopMiddleware`]、[Human-in-the-loop](/oss/deepagents/human-in-the-loop)。
 :::
 
 
 <Tip>
-`create_deep_agent` pre-assembles this stack for long-running coding and research tasks (filesystem, summarization, subagents, and prompt caching included by default). See [Deep Agents](/oss/deepagents/harness) for the full pre-built harness.
+`create_deep_agent` 会为长时间运行的编码和研究任务预组装这套栈（默认包含 filesystem、summarization、subagents 和 prompt caching）。完整预构建 harness 请参阅 [Deep Agents](/oss/deepagents/harness)。
 </Tip>
 
-**Middleware resources:**
-- [Middleware overview](/oss/langchain/middleware/overview): how the middleware stack works and when hooks fire
-- [Prebuilt middleware](/oss/langchain/middleware/built-in): full reference with configuration examples
-- [Custom middleware](/oss/langchain/middleware/custom): write your own hooks for business logic, PII scrubbing, and more
+**Middleware 资源：**
+- [Middleware overview](/oss/langchain/middleware/overview)：middleware 栈如何工作，以及 hooks 何时触发
+- [Prebuilt middleware](/oss/langchain/middleware/built-in)：带配置示例的完整参考
+- [Custom middleware](/oss/langchain/middleware/custom)：为业务逻辑、PII scrubbing 等编写自己的 hooks

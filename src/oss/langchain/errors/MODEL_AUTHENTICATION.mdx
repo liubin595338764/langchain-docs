@@ -3,22 +3,22 @@ title: MODEL_AUTHENTICATION
 ---
 
 <Note>
-    Currently only used in `langchainjs` (JavaScript/TypeScript).
+    当前仅用于 `langchainjs`（JavaScript/TypeScript）。
 </Note>
 
-Your model provider is denying you access to their service.
+你的模型提供商拒绝你访问其服务。
 
-This error typically occurs when there's an issue with your authentication credentials or API keys.
+当认证凭据或 API 密钥存在问题时，通常会出现此错误。
 
-## Troubleshooting
+## 排查
 
-* Confirm that your API key or authentication credentials are accurate and valid.
-* If using environment-based authentication, verify:
-    - The variable name is spelled correctly
-    - The variable contains an assigned value
-    - Third-party packages like `dotenv` haven't interfered with loading
-* If using a proxy or non-standard endpoint, make sure that your custom provider does not expect an alternative authentication scheme.
-* Bypass environment variable issues by passing credentials explicitly:
+* 确认你的 API 密钥或认证凭据准确且有效。
+* 如果使用基于环境变量的认证，请确认：
+    - 变量名拼写正确
+    - 变量已赋值
+    - `dotenv` 等第三方包没有干扰加载过程
+* 如果使用代理或非标准端点，请确保你的自定义提供商不需要其他认证方案。
+* 通过显式传入凭据来绕过环境变量问题：
 
 :::python
 ```python
@@ -36,5 +36,4 @@ const model = new ChatOpenAI({
 });
 ```
 :::
-
 

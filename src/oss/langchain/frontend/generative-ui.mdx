@@ -1,36 +1,28 @@
 ---
 title: Generative UI
-description: Render AI-generated user interfaces using json-render
+description: 使用 json-render 渲染 AI 生成的用户界面
 ---
 
-Generative UI lets the AI generate complete user interfaces from natural language
-prompts. Instead of rendering text responses in chat bubbles, the AI output **is**
-the UI: forms, cards, dashboards, and more. The developer defines which components
-are available (the "catalog"), and the AI composes them into a valid UI tree.
+Generative UI 让 AI 根据自然语言提示生成完整的用户界面。AI 输出不再是在聊天气泡中渲染的文本响应，AI 输出本身就是 UI：表单、卡片、仪表板等。开发者定义哪些组件可用（即“catalog”），AI 将它们组合成有效的 UI 树。
 
-This pattern uses [json-render](https://json-render.dev), the Generative UI framework,
-to define component catalogs, generate specs with AI, and render them safely across
-React, Vue, Svelte, and Angular.
+这个模式使用 Generative UI 框架 [json-render](https://json-render.dev) 定义组件 catalog、用 AI 生成 spec，并在 React、Vue、Svelte 和 Angular 中安全渲染。
 
 import { PatternEmbed } from "/snippets/pattern-embed.jsx"
 
 <PatternEmbed pattern="generative-ui" />
 
-## How it works
+## 工作原理
 
-1. **Define a catalog**: declare what components the AI can use, with typed props
-2. **Prompt the AI**: describe the UI you want in natural language
-3. **AI generates a spec**: a JSON document describing the component tree
-4. **Render safely**: json-render's `Renderer` renders the spec using your components
+1. **定义 catalog**：声明 AI 可以使用哪些组件，并为 props 提供类型
+2. **提示 AI**：用自然语言描述你想要的 UI
+3. **AI 生成 spec**：描述组件树的 JSON 文档
+4. **安全渲染**：json-render 的 `Renderer` 使用你的组件渲染 spec
 
-The catalog acts as a guardrail: the AI can only use components you've defined,
-with props that match your schema. The output is always predictable and safe.
+Catalog 充当护栏：AI 只能使用你定义的组件，并且 props 必须与你的 schema 匹配。输出始终可预测且安全。
 
-## Define a component catalog
+## 定义组件 catalog
 
-The catalog describes every component the AI is allowed to use. Each component has a
-Zod schema for its props and a description that the AI reads to understand when to
-use it:
+Catalog 描述 AI 允许使用的每个组件。每个组件都有一个用于 props 的 Zod schema，以及一段供 AI 阅读的描述，用来理解何时使用该组件：
 
 ```ts
 import { defineCatalog } from "@json-render/core";
@@ -75,15 +67,12 @@ const catalog = defineCatalog(schema, {
 ```
 
 <Tip>
-Keep catalogs focused. Include only components the AI needs for the use case.
-A smaller catalog produces better results than a kitchen-sink approach.
+保持 catalog 聚焦。只包含该用例需要的组件。较小的 catalog 通常比包罗万象的做法产生更好的结果。
 </Tip>
 
-## Build a component registry
+## 构建组件 registry
 
-The registry maps each catalog component to its actual rendering implementation.
-Use `defineRegistry` to get type-safe bindings between the catalog props and
-your component functions:
+Registry 将每个 catalog 组件映射到实际的渲染实现。使用 `defineRegistry` 在 catalog props 和组件函数之间获得类型安全的绑定：
 
 <CodeGroup>
 
@@ -146,11 +135,9 @@ const { registry } = defineRegistry(catalog, {
 
 </CodeGroup>
 
-## Connect to the agent
+## 连接到代理
 
-The agent uses structured output to return a json-render spec. Set up `useStream`
-with your agent's assistant ID, then extract the spec from the AI message's
-`tool_calls`:
+代理使用结构化输出返回 json-render spec。用代理的 assistant ID 设置 `useStream`，然后从 AI 消息的 `tool_calls` 中提取 spec：
 
 <CodeGroup>
 
@@ -226,12 +213,9 @@ export class GenerativeUIComponent {
 
 </CodeGroup>
 
-## Stream and render progressively
+## 渐进式流式传输和渲染
 
-During streaming, the spec is built up incrementally. Elements arrive one at a
-time and may initially lack `type` or `props`. Filter to only complete elements
-and pass `loading={true}` to the `Renderer`, which tells it to silently skip
-children that haven't arrived yet. The UI builds up component by component:
+在流式传输过程中，spec 会逐步构建。元素会逐个到达，最初可能缺少 `type` 或 `props`。只筛选完整元素，并向 `Renderer` 传入 `loading={true}`，让它静默跳过尚未到达的子节点。UI 会逐个组件构建出来：
 
 ```tsx
 /*
@@ -265,15 +249,12 @@ return (
 ```
 
 <Note>
-The `JSONUIProvider` is required to set up json-render's internal context
-providers (state, visibility, validation, actions). The `Renderer` component
-must be rendered inside it.
+需要使用 `JSONUIProvider` 设置 json-render 的内部 context providers（state、visibility、validation、actions）。`Renderer` 组件必须渲染在它内部。
 </Note>
 
-## The spec format
+## Spec 格式
 
-The AI agent generates a flat JSON spec with a `root` key pointing to the
-root element and an `elements` map containing all components:
+AI 代理会生成扁平 JSON spec，其中 `root` 键指向根元素，`elements` map 包含所有组件：
 
 ```json
 {
@@ -308,19 +289,12 @@ root element and an `elements` map containing all components:
 }
 ```
 
-Each element references its children by ID, and leaf elements like `TextInput`
-and `Button` have empty `children` arrays.
+每个元素通过 ID 引用它的子元素，`TextInput` 和 `Button` 等叶子元素的 `children` 数组为空。
 
-## Best practices
+## 最佳实践
 
-- **Use descriptive component descriptions**: the AI uses these to understand when
-  to use each component. Clear descriptions lead to better UI generation.
-- **Validate before rendering**: always check that elements have valid `type` and
-  non-null `props` before passing to the Renderer, since streaming delivers partial data.
-- **Design for streaming**: pass `loading={true}` during streaming so the Renderer
-  gracefully handles children that haven't arrived yet. Users see the UI build up
-  in real time rather than waiting for the full response.
-- **Style with design tokens**: use CSS custom properties so rendered components
-  adapt to light and dark themes automatically.
-- **Wrap with JSONUIProvider**: the `Renderer` must be inside a `JSONUIProvider`
-  to access json-render's internal context for state, visibility, and actions.
+- **使用描述性组件说明**：AI 使用这些说明理解何时使用每个组件。清晰说明会带来更好的 UI 生成效果。
+- **渲染前验证**：由于流式传输会交付部分数据，在传给 Renderer 前始终检查元素是否有有效的 `type` 和非空 `props`。
+- **面向流式传输设计**：流式传输期间传入 `loading={true}`，让 Renderer 优雅处理尚未到达的子节点。用户会看到 UI 实时构建，而不是等待完整响应。
+- **使用设计 token 设置样式**：使用 CSS 自定义属性，让渲染出的组件自动适配浅色和深色主题。
+- **用 JSONUIProvider 包裹**：`Renderer` 必须位于 `JSONUIProvider` 内部，才能访问 json-render 用于 state、visibility 和 actions 的内部 context。

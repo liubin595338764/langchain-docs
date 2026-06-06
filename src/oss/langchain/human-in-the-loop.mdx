@@ -2,40 +2,40 @@
 title: Human-in-the-loop
 ---
 
-The Human-in-the-Loop (HITL) [middleware](/oss/langchain/middleware/built-in#human-in-the-loop) lets you add human oversight to agent tool calls.
-When a model proposes an action that might require review—for example, writing to a file or executing SQL—the middleware can pause execution and wait for a decision.
+Human-in-the-Loop（HITL）[middleware](/oss/langchain/middleware/built-in#human-in-the-loop) 让你可以为代理工具调用添加人工监督。
+当模型提出可能需要审核的动作时，例如写入文件或执行 SQL，该 middleware 可以暂停执行并等待决策。
 
-It does this by checking each tool call against a configurable policy. If intervention is needed, the middleware issues an @[interrupt] that halts execution. The graph state is saved using LangGraph's [persistence layer](/oss/langgraph/persistence), so execution can pause safely and resume later.
+它通过根据可配置策略检查每个工具调用来实现这一点。如果需要介入，middleware 会发出 @[interrupt] 以暂停执行。图状态会通过 LangGraph 的 [persistence layer](/oss/langgraph/persistence) 保存，因此执行可以安全暂停并稍后恢复。
 
-A human decision then determines what happens next: the action can be approved as-is (`approve`), modified before running (`edit`), rejected with feedback (`reject`), or responded to directly (`respond`) for "ask user" style tools.
+人工决策会决定接下来发生什么：动作可以按原样批准（`approve`）、在运行前修改（`edit`）、带反馈拒绝（`reject`），或针对 "ask user" 风格工具直接响应（`respond`）。
 
-## Interrupt decision types
+## Interrupt 决策类型
 
-The [middleware](/oss/langchain/middleware/built-in#human-in-the-loop) defines four built-in ways a human can respond to an interrupt:
+该 [middleware](/oss/langchain/middleware/built-in#human-in-the-loop) 定义了人工响应 interrupt 的四种内置方式：
 
-| Decision Type | Description                                                               | Example Use Case                                    |
+| 决策类型 | 描述                                                               | 示例用例                                    |
 |---------------|---------------------------------------------------------------------------|-----------------------------------------------------|
-| ✅ `approve`   | The action is approved as-is and executed without changes.                | Send an email draft exactly as written              |
-| ✏️ `edit`     | The tool call is executed with modifications.                             | Change the recipient before sending an email        |
-| ❌ `reject`    | The tool call is rejected, with an explanation added to the conversation. | Deny file deletion and explain why                  |
-| 💬 `respond`  | Tool execution is skipped; the human's message becomes the tool result.   | Answer an "ask_user" prompt with a direct reply     |
+| ✅ `approve`   | 动作按原样批准并无修改执行。                | 按原文发送电子邮件草稿              |
+| ✏️ `edit`     | 工具调用会带着修改执行。                             | 发送电子邮件前更改收件人        |
+| ❌ `reject`    | 工具调用被拒绝，并向对话添加解释。 | 拒绝删除文件并说明原因                  |
+| 💬 `respond`  | 跳过工具执行，人工消息成为工具结果。   | 用直接回复回答 "ask_user" prompt     |
 
-The available decision types for each tool depend on the policy you configure in `interrupt_on`.
-When multiple tool calls are paused at the same time, each action requires a separate decision.
-Decisions must be provided in the same order as the actions appear in the interrupt request.
+每个工具可用的决策类型取决于你在 `interrupt_on` 中配置的策略。
+当多个工具调用同时暂停时，每个动作都需要单独决策。
+决策必须按照动作在 interrupt request 中出现的顺序提供。
 
-Use `reject` when the human is denying the requested action. Use `respond` only when the human is acting as the tool, such as answering an `ask_user` prompt. Do not use `respond` to deny side-effecting tools, because its message is treated as a successful tool result.
+当人工拒绝请求动作时使用 `reject`。只有当人工扮演工具角色时才使用 `respond`，例如回答 `ask_user` prompt。不要用 `respond` 拒绝有副作用的工具，因为其消息会被视为成功的工具结果。
 
 <Tip>
-When **editing** tool arguments, make changes conservatively. Significant modifications to the original arguments may cause the model to re-evaluate its approach and potentially execute the tool multiple times or take unexpected actions.
+**编辑**工具参数时，请保守修改。对原始参数的大幅修改可能导致模型重新评估其方法，并可能多次执行工具或采取意外动作。
 </Tip>
 
 
-## Configuring interrupts
+## 配置 interrupts
 
-To use HITL, add the [middleware](/oss/langchain/middleware/built-in#human-in-the-loop) to the agent's `middleware` list when creating the agent.
+要使用 HITL，请在创建代理时将该 [middleware](/oss/langchain/middleware/built-in#human-in-the-loop) 添加到代理的 `middleware` 列表。
 
-You configure it with a mapping of tool actions to the decision types that are allowed for each action. The middleware will interrupt execution when a tool call matches an action in the mapping.
+你通过将工具动作映射到每个动作允许的决策类型来配置它。当工具调用匹配映射中的动作时，middleware 会中断执行。
 
 :::python
 ```python
@@ -102,68 +102,68 @@ const agent = createAgent({
 
 
 <Info>
-    You must configure a checkpointer to persist the graph state across interrupts.
-    In production, use a persistent checkpointer like @[`AsyncPostgresSaver`]. For testing or prototyping, use @[`InMemorySaver`].
+    必须配置 checkpointer，以在 interrupts 之间持久化图状态。
+    在生产环境中，请使用 @[`AsyncPostgresSaver`] 等持久 checkpointer。测试或原型阶段可使用 @[`InMemorySaver`]。
 
-    When invoking the agent, pass a `config` that includes the **thread ID** to associate execution with a conversation thread.
-    See the [LangGraph interrupts documentation](/oss/langgraph/interrupts) for details.
+    调用代理时，传入包含 **thread ID** 的 `config`，以将执行与对话线程关联。
+    详情请参阅 [LangGraph interrupts documentation](/oss/langgraph/interrupts)。
 </Info>
 
-<Accordion title="Configuration options">
+<Accordion title="配置选项">
 
 :::python
 <ParamField body="interrupt_on" type="dict" required>
-    Mapping of tool names to approval configs. Values can be `True` (interrupt with default config), `False` (auto-approve), or an `InterruptOnConfig` object.
+    工具名称到审批配置的映射。值可以是 `True`（使用默认配置中断）、`False`（自动批准）或 `InterruptOnConfig` 对象。
 </ParamField>
 
 <ParamField body="description_prefix" type="string" default="Tool execution requires approval">
-    Prefix for action request descriptions
+    动作请求描述的前缀
 </ParamField>
 
-**`InterruptOnConfig` options:**
+**`InterruptOnConfig` 选项：**
 
 <ParamField body="allowed_decisions" type="list[string]">
-    List of allowed decisions: `'approve'`, `'edit'`, `'reject'`, or `'respond'`
+    允许的决策列表：`'approve'`、`'edit'`、`'reject'` 或 `'respond'`
 </ParamField>
 
 <ParamField body="description" type="string | callable">
-    Static string or callable function for custom description
+    用于自定义描述的静态字符串或 callable 函数
 </ParamField>
 
 <ParamField body="when" type="callable">
-    Optional predicate that receives a `ToolCallRequest` and returns `True` to interrupt or `False` to auto-approve. Use it to gate interrupts on a call's arguments. Requires `langchain>=1.3.3`.
+    可选 predicate，接收 `ToolCallRequest`，并返回 `True` 以中断或 `False` 以自动批准。可用它根据调用参数控制 interrupts。需要 `langchain>=1.3.3`。
 </ParamField>
 :::
 
 :::js
 <ParamField body="interruptOn" type="object" required>
-    Mapping of tool names to approval configs
+    工具名称到审批配置的映射
 </ParamField>
 
-**Tool approval config options:**
+**工具审批配置选项：**
 
 <ParamField body="allowAccept" type="boolean" default="false">
-    Whether approval is allowed
+    是否允许批准
 </ParamField>
 
 <ParamField body="allowEdit" type="boolean" default="false">
-    Whether editing is allowed
+    是否允许编辑
 </ParamField>
 
 <ParamField body="allowRespond" type="boolean" default="false">
-    Whether responding/rejection is allowed
+    是否允许响应/拒绝
 </ParamField>
 :::
 
 </Accordion>
 
-## Conditional interrupts
+## 条件 interrupts
 
-By default, every tool call listed in `interrupt_on` pauses for review. To pause only some calls, add a `when` predicate to a tool's `InterruptOnConfig`. The predicate receives a `ToolCallRequest` and returns `True` to interrupt or `False` to auto-approve, so you can gate on the tool's arguments.
+默认情况下，`interrupt_on` 中列出的每个工具调用都会暂停等待审核。要只暂停部分调用，请向工具的 `InterruptOnConfig` 添加 `when` predicate。该 predicate 接收 `ToolCallRequest`，并返回 `True` 以中断或 `False` 以自动批准，因此你可以根据工具参数进行控制。
 
 :::python
 <Note>
-Conditional interrupts require `langchain>=1.3.3`.
+条件 interrupts 需要 `langchain>=1.3.3`。
 </Note>
 
 ```python
@@ -205,16 +205,16 @@ agent = create_agent(
 )
 ```
 
-When the `when` predicate returns `False`, the call runs without interrupting. When it returns `True`, or when you omit `when`, the call pauses as usual. Calls that evaluate to `False` are never added to the interrupt batch, so a reviewer only sees the actions that need a decision.
+当 `when` predicate 返回 `False` 时，调用会在不中断的情况下运行。当它返回 `True`，或省略 `when` 时，调用会照常暂停。求值为 `False` 的调用永远不会加入 interrupt batch，因此审核者只会看到需要决策的动作。
 :::
 
 :::js
-Conditional interrupts are currently available in Python only.
+条件 interrupts 目前仅在 Python 中可用。
 :::
 
-## Responding to interrupts
+## 响应 interrupts
 
-When you invoke the agent, it runs until it either completes or an interrupt is raised. An interrupt is triggered when a tool call matches the policy you configured in `interrupt_on`. With `version="v2"`, the result is a `GraphOutput` with an `interrupts` attribute containing the actions that require review. You can then present those actions to a reviewer and resume execution once decisions are provided.
+调用代理时，它会一直运行，直到完成或触发 interrupt。当工具调用匹配你在 `interrupt_on` 中配置的策略时，就会触发 interrupt。使用 `version="v2"` 时，结果是一个带有 `interrupts` 属性的 `GraphOutput`，其中包含需要审核的动作。之后你可以将这些动作展示给审核者，并在提供决策后恢复执行。
 
 
 :::python
@@ -323,11 +323,11 @@ await agent.invoke(
 ```
 :::
 
-### Decision types
+### 决策类型
 
 <Tabs>
 <Tab title="✅ approve">
-Use `approve` to approve the tool call as-is and execute it without changes.
+使用 `approve` 按原样批准工具调用并无修改执行。
 
 :::python
 ```python
@@ -371,8 +371,8 @@ await agent.invoke(
 :::
 </Tab>
 <Tab title="✏️ edit">
-    Use `edit` to modify the tool call before execution.
-    Provide the edited action with the new tool name and arguments.
+    使用 `edit` 在执行前修改工具调用。
+    提供包含新工具名称和参数的已编辑动作。
 
     :::python
     ```python
@@ -432,13 +432,13 @@ await agent.invoke(
     :::
 
     <Tip>
-        When **editing** tool arguments, make changes conservatively. Significant modifications to the original arguments may cause the model to re-evaluate its approach and potentially execute the tool multiple times or take unexpected actions.
+        **编辑**工具参数时，请保守修改。对原始参数的大幅修改可能导致模型重新评估其方法，并可能多次执行工具或采取意外动作。
     </Tip>
 
 </Tab>
 
 <Tab title="❌ reject">
-    Use `reject` to deny the tool call and provide feedback instead of execution. The tool is not executed.
+    使用 `reject` 拒绝工具调用并提供反馈，而不是执行它。工具不会执行。
 
     :::python
     ```python
@@ -487,12 +487,12 @@ await agent.invoke(
     ```
     :::
 
-The `message` is added to the conversation as feedback to help the agent understand why the action was rejected and what it should do instead. When you omit `message`, the middleware uses a default rejection message that tells the model the tool was not executed and not to retry the same tool call unless the user asks. For side-effecting tools, provide a domain-specific message that is explicit about whether the agent should abandon the action, ask a follow-up question, or try a safer alternative.
+`message` 会作为反馈添加到对话中，帮助代理理解动作为什么被拒绝以及接下来应该做什么。省略 `message` 时，middleware 会使用默认拒绝消息，告诉模型该工具未执行，并且除非用户要求，否则不要重试同一个工具调用。对于有副作用的工具，请提供领域特定消息，明确说明代理应该放弃动作、询问后续问题，还是尝试更安全的替代方案。
 
 </Tab>
 
 <Tab title="💬 respond">
-    Use `respond` for "ask user" style tools where the tool's real implementation is the human's reply. The `message` content is returned directly as the tool result; the tool itself is not executed.
+    对于工具真实实现是人工回复的 "ask user" 风格工具，请使用 `respond`。`message` 内容会直接作为工具结果返回；工具本身不会执行。
 
     :::python
     ```python
@@ -539,16 +539,16 @@ The `message` is added to the conversation as feedback to help the agent underst
     ```
     :::
 
-The `message` is returned to the agent as a successful `ToolMessage`. Use `respond` when the tool is intentionally a placeholder for human input, for example, an `ask_user` tool that prompts for clarification. Do not use `respond` to deny a proposed action, because it tells the model that the tool completed successfully.
+`message` 会作为成功的 `ToolMessage` 返回给代理。当工具有意作为人工输入占位符时使用 `respond`，例如用于请求澄清的 `ask_user` 工具。不要用 `respond` 拒绝拟议动作，因为这会告诉模型工具已成功完成。
 
 </Tab>
 </Tabs>
 
 ---
 
-### Multiple decisions
+### 多个决策
 
-When multiple actions are under review, provide a decision for each action in the same order as they appear in the interrupt:
+当有多个动作正在审核时，请按它们在 interrupt 中出现的相同顺序为每个动作提供决策：
 
 :::python
 ```python
@@ -592,9 +592,9 @@ When multiple actions are under review, provide a decision for each action in th
 ```
 :::
 
-## Streaming with human-in-the-loop
+## 结合 human-in-the-loop 流式传输
 
-You can use `stream()` instead of `invoke()` to get real-time updates while the agent runs and handles interrupts. Use `stream_mode=['updates', 'messages']` with `version="v2"` to stream both agent progress and LLM tokens in the unified v2 format.
+可以使用 `stream()` 代替 `invoke()`，在代理运行并处理 interrupts 时获取实时更新。将 `stream_mode=['updates', 'messages']` 与 `version="v2"` 搭配使用，可用统一 v2 格式同时流式传输代理进度和 LLM tokens。
 
 :::python
 ```python
@@ -673,22 +673,21 @@ for await (const [mode, chunk] of await agent.stream(
 ```
 :::
 
-See the [Streaming](/oss/langchain/streaming) guide for more details on stream modes.
+Stream modes 的更多详情请参阅 [Streaming](/oss/langchain/streaming) 指南。
 
-## Execution lifecycle
+## 执行生命周期
 
-The middleware defines an `after_model` hook that runs after the model generates a response but before any tool calls are executed:
+该 middleware 定义了一个 `after_model` hook，它在模型生成响应之后、任何工具调用执行之前运行：
 
-1. The agent invokes the model to generate a response.
-2. The middleware inspects the response for tool calls.
-3. If any calls require human input, the middleware builds a `HITLRequest` with `action_requests` and `review_configs` and calls @[interrupt].
-4. The agent waits for human decisions.
-5. Based on the `HITLResponse` decisions, the middleware executes approved or edited calls, synthesizes @[ToolMessage]'s for rejected calls, returns human replies directly as @[ToolMessage]'s for `respond` decisions, and resumes execution.
+1. 代理调用模型生成响应。
+2. Middleware 检查响应中的工具调用。
+3. 如果任何调用需要人工输入，middleware 会构建包含 `action_requests` 和 `review_configs` 的 `HITLRequest` 并调用 @[interrupt]。
+4. 代理等待人工决策。
+5. 根据 `HITLResponse` 决策，middleware 会执行已批准或已编辑的调用，为已拒绝的调用合成 @[ToolMessage]，将 `respond` 决策中的人工回复直接作为 @[ToolMessage] 返回，并恢复执行。
 
 
-## Custom HITL logic
+## 自定义 HITL 逻辑
 
-For more specialized workflows, you can build custom HITL logic directly using the @[interrupt] primitive and [middleware](/oss/langchain/middleware) abstraction.
+对于更专门的工作流，可以直接使用 @[interrupt] 原语和 [middleware](/oss/langchain/middleware) 抽象构建自定义 HITL 逻辑。
 
-Review the [execution lifecycle](#execution-lifecycle) above to understand how to integrate interrupts into the agent's operation.
-
+请查看上方[执行生命周期](#execution-lifecycle)，了解如何将 interrupts 集成到代理操作中。

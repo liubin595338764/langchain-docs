@@ -2,46 +2,46 @@
 title: Runtime
 ---
 
-## Overview
+## 概览
 
 :::python
-LangChain's @[`create_agent`] runs on LangGraph's runtime under the hood.
+LangChain 的 @[`create_agent`] 底层运行在 LangGraph runtime 之上。
 :::
 :::js
-LangChain's `createAgent` runs on LangGraph's runtime under the hood.
+LangChain 的 `createAgent` 底层运行在 LangGraph runtime 之上。
 :::
-LangGraph exposes a @[`Runtime`] object with the following information:
+LangGraph 暴露一个 @[`Runtime`] 对象，其中包含以下信息：
 
-1. **Context**: static information like user id, db connections, or other dependencies for an agent invocation
-2. **Store**: a @[BaseStore] instance used for [long-term memory](/oss/langchain/long-term-memory)
-3. **Stream writer**: an object used for streaming information via the `"custom"` stream mode
-4. **Execution info**: identity and retry information for the current execution (thread ID, run ID, attempt number)
-5. **Server info**: server-specific metadata when running on LangGraph Server (assistant ID, graph ID, authenticated user)
+1. **Context**：代理调用的静态信息，例如用户 ID、数据库连接或其他依赖
+2. **Store**：用于 [long-term memory](/oss/langchain/long-term-memory) 的 @[BaseStore] 实例
+3. **Stream writer**：用于通过 `"custom"` stream mode 流式传输信息的对象
+4. **Execution info**：当前执行的身份和重试信息（thread ID、run ID、attempt number）
+5. **Server info**：在 LangGraph Server 上运行时的服务器特定元数据（assistant ID、graph ID、authenticated user）
 
 :::python
 <Tip>
-Runtime context provides **dependency injection** for your tools and middleware. Instead of hardcoding values or using global state, you can inject runtime dependencies (like database connections, user IDs, or configuration) when invoking your agent. This makes your tools more testable, reusable, and flexible.
+Runtime context 为你的工具和 middleware 提供**依赖注入**。不要硬编码值或使用全局状态，而是在调用代理时注入运行时依赖（例如数据库连接、用户 ID 或配置）。这会让你的工具更容易测试、复用且更灵活。
 </Tip>
 :::
 
 :::js
 <Tip>
-The runtime context is how you thread data through your agent. Rather than storing things in global state, you can attach values—like a database connection, user session, or configuration—to the context and access them inside tools and middleware. This keeps things stateless, testable, and reusable.
+Runtime context 是你在代理中传递数据的方式。与其把内容存储在全局状态中，不如将数据库连接、用户会话或配置等值附加到 context，并在工具和 middleware 中访问它们。这样可以保持无状态、可测试和可复用。
 </Tip>
 :::
 
-You can access the runtime information within [tools](#inside-tools) and [middleware](#inside-middleware).
+你可以在 [tools](#inside-tools) 和 [middleware](#inside-middleware) 中访问 runtime 信息。
 
-## Access
+## 访问
 
 :::python
-When creating an agent with @[`create_agent`], you can specify a `context_schema` to define the structure of the `context` stored in the agent @[`Runtime`].
+使用 @[`create_agent`] 创建代理时，可以指定 `context_schema` 来定义存储在代理 @[`Runtime`] 中的 `context` 结构。
 :::
 :::js
-When creating an agent with `createAgent`, you can specify a `contextSchema` to define the structure of the `context` stored in the agent @[`Runtime`].
+使用 `createAgent` 创建代理时，可以指定 `contextSchema` 来定义存储在代理 @[`Runtime`] 中的 `context` 结构。
 :::
 
-When invoking the agent, pass the `context` argument with the relevant configuration for the run:
+调用代理时，通过 `context` 参数传入该运行的相关配置：
 
 :::python
 ```python
@@ -90,16 +90,16 @@ const result = await agent.invoke(
 ```
 :::
 
-### Inside tools
+### 在工具中
 
-You can access the runtime information inside tools to:
+你可以在工具中访问 runtime 信息，用于：
 
-* Access the context
-* Read or write long-term memory
-* Write to the [custom stream](/oss/langchain/streaming#custom-updates) (ex, tool progress / updates)
+* 访问 context
+* 读取或写入长期记忆
+* 写入 [custom stream](/oss/langchain/streaming#custom-updates)（例如工具进度/更新）
 
 :::python
-Use the `ToolRuntime` parameter to access the @[`Runtime`] object inside a tool.
+使用 `ToolRuntime` 参数在工具中访问 @[`Runtime`] 对象。
 
 ```python
 from dataclasses import dataclass
@@ -123,7 +123,7 @@ def fetch_user_email_preferences(runtime: ToolRuntime[Context]) -> str:  # [!cod
 ```
 :::
 :::js
-Use the `runtime` parameter to access the @[`Runtime`] object inside a tool.
+使用 `runtime` 参数在工具中访问 @[`Runtime`] 对象。
 
 ```ts
 import * as z from "zod";
@@ -159,10 +159,10 @@ const fetchUserEmailPreferences = tool(
 ```
 :::
 
-### Execution info and server info inside tools
+### 工具中的 execution info 和 server info
 
 :::python
-Access execution identity (thread ID, run ID) via `runtime.execution_info`, and server-specific metadata (assistant ID, authenticated user) via `runtime.server_info` when running on LangGraph Server:
+在 LangGraph Server 上运行时，通过 `runtime.execution_info` 访问执行身份（thread ID、run ID），并通过 `runtime.server_info` 访问服务器特定元数据（assistant ID、authenticated user）：
 
 ```python
 from langchain.tools import tool, ToolRuntime
@@ -184,11 +184,11 @@ def context_aware_tool(runtime: ToolRuntime) -> str:
     return "done"
 ```
 
-`server_info` is `None` when not running on LangGraph Server (e.g., during local development).
+不在 LangGraph Server 上运行时（例如本地开发期间），`server_info` 为 `None`。
 :::
 
 :::js
-Access execution identity (thread ID, run ID) via `runtime.executionInfo`, and server-specific metadata (assistant ID, authenticated user) via `runtime.serverInfo` when running on LangGraph Server:
+在 LangGraph Server 上运行时，通过 `runtime.executionInfo` 访问执行身份（thread ID、run ID），并通过 `runtime.serverInfo` 访问服务器特定元数据（assistant ID、authenticated user）：
 
 ```ts
 import { tool } from "langchain";
@@ -219,27 +219,27 @@ const contextAwareTool = tool(
 );
 ```
 
-`serverInfo` is `null` when not running on LangGraph Server (e.g., during local development).
+不在 LangGraph Server 上运行时（例如本地开发期间），`serverInfo` 为 `null`。
 :::
 
 :::python
 <Note>
-Requires `deepagents>=0.5.0` (or `langgraph>=1.1.5`) for `runtime.execution_info` and `runtime.server_info`.
+`runtime.execution_info` 和 `runtime.server_info` 需要 `deepagents>=0.5.0`（或 `langgraph>=1.1.5`）。
 </Note>
 :::
 
 :::js
 <Note>
-Requires `deepagents>=1.9.0` (or `@langchain/langgraph>=1.2.8`) for `runtime.executionInfo` and `runtime.serverInfo`.
+`runtime.executionInfo` 和 `runtime.serverInfo` 需要 `deepagents>=1.9.0`（或 `@langchain/langgraph>=1.2.8`）。
 </Note>
 :::
 
-### Inside middleware
+### 在 middleware 中
 
-You can access runtime information in middleware to create dynamic prompts, modify messages, or control agent behavior based on user context.
+你可以在 middleware 中访问 runtime 信息，以创建动态 prompts、修改消息，或根据用户 context 控制代理行为。
 
 :::python
-Use the `Runtime` parameter to access the @[`Runtime`] object inside [node-style hooks](/oss/langchain/middleware/custom#node-style-hooks).  For [wrap-style hooks](/oss/langchain/middleware/custom#wrap-style-hooks), the `Runtime` object is available inside the @[`ModelRequest`] parameter.
+使用 `Runtime` 参数在 [node-style hooks](/oss/langchain/middleware/custom#node-style-hooks) 中访问 @[`Runtime`] 对象。对于 [wrap-style hooks](/oss/langchain/middleware/custom#wrap-style-hooks)，`Runtime` 对象可在 @[`ModelRequest`] 参数中使用。
 
 ```python
 from dataclasses import dataclass
@@ -287,7 +287,7 @@ agent.invoke(
 ```
 :::
 :::js
-Use the `runtime` parameter to access the @[`Runtime`] object inside middleware.
+使用 `runtime` 参数在 middleware 中访问 @[`Runtime`] 对象。
 
 ```ts
 import * as z from "zod";
@@ -345,10 +345,10 @@ const result = await agent.invoke(
 ```
 :::
 
-### Execution info and server info inside middleware
+### Middleware 中的 execution info 和 server info
 
 :::python
-Middleware hooks can also access `runtime.execution_info` and `runtime.server_info`:
+Middleware hooks 也可以访问 `runtime.execution_info` 和 `runtime.server_info`：
 
 ```python
 from langchain.agents import AgentState
@@ -368,7 +368,7 @@ def auth_gate(state: AgentState, runtime: Runtime) -> dict | None:
 :::
 
 :::js
-Middleware hooks can also access `runtime.executionInfo` and `runtime.serverInfo`:
+Middleware hooks 也可以访问 `runtime.executionInfo` 和 `runtime.serverInfo`：
 
 ```ts
 import { createMiddleware } from "langchain";
@@ -389,12 +389,12 @@ const authGate = createMiddleware({
 
 :::python
 <Note>
-Requires `deepagents>=0.5.0` (or `langgraph>=1.1.5`).
+需要 `deepagents>=0.5.0`（或 `langgraph>=1.1.5`）。
 </Note>
 :::
 
 :::js
 <Note>
-Requires `deepagents>=1.9.0` (or `@langchain/langgraph>=1.2.8`).
+需要 `deepagents>=1.9.0`（或 `@langchain/langgraph>=1.2.8`）。
 </Note>
 :::

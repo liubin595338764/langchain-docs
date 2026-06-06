@@ -1,18 +1,18 @@
 ---
-title: Integration testing
-description: Test agents with real LLM APIs by organizing tests, managing keys, handling flakiness, and controlling costs.
+title: 集成测试
+description: 通过组织测试、管理密钥、处理不稳定性和控制成本，使用真实 LLM API 测试 Agent。
 ---
 
-Integration tests verify that your agent works correctly with model APIs and external services. Unlike [unit tests](/oss/langchain/test/unit-testing) that use fakes and mocks, integration tests make actual network calls to confirm that components work together, credentials are valid, and latency is acceptable.
+集成测试用于验证 Agent 能否与模型 API 和外部服务正确协作。不同于使用伪实现和模拟对象的[单元测试](/oss/langchain/test/unit-testing)，集成测试会进行真实的网络调用，以确认组件能够协同工作、凭证有效，并且延迟表现可接受。
 
-Because LLM responses are nondeterministic, integration tests require different strategies than traditional software tests. This guide covers how to organize, write, and run integration tests for your agents. For general test infrastructure when contributing to LangChain itself, see [Contributing to code](/oss/contributing/code#running-tests).
+由于 LLM 响应具有非确定性，集成测试需要采用不同于传统软件测试的策略。本指南介绍如何为 Agent 组织、编写和运行集成测试。有关为 LangChain 本身贡献代码时使用的通用测试基础设施，请参阅[贡献代码](/oss/contributing/code#running-tests)。
 
-## Separate unit and integration tests
+## 分离单元测试和集成测试
 
-Integration tests are slower and require API credentials, so keep them separate from unit tests. This lets you run fast unit tests on every change and reserve integration tests for CI or pre-deploy checks.
+集成测试速度较慢，并且需要 API 凭证，因此请将它们与单元测试分开。这样可以让你在每次变更时运行快速的单元测试，并将集成测试留给 CI 或部署前检查。
 
 :::python
-Use pytest markers to tag integration tests:
+使用 pytest markers 标记集成测试：
 
 ```python
 import pytest
@@ -26,7 +26,7 @@ def test_agent_with_real_model():
     assert len(result["messages"]) > 1
 ```
 
-Configure pytest to recognize the marker and exclude integration tests from default runs:
+配置 pytest 识别该 marker，并从默认运行中排除集成测试：
 
 <CodeGroup>
 ```ini pytest.ini
@@ -44,7 +44,7 @@ addopts = "-m 'not integration'"
 ```
 </CodeGroup>
 
-Run integration tests explicitly:
+显式运行集成测试：
 
 ```bash
 pytest -m integration
@@ -52,7 +52,7 @@ pytest -m integration
 :::
 
 :::js
-Use a file naming convention to separate integration tests. Name integration test files `*.int.test.ts` and configure vitest to exclude them from default runs:
+使用文件命名约定分离集成测试。将集成测试文件命名为 `*.int.test.ts`，并配置 vitest，使其从默认运行中排除这些文件：
 
 ```ts vitest.config.ts
 import { configDefaults, defineConfig } from "vitest/config";
@@ -77,7 +77,7 @@ export default defineConfig((env) => {
 });
 ```
 
-Add scripts to `package.json`:
+向 `package.json` 添加脚本：
 
 ```json
 {
@@ -88,19 +88,19 @@ Add scripts to `package.json`:
 }
 ```
 
-Run integration tests explicitly:
+显式运行集成测试：
 
 ```bash
 npm run test:integration
 ```
 :::
 
-## Manage API keys
+## 管理 API 密钥
 
-Integration tests require real API credentials. Load them from environment variables so keys stay out of source control.
+集成测试需要真实 API 凭证。请从环境变量加载凭证，避免将密钥提交到源代码管理系统。
 
 :::python
-Use a `conftest.py` fixture to validate that required keys are available:
+使用 `conftest.py` fixture 验证所需密钥是否可用：
 
 ```python
 import os
@@ -112,7 +112,7 @@ def check_api_keys():
         pytest.skip("OPENAI_API_KEY not set")
 ```
 
-For local development, store keys in a `.env` file and load them with [`python-dotenv`](https://pypi.org/project/python-dotenv/):
+对于本地开发，请将密钥存储在 `.env` 文件中，并使用 [`python-dotenv`](https://pypi.org/project/python-dotenv/) 加载：
 
 ```bash .env
 OPENAI_API_KEY=sk-...
@@ -126,7 +126,7 @@ load_dotenv()
 :::
 
 :::js
-Add `dotenv/config` as a vitest setup file so environment variables load automatically from `.env`:
+将 `dotenv/config` 添加为 vitest 设置文件，使环境变量自动从 `.env` 加载：
 
 ```ts vitest.config.ts
 export default defineConfig({
@@ -140,7 +140,7 @@ export default defineConfig({
 OPENAI_API_KEY=sk-...
 ```
 
-Skip tests when keys are missing:
+缺少密钥时跳过测试：
 
 ```ts
 import { test } from "vitest";
@@ -155,12 +155,12 @@ test.skipIf(!process.env.OPENAI_API_KEY)(
 :::
 
 <Warning>
-    Add `.env` to your `.gitignore` to avoid committing credentials. In CI, inject secrets through your provider's secrets management (e.g., GitHub Actions secrets).
+    将 `.env` 添加到 `.gitignore`，避免提交凭证。在 CI 中，通过提供商的密钥管理机制注入 secrets，例如 GitHub Actions secrets。
 </Warning>
 
-## Assert on structure, not content
+## 断言结构，而不是内容
 
-LLM responses vary between runs. Instead of asserting on exact output strings, verify the structural properties of the response: message types, tool call names, argument shapes, and message count.
+LLM 响应在不同运行之间会变化。请不要断言精确的输出字符串，而是验证响应的结构属性：消息类型、工具调用名称、参数形状和消息数量。
 
 :::python
 ```python
@@ -200,21 +200,21 @@ test("agent calls weather tool", async () => {
 });
 ```
 
-This example uses [custom test matchers](#use-custom-test-matchers). See the section below for setup and the full matcher reference.
+此示例使用[自定义测试匹配器](#使用自定义测试匹配器)。请参阅下方部分了解设置方式和完整匹配器参考。
 :::
 
 <Tip>
-    For more rigorous trajectory assertions, use the [AgentEvals](/oss/langchain/test/evals) evaluators which support fuzzy matching modes like `unordered` and `superset`.
+    如需更严格的执行轨迹断言，请使用 [AgentEvals](/oss/langchain/test/evals) 评估器。它支持 `unordered` 和 `superset` 等模糊匹配模式。
 </Tip>
 
 :::js
 
-## Use custom test matchers
-`langchain` ships [custom vitest matchers](https://vitest.dev/guide/extending-matchers.html) that make structural assertions more readable and produce clear error messages on failure. Register them once in a setup file and they become available on every `expect()` call.
+## 使用自定义测试匹配器
+`langchain` 提供了[自定义 vitest 匹配器](https://vitest.dev/guide/extending-matchers.html)，用于提高结构断言的可读性，并在失败时生成清晰的错误消息。请在设置文件中注册一次，之后它们就能在每个 `expect()` 调用中使用。
 
-### Set up
+### 设置
 
-Add a vitest setup file that extends `expect` with the LangChain matchers:
+添加一个 vitest 设置文件，用 LangChain 匹配器扩展 `expect`：
 
 ```ts vitest.setup.ts
 import { langchainMatchers } from "@langchain/core/testing";
@@ -222,7 +222,7 @@ import { langchainMatchers } from "@langchain/core/testing";
 expect.extend(langchainMatchers);
 ```
 
-Reference it in your vitest config:
+在 vitest 配置中引用该文件：
 
 ```ts vitest.config.ts
 export default defineConfig({
@@ -232,11 +232,11 @@ export default defineConfig({
 });
 ```
 
-TypeScript types are included automatically, so no extra configuration is needed for autocomplete.
+TypeScript 类型会自动包含，因此无需额外配置自动补全。
 
-### Check message types
+### 检查消息类型
 
-Each message class has a corresponding matcher: `toBeHumanMessage()`, `toBeAIMessage()`, `toBeSystemMessage()`, and `toBeToolMessage()`. Call without arguments to check only the type, or pass a string to also match content:
+每个消息类都有对应的匹配器：`toBeHumanMessage()`、`toBeAIMessage()`、`toBeSystemMessage()` 和 `toBeToolMessage()`。不传参数时只检查类型，也可以传入字符串以同时匹配内容：
 
 ```ts
 const response = await agent.invoke({
@@ -248,16 +248,16 @@ expect(lastMessage).toBeAIMessage();
 expect(lastMessage).toBeAIMessage("It's 72°F and sunny.");
 ```
 
-Pass an object to match specific fields:
+传入对象可匹配特定字段：
 
 ```ts
 expect(lastMessage).toBeAIMessage({ name: "weather-bot" });
 expect(toolMsg).toBeToolMessage({ tool_call_id: "call_1" });
 ```
 
-### Assert on tool calls
+### 断言工具调用
 
-Three matchers cover tool call assertions on an @[`AIMessage`]:
+以下三个匹配器可用于断言 @[`AIMessage`] 上的工具调用：
 
 ```ts
 const response = await agent.invoke({
@@ -267,23 +267,23 @@ const aiMsg = response.messages.find(
   (m) => AIMessage.isInstance(m) && m.tool_calls?.length
 );
 
-// Check that specific tool calls are present (order-independent)
+// 检查是否存在特定工具调用，与顺序无关
 expect(aiMsg).toHaveToolCalls([
   { name: "get_weather", args: { city: "San Francisco" } },
   { name: "get_weather", args: { city: "New York" } },
 ]);
 
-// Check only the count
+// 只检查数量
 expect(aiMsg).toHaveToolCallCount(2);
 
-// Check that at least one tool call matches (supports .not)
+// 检查是否至少有一个工具调用匹配，支持 .not
 expect(aiMsg).toContainToolCall({ name: "get_weather" });
 expect(aiMsg).not.toContainToolCall({ name: "send_email" });
 ```
 
-### Assert on tool messages
+### 断言工具消息
 
-`toHaveToolMessages()` takes the full message array and checks the @[`ToolMessage`] instances within it, in order:
+`toHaveToolMessages()` 接收完整消息数组，并按顺序检查其中的 @[`ToolMessage`] 实例：
 
 ```ts
 expect(response.messages).toHaveToolMessages([
@@ -292,9 +292,9 @@ expect(response.messages).toHaveToolMessages([
 ]);
 ```
 
-### Assert on interrupts and structured responses
+### 断言中断和结构化响应
 
-`toHaveBeenInterrupted()` checks for a `__interrupt__` field in a [LangGraph interrupt](/oss/langchain/human-in-the-loop) result. Pass a value to match the interrupt payload:
+`toHaveBeenInterrupted()` 检查 [LangGraph interrupt](/oss/langchain/human-in-the-loop) 结果中是否存在 `__interrupt__` 字段。传入一个值可匹配中断载荷：
 
 ```ts
 const result = await graph.invoke(input);
@@ -303,38 +303,38 @@ expect(result).toHaveBeenInterrupted();
 expect(result).toHaveBeenInterrupted("confirm_action");
 ```
 
-`toHaveStructuredResponse()` checks for a `structuredResponse` field on the result. Pass an object to match specific fields:
+`toHaveStructuredResponse()` 检查结果中是否存在 `structuredResponse` 字段。传入对象可匹配特定字段：
 
 ```ts
 expect(result).toHaveStructuredResponse();
 expect(result).toHaveStructuredResponse({ name: "Alice", age: 30 });
 ```
 
-### Matcher reference
+### 匹配器参考
 
-| Matcher | Description |
+| Matcher | 描述 |
 | --- | --- |
-| `toBeHumanMessage(expected?)` | Check that the value is a `HumanMessage`. Optionally match content (string) or fields (object). |
-| `toBeAIMessage(expected?)` | Check that the value is an `AIMessage`. Optionally match content or fields. |
-| `toBeSystemMessage(expected?)` | Check that the value is a `SystemMessage`. Optionally match content or fields. |
-| `toBeToolMessage(expected?)` | Check that the value is a `ToolMessage`. Optionally match content or fields like `tool_call_id`. |
-| `toHaveToolCalls(expected)` | Check that an `AIMessage` has exactly the given tool calls (order-independent). |
-| `toHaveToolCallCount(n)` | Check that an `AIMessage` has exactly `n` tool calls. |
-| `toContainToolCall(expected)` | Check that an `AIMessage` contains at least one matching tool call. Supports `.not`. |
-| `toHaveToolMessages(expected)` | Check that a message array contains the given `ToolMessage` instances, in order. |
-| `toHaveBeenInterrupted(value?)` | Check that a result has an `__interrupt__`. Optionally match the interrupt value. |
-| `toHaveStructuredResponse(expected?)` | Check that a result has a `structuredResponse`. Optionally match specific fields. |
+| `toBeHumanMessage(expected?)` | 检查值是否为 `HumanMessage`。可选择匹配内容（字符串）或字段（对象）。 |
+| `toBeAIMessage(expected?)` | 检查值是否为 `AIMessage`。可选择匹配内容或字段。 |
+| `toBeSystemMessage(expected?)` | 检查值是否为 `SystemMessage`。可选择匹配内容或字段。 |
+| `toBeToolMessage(expected?)` | 检查值是否为 `ToolMessage`。可选择匹配内容或 `tool_call_id` 等字段。 |
+| `toHaveToolCalls(expected)` | 检查 `AIMessage` 是否包含精确匹配的给定工具调用，与顺序无关。 |
+| `toHaveToolCallCount(n)` | 检查 `AIMessage` 是否精确包含 `n` 个工具调用。 |
+| `toContainToolCall(expected)` | 检查 `AIMessage` 是否包含至少一个匹配的工具调用。支持 `.not`。 |
+| `toHaveToolMessages(expected)` | 检查消息数组是否按顺序包含给定的 `ToolMessage` 实例。 |
+| `toHaveBeenInterrupted(value?)` | 检查结果是否包含 `__interrupt__`。可选择匹配中断值。 |
+| `toHaveStructuredResponse(expected?)` | 检查结果是否包含 `structuredResponse`。可选择匹配特定字段。 |
 
 :::
 
-## Reduce cost and latency
+## 降低成本和延迟
 
-Integration tests that call LLM APIs incur real costs. A few practices help keep test suites fast and affordable:
+调用 LLM API 的集成测试会产生真实成本。以下做法有助于让测试套件保持快速且成本可控：
 
-- **Use smaller models**: `gemini-3.1-flash-lite` or equivalent for tests that only need to verify tool calling and response structure.
-- **Set `maxTokens`**: Cap response length to avoid long, expensive completions.
-- **Limit test scope**: Test one behavior per test. Avoid end-to-end scenarios that chain many LLM calls when a single-turn test suffices.
-- **Run selectively**: Use the test separation from [above](#separate-unit-and-integration-tests) to run integration tests only in CI or before deploy, not on every file save.
+- **使用较小的模型**：对于只需要验证工具调用和响应结构的测试，使用 `gemini-3.1-flash-lite` 或等效模型。
+- **设置 `maxTokens`**：限制响应长度，避免生成较长且昂贵的补全。
+- **限制测试范围**：每个测试只测试一种行为。如果单轮测试足够，请避免串联多次 LLM 调用的端到端场景。
+- **选择性运行**：使用[上文](#分离单元测试和集成测试)中的测试分离方法，只在 CI 或部署前运行集成测试，而不是在每次保存文件时运行。
 
 :::python
 ```python
@@ -358,13 +358,13 @@ const agent = createAgent({
 
 :::python
 
-## Record and replay HTTP calls
+## 记录和重放 HTTP 调用
 
-For tests that run frequently in CI, you can record HTTP interactions on the first run and replay them on subsequent runs without making real API calls. This eliminates cost and latency after the initial recording.
+对于在 CI 中频繁运行的测试，你可以在首次运行时记录 HTTP 交互，并在后续运行中重放它们，而无需进行真实 API 调用。这样可以在初始记录之后消除成本和延迟。
 
-[`vcrpy`](https://pypi.org/project/vcrpy/1.5.2/) records HTTP request/response pairs into YAML "cassette" files. The [`pytest-recording`](https://pypi.org/project/pytest-recording/) plugin integrates this with pytest.
+[`vcrpy`](https://pypi.org/project/vcrpy/1.5.2/) 会将 HTTP 请求/响应对记录到 YAML "cassette" 文件中。[`pytest-recording`](https://pypi.org/project/pytest-recording/) 插件会将此能力集成到 pytest 中。
 
-Set up your `conftest.py` to filter sensitive information from cassettes:
+设置 `conftest.py`，从 cassette 中过滤敏感信息：
 
 ```py conftest.py
 import pytest
@@ -383,7 +383,7 @@ def vcr_config():
     }
 ```
 
-Configure your project to recognize the `vcr` marker:
+配置项目识别 `vcr` marker：
 
 <CodeGroup>
 ```ini pytest.ini
@@ -402,10 +402,10 @@ addopts = "--record-mode=once"
 </CodeGroup>
 
 <Info>
-    The `--record-mode=once` option records HTTP interactions on the first run and replays them on subsequent runs.
+    `--record-mode=once` 选项会在首次运行时记录 HTTP 交互，并在后续运行中重放这些交互。
 </Info>
 
-Decorate your tests with the `vcr` marker:
+使用 `vcr` marker 装饰测试：
 
 ```python
 @pytest.mark.vcr()
@@ -422,13 +422,13 @@ def test_agent_trajectory():
     )
 ```
 
-The first run makes real network calls and generates a cassette file in `tests/cassettes/`. Subsequent runs replay the recorded responses.
+首次运行会进行真实网络调用，并在 `tests/cassettes/` 中生成 cassette 文件。后续运行会重放已记录的响应。
 
 <Warning>
-    When you modify prompts, add new tools, or change expected trajectories, your saved cassettes will become outdated and your existing tests **will fail**. Delete the corresponding cassette files and rerun the tests to record fresh interactions.
+    当你修改提示词、添加新工具或更改预期执行轨迹时，已保存的 cassette 会过期，现有测试**会失败**。删除对应的 cassette 文件并重新运行测试，以记录新的交互。
 </Warning>
 :::
 
-## Next steps
+## 后续步骤
 
-Learn how to evaluate agent trajectories with deterministic matching or LLM-as-judge evaluators in [Evals](/oss/langchain/test/evals).
+了解如何在 [Evals](/oss/langchain/test/evals) 中使用确定性匹配或 LLM-as-judge 评估器评估 Agent 执行轨迹。

@@ -3,23 +3,23 @@ title: INVALID_TOOL_RESULTS
 ---
 
 <Note>
-    Currently only used in `langchainjs` (JavaScript/TypeScript).
+    当前仅用于 `langchainjs`（JavaScript/TypeScript）。
 </Note>
 
-This error occurs when passing mismatched, insufficient, or excessive @[`ToolMessage`] objects to a model during tool calling operations.
+在工具调用操作期间，如果向模型传入不匹配、不足或过多的 @[`ToolMessage`] 对象，就会出现此错误。
 
-The error stems from a fundamental requirement: an assistant message with `tool_calls` must be followed by tool messages responding to each `tool_call_id`.
+此错误源于一条基本要求：带有 `tool_calls` 的助手消息后面，必须跟随响应每个 `tool_call_id` 的工具消息。
 
-When a model returns an @[`AIMessage`] with tool calls, you must provide exactly one corresponding @[`ToolMessage`] for each tool call, with matching `tool_call_id` values.
+当模型返回带有工具调用的 @[`AIMessage`] 时，你必须为每个工具调用提供且仅提供一个对应的 @[`ToolMessage`]，并确保 `tool_call_id` 值匹配。
 
-## Common causes
+## 常见原因
 
-* **Insufficient responses**: If a model requests two tool executions but you only provide one response message, the model rejects the incomplete message chain
-* **Duplicate responses**: Providing multiple @[`ToolMessage`] objects for the same tool call ID results in rejection, as does having unmatched IDs
-* **Orphaned tool messages**: Sending a @[`ToolMessage`] without a preceding @[`AIMessage`] containing tool calls violates protocol requirements
+* **响应不足**：如果模型请求执行两个工具，但你只提供一条响应消息，模型会拒绝这个不完整的消息链
+* **重复响应**：为同一个工具调用 ID 提供多个 @[`ToolMessage`] 对象会导致拒绝；存在不匹配的 ID 也会导致拒绝
+* **孤立的工具消息**：发送 @[`ToolMessage`] 时，如果前面没有包含工具调用的 @[`AIMessage`]，就违反了协议要求
 
 :::python
-Here's an example of a problematic pattern:
+下面是一个有问题模式的示例：
 
 ```python
 # Model requests two tool calls
@@ -36,7 +36,7 @@ model_with_tools.invoke(chat_history)
 :::
 
 :::js
-Here's an example of a problematic pattern:
+下面是一个有问题模式的示例：
 
 ```javascript
 // Model requests two tool calls
@@ -53,9 +53,9 @@ await modelWithTools.invoke(chatHistory); // Fails with INVALID_TOOL_RESULTS
 ```
 :::
 
-## Troubleshooting
+## 排查
 
-To resolve this error:
+若要解决此错误：
 
-* **Count matching pairs**: Ensure one @[`ToolMessage`] exists per tool call in the preceding @[`AIMessage`]
-* **Verify IDs**: Confirm each `ToolMessage.tool_call_id` matches an actual tool call identifier
+* **计算匹配对**：确保前一个 @[`AIMessage`] 中每个工具调用都有一个 @[`ToolMessage`]
+* **验证 ID**：确认每个 `ToolMessage.tool_call_id` 都与实际工具调用标识符匹配

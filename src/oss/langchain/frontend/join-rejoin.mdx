@@ -1,9 +1,9 @@
 ---
-title: Join & rejoin streams
-description: Disconnect from and reconnect to running agent streams
+title: 加入和重新加入流
+description: 断开并重新连接到正在运行的代理流
 ---
 
-Join and rejoin lets you disconnect from a running agent stream without stopping the agent, then reconnect to it later. The agent continues executing server-side while the client is away, and you pick up the stream exactly where you left off.
+加入和重新加入让你可以从正在运行的代理流断开连接，而不停止代理，之后再重新连接。客户端离开期间，代理会继续在服务器端执行，你可以从离开的位置准确接回流。
 
 import { PatternEmbed } from "/snippets/pattern-embed.jsx"
 
@@ -14,38 +14,36 @@ import UseStreamTypeInference from '/snippets/oss/use-stream-type-inference.mdx'
 
 <RequiresLanggraphServer />
 
-## Why join & rejoin?
+## 为什么使用加入和重新加入？
 
-Traditional streaming APIs tightly couple the client and server: if the client disconnects, the stream is lost. Join and rejoin breaks this coupling, enabling several important patterns:
+传统流式 API 将客户端和服务器紧密耦合：如果客户端断开连接，流就会丢失。加入和重新加入打破了这种耦合，支持几个重要模式：
 
-- **Network interruptions**: mobile users moving between cell towers or Wi-Fi networks can seamlessly resume
-- **Page navigation**: users navigating away from a chat page and returning later without losing progress
-- **Mobile backgrounding**: apps suspended by the OS can rejoin the stream when foregrounded
-- **Long-running tasks**: agents performing multi-minute operations (research, code generation, data analysis) where users don't need to keep the page open
-- **Multi-device handoff**: start a conversation on your phone, rejoin on your desktop
+- **网络中断**：移动用户在基站或 Wi-Fi 网络之间切换时可以无缝恢复
+- **页面导航**：用户离开聊天页面后稍后返回，不会丢失进度
+- **移动端后台运行**：被操作系统挂起的应用回到前台后可以重新加入流
+- **长时间运行的任务**：代理执行持续数分钟的操作（研究、代码生成、数据分析）时，用户不需要一直保持页面打开
+- **多设备交接**：在手机上开始对话，在桌面端重新加入
 
-## Core concepts
+## 核心概念
 
-The join/rejoin pattern involves three key mechanisms:
+加入/重新加入模式包含三个关键机制：
 
-| Method / Option | Purpose |
+| 方法 / 选项 | 用途 |
 |---|---|
-| `threadId` | Bind the stream to the LangGraph thread you want to observe |
-| `onThreadId` | Persist newly-created thread IDs so a remount can reconnect |
-| `stream.disconnect()` | Leave the stream client-side while the agent keeps running server-side |
-| Remount with the same `threadId` | Reattach to in-flight work for that thread |
+| `threadId` | 将流绑定到你想观察的 LangGraph 线程 |
+| `onThreadId` | 持久化新创建的线程 ID，让重新挂载可以重新连接 |
+| `stream.disconnect()` | 在客户端离开流，同时让代理继续在服务器端运行 |
+| 使用相同的 `threadId` 重新挂载 | 重新附加到该线程正在进行的工作 |
 
 <Note>
-**Join/rejoin uses `stream.disconnect()`, not `stream.stop()`.** By default, `stream.stop()` **cancels the active run**: it disconnects the client *and* cancels the run on the server. For join/rejoin, call `stream.disconnect()` (alias for `stop({ cancel: false })`) so the agent continues processing while you are away.
+**加入/重新加入使用 `stream.disconnect()`，不是 `stream.stop()`。** 默认情况下，`stream.stop()` 会**取消活动运行**：它会断开客户端，并取消服务器上的运行。对于加入/重新加入，请调用 `stream.disconnect()`（`stop({ cancel: false })` 的别名），这样你离开时代理仍会继续处理。
 
-To cancel execution explicitly from app code, use `stream.stop()` or @[`client.runs.cancel`].
+要从应用代码显式取消执行，请使用 `stream.stop()` 或 @[`client.runs.cancel`]。
 </Note>
 
-## Setting up `useStream`
+## 设置 `useStream`
 
-The key setup step is persisting `threadId`. When the component remounts with
-the same thread ID, the stream attaches to the thread's current state and any
-in-flight run.
+关键设置步骤是持久化 `threadId`。当组件用相同线程 ID 重新挂载时，流会附加到线程的当前状态和任何正在进行的运行。
 
 <UseStreamTypeInference />
 
@@ -231,56 +229,52 @@ export class ChatComponent {
 
 </CodeGroup>
 
-## Submitting messages
+## 提交消息
 
-Submit messages normally. The thread ID binding is what allows a later remount
-to reconnect to the same conversation:
+正常提交消息。线程 ID 绑定让之后的重新挂载可以重新连接到同一对话：
 
 ```ts
 stream.submit({ messages: [{ type: "human", content: text }] });
 ```
 
-## Disconnecting from a stream
+## 从流断开连接
 
-Call `stream.disconnect()` to leave the stream without cancelling the run. The agent continues processing server-side.
+调用 `stream.disconnect()` 离开流且不取消运行。代理会继续在服务器端处理。
 
 ```ts
 await stream.disconnect();
 // equivalent to: await stream.stop({ cancel: false })
 ```
 
-Do **not** use `stream.stop()` here — by default it cancels the run on the server.
+这里**不要**使用 `stream.stop()`，默认情况下它会取消服务器上的运行。
 
-After calling `disconnect()`:
-- `stream.isLoading` becomes `false`
-- Your own `connected` flag should also become `false`
-- The message list retains all messages received up to the disconnect point
-- The agent continues running on the server
-- No new messages are received until you rejoin
+调用 `disconnect()` 后：
+- `stream.isLoading` 变为 `false`
+- 你自己的 `connected` 标记也应变为 `false`
+- 消息列表保留断开连接前收到的所有消息
+- 代理继续在服务器上运行
+- 在你重新加入之前不会收到新消息
 
-## Rejoining a stream
+## 重新加入流
 
-Remount the stream consumer with the saved thread ID to reconnect. In React, the
-demo bumps a `mountKey`; in other frameworks, use the equivalent remount or
-conditional-render pattern:
+使用保存的线程 ID 重新挂载流消费者以重新连接。在 React 中，演示会递增 `mountKey`；在其他框架中，使用等效的重新挂载或条件渲染模式：
 
 ```ts
 setMountKey((key) => key + 1);
 setConnected(true);
 ```
 
-After rejoining:
-- `connected` becomes `true`
-- Any messages generated while disconnected are delivered
-- New streaming messages resume in real-time
-- If the agent is still running, `stream.isLoading` becomes `true`; if it has
-  already finished, you receive the final state immediately
+重新加入后：
+- `connected` 变为 `true`
+- 断开连接期间生成的任何消息都会送达
+- 新的流式消息会实时恢复
+- 如果代理仍在运行，`stream.isLoading` 变为 `true`；如果它已经完成，你会立即收到最终状态
 
-## Best practices
+## 最佳实践
 
-- **Use `disconnect()` for join/rejoin, `stop()` to cancel**: navigating away or backgrounding the app should call `stream.disconnect()`. A user-facing "Stop" or "Cancel" button should call `stream.stop()` (or @[`client.runs.cancel`]).
-- **Always save the thread ID**: without it, rejoining is impossible. Use both component state and persistent storage for resilience.
-- **Show clear connection state**: users should always know whether they are receiving live updates or viewing a snapshot.
-- **Auto-rejoin on visibility change**: use the Page Visibility API to automatically rejoin when the user returns to the tab.
-- **Set reasonable timeouts**: if a rejoin attempt takes too long, fall back to fetching the thread history instead.
-- **Clean up stale threads**: remove persisted thread IDs when the user starts over or the backend reports that the thread is unavailable.
+- **使用 `disconnect()` 加入/重新加入，使用 `stop()` 取消**：离开页面或应用进入后台时应调用 `stream.disconnect()`。面向用户的“Stop”或“Cancel”按钮应调用 `stream.stop()`（或 @[`client.runs.cancel`]）。
+- **始终保存线程 ID**：没有线程 ID，就无法重新加入。使用组件状态和持久存储提高韧性。
+- **显示清晰的连接状态**：用户应始终知道自己是在接收实时更新，还是在查看快照。
+- **在可见性变化时自动重新加入**：使用 Page Visibility API，在用户返回标签页时自动重新加入。
+- **设置合理超时**：如果重新加入尝试耗时太久，回退到获取线程历史。
+- **清理过期线程**：当用户重新开始，或后端报告线程不可用时，移除持久化的线程 ID。

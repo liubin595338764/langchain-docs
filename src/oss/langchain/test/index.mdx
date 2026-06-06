@@ -1,31 +1,31 @@
 ---
-title: Test
-sidebarTitle: Overview
-description: Strategies for testing LangChain agents, including unit tests, integration tests, and trajectory evaluations.
+title: 测试
+sidebarTitle: 概览
+description: LangChain 智能体测试策略，包括单元测试、集成测试和轨迹评估。
 ---
 
-Agentic applications let an LLM decide its own next steps to solve a problem. That flexibility is powerful, but the model's black-box nature makes it hard to predict how a tweak in one part of your agent will affect the whole. To build production-ready agents, thorough testing is essential.
+智能体应用（Agentic applications）允许 LLM 自主决定解决问题的下一步行动。这种灵活性非常强大，但模型的黑盒特性使得很难预测对智能体某个部分进行调整后，会如何影响整体行为。要构建可用于生产环境的智能体，全面的测试至关重要。
 
-There are a few approaches to testing your agents:
+测试智能体主要有以下几种方法：
 
-- **Unit tests** exercise small, deterministic pieces of your agent in isolation using in-memory fakes so you can assert exact behavior quickly and deterministically.
-- **Integration tests** test the agent using real network calls to confirm that components work together, credentials and schemas line up, and latency is acceptable.
-- **Evals** use evaluators to assess your agent's execution trajectory, either via deterministic matching or an LLM judge.
+- **单元测试（Unit tests）**：使用内存中的模拟对象（fakes）对智能体中小型、确定性的组件进行隔离测试，以便快速且确定性地验证其精确行为。
+- **集成测试（Integration tests）**：通过真实的网络调用测试智能体，确认各组件能够协同工作、凭证与数据模式（schema）匹配正确，并且延迟表现可接受。
+- **评估（Evals）**：使用评估器检查智能体的执行轨迹，可以通过确定性匹配或使用 LLM 作为裁判（judge）进行评估。
 
-Agentic applications tend to lean more on integration because they chain multiple components together and must deal with flakiness due to the nondeterministic nature of LLMs.
+由于智能体应用通常会将多个组件串联在一起，并且必须处理由 LLM 非确定性特性带来的不稳定性，因此它们往往更加依赖集成测试。
 
 <Tip>
-Run evaluations at scale, track results over time, and compare experiments with [LangSmith](https://smith.langchain.com). See [Evaluate an LLM application](/langsmith/evaluate-llm-application) to get started.
+使用 [LangSmith](https://smith.langchain.com) 大规模运行评估、长期跟踪结果，并比较不同实验。请参阅[评估一个 LLM 应用](/langsmith/evaluate-llm-application)开始使用。
 </Tip>
 
 <CardGroup cols={1}>
-    <Card title="Unit testing" icon="flask" href="/oss/langchain/test/unit-testing" arrow>
-        Mock chat models and use in-memory persistence to test agent logic without API calls.
+    <Card title="单元测试" icon="flask" href="/oss/langchain/test/unit-testing" arrow>
+        模拟聊天模型并使用内存持久化，在不调用 API 的情况下测试智能体逻辑。
     </Card>
-    <Card title="Integration testing" icon="plug" href="/oss/langchain/test/integration-testing" arrow>
-        Test your agent with real LLM APIs. Organize tests, manage keys, handle flakiness, and control costs.
+    <Card title="集成测试" icon="plug" href="/oss/langchain/test/integration-testing" arrow>
+        使用真实的 LLM API 测试你的智能体。组织测试、管理密钥、处理不稳定性并控制成本。
     </Card>
-    <Card title="Evals" icon="scale" href="/oss/langchain/test/evals" arrow>
-        Evaluate agent trajectories with deterministic matching or LLM-as-judge evaluators.
+    <Card title="评估" icon="scale" href="/oss/langchain/test/evals" arrow>
+        使用确定性匹配或基于 LLM 裁判的评估器来评估智能体执行轨迹。
     </Card>
 </CardGroup>

@@ -1,18 +1,18 @@
 ---
-title: Build a data analysis agent from scratch
+title: 从零构建数据分析代理
 sidebarTitle: Deep Agent
-description: Build a data analysis agent step by step using create_agent and deepagents middleware.
+description: 使用 create_agent 和 deepagents middleware 逐步构建数据分析代理。
 ---
 
-This guide builds a data analysis agent from first principles using `create_agent` and deepagents middleware. Rather than starting with `create_deep_agent`, we assemble the harness one piece at a time: so you can see exactly what each component adds and swap in only what your use case needs.
+本指南使用 `create_agent` 和 deepagents middleware 从第一性原理构建数据分析代理。与其从 `create_deep_agent` 开始，不如逐块组装运行框架：这样你可以清楚看到每个组件添加了什么，并且只替换用例真正需要的部分。
 
-The agent we'll build:
-1. Accepts a CSV file for analysis
-2. Writes and executes Python code in an isolated sandbox
-3. Delegates visualization work to a specialized subagent
-4. Loads data analysis patterns from a skills file
+你将构建的代理会：
+1. 接收用于分析的 CSV 文件
+2. 在隔离 sandbox 中编写并执行 Python 代码
+3. 将可视化工作委派给专门的 subagent
+4. 从 skills 文件加载数据分析模式
 
-## Setup
+## 设置
 
 :::python
 ```bash
@@ -20,7 +20,7 @@ pip install deepagents langsmith
 ```
 :::
 
-Enable LangSmith tracing to inspect every step:
+启用 LangSmith tracing 以检查每一步：
 
 ```bash
 export LANGSMITH_TRACING=true
@@ -29,9 +29,9 @@ export LANGSMITH_API_KEY=...
 
 ---
 
-## Step 1: The minimal agent
+## 第 1 步：最小代理
 
-A model, a loop. Nothing else yet.
+一个模型，一个循环。暂时没有其他东西。
 
 :::python
 ```python
@@ -41,13 +41,13 @@ agent = create_agent("anthropic:claude-sonnet-4-6", tools=[])
 ```
 :::
 
-This runs, but the agent has no filesystem and no way to execute code. The next steps add those.
+这可以运行，但代理没有文件系统，也无法执行代码。接下来的步骤会添加这些能力。
 
 ---
 
-## Step 2: Add a sandbox backend
+## 第 2 步：添加 sandbox 后端
 
-`LangSmithSandbox` gives the agent an isolated environment with a filesystem and an `execute` tool for running shell commands. The agent can install packages, write scripts, and run them: without touching the host.
+`LangSmithSandbox` 为代理提供带文件系统和 `execute` 工具的隔离环境，用于运行 shell 命令。代理可以安装包、编写脚本并运行它们，而不会触碰宿主机。
 
 :::python
 ```python
@@ -68,9 +68,9 @@ agent = create_agent(
 ```
 :::
 
-@[`FilesystemMiddleware`] adds `read_file`, `write_file`, `edit_file`, `glob`, and `grep`. Because `LangSmithSandbox` implements the sandbox protocol, it also adds `execute`: the agent can now run shell commands.
+@[`FilesystemMiddleware`] 会添加 `read_file`、`write_file`、`edit_file`、`glob` 和 `grep`。由于 `LangSmithSandbox` 实现了 sandbox protocol，它还会添加 `execute`：代理现在可以运行 shell 命令。
 
-Upload a CSV and invoke:
+上传 CSV 并调用：
 
 :::python
 ```python
@@ -95,9 +95,9 @@ result = agent.invoke({
 
 ---
 
-## Step 3: Add context management
+## 第 3 步：添加上下文管理
 
-For longer analysis sessions the context window fills. `SummarizationMiddleware` compresses history automatically so the agent keeps working without hitting token limits.
+对于较长的分析会话，上下文窗口会被填满。`SummarizationMiddleware` 会自动压缩历史，让代理在不触及 token 限制的情况下继续工作。
 
 :::python
 ```python
@@ -118,9 +118,9 @@ agent = create_agent(
 
 ---
 
-## Step 4: Add skills
+## 第 4 步：添加 skills
 
-Skills give the agent on-demand domain knowledge via progressive disclosure: loaded only when the current task calls for it. Create a skill file in your skills directory:
+Skills 通过渐进式披露为代理提供按需领域知识：只有当前任务需要时才加载。在 skills 目录中创建一个 skill 文件：
 
 ```
 skills/
@@ -163,9 +163,9 @@ agent = create_agent(
 
 ---
 
-## Step 5: Add a visualization subagent
+## 第 5 步：添加可视化 subagent
 
-Some tasks benefit from isolation. A visualization subagent runs in its own context window, keeping chart generation separate from the main analysis: and enabling parallel execution.
+有些任务适合隔离运行。可视化 subagent 在自己的上下文窗口中运行，将图表生成与主分析分离，并支持并行执行。
 
 :::python
 ```python
@@ -199,21 +199,21 @@ agent = create_agent(
 ```
 :::
 
-The main agent handles analysis and planning; it delegates chart generation to the `visualizer` subagent via the `task` tool.
+主代理负责分析和规划；它通过 `task` 工具将图表生成委派给 `visualizer` subagent。
 
 ---
 
-## What you built
+## 你构建了什么
 
-| Middleware | What it adds |
+| Middleware | 添加的能力 |
 |---|---|
-| @[`FilesystemMiddleware`] + `LangSmithSandbox` | Isolated filesystem + `execute` tool |
-| @[`SummarizationMiddleware`] | Automatic context compression |
-| @[`SkillsMiddleware`] | Domain knowledge loaded on demand |
-| @[`TodoListMiddleware`] + @[`SubAgentMiddleware`] | Parallel visualization subagent |
+| @[`FilesystemMiddleware`] + `LangSmithSandbox` | 隔离文件系统 + `execute` 工具 |
+| @[`SummarizationMiddleware`] | 自动上下文压缩 |
+| @[`SkillsMiddleware`] | 按需加载领域知识 |
+| @[`TodoListMiddleware`] + @[`SubAgentMiddleware`] | 并行可视化 subagent |
 
-This is the same foundation as `create_deep_agent`: assembled manually so you control exactly what's included. The possibilities don't end here: see [Prebuilt middleware](/oss/langchain/middleware/built-in) for the full list of composable capabilities, and the @[`create_agent`] reference for all configuration options.
+这与 `create_deep_agent` 使用的是同一套基础能力：这里手动组装，因此你可以精确控制包含哪些内容。可能性不止于此：查看 [Prebuilt middleware](/oss/langchain/middleware/built-in) 了解完整的可组合能力列表，并查看 @[`create_agent`] 参考了解所有配置选项。
 
 :::python
-For a pre-assembled version, see @[`create_deep_agent`] and [Customize Deep Agents](/oss/deepagents/customization). For the full data analysis example using `create_deep_agent`, see [Data analysis](/oss/deepagents/data-analysis).
+如果需要预组装版本，请参阅 @[`create_deep_agent`] 和 [Customize Deep Agents](/oss/deepagents/customization)。如果需要使用 `create_deep_agent` 的完整数据分析示例，请参阅 [Data analysis](/oss/deepagents/data-analysis)。
 :::

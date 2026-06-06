@@ -14,14 +14,14 @@ import ToolErrorHandlingJs from '/snippets/code-samples/tool-error-handling-js.m
 import ToolRuntimeContextThreadJs from '/snippets/code-samples/tool-runtime-context-thread-js.mdx';
 import ToolRuntimeContextThreadPy from '/snippets/code-samples/tool-runtime-context-thread-py.mdx';
 
-Tools extend what [agents](/oss/langchain/agents) can do—letting them fetch real-time data, execute code, query external databases, and take actions in the world.
+Tools 扩展了 [agents](/oss/langchain/agents) 的能力，让它们能够获取实时数据、执行代码、查询外部数据库，并在外部世界中采取行动。
 
-Under the hood, tools are callable functions with well-defined inputs and outputs that get passed to a [chat model](/oss/langchain/models). The model decides when to invoke a tool based on the conversation context, and what input arguments to provide.
+在底层，tools 是具有明确定义输入和输出的可调用函数，会被传给 [chat model](/oss/langchain/models)。模型会根据对话上下文决定何时调用 tool，以及提供什么输入参数。
 
 <Tip>
-For details on how models handle tool calls, see [Tool calling](/oss/langchain/models#tool-calling). Trace tool calls and debug errors with [LangSmith](https://smith.langchain.com). Follow the [tracing quickstart](/langsmith/trace-with-langchain) to get set up.
+如需了解模型如何处理 tool calls，请参阅 [Tool calling](/oss/langchain/models#tool-calling)。使用 [LangSmith](https://smith.langchain.com) 跟踪 tool calls 并调试错误。按照 [tracing quickstart](/langsmith/trace-with-langchain) 完成设置。
 
-We recommend you also set up [LangSmith Engine](/langsmith/engine) which monitors your traces, detects issues, and proposes fixes.
+建议同时设置 [LangSmith Engine](/langsmith/engine)，它会监控 traces、检测问题并提出修复建议。
 </Tip>
 
 ## Create tools
@@ -29,7 +29,7 @@ We recommend you also set up [LangSmith Engine](/langsmith/engine) which monitor
 ### Basic tool definition
 
 :::python
-The simplest way to create a tool is with the @[`@tool`] decorator. By default, the function's docstring becomes the tool's description that helps the model understand when to use it:
+创建 tool 最简单的方式是使用 @[`@tool`] decorator。默认情况下，函数的 docstring 会成为 tool 的描述，帮助模型理解何时使用它：
 
 ```python
 from langchain.tools import tool
@@ -45,11 +45,11 @@ def search_database(query: str, limit: int = 10) -> str:
     return f"Found {limit} results for '{query}'"
 ```
 
-Type hints are **required** as they define the tool's input schema. The docstring should be informative and concise to help the model understand the tool's purpose.
+Type hints 是**必需的**，因为它们会定义 tool 的输入 schema。Docstring 应信息充分且简洁，以帮助模型理解 tool 的用途。
 :::
 
 :::js
-The simplest way to create a tool is by importing the `tool` function from the `langchain` package. You can use [zod](https://zod.dev/) to define the tool's input schema:
+创建 tool 最简单的方式，是从 `langchain` package 导入 `tool` 函数。可以使用 [zod](https://zod.dev/) 定义 tool 的输入 schema：
 
 ```ts
 import * as z from "zod"
@@ -71,11 +71,11 @@ const searchDatabase = tool(
 :::
 
 <Note>
-    **Server-side tool use:** Some chat models feature built-in tools (web search, code interpreters) that are executed server-side. See [Server-side tool use](#server-side-tool-use) for details.
+    **Server-side tool use：** 某些 chat models 具有在 server-side 执行的 built-in tools（web search、code interpreters）。详情请参阅 [Server-side tool use](#server-side-tool-use)。
 </Note>
 
 <Warning>
-    Prefer `snake_case` for tool names (e.g., `web_search` instead of `Web Search`). Some model providers have issues with or reject names containing spaces or special characters with errors. Sticking to alphanumeric characters, underscores, and hyphens helps to improve compatibility across providers.
+    Tool 名称优先使用 `snake_case`，例如使用 `web_search` 而不是 `Web Search`。一些模型 providers 对包含空格或特殊字符的名称有问题，或会直接拒绝并报错。坚持使用字母数字字符、下划线和连字符，有助于提升跨 providers 的兼容性。
 </Warning>
 
 :::python
@@ -84,7 +84,7 @@ const searchDatabase = tool(
 
 #### Custom tool name
 
-By default, the tool name comes from the function name. Override it when you need something more descriptive:
+默认情况下，tool 名称来自函数名。如果需要更具描述性的名称，可以覆盖它：
 
 ```python
 @tool("web_search")  # Custom name
@@ -97,7 +97,7 @@ print(search.name)  # web_search
 
 #### Custom tool description
 
-Override the auto-generated tool description for clearer model guidance:
+覆盖自动生成的 tool 描述，以便为模型提供更清晰的指导：
 
 ```python
 @tool("calculator", description="Performs arithmetic calculations. Use this for any math problems.")
@@ -108,7 +108,7 @@ def calc(expression: str) -> str:
 
 ### Advanced schema definition
 
-Define complex inputs with Pydantic models or JSON schemas:
+使用 Pydantic models 或 JSON schemas 定义复杂输入：
 
 <CodeGroup>
     ```python Pydantic model
@@ -161,35 +161,35 @@ Define complex inputs with Pydantic models or JSON schemas:
 
 ### Reserved argument names
 
-The following parameter names are reserved and cannot be used as tool arguments. Using these names will cause runtime errors.
+以下参数名为保留名称，不能用作 tool arguments。使用这些名称会导致 runtime errors。
 
-| Parameter name | Purpose |
+| 参数名称 | 用途 |
 |----------------|---------|
-| `config` | Reserved for passing `RunnableConfig` to tools internally |
-| `runtime` | Reserved for `ToolRuntime` parameter (accessing state, context, store) |
+| `config` | 保留用于在内部将 `RunnableConfig` 传给 tools |
+| `runtime` | 保留用于 `ToolRuntime` 参数（访问 state、context、store） |
 
-To access runtime information, use the @[`ToolRuntime`] parameter instead of naming your own arguments `config` or `runtime`.
+如需访问 runtime 信息，请使用 @[`ToolRuntime`] 参数，而不是将自己的 arguments 命名为 `config` 或 `runtime`。
 
-If you use `InjectedState`, `InjectedStore`, `get_runtime()`, or `InjectedToolCallId`, see [Migrate from older injection patterns](#migrate-from-older-injection-patterns).
+如果你使用 `InjectedState`、`InjectedStore`、`get_runtime()` 或 `InjectedToolCallId`，请参阅 [Migrate from older injection patterns](#migrate-from-older-injection-patterns)。
 :::
 
 ## Access context
 
-Tools are most powerful when they can access runtime information like conversation history, user data, and persistent memory. This section covers how to access and update this information from within your tools.
+当 tools 能够访问对话历史、用户数据和持久记忆等 runtime 信息时，它们最为强大。本节介绍如何在 tools 内访问和更新这些信息。
 
 :::python
-Tools can access runtime information through the @[`ToolRuntime`] parameter, which provides:
+Tools 可以通过 @[`ToolRuntime`] 参数访问 runtime 信息，该参数提供：
 
 | Component | Description | Use case |
 |-----------|-------------|----------|
-| **State** | Short-term memory - mutable data that exists for the current conversation (messages, counters, custom fields) | Access conversation history, track tool call counts |
-| **Context** | Immutable configuration passed at invocation time (user IDs, session info) | Personalize responses based on user identity |
-| **Store** | Long-term memory - persistent data that survives across conversations | Save user preferences, maintain knowledge base |
-| **Stream Writer** | Emit real-time updates during tool execution | Show progress for long-running operations |
-| **Execution Info** | Identity and retry information for the current execution (thread ID, run ID, attempt number) | Access thread/run IDs, adjust behavior based on retry state |
-| **Server Info** | Server-specific metadata when running on LangGraph Server (assistant ID, graph ID, authenticated user) | Access assistant ID, graph ID, or authenticated user info |
-| **Config** | @[`RunnableConfig`] for the execution | Access callbacks, tags, and metadata |
-| **Tool Call ID** | Unique identifier for the current tool invocation | Correlate tool calls for logs and model invocations |
+| **State** | 短期记忆，即当前对话中存在的可变数据（messages、计数器、自定义字段） | 访问对话历史，跟踪 tool call 次数 |
+| **Context** | 调用时传入的不可变配置（用户 ID、会话信息） | 根据用户身份个性化响应 |
+| **Store** | 长期记忆，即跨对话保留的持久数据 | 保存用户偏好，维护知识库 |
+| **Stream Writer** | 在工具执行期间发出实时更新 | 为长时间运行的操作显示进度 |
+| **Execution Info** | 当前执行的身份和重试信息（thread ID、run ID、attempt number） | 访问 thread/run IDs，根据重试状态调整行为 |
+| **Server Info** | 在 LangGraph Server 上运行时的 server-specific metadata（assistant ID、graph ID、authenticated user） | 访问 assistant ID、graph ID 或 authenticated user 信息 |
+| **Config** | 执行对应的 @[`RunnableConfig`] | 访问 callbacks、tags 和 metadata |
+| **Tool Call ID** | 当前工具调用的唯一标识符 | 将 tool calls 与 logs 和模型调用关联 |
 
 ```mermaid
 graph LR
@@ -242,15 +242,15 @@ graph LR
 
 ### Short-term memory (State)
 
-State represents short-term memory that exists for the duration of a conversation. It includes the message history and any custom fields you define in your [graph state](/oss/langgraph/graph-api#state).
+State 表示在对话期间存在的短期记忆。它包括 message history，以及你在 [graph state](/oss/langgraph/graph-api#state) 中定义的任何自定义字段。
 
 <Info>
-    Add `runtime: ToolRuntime` to your tool signature to access state. This parameter is automatically injected and hidden from the LLM - it won't appear in the tool's schema.
+    在 tool signature 中添加 `runtime: ToolRuntime` 以访问 state。该参数会自动注入并对 LLM 隐藏，不会出现在 tool 的 schema 中。
 </Info>
 
 #### Access state
 
-Tools can access the current conversation state using `runtime.state`:
+Tools 可以使用 `runtime.state` 访问当前对话 state：
 
 ```python
 from langchain.tools import tool, ToolRuntime
@@ -280,38 +280,38 @@ def get_user_preference(
 ```
 
 <Warning>
-    The `runtime` parameter is hidden from the model. For the example above, the model only sees `pref_name` in the tool schema.
+    `runtime` 参数会对模型隐藏。在上面的示例中，模型只会在 tool schema 中看到 `pref_name`。
 </Warning>
 
 #### Update state
 
-Use @[`Command`] to update the agent's state. This is useful for tools that need to update custom state fields.
-Include a `ToolMessage` in the update so the model can see the result of the tool call:
+使用 @[`Command`] 更新 agent state。这对于需要更新自定义 state 字段的 tools 很有用。
+在更新中包含 `ToolMessage`，让模型能够看到 tool call 的结果：
 
 <ToolUpdateStatePy />
 
 <Tip>
-    When tools update state variables, consider defining a [reducer](/oss/langgraph/graph-api#reducers) for those fields. Since LLMs can call multiple tools in parallel, a reducer determines how to resolve conflicts when the same state field is updated by concurrent tool calls.
+    当 tools 更新 state variables 时，请考虑为这些字段定义 [reducer](/oss/langgraph/graph-api#reducers)。由于 LLMs 可以并行调用多个 tools，reducer 会决定当并发 tool calls 更新同一个 state 字段时如何解决冲突。
 </Tip>
 :::
 
 ### Context
 
-Context provides immutable configuration data that is passed at invocation time. Use it for user IDs, session details, or application-specific settings that shouldn't change during a conversation.
+Context 提供调用时传入的不可变配置数据。它适用于用户 ID、会话详情，或对话期间不应改变的应用专属设置。
 
 <Note>
-While `thread_id` (passed via `config={"configurable": {"thread_id": ...}}`) scopes the *conversation*: message history and checkpoints, `context` carries *per-run* data your tools and middleware read at invocation time. In production you typically pass both together: a stable `thread_id` per conversation, and a `context` object on every invoke.
+`thread_id`（通过 `config={"configurable": {"thread_id": ...}}` 传入）限定*对话*范围：message history 和 checkpoints；而 `context` 携带 tools 和 middleware 在调用时读取的*每次运行*数据。在生产环境中，通常同时传入二者：每个对话使用稳定的 `thread_id`，每次 invoke 都传入 `context` 对象。
 </Note>
 
 :::python
-Access context through `runtime.context`. Pass it alongside a `thread_id` so the conversation is persisted across turns:
+通过 `runtime.context` 访问 context。将其与 `thread_id` 一起传入，使对话跨轮次持久化：
 
 <ToolRuntimeContextThreadPy />
 
 :::
 
 :::js
-Tools can access an agent's runtime context through the `config` parameter. Pass `context` alongside a `thread_id` so the conversation is persisted across turns:
+Tools 可以通过 `config` 参数访问 agent 的 runtime context。将 `context` 与 `thread_id` 一起传入，使对话跨轮次持久化：
 
 <ToolRuntimeContextThreadJs />
 
@@ -319,13 +319,13 @@ Tools can access an agent's runtime context through the `config` parameter. Pass
 
 ### Long-term memory (Store)
 
-The @[`BaseStore`] provides persistent storage that survives across conversations. Unlike state (short-term memory), data saved to the store remains available in future sessions.
+@[`BaseStore`] 提供跨对话保留的持久存储。与 state（短期记忆）不同，保存到 store 的数据在未来会话中仍可用。
 
 :::python
-Access the store through `runtime.store`. The store uses a namespace/key pattern to organize data:
+通过 `runtime.store` 访问 store。Store 使用 namespace/key 模式组织数据：
 
 <Tip>
-    For production deployments, use a persistent store implementation like @[`PostgresStore`] instead of `InMemoryStore`. See the [memory documentation](/oss/langgraph/add-memory) for setup details.
+    对于生产部署，请使用 @[`PostgresStore`] 这样的持久 store 实现，而不是 `InMemoryStore`。设置详情请参阅 [memory documentation](/oss/langgraph/add-memory)。
 </Tip>
 
 ```python expandable
@@ -378,7 +378,7 @@ agent.invoke({
 :::
 
 :::js
-Access the store through `config.store`. The store uses a namespace/key pattern to organize data:
+通过 `config.store` 访问 store。Store 使用 namespace/key 模式组织数据：
 
 ```ts expandable
 import * as z from "zod";
@@ -457,10 +457,10 @@ console.log(result);
 
 ### Stream writer
 
-Stream real-time updates from tools during execution. This is useful for providing progress feedback to users during long-running operations.
+在执行期间从 tools stream 实时更新。这对于在长时间运行的操作期间向用户提供进度反馈很有用。
 
 :::python
-Use `runtime.stream_writer` to emit custom updates:
+使用 `runtime.stream_writer` 发出自定义更新：
 
 ```python
 from langchain.tools import tool, ToolRuntime
@@ -478,12 +478,12 @@ def get_weather(city: str, runtime: ToolRuntime) -> str:
 ```
 
 <Note>
-If you use `runtime.stream_writer` inside your tool, the tool must be invoked within a LangGraph execution context. See [Streaming](/oss/langchain/streaming) for more details.
+如果在 tool 内使用 `runtime.stream_writer`，该 tool 必须在 LangGraph execution context 中调用。更多详情请参阅 [Streaming](/oss/langchain/streaming)。
 </Note>
 :::
 
 :::js
-Use `config.writer` to emit custom updates:
+使用 `config.writer` 发出自定义更新：
 
 ```ts
 import * as z from "zod";
@@ -515,7 +515,7 @@ const getWeather = tool(
 
 ### Execution info
 
-Access thread ID, run ID, and retry state from within a tool via `runtime.execution_info`:
+通过 `runtime.execution_info` 在 tool 内访问 thread ID、run ID 和 retry state：
 
 :::python
 ```python
@@ -554,19 +554,19 @@ const logExecutionContext = tool(
 
 :::python
 <Note>
-Requires `deepagents>=0.5.0` (or `langgraph>=1.1.5`).
+需要 `deepagents>=0.5.0`（或 `langgraph>=1.1.5`）。
 </Note>
 :::
 
 :::js
 <Note>
-Requires `deepagents>=1.9.0` (or `@langchain/langgraph>=1.2.8`).
+需要 `deepagents>=1.9.0`（或 `@langchain/langgraph>=1.2.8`）。
 </Note>
 :::
 
 ### Server info
 
-When your tool runs on LangGraph Server, access the assistant ID, graph ID, and authenticated user via `runtime.server_info`:
+当 tool 在 LangGraph Server 上运行时，通过 `runtime.server_info` 访问 assistant ID、graph ID 和 authenticated user：
 
 :::python
 ```python
@@ -583,7 +583,7 @@ def get_assistant_scoped_data(runtime: ToolRuntime) -> str:
     return "done"
 ```
 
-`server_info` is `None` when the tool is not running on LangGraph Server (e.g., during local development or testing).
+当 tool 未在 LangGraph Server 上运行时，`server_info` 为 `None`，例如本地开发或测试期间。
 :::
 
 :::js
@@ -610,25 +610,25 @@ const getAssistantScopedData = tool(
 );
 ```
 
-`serverInfo` is `null` when the tool is not running on LangGraph Server.
+当 tool 未在 LangGraph Server 上运行时，`serverInfo` 为 `null`。
 :::
 
 :::python
 <Note>
-Requires `deepagents>=0.5.0` (or `langgraph>=1.1.5`).
+需要 `deepagents>=0.5.0`（或 `langgraph>=1.1.5`）。
 </Note>
 :::
 
 :::js
 <Note>
-Requires `deepagents>=1.9.0` (or `@langchain/langgraph>=1.2.8`).
+需要 `deepagents>=1.9.0`（或 `@langchain/langgraph>=1.2.8`）。
 </Note>
 :::
 
 :::python
 <Accordion title="Migrate from older injection patterns" id="migrate-from-older-injection-patterns">
 
-Older examples used `InjectedState`, `InjectedStore`, `get_runtime()`, or `InjectedToolCallId`. Use @[`ToolRuntime`] instead for one explicit interface to state, context, store, and execution metadata.
+较早的示例使用 `InjectedState`、`InjectedStore`、`get_runtime()` 或 `InjectedToolCallId`。现在请改用 @[`ToolRuntime`]，它为 state、context、store 和 execution metadata 提供一个显式接口。
 
 #### Previous pattern
 
@@ -654,28 +654,28 @@ def summarize(runtime: ToolRuntime) -> str:
     return f"Conversation length: {len(messages)} messages."
 ```
 
-For agent-level migrations (for example `create_react_agent` and custom state), see the [LangChain v1 migration guide](/oss/migrate/langchain-v1).
+如需了解 agent 级迁移（例如 `create_react_agent` 和自定义 state），请参阅 [LangChain v1 migration guide](/oss/migrate/langchain-v1)。
 
 </Accordion>
 :::
 
 ## Tool execution
 
-In LangChain, tools are used by agents (for example via @[`create_agent`]) and tool error handling is configured through [middleware](/oss/langchain/middleware).
+在 LangChain 中，tools 由 agents 使用（例如通过 @[`create_agent`]），tool error handling 通过 [middleware](/oss/langchain/middleware) 配置。
 
-For LangGraph workflows, tool execution is handled by @[`ToolNode`]. See [ToolNode](/oss/langgraph/workflows-agents#toolnode).
+对于 LangGraph workflows，tool execution 由 @[`ToolNode`] 处理。请参阅 [ToolNode](/oss/langgraph/workflows-agents#toolnode)。
 
 ### Tool return values
 
-You can choose different return values for your tools:
+可以为 tools 选择不同返回值：
 
-- Return a `string` for human-readable results.
-- Return an `object` for structured results the model should parse.
-- Return a `Command` with optional message when you need to write to state.
+- 返回 `string`，用于人类可读的结果。
+- 返回 `object`，用于模型应解析的结构化结果。
+- 当需要写入 state 时，返回带可选 message 的 `Command`。
 
 #### Return a string
 
-Return a string when the tool should provide plain text for the model to read and use in its next response.
+当 tool 应提供普通文本供模型读取，并用于下一次响应时，返回字符串。
 
 :::python
 
@@ -689,17 +689,17 @@ Return a string when the tool should provide plain text for the model to read an
 
 :::
 
-Behavior:
+行为：
 
-- The return value is converted to a `ToolMessage`.
-- The model sees that text and decides what to do next.
-- No agent state fields are changed unless the model or another tool does so later.
+- 返回值会转换为 `ToolMessage`。
+- 模型会看到该文本并决定下一步操作。
+- 除非模型或另一个 tool 之后修改，否则不会改变任何 agent state 字段。
 
-Use this when the result is naturally human-readable text.
+当结果天然是人类可读文本时使用这种方式。
 
 #### Return an object
 
-Return an object (for example, a `dict`) when your tool produces structured data that the model should inspect.
+当 tool 生成模型应检查的结构化数据时，返回对象（例如 `dict`）。
 
 :::python
 
@@ -713,19 +713,19 @@ Return an object (for example, a `dict`) when your tool produces structured data
 
 :::
 
-Behavior:
+行为：
 
-- The object is serialized and sent back as tool output.
-- The model can read specific fields and reason over them.
-- Like string returns, this does not directly update graph state.
+- 对象会被序列化并作为 tool output 返回。
+- 模型可以读取特定字段并基于它们推理。
+- 与返回字符串一样，这不会直接更新 graph state。
 
-Use this when downstream reasoning benefits from explicit fields instead of free-form text.
+当下游推理受益于显式字段，而不是自由格式文本时使用这种方式。
 
 #### Return a Command
 
-Return a @[`Command`] when the tool needs to update graph state (for example, setting user preferences or app state).
-You can return a `Command` with or without including a `ToolMessage`.
-If the model needs to see that the tool succeeded (for example, to confirm a preference change), include a `ToolMessage` in the update, using `runtime.tool_call_id` for the `tool_call_id` parameter.
+当 tool 需要更新 graph state（例如设置用户偏好或应用状态）时，返回 @[`Command`]。
+可以返回包含或不包含 `ToolMessage` 的 `Command`。
+如果模型需要看到 tool 已成功执行（例如确认偏好更改），请在更新中包含 `ToolMessage`，并使用 `runtime.tool_call_id` 作为 `tool_call_id` 参数。
 
 :::python
 
@@ -739,17 +739,17 @@ If the model needs to see that the tool succeeded (for example, to confirm a pre
 
 :::
 
-Behavior:
+行为：
 
-- The command updates state using `update`.
-- Updated state is available to subsequent steps in the same run.
-- Use reducers for fields that may be updated by parallel tool calls.
+- Command 使用 `update` 更新 state。
+- 更新后的 state 可供同一次 run 中的后续步骤使用。
+- 对可能由并行 tool calls 更新的字段使用 reducers。
 
-Use this when the tool is not just returning data, but also mutating agent state.
+当 tool 不只是返回数据，而是还要修改 agent state 时使用这种方式。
 
 ### Error handling
 
-Handle tool errors using LangChain agent [middleware](/oss/langchain/middleware) to retry failed tool calls or return custom error messages:
+使用 LangChain agent [middleware](/oss/langchain/middleware) 处理 tool errors，以重试失败的 tool calls 或返回自定义错误 messages：
 
 :::python
 
@@ -765,7 +765,7 @@ Handle tool errors using LangChain agent [middleware](/oss/langchain/middleware)
 
 ### State injection
 
-Tools access graph state through @[`ToolRuntime`]. See [Access context](#access-context) for state, context, store, and streaming APIs.
+Tools 通过 @[`ToolRuntime`] 访问 graph state。有关 state、context、store 和 streaming APIs，请参阅 [Access context](#access-context)。
 
 :::python
 ```python
@@ -781,18 +781,18 @@ def get_message_count(runtime: ToolRuntime) -> str:
 
 ## Dynamic tool selection
 
-With dynamic tools, the set of tools available to the agent is modified at runtime rather than defined all upfront. Not every tool is appropriate for every situation. Too many tools may overwhelm the model (overload context) and increase errors; too few limit capabilities. Dynamic tool selection enables adapting the available toolset based on authentication state, user permissions, feature flags, or conversation stage.
+使用 dynamic tools 时，agent 可用的 tools 集合会在 runtime 修改，而不是一开始全部定义。并非每个 tool 都适合所有场景。Tools 太多可能会压垮模型（上下文过载）并增加错误；tools 太少会限制能力。Dynamic tool selection 可根据认证状态、用户权限、feature flags 或对话阶段调整可用 toolset。
 
-There are two approaches depending on whether tools are known ahead of time:
+根据 tools 是否提前已知，有两种方法：
 
 <Tabs>
   <Tab title="Filtering pre-registered tools">
 
-    When all possible tools are known at agent creation time, you can pre-register them and dynamically filter which ones are exposed to the model based on state, permissions, or context.
+    当所有可能的 tools 在 agent 创建时都已知时，可以预先注册它们，并根据 state、permissions 或 context 动态过滤暴露给模型的 tools。
 
     <Tabs>
       <Tab title="State">
-        Enable advanced tools only after certain conversation milestones:
+        仅在达到特定对话里程碑后启用高级 tools：
 
         :::python
 
@@ -876,7 +876,7 @@ There are two approaches depending on whether tools are known ahead of time:
       </Tab>
 
       <Tab title="Store">
-        Filter tools based on user preferences or feature flags in Store:
+        根据 Store 中的用户偏好或 feature flags 过滤 tools：
 
         :::python
 
@@ -977,7 +977,7 @@ There are two approaches depending on whether tools are known ahead of time:
       </Tab>
 
       <Tab title="Runtime Context">
-        Filter tools based on user permissions from Runtime Context:
+        根据 Runtime Context 中的用户权限过滤 tools：
 
         :::python
 
@@ -1075,22 +1075,22 @@ There are two approaches depending on whether tools are known ahead of time:
       </Tab>
     </Tabs>
 
-    This approach is best when:
-    - All possible tools are known at compile/startup time
-    - You want to filter based on permissions, feature flags, or conversation state
-    - Tools are static but their availability is dynamic
+    此方法最适合以下情况：
+    - 所有可能的 tools 在编译/启动时已知
+    - 你想根据权限、feature flags 或对话状态过滤
+    - Tools 是静态的，但其可用性是动态的
 
-    See [Dynamically selecting tools](/oss/langchain/middleware/custom#dynamically-selecting-tools) for more examples.
+    更多示例请参阅 [Dynamically selecting tools](/oss/langchain/middleware/custom#dynamically-selecting-tools)。
 
   </Tab>
 
   <Tab title="Runtime tool registration">
 
-    When tools are discovered or created at runtime (e.g., loaded from an MCP server, generated based on user data, or fetched from a remote registry), you need to both register the tools and handle their execution dynamically.
+    当 tools 在 runtime 被发现或创建时（例如从 MCP server 加载、根据用户数据生成，或从远程 registry 获取），你需要动态注册 tools 并处理其执行。
 
-    This requires two middleware hooks:
-    1. `wrap_model_call` - Add the dynamic tools to the request
-    2. `wrap_tool_call` - Handle execution of the dynamically added tools
+    这需要两个 middleware hooks：
+    1. `wrap_model_call`：将动态 tools 添加到 request
+    2. `wrap_tool_call`：处理动态添加 tools 的执行
 
     :::python
 
@@ -1190,13 +1190,13 @@ There are two approaches depending on whether tools are known ahead of time:
 
     :::
 
-    This approach is best when:
-    - Tools are discovered at runtime (e.g., from an MCP server)
-    - Tools are generated dynamically based on user data or configuration
-    - You're integrating with external tool registries
+    此方法最适合以下情况：
+    - Tools 在 runtime 被发现，例如来自 MCP server
+    - Tools 基于用户数据或配置动态生成
+    - 你正在集成外部 tool registries
 
     <Note>
-    The `wrap_tool_call` hook is required for runtime-registered tools because the agent needs to know how to execute tools that weren't in the original tool list. Without it, the agent won't know how to invoke the dynamically added tool.
+    对 runtime-registered tools 来说，`wrap_tool_call` hook 是必需的，因为 agent 需要知道如何执行不在原始 tool list 中的 tools。没有它，agent 将不知道如何调用动态添加的 tool。
     </Note>
 
   </Tab>
@@ -1204,12 +1204,12 @@ There are two approaches depending on whether tools are known ahead of time:
 
 ## Prebuilt tools
 
-LangChain provides a large collection of prebuilt tools and toolkits for common tasks like web search, code interpretation, database access, and more. These ready-to-use tools can be directly integrated into your agents without writing custom code.
+LangChain 提供大量 prebuilt tools 和 toolkits，用于 web search、code interpretation、database access 等常见任务。这些即用型 tools 可以直接集成到 agents 中，无需编写自定义代码。
 
-See the [tools and toolkits](/oss/integrations/tools) integration page for a complete list of available tools organized by category.
+请参阅 [tools and toolkits](/oss/integrations/tools) integration 页面，查看按类别组织的可用 tools 完整列表。
 
 ## Server-side tool use
 
-Some chat models feature built-in tools that are executed server-side by the model provider. These include capabilities like web search and code interpreters that don't require you to define or host the tool logic.
+某些 chat models 具有由模型 provider 在 server-side 执行的 built-in tools。这包括 web search 和 code interpreters 等能力，不需要你定义或托管 tool 逻辑。
 
-Refer to the individual [chat model integration pages](/oss/integrations/providers) and the [tool calling documentation](/oss/langchain/models#server-side-tool-use) for details on enabling and using these built-in tools.
+有关启用和使用这些 built-in tools 的详情，请参阅各个 [chat model integration pages](/oss/integrations/providers) 和 [tool calling documentation](/oss/langchain/models#server-side-tool-use)。

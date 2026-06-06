@@ -1,11 +1,11 @@
 ---
-title: Event streaming
-description: Stream real-time updates from LangChain agent runs
+title: 事件流式传输
+description: 从 LangChain 代理运行中流式传输实时更新
 ---
 
-LangChain agents are built on LangGraph, so they support the same streaming stack with agent-focused projections for messages, tool calls, state, and custom updates.
+LangChain 代理构建在 LangGraph 之上，因此支持同一套流式传输栈，并为代理场景提供面向消息、工具调用、状态和自定义更新的 projections。
 
-For most application and frontend use cases, use **Event Streaming** through `stream_events(..., version="v3")`. Event Streaming returns a run object with typed projections, so each projection can be consumed independently instead of parsing stream-mode tuples.
+对于大多数应用和前端用例，请通过 `stream_events(..., version="v3")` 使用 **Event Streaming**。Event Streaming 会返回带类型化 projections 的运行对象，因此可以独立消费每个 projection，而不需要解析 stream-mode 元组。
 
 :::python
 ```py
@@ -68,52 +68,52 @@ const finalState = await stream.output;
 ```
 :::
 
-## What you can stream
+## 可以流式传输什么
 
 :::python
-| Projection | Use |
+| Projection | 用途 |
 | ---------- | --- |
-| `for event in stream` | Raw protocol events with full envelope and access to every channel. |
-| `stream.messages` | Model message streams, one per LLM call. |
-| `message.text` | Text deltas and final text for a message. |
-| `message.reasoning` | Reasoning deltas for models that expose reasoning content. |
-| `message.tool_calls` | Tool-call argument chunks and finalized tool calls. |
-| `message.output` | Final message object after the model call completes. |
-| `stream.values` | Agent state snapshots. |
-| `stream.output` | Final agent state. |
-| `stream.subgraphs` | Nested graph runs (sub-agents and plain subgraphs). |
-| `stream.extensions` | Custom transformer projections. |
-| `stream.tool_calls` | Tool execution lifecycle, inputs, output deltas, final output, and errors. |
+| `for event in stream` | 带完整 envelope 的原始协议事件，并可访问每个 channel。 |
+| `stream.messages` | 模型消息流，每次 LLM 调用一个。 |
+| `message.text` | 消息的文本 deltas 和最终文本。 |
+| `message.reasoning` | 暴露 reasoning content 的模型的 reasoning deltas。 |
+| `message.tool_calls` | 工具调用参数 chunks 和最终工具调用。 |
+| `message.output` | 模型调用完成后的最终消息对象。 |
+| `stream.values` | 代理状态快照。 |
+| `stream.output` | 最终代理状态。 |
+| `stream.subgraphs` | 嵌套图运行（sub-agents 和普通 subgraphs）。 |
+| `stream.extensions` | 自定义 transformer projections。 |
+| `stream.tool_calls` | 工具执行生命周期、输入、输出 deltas、最终输出和错误。 |
 :::
 
 :::js
-| Projection | Use |
+| Projection | 用途 |
 | ---------- | --- |
-| `for event in stream` | Raw protocol events with full envelope and access to every channel. |
-| `stream.messages` | Model message streams, one per LLM call. |
-| `message.text` | Text deltas and final text for a message. |
-| `message.reasoning` | Reasoning deltas for models that expose reasoning content. |
-| `message.toolCalls` | Tool-call argument chunks and finalized tool calls. |
-| `message.output` | Final message object after the model call completes. |
-| `message.usage` | Token usage metadata when the provider returns it. |
-| `stream.values` | Agent state snapshots. |
-| `stream.output` | Final agent state. |
-| `stream.subgraphs` | Nested graph runs (sub-agents and plain subgraphs). |
-| `stream.extensions` | Custom transformer projections. |
-| `stream.toolCalls` | Tool execution lifecycle, inputs, output deltas, final output, and errors. |
+| `for event in stream` | 带完整 envelope 的原始协议事件，并可访问每个 channel。 |
+| `stream.messages` | 模型消息流，每次 LLM 调用一个。 |
+| `message.text` | 消息的文本 deltas 和最终文本。 |
+| `message.reasoning` | 暴露 reasoning content 的模型的 reasoning deltas。 |
+| `message.toolCalls` | 工具调用参数 chunks 和最终工具调用。 |
+| `message.output` | 模型调用完成后的最终消息对象。 |
+| `message.usage` | provider 返回 token usage metadata 时的用量元数据。 |
+| `stream.values` | 代理状态快照。 |
+| `stream.output` | 最终代理状态。 |
+| `stream.subgraphs` | 嵌套图运行（sub-agents 和普通 subgraphs）。 |
+| `stream.extensions` | 自定义 transformer projections。 |
+| `stream.toolCalls` | 工具执行生命周期、输入、输出 deltas、最终输出和错误。 |
 :::
 
 :::python
-`stream.messages` yields `ChatModelStream` objects. Each message stream exposes `.text`, `.reasoning`, `.tool_calls`, and `.output`. Sync projections are iterable for live deltas and drainable for final values: use `str(message.text)` for final text and `message.tool_calls.get()` for finalized tool calls.
+`stream.messages` 会产生 `ChatModelStream` 对象。每个消息流暴露 `.text`、`.reasoning`、`.tool_calls` 和 `.output`。同步 projections 可迭代以获取实时 deltas，也可耗尽以获取最终值：使用 `str(message.text)` 获取最终文本，使用 `message.tool_calls.get()` 获取最终工具调用。
 :::
 
 :::js
-`stream.messages` yields message streams. Each message stream exposes `.text`, `.reasoning`, `.toolCalls`, `.output`, and `.usage`. Async projections can be iterated for live deltas or awaited for final values.
+`stream.messages` 会产生消息流。每个消息流暴露 `.text`、`.reasoning`、`.toolCalls`、`.output` 和 `.usage`。异步 projections 可以迭代以获取实时 deltas，也可以 await 以获取最终值。
 :::
 
-## Agent messages
+## 代理消息
 
-Use `stream.messages` when you want model output from each LLM call.
+当你想获取每次 LLM 调用的模型输出时，使用 `stream.messages`。
 
 :::python
 ```py
@@ -152,11 +152,11 @@ for await (const message of stream.messages) {
 ```
 :::
 
-`message.output` gives you the finalized AI message, including provider-specific content blocks. In TypeScript, use `message.usage` when you only need token counts or other usage metadata; in Python, read usage from `message.output.usage_metadata`.
+`message.output` 会给出最终 AI 消息，包括 provider 特定的 content blocks。在 TypeScript 中，当你只需要 token 计数或其他 usage metadata 时使用 `message.usage`；在 Python 中，从 `message.output.usage_metadata` 读取用量。
 
 ## Reasoning content
 
-Reasoning content uses the same shape as text content, but it is available only when the selected model emits reasoning blocks.
+Reasoning content 使用与文本内容相同的形状，但只有所选模型发出 reasoning blocks 时才可用。
 
 :::python
 ```py
@@ -187,14 +187,14 @@ for await (const message of stream.messages) {
 ```
 :::
 
-See the [reasoning guide](/oss/langchain/models#reasoning) and your provider's integration page for model configuration details.
+模型配置详情请参阅 [reasoning guide](/oss/langchain/models#reasoning) 和你的 provider 集成页。
 
-## Tool calls
+## 工具调用
 
-There are two useful tool-call projections:
+有两个有用的工具调用 projections：
 
-- `message.tool_calls` streams tool-call argument chunks while the model is producing the tool call.
-- `stream.tool_calls` streams the lifecycle of tool execution after the tool call starts.
+- `message.tool_calls` 会在模型生成工具调用时流式传输工具调用参数 chunks。
+- `stream.tool_calls` 会在工具调用开始后流式传输工具执行生命周期。
 
 :::python
 ```py
@@ -238,12 +238,12 @@ await Promise.all([
 ```
 :::
 
-## Streaming sub-agents
+## 流式传输 sub-agents
 
-When a `create_agent` call invokes another named `create_agent` (via a wrapping tool, typically), the inner agent's events flow at a nested namespace. The `name=` you pass to `create_agent` identifies that inner agent in the stream, so you can filter and label per agent.
+当一个 `create_agent` 调用另一个具名 `create_agent`（通常通过包装工具）时，内部代理的事件会流入嵌套 namespace。传给 `create_agent` 的 `name=` 会在流中标识该内部代理，因此你可以按代理筛选和标记。
 
 :::python
-Named sub-agents surface on the dedicated `stream.subagents` projection. Each handle exposes the inner agent's own `.messages`, `.values`, `.tool_calls`, and `.output`, plus `.name` (the `name=` you passed) and `.cause` (the tool call that dispatched the sub-agent). Because only named `create_agent` runs appear here, you don't need to filter plain subgraphs out.
+具名 sub-agents 会出现在专用的 `stream.subagents` projection 上。每个 handle 会暴露内部代理自己的 `.messages`、`.values`、`.tool_calls` 和 `.output`，以及 `.name`（你传入的 `name=`）和 `.cause`（分发该 sub-agent 的工具调用）。因为这里只有具名 `create_agent` 运行，所以你不需要过滤普通 subgraphs。
 
 ```py
 from langchain.agents import create_agent
@@ -289,7 +289,7 @@ for subagent in stream.subagents:
 :::
 
 :::js
-Named sub-agents surface as handles on `stream.subgraphs`, alongside any plain subgraphs. Each handle exposes the inner agent's `.messages`, `.values`, `.toolCalls`, and `.output`; filter on `subagent.name` (the `name=` you passed) to act on a specific agent.
+具名 sub-agents 会作为 handles 出现在 `stream.subgraphs` 上，与普通 subgraphs 一起出现。每个 handle 会暴露内部代理的 `.messages`、`.values`、`.toolCalls` 和 `.output`；可通过 `subagent.name`（你传入的 `name=`）筛选并操作特定代理。
 
 ```ts
 import { createAgent, tool } from "langchain";
@@ -340,19 +340,19 @@ for await (const subagent of stream.subgraphs) {
 ```
 :::
 
-Plain `StateGraph` subgraphs invoked from a tool also surface on `stream.subgraphs` — set `name=` on `.compile(name=...)` to get a label in `subagent.graph_name`.
+从工具调用的普通 `StateGraph` subgraphs 也会出现在 `stream.subgraphs` 上，请在 `.compile(name=...)` 上设置 `name=`，以便在 `subagent.graph_name` 中获得标签。
 
 :::python
-`stream.subagents` is the focused view of named `create_agent` sub-agents, while `stream.subgraphs` covers every nested graph. Use whichever matches your UI.
+`stream.subagents` 是具名 `create_agent` sub-agents 的聚焦视图，而 `stream.subgraphs` 覆盖每个嵌套图。使用与你的 UI 匹配的那个。
 :::
 
 :::js
-Named sub-agents share the `stream.subgraphs` projection with plain subgraphs; the filter you write into your loop is what separates them.
+具名 sub-agents 与普通 subgraphs 共享 `stream.subgraphs` projection；你在循环中编写的筛选逻辑会将它们区分开。
 :::
 
-## State and final output
+## 状态和最终输出
 
-Use `stream.values` for state snapshots and `stream.output` for the final agent state.
+使用 `stream.values` 获取状态快照，使用 `stream.output` 获取最终代理状态。
 
 :::python
 ```py
@@ -377,10 +377,10 @@ const finalState = await stream.output;
 ```
 :::
 
-## Multiple projections
+## 多个 projections
 
 :::python
-For concurrent consumption in async code, use `astream_events` with `asyncio.gather`:
+要在异步代码中并发消费，请将 `astream_events` 与 `asyncio.gather` 搭配使用：
 
 ```py
 import asyncio
@@ -398,7 +398,7 @@ async def consume_tool_calls():
 await asyncio.gather(consume_messages(), consume_tool_calls())
 ```
 
-For synchronous code, use `stream.interleave(...)` instead:
+对于同步代码，请改用 `stream.interleave(...)`：
 
 ```py
 stream = agent.stream_events(input, version="v3")
@@ -414,7 +414,7 @@ for name, item in stream.interleave("messages", "tool_calls", "values"):
 :::
 
 :::js
-Use concurrent consumers when you want multiple projections in JavaScript:
+在 JavaScript 中需要多个 projections 时，使用并发消费者：
 
 ```ts
 const stream = await agent.streamEvents(input, { version: "v3" });
@@ -434,7 +434,7 @@ await Promise.all([
 ```
 :::
 
-To access channels that aren't exposed as typed projections, or to inspect the full event envelope, iterate raw protocol events:
+要访问未作为类型化 projections 暴露的 channels，或检查完整 event envelope，请迭代原始协议事件：
 
 :::python
 ```py
@@ -451,9 +451,9 @@ for await (const event of stream) {
 ```
 :::
 
-## Custom updates
+## 自定义更新
 
-Use custom stream transformers when your application needs a projection that is not built in, such as retrieval progress, artifacts, or domain-specific events.
+当应用需要内置之外的 projection 时，使用自定义 stream transformers，例如检索进度、artifacts 或领域特定事件。
 
 :::python
 ```py
@@ -481,20 +481,20 @@ for await (const activity of stream.extensions.toolActivity) {
 ```
 :::
 
-### Register transformers on middleware
+### 在 middleware 上注册 transformers
 
 :::python
-<Note>Middleware-registered transformers require `langchain>=1.3.2`.</Note>
+<Note>Middleware 注册的 transformers 需要 `langchain>=1.3.2`。</Note>
 :::
 
 :::js
-<Note>Middleware-registered transformers require `langchain@1.4.3` or later.</Note>
+<Note>Middleware 注册的 transformers 需要 `langchain@1.4.3` 或更高版本。</Note>
 :::
 
-Middleware can declare stream transformer factories alongside its hooks and tools. The factory shape differs between languages:
+Middleware 可以在 hooks 和 tools 旁声明 stream transformer factories。不同语言中的 factory 形状不同：
 
 :::python
-Set the `transformers` attribute on an `AgentMiddleware` subclass to a sequence of factories. Each factory has the shape `Callable[[tuple[str, ...]], StreamTransformer]` and is invoked as `factory(scope)`, where `scope` is the mini-mux scope tuple (`()` for the root mux, non-empty for subgraphs). Returning a fresh transformer per call keeps each subgraph isolated.
+将 `AgentMiddleware` 子类上的 `transformers` 属性设置为一组 factories。每个 factory 的形状为 `Callable[[tuple[str, ...]], StreamTransformer]`，并以 `factory(scope)` 的方式调用，其中 `scope` 是 mini-mux scope tuple（根 mux 为 `()`，subgraphs 为非空）。每次调用返回一个新的 transformer 可以让每个 subgraph 保持隔离。
 
 ```py
 from langchain.agents import create_agent
@@ -514,7 +514,7 @@ agent = create_agent(
 :::
 
 :::js
-Pass `streamTransformers` to `createMiddleware` as a tuple of factories. Each factory has the shape `() => StreamTransformer<any>` (zero arguments) and is invoked once per scope. Returning a fresh transformer per call keeps each subgraph isolated.
+将 `streamTransformers` 作为 factories 元组传给 `createMiddleware`。每个 factory 的形状为 `() => StreamTransformer<any>`（零参数），并且每个 scope 调用一次。每次调用返回一个新的 transformer 可以让每个 subgraph 保持隔离。
 
 ```ts
 import { createAgent, createMiddleware } from "langchain";
@@ -533,15 +533,15 @@ const agent = createAgent({
 :::
 
 :::python
-At compile time, `create_agent` merges middleware-registered factories with anything passed to its own `transformers=` argument. The final order on the compiled graph is:
+编译时，`create_agent` 会将 middleware 注册的 factories 与传给自身 `transformers=` 参数的任何内容合并。编译后图上的最终顺序为：
 
-1. The built-in `ToolCallTransformer`.
-2. Middleware-registered factories, in middleware order.
-3. Caller-supplied `transformers=` from `create_agent`.
+1. 内置 `ToolCallTransformer`。
+2. Middleware 注册的 factories，按 middleware 顺序排列。
+3. 调用方从 `create_agent` 提供的 `transformers=`。
 
-This keeps the built-in tool-call projection in front of consumer transformers and gives caller-supplied entries the final word.
+这样会让内置工具调用 projection 排在消费者 transformers 之前，并让调用方提供的条目拥有最终优先权。
 
-The built-in `PIIMiddleware` uses this hook to redact PII from streamed wire output. With `apply_to_output=True`, its registered transformer scrubs detected PII from text deltas, tool-call args, tool outputs, and state snapshots before they leave the run, closing the window where `after_model` state-level redaction would otherwise let raw PII through to live readers of `stream_events(version="v3")`.
+内置 `PIIMiddleware` 使用此 hook 从流式 wire 输出中遮盖 PII。设置 `apply_to_output=True` 后，它注册的 transformer 会在内容离开运行之前，从文本 deltas、工具调用 args、工具输出和状态快照中清除检测到的 PII，关闭 `after_model` 状态级遮盖原本可能让原始 PII 泄露给 `stream_events(version="v3")` 实时读取者的窗口。
 
 ```py
 from langchain.agents import create_agent
@@ -556,23 +556,23 @@ agent = create_agent(
 )
 ```
 
-See [PII detection](/oss/langchain/middleware/built-in#pii-detection) for the full configuration surface.
+完整配置面请参阅 [PII detection](/oss/langchain/middleware/built-in#pii-detection)。
 :::
 
 :::js
-At compile time, `createAgent` merges middleware-registered factories with anything passed to its own `streamTransformers` option. The final order on the compiled graph is:
+编译时，`createAgent` 会将 middleware 注册的 factories 与传给自身 `streamTransformers` 选项的任何内容合并。编译后图上的最终顺序为：
 
-1. The built-in `ToolCallTransformer`.
-2. Middleware-registered factories, in middleware order.
-3. Caller-supplied `streamTransformers` from `createAgent`.
+1. 内置 `ToolCallTransformer`。
+2. Middleware 注册的 factories，按 middleware 顺序排列。
+3. 调用方从 `createAgent` 提供的 `streamTransformers`。
 
-This keeps the built-in tool-call projection in front of consumer transformers and gives caller-supplied entries the final word.
+这样会让内置工具调用 projection 排在消费者 transformers 之前，并让调用方提供的条目拥有最终优先权。
 :::
 
-See [Build your own projection](/oss/langgraph/event-streaming#build-your-own-projection) for the transformer contract.
+Transformer contract 请参阅 [Build your own projection](/oss/langgraph/event-streaming#build-your-own-projection)。
 
-## Related
+## 相关
 
-- [Streaming](/oss/langchain/streaming) covers low-level Pregel stream modes.
-- [Build your own projection](/oss/langgraph/event-streaming#build-your-own-projection) covers writing application-specific projections.
-- [Frontend streaming patterns](/oss/langchain/frontend/overview) shows UI use cases built on streamed state.
+- [Streaming](/oss/langchain/streaming) 介绍低层 Pregel stream modes。
+- [Build your own projection](/oss/langgraph/event-streaming#build-your-own-projection) 介绍如何编写应用特定 projections。
+- [Frontend streaming patterns](/oss/langchain/frontend/overview) 展示构建在流式状态上的 UI 用例。

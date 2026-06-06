@@ -1,13 +1,9 @@
 ---
-title: Branching chat
-description: Edit messages and regenerate responses by forking from checkpoints
+title: 分支聊天
+description: 通过从 checkpoints fork 来编辑消息并重新生成响应
 ---
 
-Conversations with AI agents are rarely linear. You may want to rephrase a
-question, regenerate a response you didn't like, or explore a different
-conversational path without losing the checkpoint history. Branching chat uses
-LangGraph checkpoints as fork points: every edit or regeneration submits a new
-run from the selected message's parent checkpoint.
+与 AI 代理的对话很少是线性的。你可能想重新表述问题、重新生成不满意的响应，或探索不同对话路径，同时不丢失 checkpoint 历史。分支聊天使用 LangGraph checkpoints 作为 fork 点：每次编辑或重新生成都会从所选消息的父 checkpoint 提交一次新的运行。
 
 import { PatternEmbed } from "/snippets/pattern-embed.jsx"
 
@@ -18,24 +14,19 @@ import UseStreamTypeInference from '/snippets/oss/use-stream-type-inference.mdx'
 
 <RequiresLanggraphServer />
 
-## What is branching chat?
+## 什么是分支聊天？
 
-Branching chat treats a conversation as a checkpointed timeline rather than a
-flat list. Each message has metadata that points to the checkpoint before that
-message was created. Editing a message or regenerating a response submits a new
-run from that checkpoint.
+分支聊天将对话视为带 checkpoint 的时间线，而不是扁平列表。每条消息都有元数据，指向创建该消息之前的 checkpoint。编辑消息或重新生成响应，会从该 checkpoint 提交一次新的运行。
 
-Key capabilities:
+关键能力：
 
-- **Edit any user message:** rewrite a previous prompt and re-run the agent from that point
-- **Regenerate any AI response:** ask the agent to produce a different answer for the same input
-- **Inspect history:** use the LangGraph client to load checkpoints when you need a branch timeline
+- **编辑任意用户消息**：重写先前提示词，并从该点重新运行代理
+- **重新生成任意 AI 响应**：让代理基于相同输入生成不同答案
+- **检查历史**：需要分支时间线时，使用 LangGraph 客户端加载 checkpoints
 
-## Set up stream metadata
+## 设置流元数据
 
-Use the root stream for messages, then read per-message checkpoint metadata in
-the component that renders each message. The metadata includes the parent
-checkpoint ID to fork from.
+对消息使用根流，然后在渲染每条消息的组件中读取逐消息 checkpoint 元数据。该元数据包含用于 fork 的父 checkpoint ID。
 
 <UseStreamTypeInference />
 
@@ -133,11 +124,9 @@ export class ChatComponent {
 ```
 </CodeGroup>
 
-## Understand message metadata
+## 理解消息元数据
 
-The `useMessageMetadata(stream, messageId)` helper returns @[MessageMetadata]
-for one message. Use it in the component that renders each message so the
-metadata stays scoped to that message ID:
+`useMessageMetadata(stream, messageId)` helper 会返回某条消息的 @[MessageMetadata]。在渲染每条消息的组件中使用它，让元数据保持限定在该消息 ID 上：
 
 ```tsx
 import type { BaseMessage } from "langchain";
@@ -194,16 +183,15 @@ function MessageWithForkControls({
 }
 ```
 
-`parentCheckpointId` is the checkpoint just before the message. Use it as the
-fork point for edits and regenerations.
+`parentCheckpointId` 是消息之前的 checkpoint。将它用作编辑和重新生成的 fork 点。
 
-## Edit a message
+## 编辑消息
 
-To edit a user message and fork the conversation:
+若要编辑用户消息并 fork 对话：
 
-1. Get `parentCheckpointId` from the message's metadata
-2. Submit the edited message with `forkFrom: { checkpointId }`
-3. The agent re-runs from that point
+1. 从消息元数据中获取 `parentCheckpointId`
+2. 使用 `forkFrom: { checkpointId }` 提交编辑后的消息
+3. 代理会从该点重新运行
 
 ```ts
 function handleEdit(
@@ -223,18 +211,18 @@ function handleEdit(
 }
 ```
 
-After the edit:
+编辑后：
 
-- The agent re-runs from the fork point with the updated message
-- The original path remains available in the thread history
+- 代理会携带更新后的消息从 fork 点重新运行
+- 原始路径仍保留在线程历史中
 
-## Regenerate a response
+## 重新生成响应
 
-To regenerate an AI response without changing the input:
+若要在不更改输入的情况下重新生成 AI 响应：
 
-1. Get the `parent_checkpoint` from the AI message's metadata
-2. Submit with empty input and `forkFrom: { checkpointId }`
-3. The agent produces a fresh response from that point
+1. 从 AI 消息元数据中获取 `parent_checkpoint`
+2. 使用空输入和 `forkFrom: { checkpointId }` 提交
+3. 代理会从该点生成新的响应
 
 ```ts
 function handleRegenerate(
@@ -249,19 +237,15 @@ function handleRegenerate(
 }
 ```
 
-Each regeneration creates a new path for the AI message at that position.
+每次重新生成都会在该位置为 AI 消息创建一条新路径。
 
 <Tip>
-Regeneration is useful for non-deterministic agents. Since LLM outputs vary
-with temperature, regenerating the same prompt often produces meaningfully
-different responses.
+重新生成对非确定性代理很有用。由于 LLM 输出会随 temperature 变化，重新生成同一提示词通常会产生有意义的不同响应。
 </Tip>
 
-## How branching works under the hood
+## 分支底层如何工作
 
-LangGraph persists every state transition as a **checkpoint**. When you submit
-with `forkFrom`, the backend starts a new execution path from that point instead
-of appending to the current conversation. The result is a tree structure:
+LangGraph 会将每次状态转换持久化为 **checkpoint**。当你使用 `forkFrom` 提交时，后端会从该点启动新的执行路径，而不是追加到当前对话。结果是一个树结构：
 
 ```
 User: "What is React?"
@@ -275,22 +259,13 @@ User: "Tell me about JSX" (edited from branch A)
   └─ AI: "JSX is a syntax extension..."
 ```
 
-Each path is persisted in the checkpoint store. Use
-`stream.client.threads.getHistory(threadId)` when you want to build a separate
-timeline view across checkpoints.
+每条路径都会持久化在 checkpoint store 中。当你想构建跨 checkpoints 的独立时间线视图时，请使用 `stream.client.threads.getHistory(threadId)`。
 
-## Best practices
+## 最佳实践
 
-- **Read metadata near the message**: call `useMessageMetadata` in the component
-  that renders the message controls.
-- **Show fork controls on hover**: edit and regenerate buttons should appear on
-  hover to keep the UI clean.
-- **Refresh history on demand**: call `client.threads.getHistory()` only when
-  rendering a timeline or after a fork settles.
-- **Disable controls while streaming**: don't allow edits or regeneration
-  while the agent is actively streaming a response. Check `stream.isLoading`
-  before enabling these actions.
-- **Preserve edit text on cancel**: if the user starts editing, then cancels,
-  reset the textarea to the original message content.
-- **Test with deep checkpoint trees**: users who edit and regenerate frequently
-  can create many paths. Ensure timeline rendering remains performant.
+- **在消息附近读取元数据**：在渲染消息控件的组件中调用 `useMessageMetadata`。
+- **悬停时显示 fork 控件**：编辑和重新生成按钮应在悬停时出现，以保持 UI 简洁。
+- **按需刷新历史**：仅在渲染时间线或 fork 稳定后调用 `client.threads.getHistory()`。
+- **流式传输时禁用控件**：当代理正在主动流式传输响应时，不要允许编辑或重新生成。启用这些操作前检查 `stream.isLoading`。
+- **取消时保留编辑文本**：如果用户开始编辑后又取消，请将 textarea 重置为原始消息内容。
+- **使用深 checkpoint 树测试**：频繁编辑和重新生成的用户可能会创建许多路径。确保时间线渲染仍保持高性能。

@@ -1,6 +1,6 @@
 ---
-title: Long-term memory
-description: Add long-term memory to LangChain agents to store and recall data across conversations and sessions
+title: 长期记忆
+description: 为 LangChain 代理添加长期记忆，以便跨对话和会话存储并回忆数据
 ---
 
 import LongTermMemoryCreateAgentInmemoryPy from '/snippets/code-samples/long-term-memory-create-agent-inmemory-py.mdx';
@@ -20,14 +20,14 @@ import LongTermMemoryWriteToolInmemoryJs from '/snippets/code-samples/long-term-
 import LongTermMemoryWriteToolPostgresPy from '/snippets/code-samples/long-term-memory-write-tool-postgres-py.mdx';
 import LongTermMemoryWriteToolPostgresJs from '/snippets/code-samples/long-term-memory-write-tool-postgres-js.mdx';
 
-Long-term memory lets your agent store and recall information across different conversations and sessions.
-Unlike [short-term memory](/oss/langchain/short-term-memory), which is scoped to a single thread, long-term memory persists across threads and can be recalled at any time.
+长期记忆让代理能够跨不同对话和会话存储并回忆信息。
+与作用域限定在单个线程内的[短期记忆](/oss/langchain/short-term-memory)不同，长期记忆会跨线程持久存在，并且可随时回忆。
 
-Long-term memory is built on [LangGraph stores](/oss/langgraph/persistence#memory-store), which save data as JSON documents organized by namespace and key.
+长期记忆构建在 [LangGraph stores](/oss/langgraph/persistence#memory-store) 之上。LangGraph stores 会将数据保存为按命名空间和键组织的 JSON 文档。
 
-## Usage
+## 用法
 
-To add long-term memory to an agent, create a store and pass it to @[`create_agent`]:
+若要为代理添加长期记忆，请创建一个 store 并将其传给 @[`create_agent`]：
 
 <Tabs>
     <Tab title="InMemoryStore">
@@ -64,19 +64,19 @@ npm install @langchain/langgraph-checkpoint-postgres
     </Tab>
 </Tabs>
 
-Tools can then read from and write to the store using the `runtime.store` parameter. See [Read long-term memory in tools](#read-long-term-memory-in-tools) and [Write long-term memory from tools](#write-long-term-memory-from-tools) for examples.
+随后，工具可以使用 `runtime.store` 参数从 store 读取并写入数据。示例请参阅[在工具中读取长期记忆](#read-long-term-memory-in-tools)和[从工具写入长期记忆](#write-long-term-memory-from-tools)。
 
 <Tip>
-    For a deeper dive into memory types (semantic, episodic, procedural) and strategies for writing memories, see the [Memory conceptual guide](/oss/concepts/memory#long-term-memory).
+    如需深入了解记忆类型（语义记忆、情景记忆、程序记忆）以及写入记忆的策略，请参阅[记忆概念指南](/oss/concepts/memory#long-term-memory)。
 </Tip>
 
-## Memory storage
+## 记忆存储
 
-LangGraph stores long-term memories as JSON documents in a [store](/oss/langgraph/persistence#memory-store).
+LangGraph 将长期记忆作为 JSON 文档存储在 [store](/oss/langgraph/persistence#memory-store) 中。
 
-Each memory is organized under a custom `namespace` (similar to a folder) and a distinct `key` (like a file name). Namespaces often include user or org IDs or other labels that makes it easier to organize information.
+每条记忆都组织在自定义 `namespace`（类似文件夹）和唯一 `key`（类似文件名）之下。命名空间通常包含用户 ID、组织 ID 或其他标签，以便更容易组织信息。
 
-This structure enables hierarchical organization of memories. Cross-namespace searching is then supported through content filters.
+这种结构支持按层级组织记忆。随后可通过内容过滤器支持跨命名空间搜索。
 
 <Tabs>
     <Tab title="InMemoryStore">
@@ -107,9 +107,9 @@ This structure enables hierarchical organization of memories. Cross-namespace se
     </Tab>
 </Tabs>
 
-For more information about the memory store, see the [Persistence](/oss/langgraph/persistence#memory-store) guide.
+如需了解 memory store 的更多信息，请参阅[持久化](/oss/langgraph/persistence#memory-store)指南。
 
-## Read long-term memory in tools
+## 在工具中读取长期记忆
 
 <Tabs>
     <Tab title="InMemoryStore">
@@ -141,7 +141,7 @@ For more information about the memory store, see the [Persistence](/oss/langgrap
 </Tabs>
 
 <a id="write-long-term"></a>
-## Write long-term memory from tools
+## 从工具写入长期记忆
 
 <Tabs>
     <Tab title="InMemoryStore">

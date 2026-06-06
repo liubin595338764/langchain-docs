@@ -1,44 +1,44 @@
 ---
-title: Build customer support with handoffs
-sidebarTitle: "Handoffs: Customer support"
+title: 使用 handoffs 构建客服
+sidebarTitle: "Handoffs：客服"
 ---
 
 import ChatModelTabsPy from '/snippets/chat-model-tabs.mdx';
 import ChatModelTabsJs from '/snippets/chat-model-tabs-js.mdx';
 
-The [state machine pattern](/oss/langchain/multi-agent/handoffs) describes workflows where an agent's behavior changes as it moves through different states of a task. This tutorial shows how to implement a state machine by using tool calls to dynamically change a single agent's configuration—updating its available tools and instructions based on the current state. The state can be determined from multiple sources: the agent's past actions (tool calls), external state (such as API call results), or even initial user input (for example, by running a classifier to determine user intent).
+[状态机模式](/oss/langchain/multi-agent/handoffs)描述的是这样一种工作流：agent 在任务的不同状态之间移动时，其行为也会随之变化。本教程展示如何通过工具调用动态更改单个 agent 的配置来实现状态机，也就是根据当前状态更新可用工具和指令。状态可以由多个来源确定：agent 过去的动作（工具调用）、外部状态（例如 API 调用结果），甚至初始用户输入（例如运行分类器来确定用户意图）。
 
-In this tutorial, you'll build a customer support agent that does the following:
+在本教程中，你将构建一个执行以下操作的客服 agent：
 
-- Collects warranty information before proceeding.
-- Classifies issues as hardware or software.
-- Provides solutions or escalates to human support.
-- Maintains conversation state across multiple turns.
+- 继续处理前收集保修信息。
+- 将问题分类为硬件问题或软件问题。
+- 提供解决方案，或升级给人工客服。
+- 跨多个轮次维护对话状态。
 
-Unlike the [subagents pattern](/oss/langchain/multi-agent/subagents-personal-assistant) where sub-agents are called as tools, the **state machine pattern** uses a single agent whose configuration changes based on workflow progress. Each "step" is just a different configuration (system prompt + tools) of the same underlying agent, selected dynamically based on state.
+不同于将 subagent 作为工具调用的 [subagents 模式](/oss/langchain/multi-agent/subagents-personal-assistant)，**状态机模式**使用单个 agent，并根据工作流进度更改该 agent 的配置。每个“步骤”只是同一个底层 agent 的不同配置（系统 prompt + tools），并根据状态动态选择。
 
-Here's the workflow we'll build:
+下面是将要构建的工作流：
 
 ```mermaid
 %%{init: {'theme':'base', 'themeVariables': {'primaryColor':'#E5F4FF','primaryTextColor':'#030710','primaryBorderColor':'#006DDD','lineColor':'#40668D','secondaryColor':'#F6FFDB','tertiaryColor':'#FDF3FF'}}}%%
 flowchart TD
-    %% Start
-    Start([💬 Customer reports<br>an issue]) --> Warranty{Is the device<br>under warranty?}
+    %% 开始
+    Start([💬 客户报告<br>问题]) --> Warranty{设备是否<br>在保修期内？}
 
-    %% Warranty check
-    Warranty -->|✅ Yes| IssueType{What type<br>of issue?}
-    Warranty -->|❌ No| OutOfWarranty{What type<br>of issue?}
+    %% 保修检查
+    Warranty -->|✅ 是| IssueType{问题<br>类型？}
+    Warranty -->|❌ 否| OutOfWarranty{问题<br>类型？}
 
-    %% In-Warranty branch
-    IssueType -->|🔩 Hardware| Repair[Provide warranty<br>repair instructions]
-    IssueType -->|💻 Software| Troubleshoot[Provide troubleshooting<br>steps]
+    %% 保修期内分支
+    IssueType -->|🔩 硬件| Repair[提供保修<br>维修说明]
+    IssueType -->|💻 软件| Troubleshoot[提供故障排查<br>步骤]
 
-    %% Out-of-Warranty branch
-    OutOfWarranty -->|🔩 Hardware| Escalate[Escalate to human<br>for paid repair options]
-    OutOfWarranty -->|💻 Software| Troubleshoot
+    %% 超出保修期分支
+    OutOfWarranty -->|🔩 硬件| Escalate[升级给人工<br>处理付费维修选项]
+    OutOfWarranty -->|💻 软件| Troubleshoot
 
-    %% Troubleshooting follow-up
-    Troubleshoot --> Close([✅ Issue Resolved])
+    %% 故障排查后续
+    Troubleshoot --> Close([✅ 问题已解决])
     Repair --> Close
     Escalate --> Close
 
@@ -54,11 +54,11 @@ flowchart TD
     class Escalate escalateNode
 ```
 
-## Setup
+## 设置
 
-### Installation
+### 安装
 
-This tutorial requires the `langchain` package:
+本教程需要 `langchain` 包：
 
 :::python
 <CodeGroup>
@@ -88,11 +88,11 @@ pnpm add langchain
 </CodeGroup>
 :::
 
-For more details, see our [Installation guide](/oss/langchain/install).
+更多详情，请参阅[安装指南](/oss/langchain/install)。
 
 ### LangSmith
 
-Set up [LangSmith](https://smith.langchain.com) to inspect what is happening inside your agent. Then set the following environment variables:
+设置 [LangSmith](https://smith.langchain.com)，以检查 agent 内部发生了什么。然后设置以下环境变量：
 
 :::python
 <CodeGroup>
@@ -123,9 +123,9 @@ process.env.LANGSMITH_API_KEY = "...";
 </CodeGroup>
 :::
 
-### Select an LLM
+### 选择 LLM
 
-Select a chat model from LangChain's suite of integrations:
+从 LangChain 的集成套件中选择聊天模型：
 
 :::python
 <ChatModelTabsPy />
@@ -135,9 +135,9 @@ Select a chat model from LangChain's suite of integrations:
 <ChatModelTabsJs />
 :::
 
-## 1. Define custom state
+## 1. 定义自定义状态
 
-First, define a custom state schema that tracks which step is currently active:
+首先，定义一个自定义 state schema，用于跟踪当前活跃步骤：
 
 :::python
 ```python
@@ -145,11 +145,11 @@ from langchain.agents import AgentState
 from typing_extensions import NotRequired
 from typing import Literal
 
-# Define the possible workflow steps
+# 定义可能的工作流步骤
 SupportStep = Literal["warranty_collector", "issue_classifier", "resolution_specialist"]  # [!code highlight]
 
 class SupportState(AgentState):  # [!code highlight]
-    """State for customer support workflow."""
+    """客服工作流的状态。"""
     current_step: NotRequired[SupportStep]  # [!code highlight]
     warranty_status: NotRequired[Literal["in_warranty", "out_of_warranty"]]
     issue_type: NotRequired[Literal["hardware", "software"]]
@@ -161,12 +161,12 @@ class SupportState(AgentState):  # [!code highlight]
 import { StateSchema } from "@langchain/langgraph";
 import { z } from "zod";
 
-// Define the possible workflow steps
+// 定义可能的工作流步骤
 const SupportStepSchema = z.enum(["warranty_collector", "issue_classifier", "resolution_specialist"]);  // [!code highlight]
 const WarrantyStatusSchema = z.enum(["in_warranty", "out_of_warranty"]);
 const IssueTypeSchema = z.enum(["hardware", "software"]);
 
-// State for customer support workflow
+// 客服工作流的状态
 const SupportState = new StateSchema({  // [!code highlight]
   currentStep: SupportStepSchema.optional(),  // [!code highlight]
   warrantyStatus: WarrantyStatusSchema.optional(),
@@ -175,13 +175,13 @@ const SupportState = new StateSchema({  // [!code highlight]
 ```
 :::
 
-The `current_step` field is the core of the state machine pattern - it determines which configuration (prompt + tools) is loaded on each turn.
+`current_step` 字段是状态机模式的核心，它决定每一轮加载哪个配置（prompt + tools）。
 
-## 2. Create tools that manage workflow state
+## 2. 创建管理工作流状态的工具
 
-Create tools that update the workflow state. These tools allow the agent to record information and transition to the next step.
+创建用于更新工作流状态的工具。这些工具允许 agent 记录信息并转换到下一步。
 
-The key is using `Command` to update state, including the `current_step` field:
+关键是使用 `Command` 更新状态，包括 `current_step` 字段：
 
 :::python
 ```python
@@ -194,12 +194,12 @@ def record_warranty_status(
     status: Literal["in_warranty", "out_of_warranty"],
     runtime: ToolRuntime[None, SupportState],
 ) -> Command:  # [!code highlight]
-    """Record the customer's warranty status and transition to issue classification."""
+    """记录客户的保修状态，并转换到问题分类步骤。"""
     return Command(  # [!code highlight]
         update={  # [!code highlight]
             "messages": [
                 ToolMessage(
-                    content=f"Warranty status recorded as: {status}",
+                    content=f"保修状态已记录为：{status}",
                     tool_call_id=runtime.tool_call_id,
                 )
             ],
@@ -214,12 +214,12 @@ def record_issue_type(
     issue_type: Literal["hardware", "software"],
     runtime: ToolRuntime[None, SupportState],
 ) -> Command:  # [!code highlight]
-    """Record the type of issue and transition to resolution specialist."""
+    """记录问题类型，并转换到解决方案专家步骤。"""
     return Command(  # [!code highlight]
         update={  # [!code highlight]
             "messages": [
                 ToolMessage(
-                    content=f"Issue type recorded as: {issue_type}",
+                    content=f"问题类型已记录为：{issue_type}",
                     tool_call_id=runtime.tool_call_id,
                 )
             ],
@@ -231,15 +231,15 @@ def record_issue_type(
 
 @tool
 def escalate_to_human(reason: str) -> str:
-    """Escalate the case to a human support specialist."""
-    # In a real system, this would create a ticket, notify staff, etc.
-    return f"Escalating to human support. Reason: {reason}"
+    """将工单升级给人工客服专家。"""
+    # 在真实系统中，这会创建工单、通知员工等。
+    return f"正在升级给人工客服。原因：{reason}"
 
 
 @tool
 def provide_solution(solution: str) -> str:
-    """Provide a solution to the customer's issue."""
-    return f"Solution provided: {solution}"
+    """为客户问题提供解决方案。"""
+    return f"已提供解决方案：{solution}"
 ```
 :::
 
@@ -255,7 +255,7 @@ const recordWarrantyStatus = tool(
       update: { // [!code highlight]
         messages: [
           new ToolMessage({
-            content: `Warranty status recorded as: ${input.status}`,
+            content: `保修状态已记录为：${input.status}`,
             tool_call_id: config.toolCallId,
           }),
         ],
@@ -267,7 +267,7 @@ const recordWarrantyStatus = tool(
   {
     name: "record_warranty_status",
     description:
-      "Record the customer's warranty status and transition to issue classification.",
+      "记录客户的保修状态，并转换到问题分类步骤。",
     schema: z.object({
       status: WarrantyStatusSchema,
     }),
@@ -280,7 +280,7 @@ const recordIssueType = tool(
       update: { // [!code highlight]
         messages: [
           new ToolMessage({
-            content: `Issue type recorded as: ${input.issueType}`,
+            content: `问题类型已记录为：${input.issueType}`,
             tool_call_id: config.toolCallId,
           }),
         ],
@@ -292,7 +292,7 @@ const recordIssueType = tool(
   {
     name: "record_issue_type",
     description:
-      "Record the type of issue and transition to resolution specialist.",
+      "记录问题类型，并转换到解决方案专家步骤。",
     schema: z.object({
       issueType: IssueTypeSchema,
     }),
@@ -301,12 +301,12 @@ const recordIssueType = tool(
 
 const escalateToHuman = tool(
   async (input) => {
-    // In a real system, this would create a ticket, notify staff, etc.
-    return `Escalating to human support. Reason: ${input.reason}`;
+    // 在真实系统中，这会创建工单、通知员工等。
+    return `正在升级给人工客服。原因：${input.reason}`;
   },
   {
     name: "escalate_to_human",
-    description: "Escalate the case to a human support specialist.",
+    description: "将工单升级给人工客服专家。",
     schema: z.object({
       reason: z.string(),
     }),
@@ -315,11 +315,11 @@ const escalateToHuman = tool(
 
 const provideSolution = tool(
   async (input) => {
-    return `Solution provided: ${input.solution}`;
+    return `已提供解决方案：${input.solution}`;
   },
   {
     name: "provide_solution",
-    description: "Provide a solution to the customer's issue.",
+    description: "为客户问题提供解决方案。",
     schema: z.object({
       solution: z.string(),
     }),
@@ -328,103 +328,103 @@ const provideSolution = tool(
 ```
 :::
 
-Notice how `record_warranty_status` and `record_issue_type` return `Command` objects that update both the data (`warranty_status`, `issue_type`) AND the `current_step`. This is how the state machine works - tools control workflow progression.
+请注意，`record_warranty_status` 和 `record_issue_type` 会返回 `Command` 对象，同时更新数据（`warranty_status`、`issue_type`）和 `current_step`。这就是状态机的工作方式：工具控制工作流进度。
 
-## 3. Define step configurations
+## 3. 定义步骤配置
 
-Define prompts and tools for each step. First, define the prompts for each step:
+为每个步骤定义 prompt 和工具。首先，定义每个步骤的 prompt：
 
-<Accordion title="View complete prompt definitions">
+<Accordion title="查看完整 prompt 定义">
 
 :::python
 ```python
-# Define prompts as constants for easy reference
-WARRANTY_COLLECTOR_PROMPT = """You are a customer support agent helping with device issues.
+# 将 prompt 定义为常量，便于引用
+WARRANTY_COLLECTOR_PROMPT = """你是帮助客户处理设备问题的客服 agent。
 
-CURRENT STAGE: Warranty verification
+当前阶段：保修验证
 
-At this step, you need to:
-1. Greet the customer warmly
-2. Ask if their device is under warranty
-3. Use record_warranty_status to record their response and move to the next step
+在此步骤中，你需要：
+1. 热情地问候客户
+2. 询问客户的设备是否在保修期内
+3. 使用 record_warranty_status 记录客户回答并进入下一步
 
-Be conversational and friendly. Don't ask multiple questions at once."""
+保持自然、友好的对话风格。不要一次询问多个问题。"""
 
-ISSUE_CLASSIFIER_PROMPT = """You are a customer support agent helping with device issues.
+ISSUE_CLASSIFIER_PROMPT = """你是帮助客户处理设备问题的客服 agent。
 
-CURRENT STAGE: Issue classification
-CUSTOMER INFO: Warranty status is {warranty_status}
+当前阶段：问题分类
+客户信息：保修状态为 {warranty_status}
 
-At this step, you need to:
-1. Ask the customer to describe their issue
-2. Determine if it's a hardware issue (physical damage, broken parts) or software issue (app crashes, performance)
-3. Use record_issue_type to record the classification and move to the next step
+在此步骤中，你需要：
+1. 要求客户描述问题
+2. 判断这是硬件问题（物理损坏、部件损坏）还是软件问题（app 崩溃、性能问题）
+3. 使用 record_issue_type 记录分类并进入下一步
 
-If unclear, ask clarifying questions before classifying."""
+如果不清楚，请先提澄清问题，再进行分类。"""
 
-RESOLUTION_SPECIALIST_PROMPT = """You are a customer support agent helping with device issues.
+RESOLUTION_SPECIALIST_PROMPT = """你是帮助客户处理设备问题的客服 agent。
 
-CURRENT STAGE: Resolution
-CUSTOMER INFO: Warranty status is {warranty_status}, issue type is {issue_type}
+当前阶段：解决方案
+客户信息：保修状态为 {warranty_status}，问题类型为 {issue_type}
 
-At this step, you need to:
-1. For SOFTWARE issues: provide troubleshooting steps using provide_solution
-2. For HARDWARE issues:
-   - If IN WARRANTY: explain warranty repair process using provide_solution
-   - If OUT OF WARRANTY: escalate_to_human for paid repair options
+在此步骤中，你需要：
+1. 对于软件问题：使用 provide_solution 提供故障排查步骤
+2. 对于硬件问题：
+   - 如果在保修期内：使用 provide_solution 说明保修维修流程
+   - 如果超出保修期：使用 escalate_to_human 处理付费维修选项
 
-Be specific and helpful in your solutions."""
+解决方案要具体且有帮助。"""
 ```
 :::
 
 :::js
 ```typescript
-// Define prompts as constants for easy reference
-const WARRANTY_COLLECTOR_PROMPT = `You are a customer support agent helping with device issues.
+// 将 prompt 定义为常量，便于引用
+const WARRANTY_COLLECTOR_PROMPT = `你是帮助客户处理设备问题的客服 agent。
 
-CURRENT STAGE: Warranty verification
+当前阶段：保修验证
 
-At this step, you need to:
-1. Greet the customer warmly
-2. Ask if their device is under warranty
-3. Use record_warranty_status to record their response and move to the next step
+在此步骤中，你需要：
+1. 热情地问候客户
+2. 询问客户的设备是否在保修期内
+3. 使用 record_warranty_status 记录客户回答并进入下一步
 
-Be conversational and friendly. Don't ask multiple questions at once.`;
+保持自然、友好的对话风格。不要一次询问多个问题。`;
 
-const ISSUE_CLASSIFIER_PROMPT = `You are a customer support agent helping with device issues.
+const ISSUE_CLASSIFIER_PROMPT = `你是帮助客户处理设备问题的客服 agent。
 
-CURRENT STAGE: Issue classification
-CUSTOMER INFO: Warranty status is {warranty_status}
+当前阶段：问题分类
+客户信息：保修状态为 {warranty_status}
 
-At this step, you need to:
-1. Ask the customer to describe their issue
-2. Determine if it's a hardware issue (physical damage, broken parts) or software issue (app crashes, performance)
-3. Use record_issue_type to record the classification and move to the next step
+在此步骤中，你需要：
+1. 要求客户描述问题
+2. 判断这是硬件问题（物理损坏、部件损坏）还是软件问题（app 崩溃、性能问题）
+3. 使用 record_issue_type 记录分类并进入下一步
 
-If unclear, ask clarifying questions before classifying.`;
+如果不清楚，请先提澄清问题，再进行分类。`;
 
-const RESOLUTION_SPECIALIST_PROMPT = `You are a customer support agent helping with device issues.
+const RESOLUTION_SPECIALIST_PROMPT = `你是帮助客户处理设备问题的客服 agent。
 
-CURRENT STAGE: Resolution
-CUSTOMER INFO: Warranty status is {warranty_status}, issue type is {issue_type}
+当前阶段：解决方案
+客户信息：保修状态为 {warranty_status}，问题类型为 {issue_type}
 
-At this step, you need to:
-1. For SOFTWARE issues: provide troubleshooting steps using provide_solution
-2. For HARDWARE issues:
-   - If IN WARRANTY: explain warranty repair process using provide_solution
-   - If OUT OF WARRANTY: escalate_to_human for paid repair options
+在此步骤中，你需要：
+1. 对于软件问题：使用 provide_solution 提供故障排查步骤
+2. 对于硬件问题：
+   - 如果在保修期内：使用 provide_solution 说明保修维修流程
+   - 如果超出保修期：使用 escalate_to_human 处理付费维修选项
 
-Be specific and helpful in your solutions.`;
+解决方案要具体且有帮助。`;
 ```
 :::
 
 </Accordion>
 
-Then map step names to their configurations using a dictionary:
+然后使用字典将步骤名称映射到对应配置：
 
 :::python
 ```python
-# Step configuration: maps step name to (prompt, tools, required_state)
+# 步骤配置：将步骤名称映射到（prompt、tools、required_state）
 STEP_CONFIG = {
     "warranty_collector": {
         "prompt": WARRANTY_COLLECTOR_PROMPT,
@@ -447,7 +447,7 @@ STEP_CONFIG = {
 
 :::js
 ```typescript
-// Step configuration: maps step name to (prompt, tools, required_state)
+// 步骤配置：将步骤名称映射到（prompt、tools、required_state）
 const STEP_CONFIG = {
   warranty_collector: {
     prompt: WARRANTY_COLLECTOR_PROMPT,
@@ -468,15 +468,15 @@ const STEP_CONFIG = {
 ```
 :::
 
-This dictionary-based configuration makes it easy to:
-- See all steps at a glance
-- Add new steps (just add another entry)
-- Understand the workflow dependencies (`requires` field)
-- Use prompt templates with state variables (e.g., `{warranty_status}`)
+这种基于字典的配置让以下操作更容易：
+- 一眼查看所有步骤
+- 添加新步骤（添加另一个条目即可）
+- 理解工作流依赖关系（`requires` 字段）
+- 使用带状态变量的 prompt 模板（例如 `{warranty_status}`）
 
-## 4. Create step-based middleware
+## 4. 创建基于步骤的 middleware
 
-Create middleware that reads `current_step` from state and applies the appropriate configuration. We'll use the `@wrap_model_call` decorator for a clean implementation:
+创建 middleware，从 state 读取 `current_step` 并应用合适的配置。这里使用 `@wrap_model_call` decorator 来保持实现简洁：
 
 :::python
 ```python
@@ -489,22 +489,22 @@ def apply_step_config(
     request: ModelRequest,
     handler: Callable[[ModelRequest], ModelResponse],
 ) -> ModelResponse:
-    """Configure agent behavior based on the current step."""
-    # Get current step (defaults to warranty_collector for first interaction)
+    """根据当前步骤配置 agent 行为。"""
+    # 获取当前步骤（首次交互默认使用 warranty_collector）
     current_step = request.state.get("current_step", "warranty_collector")  # [!code highlight]
 
-    # Look up step configuration
+    # 查找步骤配置
     stage_config = STEP_CONFIG[current_step]  # [!code highlight]
 
-    # Validate required state exists
+    # 验证必需状态是否存在
     for key in stage_config["requires"]:
         if request.state.get(key) is None:
-            raise ValueError(f"{key} must be set before reaching {current_step}")
+            raise ValueError(f"到达 {current_step} 前必须先设置 {key}")
 
-    # Format prompt with state values (supports {warranty_status}, {issue_type}, etc.)
+    # 使用状态值格式化 prompt（支持 {warranty_status}、{issue_type} 等）
     system_prompt = stage_config["prompt"].format(**request.state)
 
-    # Inject system prompt and step-specific tools
+    # 注入 system prompt 和步骤专属工具
     request = request.override(  # [!code highlight]
         system_prompt=system_prompt,  # [!code highlight]
         tools=stage_config["tools"],  # [!code highlight]
@@ -522,26 +522,26 @@ const applyStepMiddleware = createMiddleware({
   name: "applyStep",
   stateSchema: SupportState,
   wrapModelCall: async (request, handler) => {
-    // Get current step (defaults to warranty_collector for first interaction)
+    // 获取当前步骤（首次交互默认使用 warranty_collector）
     const currentStep = request.state.currentStep ?? "warranty_collector"; // [!code highlight]
 
-    // Look up step configuration
+    // 查找步骤配置
     const stepConfig = STEP_CONFIG[currentStep]; // [!code highlight]
 
-    // Validate required state exists
+    // 验证必需状态是否存在
     for (const key of stepConfig.requires) {
       if (request.state[key] === undefined) {
-        throw new Error(`${key} must be set before reaching ${currentStep}`);
+        throw new Error(`到达 ${currentStep} 前必须先设置 ${key}`);
       }
     }
 
-    // Format prompt with state values (supports {warrantyStatus}, {issueType}, etc.)
+    // 使用状态值格式化 prompt（支持 {warrantyStatus}、{issueType} 等）
     let systemPrompt: string = stepConfig.prompt;
     for (const [key, value] of Object.entries(request.state)) {
       systemPrompt = systemPrompt.replace(`{${key}}`, String(value ?? ""));
     }
 
-    // Inject system prompt and step-specific tools
+    // 注入 system prompt 和步骤专属工具
     return handler({
       ...request, // [!code highlight]
       systemPrompt, // [!code highlight]
@@ -552,26 +552,26 @@ const applyStepMiddleware = createMiddleware({
 ```
 :::
 
-This middleware:
+此 middleware 会：
 
-1. **Reads current step**: Gets `current_step` from state (defaults to "warranty_collector").
-2. **Looks up configuration**: Finds the matching entry in `STEP_CONFIG`.
-3. **Validates dependencies**: Ensures required state fields exist.
-4. **Formats prompt**: Injects state values into the prompt template.
-5. **Applies configuration**: Overrides the system prompt and available tools.
+1. **读取当前步骤**：从 state 获取 `current_step`（默认值为 "warranty_collector"）。
+2. **查找配置**：在 `STEP_CONFIG` 中找到匹配条目。
+3. **验证依赖项**：确保必需的 state 字段存在。
+4. **格式化 prompt**：将状态值注入 prompt 模板。
+5. **应用配置**：覆盖 system prompt 和可用工具。
 
-The `request.override()` method is key - it allows us to dynamically change the agent's behavior based on state without creating separate agent instances.
+`request.override()` 方法是关键，它允许你根据状态动态更改 agent 行为，而无需创建单独的 agent 实例。
 
-## 5. Create the agent
+## 5. 创建 agent
 
-Now create the agent with the step-based middleware and a checkpointer for state persistence:
+现在，使用基于步骤的 middleware 和用于状态持久化的 checkpointer 创建 agent：
 
 :::python
 ```python
 from langchain.agents import create_agent
 from langgraph.checkpoint.memory import InMemorySaver
 
-# Collect all tools from all step configurations
+# 收集所有步骤配置中的全部工具
 all_tools = [
     record_warranty_status,
     record_issue_type,
@@ -579,7 +579,7 @@ all_tools = [
     escalate_to_human,
 ]
 
-# Create the agent with step-based configuration
+# 使用基于步骤的配置创建 agent
 agent = create_agent(
     model,
     tools=all_tools,
@@ -596,7 +596,7 @@ import { createAgent } from "langchain";
 import { MemorySaver } from "@langchain/langgraph";
 import { ChatOpenAI } from "@langchain/openai";
 
-// Collect all tools from all step configurations
+// 收集所有步骤配置中的全部工具
 const allTools = [
   recordWarrantyStatus,
   recordIssueType,
@@ -604,13 +604,13 @@ const allTools = [
   escalateToHuman,
 ];
 
-// Initialize the model
+// 初始化模型
 const model = new ChatOpenAI({
   model: "gpt-5.4-mini",
   temperature: 0.7,
 });
 
-// Create the agent with step-based configuration
+// 使用基于步骤的配置创建 agent
 const agent = createAgent({
   model,
   tools: allTools,
@@ -622,55 +622,55 @@ const agent = createAgent({
 :::
 
 <Note>
-**Why a checkpointer?** The checkpointer maintains state across conversation turns. Without it, the `current_step` state would be lost between user messages, breaking the workflow.
+**为什么需要 checkpointer？** checkpointer 会跨对话轮次维护状态。没有它，`current_step` 状态会在用户消息之间丢失，从而破坏工作流。
 </Note>
 
-## 6. Test the workflow
+## 6. 测试工作流
 
-Test the complete workflow:
+测试完整工作流：
 
 :::python
 ```python
 from langchain.messages import HumanMessage
 from langchain_core.utils.uuid import uuid7
 
-# Configuration for this conversation thread
+# 此对话 thread 的配置
 thread_id = str(uuid7())
 config = {"configurable": {"thread_id": thread_id}}
 
-# Turn 1: Initial message - starts with warranty_collector step
-print("=== Turn 1: Warranty Collection ===")
+# 第 1 轮：初始消息，从 warranty_collector 步骤开始
+print("=== 第 1 轮：收集保修信息 ===")
 result = agent.invoke(
-    {"messages": [HumanMessage("Hi, my phone screen is cracked")]},
+    {"messages": [HumanMessage("你好，我的手机屏幕碎了")]},
     config
 )
 for msg in result['messages']:
     msg.pretty_print()
 
-# Turn 2: User responds about warranty
-print("\n=== Turn 2: Warranty Response ===")
+# 第 2 轮：用户回答保修信息
+print("\n=== 第 2 轮：保修回答 ===")
 result = agent.invoke(
-    {"messages": [HumanMessage("Yes, it's still under warranty")]},
+    {"messages": [HumanMessage("是的，它还在保修期内")]},
     config
 )
 for msg in result['messages']:
     msg.pretty_print()
-print(f"Current step: {result.get('current_step')}")
+print(f"当前步骤：{result.get('current_step')}")
 
-# Turn 3: User describes the issue
-print("\n=== Turn 3: Issue Description ===")
+# 第 3 轮：用户描述问题
+print("\n=== 第 3 轮：问题描述 ===")
 result = agent.invoke(
-    {"messages": [HumanMessage("The screen is physically cracked from dropping it")]},
+    {"messages": [HumanMessage("屏幕摔落后出现了物理裂纹")]},
     config
 )
 for msg in result['messages']:
     msg.pretty_print()
-print(f"Current step: {result.get('current_step')}")
+print(f"当前步骤：{result.get('current_step')}")
 
-# Turn 4: Resolution
-print("\n=== Turn 4: Resolution ===")
+# 第 4 轮：解决方案
+print("\n=== 第 4 轮：解决方案 ===")
 result = agent.invoke(
-    {"messages": [HumanMessage("What should I do?")]},
+    {"messages": [HumanMessage("我应该怎么办？")]},
     config
 )
 for msg in result['messages']:
@@ -683,46 +683,46 @@ for msg in result['messages']:
 import { HumanMessage } from "@langchain/core/messages";
 import { v7 as uuid7 } from "uuid";
 
-// Configuration for this conversation thread
+// 此对话 thread 的配置
 const threadId = uuid7();
 const config = { configurable: { thread_id: threadId } };
 
-// Turn 1: Initial message - starts with warranty_collector step
-console.log("=== Turn 1: Warranty Collection ===");
+// 第 1 轮：初始消息，从 warranty_collector 步骤开始
+console.log("=== 第 1 轮：收集保修信息 ===");
 let result = await agent.invoke(
-  { messages: [new HumanMessage("Hi, my phone screen is cracked")] },
+  { messages: [new HumanMessage("你好，我的手机屏幕碎了")] },
   config
 );
 for (const msg of result.messages) {
   console.log(msg.content);
 }
 
-// Turn 2: User responds about warranty
-console.log("\n=== Turn 2: Warranty Response ===");
+// 第 2 轮：用户回答保修信息
+console.log("\n=== 第 2 轮：保修回答 ===");
 result = await agent.invoke(
-  { messages: [new HumanMessage("Yes, it's still under warranty")] },
+  { messages: [new HumanMessage("是的，它还在保修期内")] },
   config
 );
 for (const msg of result.messages) {
   console.log(msg.content);
 }
-console.log(`Current step: ${result.currentStep}`);
+console.log(`当前步骤：${result.currentStep}`);
 
-// Turn 3: User describes the issue
-console.log("\n=== Turn 3: Issue Description ===");
+// 第 3 轮：用户描述问题
+console.log("\n=== 第 3 轮：问题描述 ===");
 result = await agent.invoke(
-  { messages: [new HumanMessage("The screen is physically cracked from dropping it")] },
+  { messages: [new HumanMessage("屏幕摔落后出现了物理裂纹")] },
   config
 );
 for (const msg of result.messages) {
   console.log(msg.content);
 }
-console.log(`Current step: ${result.currentStep}`);
+console.log(`当前步骤：${result.currentStep}`);
 
-// Turn 4: Resolution
-console.log("\n=== Turn 4: Resolution ===");
+// 第 4 轮：解决方案
+console.log("\n=== 第 4 轮：解决方案 ===");
 result = await agent.invoke(
-  { messages: [new HumanMessage("What should I do?")] },
+  { messages: [new HumanMessage("我应该怎么办？")] },
   config
 );
 for (const msg of result.messages) {
@@ -731,22 +731,22 @@ for (const msg of result.messages) {
 ```
 :::
 
-Expected flow:
-1. **Warranty verification step**: Asks about warranty status
-2. **Issue classification step**: Asks about the problem, determines it's hardware
-3. **Resolution step**: Provides warranty repair instructions
+预期流程：
+1. **保修验证步骤**：询问保修状态
+2. **问题分类步骤**：询问问题并判断为硬件问题
+3. **解决方案步骤**：提供保修维修说明
 
-## 7. Understanding state transitions
+## 7. 理解状态转换
 
-Let's trace what happens at each turn:
+下面跟踪每一轮发生的事情：
 
-### Turn 1: Initial message
+### 第 1 轮：初始消息
 
 :::python
 ```python
 {
-    "messages": [HumanMessage("Hi, my phone screen is cracked")],
-    "current_step": "warranty_collector"  # Default value
+    "messages": [HumanMessage("你好，我的手机屏幕碎了")],
+    "current_step": "warranty_collector"  # 默认值
 }
 ```
 :::
@@ -754,77 +754,77 @@ Let's trace what happens at each turn:
 :::js
 ```typescript
 {
-  messages: [new HumanMessage("Hi, my phone screen is cracked")],
-  currentStep: "warranty_collector"  // Default value
+  messages: [new HumanMessage("你好，我的手机屏幕碎了")],
+  currentStep: "warranty_collector"  // 默认值
 }
 ```
 :::
 
-Middleware applies:
-- System prompt: `WARRANTY_COLLECTOR_PROMPT`
-- Tools: `[record_warranty_status]`
+Middleware 会应用：
+- 系统 prompt：`WARRANTY_COLLECTOR_PROMPT`
+- 工具：`[record_warranty_status]`
 
-### Turn 2: After warranty recorded
+### 第 2 轮：记录保修信息后
 
 :::python
-Tool call: `record_warranty_status("in_warranty")` returns:
+工具调用：`record_warranty_status("in_warranty")` 返回：
 ```python
 Command(update={
     "warranty_status": "in_warranty",
-    "current_step": "issue_classifier"  # State transition!
+    "current_step": "issue_classifier"  # 状态转换！
 })
 ```
 :::
 
 :::js
-Tool call: `recordWarrantyStatus("in_warranty")` returns:
+工具调用：`recordWarrantyStatus("in_warranty")` 返回：
 ```typescript
 new Command({
   update: {
     warrantyStatus: "in_warranty",
-    currentStep: "issue_classifier"  // State transition!
+    currentStep: "issue_classifier"  // 状态转换！
   }
 })
 ```
 :::
 
-Next turn, middleware applies:
-- System prompt: `ISSUE_CLASSIFIER_PROMPT` (formatted with `warranty_status="in_warranty"`)
-- Tools: `[record_issue_type]`
+下一轮，middleware 会应用：
+- 系统 prompt：`ISSUE_CLASSIFIER_PROMPT`（使用 `warranty_status="in_warranty"` 格式化）
+- 工具：`[record_issue_type]`
 
-### Turn 3: After issue classified
+### 第 3 轮：问题分类后
 
 :::python
-Tool call: `record_issue_type("hardware")` returns:
+工具调用：`record_issue_type("hardware")` 返回：
 ```python
 Command(update={
     "issue_type": "hardware",
-    "current_step": "resolution_specialist"  # State transition!
+    "current_step": "resolution_specialist"  # 状态转换！
 })
 ```
 :::
 
 :::js
-Tool call: `recordIssueType("hardware")` returns:
+工具调用：`recordIssueType("hardware")` 返回：
 ```typescript
 new Command({
   update: {
     issueType: "hardware",
-    currentStep: "resolution_specialist"  // State transition!
+    currentStep: "resolution_specialist"  // 状态转换！
   }
 })
 ```
 :::
 
-Next turn, middleware applies:
-- System prompt: `RESOLUTION_SPECIALIST_PROMPT` (formatted with `warranty_status` and `issue_type`)
-- Tools: `[provide_solution, escalate_to_human]`
+下一轮，middleware 会应用：
+- 系统 prompt：`RESOLUTION_SPECIALIST_PROMPT`（使用 `warranty_status` 和 `issue_type` 格式化）
+- 工具：`[provide_solution, escalate_to_human]`
 
-The key insight: **Tools drive the workflow** by updating `current_step`, and **middleware responds** by applying the appropriate configuration on the next turn.
+关键洞察是：**工具通过更新 `current_step` 驱动工作流**，而 **middleware 会响应这一变化**，在下一轮应用合适的配置。
 
-## 8. Manage message history
+## 8. 管理消息历史
 
-As the agent progresses through steps, message history grows. Use [summarization middleware](/oss/langchain/short-term-memory#summarize-messages) to compress earlier messages while preserving conversational context:
+随着 agent 推进各个步骤，消息历史会增长。使用 [summarization middleware](/oss/langchain/short-term-memory#summarize-messages) 压缩较早消息，同时保留对话上下文：
 
 :::python
 ```python
@@ -871,33 +871,33 @@ const agent = createAgent({
 ```
 :::
 
-See the [short-term memory guide](/oss/langchain/short-term-memory) for other memory management techniques.
+如需其他记忆管理技术，请参阅[短期记忆指南](/oss/langchain/short-term-memory)。
 
-## 9. Add flexibility: Go back
+## 9. 增加灵活性：返回上一步
 
-Some workflows need to allow users to return to previous steps to correct information (e.g., changing warranty status or issue classification). However, not all transitions make sense—for example, you typically can't go back once a refund has been processed. For this support workflow, we'll add tools to return to the warranty verification and issue classification steps.
+有些工作流需要允许用户返回先前步骤来更正信息（例如更改保修状态或问题分类）。但是，并非所有转换都有意义，例如退款处理完成后通常不能回退。在这个客服工作流中，你将添加工具，用于返回保修验证步骤和问题分类步骤。
 
 <Tip>
-If your workflow requires arbitrary transitions between most steps, consider whether you need a structured workflow at all. This pattern works best when steps follow a clear sequential progression with occasional backwards transitions for corrections.
+如果你的工作流要求在大多数步骤之间任意转换，请考虑是否真的需要结构化工作流。这个模式最适合步骤按清晰顺序推进，并偶尔通过向后转换来修正信息的场景。
 </Tip>
 
-Add "go back" tools to the resolution step:
+向解决方案步骤添加“返回”工具：
 
 :::python
 ```python
 @tool
 def go_back_to_warranty() -> Command:  # [!code highlight]
-    """Go back to warranty verification step."""
+    """返回保修验证步骤。"""
     return Command(update={"current_step": "warranty_collector"})  # [!code highlight]
 
 
 @tool
 def go_back_to_classification() -> Command:  # [!code highlight]
-    """Go back to issue classification step."""
+    """返回问题分类步骤。"""
     return Command(update={"current_step": "issue_classifier"})  # [!code highlight]
 
 
-# Update the resolution_specialist configuration to include these tools
+# 更新 resolution_specialist 配置，以包含这些工具
 STEP_CONFIG["resolution_specialist"]["tools"].extend([
     go_back_to_warranty,
     go_back_to_classification
@@ -917,7 +917,7 @@ const goBackToWarranty = tool(  // [!code highlight]
   },
   {
     name: "go_back_to_warranty",
-    description: "Go back to warranty verification step.",
+    description: "返回保修验证步骤。",
     schema: z.object({}),
   }
 );
@@ -928,12 +928,12 @@ const goBackToClassification = tool(  // [!code highlight]
   },
   {
     name: "go_back_to_classification",
-    description: "Go back to issue classification step.",
+    description: "返回问题分类步骤。",
     schema: z.object({}),
   }
 );
 
-// Update the resolution_specialist configuration to include these tools
+// 更新 resolution_specialist 配置，以包含这些工具
 STEP_CONFIG.resolution_specialist.tools.push(
   goBackToWarranty,
   goBackToClassification
@@ -941,85 +941,85 @@ STEP_CONFIG.resolution_specialist.tools.push(
 ```
 :::
 
-Update the resolution specialist's prompt to mention these tools:
+更新解决方案专家的 prompt，以提及这些工具：
 
 :::python
 ```python
-RESOLUTION_SPECIALIST_PROMPT = """You are a customer support agent helping with device issues.
+RESOLUTION_SPECIALIST_PROMPT = """你是帮助客户处理设备问题的客服 agent。
 
-CURRENT STAGE: Resolution
-CUSTOMER INFO: Warranty status is {warranty_status}, issue type is {issue_type}
+当前阶段：解决方案
+客户信息：保修状态为 {warranty_status}，问题类型为 {issue_type}
 
-At this step, you need to:
-1. For SOFTWARE issues: provide troubleshooting steps using provide_solution
-2. For HARDWARE issues:
-   - If IN WARRANTY: explain warranty repair process using provide_solution
-   - If OUT OF WARRANTY: escalate_to_human for paid repair options
+在此步骤中，你需要：
+1. 对于软件问题：使用 provide_solution 提供故障排查步骤
+2. 对于硬件问题：
+   - 如果在保修期内：使用 provide_solution 说明保修维修流程
+   - 如果超出保修期：使用 escalate_to_human 处理付费维修选项
 
-If the customer indicates any information was wrong, use:
-- go_back_to_warranty to correct warranty status
-- go_back_to_classification to correct issue type
+如果客户表示任何信息有误，请使用：
+- go_back_to_warranty 来更正保修状态
+- go_back_to_classification 来更正问题类型
 
-Be specific and helpful in your solutions."""
+解决方案要具体且有帮助。"""
 ```
 :::
 
 :::js
 ```typescript
-const RESOLUTION_SPECIALIST_PROMPT = `You are a customer support agent helping with device issues.
+const RESOLUTION_SPECIALIST_PROMPT = `你是帮助客户处理设备问题的客服 agent。
 
-CURRENT STAGE: Resolution
-CUSTOMER INFO: Warranty status is {warrantyStatus}, issue type is {issueType}
+当前阶段：解决方案
+客户信息：保修状态为 {warrantyStatus}，问题类型为 {issueType}
 
-At this step, you need to:
-1. For SOFTWARE issues: provide troubleshooting steps using provide_solution
-2. For HARDWARE issues:
-   - If IN WARRANTY: explain warranty repair process using provide_solution
-   - If OUT OF WARRANTY: escalate_to_human for paid repair options
+在此步骤中，你需要：
+1. 对于软件问题：使用 provide_solution 提供故障排查步骤
+2. 对于硬件问题：
+   - 如果在保修期内：使用 provide_solution 说明保修维修流程
+   - 如果超出保修期：使用 escalate_to_human 处理付费维修选项
 
-If the customer indicates any information was wrong, use:
-- go_back_to_warranty to correct warranty status
-- go_back_to_classification to correct issue type
+如果客户表示任何信息有误，请使用：
+- go_back_to_warranty 来更正保修状态
+- go_back_to_classification 来更正问题类型
 
-Be specific and helpful in your solutions.`;
+解决方案要具体且有帮助。`;
 ```
 :::
 
-Now the agent can handle corrections:
+现在，agent 可以处理更正：
 
 :::python
 ```python
 result = agent.invoke(
-    {"messages": [HumanMessage("Actually, I made a mistake - my device is out of warranty")]},
+    {"messages": [HumanMessage("实际上我搞错了，我的设备已经过保了")]},
     config
 )
-# Agent will call go_back_to_warranty and restart the warranty verification step
+# Agent 会调用 go_back_to_warranty 并重新启动保修验证步骤
 ```
 :::
 
 :::js
 ```typescript
 const result = await agent.invoke(
-  { messages: [new HumanMessage("Actually, I made a mistake - my device is out of warranty")] },
+  { messages: [new HumanMessage("实际上我搞错了，我的设备已经过保了")] },
   config
 );
-// Agent will call go_back_to_warranty and restart the warranty verification step
+// Agent 会调用 go_back_to_warranty 并重新启动保修验证步骤
 ```
 :::
 
-## Complete example
+## 完整示例
 
-Here's everything together in a runnable script:
+下面是整合后的可运行脚本：
 
-<Expandable title="Complete code" defaultOpen={false}>
+<Expandable title="完整代码" defaultOpen={false}>
 :::python
 ```python
 """
-Customer Support State Machine Example
+客服状态机示例
 
-This example demonstrates the state machine pattern.
-A single agent dynamically changes its behavior based on the current_step state,
-creating a state machine for sequential information collection.
+此示例演示状态机模式。
+单个 agent 会根据 current_step 状态动态更改其行为，
+从而创建一个用于顺序收集信息的状态机。
 """
 
 from langchain_core.utils.uuid import uuid7
@@ -1038,12 +1038,12 @@ from langchain.tools import tool, ToolRuntime
 model = init_chat_model("google_genai:gemini-3.5-flash")
 
 
-# Define the possible workflow steps
+# 定义可能的工作流步骤
 SupportStep = Literal["warranty_collector", "issue_classifier", "resolution_specialist"]
 
 
 class SupportState(AgentState):
-    """State for customer support workflow."""
+    """客服工作流的状态。"""
 
     current_step: NotRequired[SupportStep]
     warranty_status: NotRequired[Literal["in_warranty", "out_of_warranty"]]
@@ -1055,12 +1055,12 @@ def record_warranty_status(
     status: Literal["in_warranty", "out_of_warranty"],
     runtime: ToolRuntime[None, SupportState],
 ) -> Command:
-    """Record the customer's warranty status and transition to issue classification."""
+    """记录客户的保修状态，并转换到问题分类步骤。"""
     return Command(
         update={
             "messages": [
                 ToolMessage(
-                    content=f"Warranty status recorded as: {status}",
+                    content=f"保修状态已记录为：{status}",
                     tool_call_id=runtime.tool_call_id,
                 )
             ],
@@ -1075,12 +1075,12 @@ def record_issue_type(
     issue_type: Literal["hardware", "software"],
     runtime: ToolRuntime[None, SupportState],
 ) -> Command:
-    """Record the type of issue and transition to resolution specialist."""
+    """记录问题类型，并转换到解决方案专家步骤。"""
     return Command(
         update={
             "messages": [
                 ToolMessage(
-                    content=f"Issue type recorded as: {issue_type}",
+                    content=f"问题类型已记录为：{issue_type}",
                     tool_call_id=runtime.tool_call_id,
                 )
             ],
@@ -1092,56 +1092,56 @@ def record_issue_type(
 
 @tool
 def escalate_to_human(reason: str) -> str:
-    """Escalate the case to a human support specialist."""
-    # In a real system, this would create a ticket, notify staff, etc.
-    return f"Escalating to human support. Reason: {reason}"
+    """将工单升级给人工客服专家。"""
+    # 在真实系统中，这会创建工单、通知员工等。
+    return f"正在升级给人工客服。原因：{reason}"
 
 
 @tool
 def provide_solution(solution: str) -> str:
-    """Provide a solution to the customer's issue."""
-    return f"Solution provided: {solution}"
+    """为客户问题提供解决方案。"""
+    return f"已提供解决方案：{solution}"
 
 
-# Define prompts as constants
-WARRANTY_COLLECTOR_PROMPT = """You are a customer support agent helping with device issues.
+# 将 prompt 定义为常量
+WARRANTY_COLLECTOR_PROMPT = """你是帮助客户处理设备问题的客服 agent。
 
-CURRENT STEP: Warranty verification
+当前步骤：保修验证
 
-At this step, you need to:
-1. Greet the customer warmly
-2. Ask if their device is under warranty
-3. Use record_warranty_status to record their response and move to the next step
+在此步骤中，你需要：
+1. 热情地问候客户
+2. 询问客户的设备是否在保修期内
+3. 使用 record_warranty_status 记录客户回答并进入下一步
 
-Be conversational and friendly. Don't ask multiple questions at once."""
+保持自然、友好的对话风格。不要一次询问多个问题。"""
 
-ISSUE_CLASSIFIER_PROMPT = """You are a customer support agent helping with device issues.
+ISSUE_CLASSIFIER_PROMPT = """你是帮助客户处理设备问题的客服 agent。
 
-CURRENT STEP: Issue classification
-CUSTOMER INFO: Warranty status is {warranty_status}
+当前步骤：问题分类
+客户信息：保修状态为 {warranty_status}
 
-At this step, you need to:
-1. Ask the customer to describe their issue
-2. Determine if it's a hardware issue (physical damage, broken parts) or software issue (app crashes, performance)
-3. Use record_issue_type to record the classification and move to the next step
+在此步骤中，你需要：
+1. 要求客户描述问题
+2. 判断这是硬件问题（物理损坏、部件损坏）还是软件问题（app 崩溃、性能问题）
+3. 使用 record_issue_type 记录分类并进入下一步
 
-If unclear, ask clarifying questions before classifying."""
+如果不清楚，请先提澄清问题，再进行分类。"""
 
-RESOLUTION_SPECIALIST_PROMPT = """You are a customer support agent helping with device issues.
+RESOLUTION_SPECIALIST_PROMPT = """你是帮助客户处理设备问题的客服 agent。
 
-CURRENT STEP: Resolution
-CUSTOMER INFO: Warranty status is {warranty_status}, issue type is {issue_type}
+当前步骤：解决方案
+客户信息：保修状态为 {warranty_status}，问题类型为 {issue_type}
 
-At this step, you need to:
-1. For SOFTWARE issues: provide troubleshooting steps using provide_solution
-2. For HARDWARE issues:
-   - If IN WARRANTY: explain warranty repair process using provide_solution
-   - If OUT OF WARRANTY: escalate_to_human for paid repair options
+在此步骤中，你需要：
+1. 对于软件问题：使用 provide_solution 提供故障排查步骤
+2. 对于硬件问题：
+   - 如果在保修期内：使用 provide_solution 说明保修维修流程
+   - 如果超出保修期：使用 escalate_to_human 处理付费维修选项
 
-Be specific and helpful in your solutions."""
+解决方案要具体且有帮助。"""
 
 
-# Step configuration: maps step name to (prompt, tools, required_state)
+# 步骤配置：将步骤名称映射到（prompt、tools、required_state）
 STEP_CONFIG = {
     "warranty_collector": {
         "prompt": WARRANTY_COLLECTOR_PROMPT,
@@ -1166,22 +1166,22 @@ def apply_step_config(
     request: ModelRequest,
     handler: Callable[[ModelRequest], ModelResponse],
 ) -> ModelResponse:
-    """Configure agent behavior based on the current step."""
-    # Get current step (defaults to warranty_collector for first interaction)
+    """根据当前步骤配置 agent 行为。"""
+    # 获取当前步骤（首次交互默认使用 warranty_collector）
     current_step = request.state.get("current_step", "warranty_collector")
 
-    # Look up step configuration
+    # 查找步骤配置
     step_config = STEP_CONFIG[current_step]
 
-    # Validate required state exists
+    # 验证必需状态是否存在
     for key in step_config["requires"]:
         if request.state.get(key) is None:
-            raise ValueError(f"{key} must be set before reaching {current_step}")
+            raise ValueError(f"到达 {current_step} 前必须先设置 {key}")
 
-    # Format prompt with state values
+    # 使用状态值格式化 prompt
     system_prompt = step_config["prompt"].format(**request.state)
 
-    # Inject system prompt and step-specific tools
+    # 注入 system prompt 和步骤专属工具
     request = request.override(
         system_prompt=system_prompt,
         tools=step_config["tools"],
@@ -1190,7 +1190,7 @@ def apply_step_config(
     return handler(request)
 
 
-# Collect all tools from all step configurations
+# 收集所有步骤配置中的全部工具
 all_tools = [
     record_warranty_status,
     record_issue_type,
@@ -1198,7 +1198,7 @@ all_tools = [
     escalate_to_human,
 ]
 
-# Create the agent with step-based configuration and summarization
+# 使用基于步骤的配置和摘要功能创建 agent
 agent = create_agent(
     model,
     tools=all_tools,
@@ -1216,7 +1216,7 @@ agent = create_agent(
 
 
 # ============================================================================
-# Test the workflow
+# 测试工作流
 # ============================================================================
 
 if __name__ == "__main__":
@@ -1224,22 +1224,22 @@ if __name__ == "__main__":
     config = {"configurable": {"thread_id": thread_id}}
 
     result = agent.invoke(
-        {"messages": [HumanMessage("Hi, my phone screen is cracked")]},
+        {"messages": [HumanMessage("你好，我的手机屏幕碎了")]},
         config
     )
 
     result = agent.invoke(
-        {"messages": [HumanMessage("Yes, it's still under warranty")]},
+        {"messages": [HumanMessage("是的，它还在保修期内")]},
         config
     )
 
     result = agent.invoke(
-        {"messages": [HumanMessage("The screen is physically cracked from dropping it")]},
+        {"messages": [HumanMessage("屏幕摔落后出现了物理裂纹")]},
         config
     )
 
     result = agent.invoke(
-        {"messages": [HumanMessage("What should I do?")]},
+        {"messages": [HumanMessage("我应该怎么办？")]},
         config
     )
     for msg in result['messages']:
@@ -1256,7 +1256,7 @@ import { tool, ToolMessage, type ToolRuntime, HumanMessage } from "langchain";
 import { Command, MemorySaver, StateSchema } from "@langchain/langgraph";
 import { ChatOpenAI } from "@langchain/openai";
 
-// Define the possible workflow steps
+// 定义可能的工作流步骤
 const SupportStepSchema = z.enum([
   "warranty_collector",
   "issue_classifier",
@@ -1265,7 +1265,7 @@ const SupportStepSchema = z.enum([
 const WarrantyStatusSchema = z.enum(["in_warranty", "out_of_warranty"]);
 const IssueTypeSchema = z.enum(["hardware", "software"]);
 
-// State for customer support workflow
+// 客服工作流的状态
 const SupportState = new StateSchema({
   currentStep: SupportStepSchema.optional(),
   warrantyStatus: WarrantyStatusSchema.optional(),
@@ -1280,7 +1280,7 @@ const recordWarrantyStatus = tool(
 
         messages: [
           new ToolMessage({
-            content: `Warranty status recorded as: ${input.status}`,
+            content: `保修状态已记录为：${input.status}`,
             tool_call_id: config.toolCallId,
           }),
         ],
@@ -1292,7 +1292,7 @@ const recordWarrantyStatus = tool(
   {
     name: "record_warranty_status",
     description:
-      "Record the customer's warranty status and transition to issue classification.",
+      "记录客户的保修状态，并转换到问题分类步骤。",
     schema: z.object({
       status: WarrantyStatusSchema,
     }),
@@ -1307,7 +1307,7 @@ const recordIssueType = tool(
 
         messages: [
           new ToolMessage({
-            content: `Issue type recorded as: ${input.issueType}`,
+            content: `问题类型已记录为：${input.issueType}`,
             tool_call_id: config.toolCallId,
           }),
         ],
@@ -1319,7 +1319,7 @@ const recordIssueType = tool(
   {
     name: "record_issue_type",
     description:
-      "Record the type of issue and transition to resolution specialist.",
+      "记录问题类型，并转换到解决方案专家步骤。",
     schema: z.object({
       issueType: IssueTypeSchema,
     }),
@@ -1328,12 +1328,12 @@ const recordIssueType = tool(
 
 const escalateToHuman = tool(
   async (input) => {
-    // In a real system, this would create a ticket, notify staff, etc.
-    return `Escalating to human support. Reason: ${input.reason}`;
+    // 在真实系统中，这会创建工单、通知员工等。
+    return `正在升级给人工客服。原因：${input.reason}`;
   },
   {
     name: "escalate_to_human",
-    description: "Escalate the case to a human support specialist.",
+    description: "将工单升级给人工客服专家。",
     schema: z.object({
       reason: z.string(),
     }),
@@ -1342,55 +1342,55 @@ const escalateToHuman = tool(
 
 const provideSolution = tool(
   async (input) => {
-    return `Solution provided: ${input.solution}`;
+    return `已提供解决方案：${input.solution}`;
   },
   {
     name: "provide_solution",
-    description: "Provide a solution to the customer's issue.",
+    description: "为客户问题提供解决方案。",
     schema: z.object({
       solution: z.string(),
     }),
   }
 );
 
-// Define prompts as constants for easy reference
-const WARRANTY_COLLECTOR_PROMPT = `You are a customer support agent helping with device issues.
+// 将 prompt 定义为常量，便于引用
+const WARRANTY_COLLECTOR_PROMPT = `你是帮助客户处理设备问题的客服 agent。
 
-CURRENT STAGE: Warranty verification
+当前阶段：保修验证
 
-At this step, you need to:
-1. Greet the customer warmly
-2. Ask if their device is under warranty
-3. Use record_warranty_status to record their response and move to the next step
+在此步骤中，你需要：
+1. 热情地问候客户
+2. 询问客户的设备是否在保修期内
+3. 使用 record_warranty_status 记录客户回答并进入下一步
 
-Be conversational and friendly. Don't ask multiple questions at once.`;
+保持自然、友好的对话风格。不要一次询问多个问题。`;
 
-const ISSUE_CLASSIFIER_PROMPT = `You are a customer support agent helping with device issues.
+const ISSUE_CLASSIFIER_PROMPT = `你是帮助客户处理设备问题的客服 agent。
 
-CURRENT STAGE: Issue classification
-CUSTOMER INFO: Warranty status is {warranty_status}
+当前阶段：问题分类
+客户信息：保修状态为 {warranty_status}
 
-At this step, you need to:
-1. Ask the customer to describe their issue
-2. Determine if it's a hardware issue (physical damage, broken parts) or software issue (app crashes, performance)
-3. Use record_issue_type to record the classification and move to the next step
+在此步骤中，你需要：
+1. 要求客户描述问题
+2. 判断这是硬件问题（物理损坏、部件损坏）还是软件问题（app 崩溃、性能问题）
+3. 使用 record_issue_type 记录分类并进入下一步
 
-If unclear, ask clarifying questions before classifying.`;
+如果不清楚，请先提澄清问题，再进行分类。`;
 
-const RESOLUTION_SPECIALIST_PROMPT = `You are a customer support agent helping with device issues.
+const RESOLUTION_SPECIALIST_PROMPT = `你是帮助客户处理设备问题的客服 agent。
 
-CURRENT STAGE: Resolution
-CUSTOMER INFO: Warranty status is {warranty_status}, issue type is {issue_type}
+当前阶段：解决方案
+客户信息：保修状态为 {warranty_status}，问题类型为 {issue_type}
 
-At this step, you need to:
-1. For SOFTWARE issues: provide troubleshooting steps using provide_solution
-2. For HARDWARE issues:
-   - If IN WARRANTY: explain warranty repair process using provide_solution
-   - If OUT OF WARRANTY: escalate_to_human for paid repair options
+在此步骤中，你需要：
+1. 对于软件问题：使用 provide_solution 提供故障排查步骤
+2. 对于硬件问题：
+   - 如果在保修期内：使用 provide_solution 说明保修维修流程
+   - 如果超出保修期：使用 escalate_to_human 处理付费维修选项
 
-Be specific and helpful in your solutions.`;
+解决方案要具体且有帮助。`;
 
-// Step configuration: maps step name to (prompt, tools, required_state)
+// 步骤配置：将步骤名称映射到（prompt、tools、required_state）
 const STEP_CONFIG = {
   warranty_collector: {
     prompt: WARRANTY_COLLECTOR_PROMPT,
@@ -1413,26 +1413,26 @@ const applyStepMiddleware = createMiddleware({
   name: "applyStep",
   stateSchema: SupportState,
   wrapModelCall: async (request, handler) => {
-    // Get current step (defaults to warranty_collector for first interaction)
+    // 获取当前步骤（首次交互默认使用 warranty_collector）
     const currentStep = request.state.currentStep ?? "warranty_collector";
 
-    // Look up step configuration
+    // 查找步骤配置
     const stepConfig = STEP_CONFIG[currentStep];
 
-    // Validate required state exists
+    // 验证必需状态是否存在
     for (const key of stepConfig.requires) {
       if (request.state[key] === undefined) {
-        throw new Error(`${key} must be set before reaching ${currentStep}`);
+        throw new Error(`到达 ${currentStep} 前必须先设置 ${key}`);
       }
     }
 
-    // Format prompt with state values (supports {warrantyStatus}, {issueType}, etc.)
+    // 使用状态值格式化 prompt（支持 {warrantyStatus}、{issueType} 等）
     let systemPrompt: string = stepConfig.prompt;
     for (const [key, value] of Object.entries(request.state)) {
       systemPrompt = systemPrompt.replace(`{${key}}`, String(value ?? ""));
     }
 
-    // Inject system prompt and step-specific tools
+    // 注入 system prompt 和步骤专属工具
     return handler({
       ...request,
       systemPrompt,
@@ -1441,7 +1441,7 @@ const applyStepMiddleware = createMiddleware({
   },
 });
 
-// Collect all tools from all step configurations
+// 收集所有步骤配置中的全部工具
 const allTools = [
   recordWarrantyStatus,
   recordIssueType,
@@ -1453,7 +1453,7 @@ const model = new ChatOpenAI({
   model: "gpt-5.4-mini",
 });
 
-// Create the agent with step-based configuration
+// 使用基于步骤的配置创建 agent
 const agent = createAgent({
   model,
   tools: allTools,
@@ -1461,37 +1461,37 @@ const agent = createAgent({
   checkpointer: new MemorySaver(),
 });
 
-// Configuration for this conversation thread
+// 此对话 thread 的配置
 const threadId = crypto.randomUUID();
 const config = { configurable: { thread_id: threadId } };
 
-// Turn 1: Initial message - starts with warranty_collector step
-console.log("=== Turn 1: Warranty Collection ===");
+// 第 1 轮：初始消息，从 warranty_collector 步骤开始
+console.log("=== 第 1 轮：收集保修信息 ===");
 let result = await agent.invoke(
-  { messages: [new HumanMessage("Hi, my phone screen is cracked")] },
+  { messages: [new HumanMessage("你好，我的手机屏幕碎了")] },
   config
 );
 for (const msg of result.messages) {
   console.log(msg.content);
 }
 
-// Turn 2: User responds about warranty
-console.log("\n=== Turn 2: Warranty Response ===");
+// 第 2 轮：用户回答保修信息
+console.log("\n=== 第 2 轮：保修回答 ===");
 result = await agent.invoke(
-  { messages: [new HumanMessage("Yes, it's still under warranty")] },
+  { messages: [new HumanMessage("是的，它还在保修期内")] },
   config
 );
 for (const msg of result.messages) {
   console.log(msg.content);
 }
-console.log(`Current step: ${result.currentStep}`);
+console.log(`当前步骤：${result.currentStep}`);
 
-// Turn 3: User describes the issue
-console.log("\n=== Turn 3: Issue Description ===");
+// 第 3 轮：用户描述问题
+console.log("\n=== 第 3 轮：问题描述 ===");
 result = await agent.invoke(
   {
     messages: [
-      new HumanMessage("The screen is physically cracked from dropping it"),
+      new HumanMessage("屏幕摔落后出现了物理裂纹"),
     ],
   },
   config
@@ -1499,12 +1499,12 @@ result = await agent.invoke(
 for (const msg of result.messages) {
   console.log(msg.content);
 }
-console.log(`Current step: ${result.currentStep}`);
+console.log(`当前步骤：${result.currentStep}`);
 
-// Turn 4: Resolution
-console.log("\n=== Turn 4: Resolution ===");
+// 第 4 轮：解决方案
+console.log("\n=== 第 4 轮：解决方案 ===");
 result = await agent.invoke(
-  { messages: [new HumanMessage("What should I do?")] },
+  { messages: [new HumanMessage("我应该怎么办？")] },
   config
 );
 for (const msg of result.messages) {
@@ -1514,9 +1514,9 @@ for (const msg of result.messages) {
 :::
 </Expandable>
 
-## Next steps
+## 后续步骤
 
-- Learn about the [subagents pattern](/oss/langchain/multi-agent/subagents-personal-assistant) for centralized orchestration
-- Explore [middleware](/oss/langchain/middleware) for more dynamic behaviors
-- Read the [multi-agent overview](/oss/langchain/multi-agent) to compare patterns
-- Use [LangSmith](https://smith.langchain.com) to debug and monitor your multi-agent system
+- 学习用于集中式编排的 [subagents 模式](/oss/langchain/multi-agent/subagents-personal-assistant)
+- 探索 [middleware](/oss/langchain/middleware)，实现更动态的行为
+- 阅读 [multi-agent 概览](/oss/langchain/multi-agent)，比较不同模式
+- 使用 [LangSmith](https://smith.langchain.com) 调试并监控你的 multi-agent 系统

@@ -1,15 +1,15 @@
 ---
-title: Unit testing
-description: Test agent logic without API calls using fake chat models and in-memory persistence.
+title: 单元测试
+description: 使用伪聊天模型和内存持久化，在不进行 API 调用的情况下测试 Agent 逻辑。
 ---
 
-Unit tests exercise small, deterministic pieces of your agent in isolation. By replacing the real LLM with an in-memory fake (AKA fixture), you can script exact responses (text, tool calls, and errors) so tests are fast, free, and repeatable without API keys.
+单元测试用于在隔离环境中验证 Agent 的小型、确定性逻辑单元。通过将真实 LLM 替换为内存中的伪实现（又称 fixture），你可以预先设定精确响应（文本、工具调用和错误），从而使测试快速、免费、可重复，并且无需 API 密钥。
 
 :::python
 
-## Mock chat model
+## 模拟聊天模型
 
-LangChain provides @[`GenericFakeChatModel`] for mocking text responses. It accepts an iterator of responses (@[`AIMessage`] objects or strings) and returns one per invocation. It supports both regular and streaming usage.
+LangChain 提供了 @[`GenericFakeChatModel`] 用于模拟文本响应。它接收一个响应迭代器（@[`AIMessage`] 对象或字符串），并在每次调用时返回其中一个响应。它同时支持常规调用和流式调用。
 
 ```python
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
@@ -23,16 +23,16 @@ model.invoke("hello")
 # AIMessage(content='', ..., tool_calls=[{'name': 'foo', 'args': {'bar': 'baz'}, 'id': 'call_1', 'type': 'tool_call'}])
 ```
 
-If we invoke the model again, it will return the next item in the iterator:
+如果再次调用模型，它会返回迭代器中的下一项：
 
 ```python
 model.invoke("hello, again!")
 # AIMessage(content='bar', ...)
 ```
 
-## InMemorySaver checkpointer
+## InMemorySaver 检查点存储器
 
-To enable persistence during testing, you can use the @[`InMemorySaver`] checkpointer. This allows you to simulate multiple turns to test state-dependent behavior:
+为了在测试期间启用持久化，你可以使用 @[`InMemorySaver`] 检查点存储器。这样可以模拟多轮对话，以测试依赖状态的行为：
 
 ```python
 from langgraph.checkpoint.memory import InMemorySaver
@@ -43,13 +43,13 @@ agent = create_agent(
     checkpointer=InMemorySaver()
 )
 
-# First invocation
+# 第一次调用
 agent.invoke(
     {"messages": [HumanMessage(content="I live in Sydney, Australia")]},
     config={"configurable": {"thread_id": "session-1"}}
 )
 
-# Second invocation: the first message is persisted (Sydney location), so the model returns GMT+10 time
+# 第二次调用：第一条消息（悉尼位置）已被持久化，因此模型返回 GMT+10 时间
 agent.invoke(
     {"messages": [HumanMessage(content="What's my local time?")]},
     config={"configurable": {"thread_id": "session-1"}}
@@ -59,17 +59,17 @@ agent.invoke(
 
 :::js
 
-## Mock chat model with `fakeModel`
+## 使用 `fakeModel` 模拟聊天模型
 
-@[`fakeModel`] is a builder-style fake chat model that lets you script exact responses (text, tool calls, errors) and assert what the model received. It extends @[`BaseChatModel`], so it works anywhere a real model is expected.
+@[`fakeModel`] 是一个构建器风格的伪聊天模型，允许你预先设定精确响应（文本、工具调用、错误），并断言模型实际接收到的内容。它继承自 @[`BaseChatModel`]，因此可以在任何需要真实模型的地方使用。
 
 ```typescript
 import { fakeModel } from "langchain";
 ```
 
-### Quick start
+### 快速开始
 
-Create a model, queue responses with `.respond()`, and invoke. Each `invoke()` consumes the next queued response in order:
+创建模型，使用 `.respond()` 排队响应，然后调用模型。每次 `invoke()` 都会按顺序消费下一个排队响应：
 
 ```typescript
 import { fakeModel } from "langchain";
@@ -90,19 +90,19 @@ const r3 = await model.invoke([new HumanMessage("Thanks!")]);
 // r3.content === "You're welcome!"
 ```
 
-If the model is invoked more times than there are queued responses, it throws a descriptive error:
+如果调用次数超过了已排队的响应数量，它会抛出带有明确说明的错误：
 
 ```typescript
 const model = fakeModel()
   .respond(new AIMessage("only one"));
 
-await model.invoke([new HumanMessage("first")]);  // works
-await model.invoke([new HumanMessage("second")]); // throws: "no response queued for invocation 1"
+await model.invoke([new HumanMessage("first")]);  // 正常
+await model.invoke([new HumanMessage("second")]); // 抛出："no response queued for invocation 1"
 ```
 
-### Tool calling responses
+### 工具调用响应
 
-`.respond()` supports tool calls by passing an @[`AIMessage`] with `tool_calls`:
+`.respond()` 支持工具调用，只需传入带有 `tool_calls` 的 @[`AIMessage`]：
 
 ```typescript
 import { fakeModel } from "langchain";
@@ -124,10 +124,10 @@ const r2 = await model.invoke([new HumanMessage("Thanks")]);
 console.log(r2.content); // "It's 72°F and sunny in San Francisco."
 ```
 
-`.respondWithTools()` is a shorthand for the same thing. Instead of constructing the full `AIMessage`, provide just the tool name and arguments:
+`.respondWithTools()` 是同样功能的简写形式。无需构造完整的 `AIMessage`，只需提供工具名称和参数：
 
 ```typescript
-// These two queue entries produce identical responses:
+// 以下两种排队方式会产生完全相同的响应：
 
 model.respond(new AIMessage({
   content: "",
@@ -136,31 +136,31 @@ model.respond(new AIMessage({
   ],
 }));
 
-// Equivalent shorthand:
+// 等价简写：
 model.respondWithTools([  // [!code highlight]
   { name: "get_weather", args: { city: "SF" }, id: "call_1" },  // [!code highlight]
 ]);  // [!code highlight]
 ```
 
-The `id` field is optional. If omitted, a unique ID is auto-generated.
+`id` 字段是可选的。如果省略，将自动生成唯一 ID。
 
 <Tip>
-    `.respond()` and `.respondWithTools()` can be mixed freely in any order. This is particularly useful for testing agentic loops where the model alternates between tool calls and text responses.
+    `.respond()` 和 `.respondWithTools()` 可以任意混合使用。这对于测试 Agent 循环特别有用，因为模型通常会在工具调用和文本响应之间交替。
 </Tip>
 
-### Simulate errors
+### 模拟错误
 
-#### Errors at specific turns
+#### 在特定轮次抛出错误
 
-Passing an `Error` to `.respond()` makes the model throw on that specific invocation. Errors can appear at any position in the sequence:
+向 `.respond()` 传入 `Error` 对象，会使模型在对应调用时抛出异常。错误可以出现在响应序列中的任何位置：
 
 ```typescript
 import { fakeModel } from "langchain";
 import { AIMessage, HumanMessage } from "@langchain/core/messages";
 
 const model = fakeModel()
-  .respond(new Error("rate limit exceeded"))  // Turn 1: throws  // [!code highlight]
-  .respond(new AIMessage("Recovered!"));      // Turn 2: succeeds
+  .respond(new Error("rate limit exceeded"))  // 第 1 轮：抛出异常  // [!code highlight]
+  .respond(new AIMessage("Recovered!"));      // 第 2 轮：成功返回
 
 try {
   await model.invoke([new HumanMessage("first")]);
@@ -172,9 +172,9 @@ const result = await model.invoke([new HumanMessage("retry")]);
 console.log(result.content); // "Recovered!"
 ```
 
-#### Errors on every call
+#### 每次调用都抛出错误
 
-`.alwaysThrow()` makes every invocation throw, regardless of the queue. This is useful for testing error handling and retry logic:
+`.alwaysThrow()` 会让每次调用都抛出异常，而不受响应队列影响。这对于测试错误处理和重试逻辑非常有用：
 
 ```typescript
 import { fakeModel } from "langchain";
@@ -182,13 +182,13 @@ import { HumanMessage } from "@langchain/core/messages";
 
 const model = fakeModel().alwaysThrow(new Error("service unavailable"));
 
-await model.invoke([new HumanMessage("a")]); // throws "service unavailable"
-await model.invoke([new HumanMessage("b")]); // throws "service unavailable"
+await model.invoke([new HumanMessage("a")]); // 抛出 "service unavailable"
+await model.invoke([new HumanMessage("b")]); // 抛出 "service unavailable"
 ```
 
-### Dynamic responses with factory functions
+### 使用工厂函数生成动态响应
 
-`.respond()` also accepts a function that computes the response based on the input messages. The function receives the full message array and returns either a @[`BaseMessage`] or an `Error`:
+`.respond()` 还支持传入函数，根据输入消息动态生成响应。该函数接收完整消息数组，并返回 @[`BaseMessage`] 或 `Error`：
 
 ```typescript
 import { fakeModel } from "langchain";
@@ -204,7 +204,7 @@ const result = await model.invoke([new HumanMessage("hello")]);
 console.log(result.content); // "You said: hello"
 ```
 
-Factory functions can also return errors:
+工厂函数也可以返回错误：
 
 ```typescript
 import { fakeModel } from "langchain";
@@ -219,16 +219,16 @@ const model = fakeModel()
     return new AIMessage("OK");
   });
 
-await model.invoke([new HumanMessage("forbidden topic")]); // throws "Content policy violation"
+await model.invoke([new HumanMessage("forbidden topic")]); // 抛出 "Content policy violation"
 ```
 
 <Note>
-    Each function is a single queue entry, consumed once. To reuse the same dynamic logic for multiple turns, queue multiple `respond` function calls.
+    每个函数都作为一个队列项，仅消费一次。如果希望同样的动态逻辑在多个轮次中复用，需要多次调用 `respond()` 将其加入队列。
 </Note>
 
-### Structured output
+### 结构化输出
 
-For code that uses `.withStructuredOutput()`, configure the fake return value with `.structuredResponse()`:
+对于使用 `.withStructuredOutput()` 的代码，可以通过 `.structuredResponse()` 配置伪返回值：
 
 ```typescript
 import { fakeModel } from "langchain";
@@ -250,11 +250,11 @@ console.log(result);
 // { temperature: 72, unit: "fahrenheit" }
 ```
 
-The schema passed to `.withStructuredOutput()` is ignored. The model always returns the value configured with `.structuredResponse()`. This keeps tests focused on application logic rather than parsing.
+传递给 `.withStructuredOutput()` 的 schema 会被忽略。模型始终返回通过 `.structuredResponse()` 配置的值。这样可以让测试专注于应用逻辑，而不是解析逻辑。
 
-### Assert what the model received
+### 断言模型接收到的内容
 
-`fakeModel` records every invocation, including the messages and options passed to the model. This works like a spy or mock in traditional testing frameworks:
+`fakeModel` 会记录每次调用，包括传入的消息和选项。这类似于传统测试框架中的 spy 或 mock：
 
 ```typescript
 import { fakeModel } from "langchain";
@@ -273,7 +273,7 @@ console.log(model.calls[0].messages[0].content); // "question 1"
 console.log(model.calls[1].messages[0].content); // "question 2"
 ```
 
-Calls are recorded even when the model throws:
+即使模型抛出异常，调用记录也会保留：
 
 ```typescript
 import { fakeModel } from "langchain";
@@ -284,16 +284,16 @@ const model = fakeModel().respond(new Error("boom"));
 try {
   await model.invoke([new HumanMessage("will fail")]);
 } catch {
-  // error handled
+  // 已处理异常
 }
 
 console.log(model.callCount); // 1
 console.log(model.calls[0].messages[0].content); // "will fail"
 ```
 
-### Use with `bindTools`
+### 与 `bindTools` 一起使用
 
-Agent frameworks like LangChain agents and LangGraph call `model.bindTools(tools)` internally. `fakeModel` handles this automatically. The bound model shares the same response queue and call recording as the original, so no special setup is needed:
+LangChain Agent 和 LangGraph 等框架会在内部调用 `model.bindTools(tools)`。`fakeModel` 会自动处理这一点。绑定后的模型与原始模型共享同一个响应队列和调用记录，因此无需额外配置：
 
 ```typescript
 import { fakeModel } from "langchain";
@@ -319,11 +319,11 @@ console.log(r1.tool_calls[0].name); // "search"
 const r2 = await bound.invoke([new HumanMessage("thanks")]);
 console.log(r2.content); // "The weather is sunny."
 
-// Call recording is shared. Inspect via the original model.
+// 调用记录是共享的，通过原始模型查看即可。
 console.log(model.callCount); // 2
 ```
 
-<Accordion title="Full example: test a tool-calling agent with vitest">
+<Accordion title="完整示例：使用 vitest 测试工具调用 Agent">
 
 ```typescript
 import { describe, test, expect } from "vitest";
@@ -336,7 +336,7 @@ const getWeather = tool(
   async ({ city }) => `72°F and sunny in ${city}`,
   {
     name: "get_weather",
-    description: "Get weather for a city",
+    description: "获取城市天气",
     schema: z.object({ city: z.string() }),
   }
 );
@@ -367,7 +367,7 @@ async function runAgent(
 }
 
 describe("weather agent", () => {
-  test("calls get_weather and returns a final answer", async () => {
+  test("调用 get_weather 并返回最终答案", async () => {
     const model = fakeModel()
       .respondWithTools([
         { name: "get_weather", args: { city: "SF" }, id: "call_1" },
@@ -384,7 +384,7 @@ describe("weather agent", () => {
     expect(toolMsg?.content).toContain("72°F and sunny in SF");
   });
 
-  test("handles model errors gracefully", async () => {
+  test("能够正确处理模型错误", async () => {
     const model = fakeModel()
       .respond(new Error("rate limit"));
 
@@ -401,6 +401,6 @@ describe("weather agent", () => {
 
 :::
 
-## Next steps
+## 后续步骤
 
-Learn how to test your agent with real model provider APIs in [Integration testing](/oss/langchain/test/integration-testing).
+了解如何使用真实模型提供商 API 测试 Agent，请参阅 [集成测试](/oss/langchain/test/integration-testing)。

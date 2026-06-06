@@ -1,45 +1,45 @@
 ---
-title: Build a voice agent with LangChain
-sidebarTitle: Voice agent
+title: 使用 LangChain 构建语音代理
+sidebarTitle: 语音代理
 ---
 
-## Overview
+## 概览
 
-Chat interfaces have dominated how we interact with AI, but recent breakthroughs in multimodal AI are opening up exciting new possibilities. High-quality generative models and expressive text-to-speech (TTS) systems now make it possible to build agents that feel less like tools and more like conversational partners.
+聊天界面一直主导着与 AI 的交互方式，但多模态 AI 的最新突破正在开启令人兴奋的新可能。高质量生成模型和富有表现力的 text-to-speech（TTS）系统，现在让构建更像对话伙伴而不是工具的代理成为可能。
 
-Voice agents are one example of this. Instead of relying on a keyboard and mouse to type inputs into an agent, you can use spoken words to interact with it. This can be a more natural and engaging way to interact with AI, and can be especially useful for certain contexts.
+语音代理就是一个例子。你不必依赖键盘和鼠标向代理输入内容，而是可以用口语与其交互。这是一种更自然、更有吸引力的 AI 交互方式，在某些场景中尤其有用。
 
-### What are voice agents?
+### 什么是语音代理？
 
-Voice agents are [agents](/oss/langchain/agents) that can engage in natural spoken conversations with users. These agents combine speech recognition, natural language processing, generative AI, and text-to-speech technologies to create seamless, natural conversations.
+语音代理是能够与用户进行自然语音对话的 [agents](/oss/langchain/agents)。这些代理结合语音识别、自然语言处理、生成式 AI 和 text-to-speech 技术，创建顺畅自然的对话。
 
-They're suited for a variety of use cases, including:
+它们适用于多种用例，包括：
 
-- Customer support
-- Personal assistants
-- Hands-free interfaces
-- Coaching and training
+- 客户支持
+- 个人助手
+- 免手动界面
+- 指导和培训
 
-### How do voice agents work?
+### 语音代理如何工作？
 
-At a high level, every voice agent needs to handle three tasks:
+从高层来看，每个语音代理都需要处理三项任务：
 
-1. **Listen** - capture audio and transcribe it
-2. **Think** - interpret intent, reason, plan
-3. **Speak** - generate audio and stream it back to the user
+1. **听**：捕获音频并转写
+2. **思考**：解释意图、推理、规划
+3. **说**：生成音频并将其流式传回用户
 
-The difference lies in how these steps are sequenced and coupled. In practice, production agents follow one of two main architectures:
+差异在于这些步骤如何排序和耦合。实践中，生产代理通常遵循两种主要架构之一：
 
-#### 1. STT > Agent > TTS architecture (The "Sandwich")
+#### 1. STT > Agent > TTS 架构（“三明治”）
 
-The Sandwich architecture composes three distinct components: speech-to-text (STT), a text-based LangChain agent, and text-to-speech (TTS).
+三明治架构由三个不同组件组成：speech-to-text（STT）、基于文本的 LangChain agent，以及 text-to-speech（TTS）。
 
 ```mermaid
 flowchart LR
-    A[User Audio] --> B[Speech-to-Text]
+    A[用户音频] --> B[Speech-to-Text]
     B --> C[LangChain Agent]
     C --> D[Text-to-Speech]
-    D --> E[Audio Output]
+    D --> E[音频输出]
 
     classDef trigger fill:#F6FFDB,stroke:#6E8900,stroke-width:2px,color:#2E3900
     classDef process fill:#E5F4FF,stroke:#006DDD,stroke-width:2px,color:#030710
@@ -48,24 +48,24 @@ flowchart LR
     class B,C,D process
 ```
 
-**Pros:**
-- Full control over each component (swap STT/TTS providers as needed)
-- Access to latest capabilities from modern text-modality models
-- Transparent behavior with clear boundaries between components
+**优点：**
+- 完全控制每个组件（可按需替换 STT/TTS providers）
+- 访问现代文本模态模型的最新能力
+- 组件边界清晰，行为透明
 
-**Cons:**
-- Requires orchestrating multiple services
-- Additional complexity in managing the pipeline
-- Conversion from speech to text loses information (e.g., tone, emotion)
+**缺点：**
+- 需要编排多个服务
+- 管理管线时有额外复杂度
+- 从语音转换为文本会丢失信息（例如语调、情绪）
 
-#### 2. Speech-to-Speech architecture (S2S)
+#### 2. Speech-to-Speech 架构（S2S）
 
-Speech-to-speech uses a multimodal model that processes audio input and generates audio output natively.
+Speech-to-speech 使用一个原生处理音频输入并生成音频输出的多模态模型。
 
 ```mermaid
 flowchart LR
-    A[User Audio] --> B[Multimodal Model]
-    B --> C[Audio Output]
+    A[用户音频] --> B[多模态模型]
+    B --> C[音频输出]
 
     classDef trigger fill:#F6FFDB,stroke:#6E8900,stroke-width:2px,color:#2E3900
     classDef process fill:#E5F4FF,stroke:#006DDD,stroke-width:2px,color:#030710
@@ -74,78 +74,78 @@ flowchart LR
     class B process
 ```
 
-**Pros:**
-- Simpler architecture with fewer moving parts
-- Typically lower latency for simple interactions
-- Direct audio processing captures tone and other nuances of speech
+**优点：**
+- 架构更简单，移动部件更少
+- 对简单交互而言通常延迟更低
+- 直接音频处理可以捕获语调和其他语音细微差别
 
-**Cons:**
-- Limited model options, greater risk of provider lock-in
-- Features may lag behind text-modality models
-- Less transparency in how audio is processed
-- Reduced controllability and customization options
+**缺点：**
+- 模型选择有限，provider lock-in 风险更高
+- 功能可能落后于文本模态模型
+- 音频处理方式透明度较低
+- 可控性和自定义选项减少
 
-This guide demonstrates the **sandwich architecture** to balance performance, controllability, and access to modern model capabilities. The sandwich can achieve sub-700ms latency with some STT and TTS providers while maintaining control over modular components.
+本指南演示**三明治架构**，以平衡性能、可控性和对现代模型能力的访问。使用某些 STT 和 TTS providers 时，三明治架构可以在保持模块化组件控制权的同时实现低于 700ms 的延迟。
 
-### Demo Application overview
+### 演示应用概览
 
-We'll walk through building a voice-based agent using the sandwich architecture. The agent will manage orders for a sandwich shop. The application will demonstrate all three components of the sandwich architecture, using [AssemblyAI](https://www.assemblyai.com/) for STT and [Cartesia](https://cartesia.ai/) for TTS (although adapters can be built for most providers).
+下面将使用三明治架构构建一个基于语音的代理。该代理会管理三明治店订单。应用会演示三明治架构的全部三个组件，使用 [AssemblyAI](https://www.assemblyai.com/) 进行 STT，并使用 [Cartesia](https://cartesia.ai/) 进行 TTS（不过也可以为大多数 providers 构建 adapters）。
 
-An end-to-end reference application is available in the [voice-sandwich-demo](https://github.com/langchain-ai/voice-sandwich-demo) repository. We will walk through that application here.
+端到端参考应用可在 [voice-sandwich-demo](https://github.com/langchain-ai/voice-sandwich-demo) 仓库中找到。这里将走查该应用。
 
-The demo uses WebSockets for real-time bidirectional communication between the browser and server. The same architecture can be adapted for other transports like telephony systems (Twilio, Vonage) or WebRTC connections.
+演示使用 WebSockets 在浏览器和服务器之间进行实时双向通信。同一架构也可以适配其他传输方式，例如电话系统（Twilio、Vonage）或 WebRTC 连接。
 
 ### Architecture
 
-The demo implements a streaming pipeline where each stage processes data asynchronously:
+演示实现了一个流式管线，每个阶段都会异步处理数据：
 
-**Client (Browser)**
-- Captures microphone audio and encodes it as PCM
-- Establishes WebSocket connection to the backend server
-- Streams audio chunks to the server in real-time
-- Receives and plays back synthesized speech audio
-
-:::python
-**Server (Python)**
-:::
-:::js
-**Server (Node.js)**
-:::
-
-- Accepts WebSocket connections from clients
-- Orchestrates the three-step pipeline:
-  - [Speech-to-text (STT)](#1-speech-to-text): Forwards audio to the STT provider (e.g., AssemblyAI), receives transcript events
-  - [Agent](#2-langchain-agent): Processes transcripts with LangChain agent, streams response tokens
-  - [Text-to-speech (TTS)](#3-text-to-speech): Sends agent responses to the TTS provider (e.g., Cartesia), receives audio chunks
-
-- Returns synthesized audio to the client for playback
+**客户端（浏览器）**
+- 捕获麦克风音频并编码为 PCM
+- 建立到后端服务器的 WebSocket 连接
+- 将音频 chunks 实时流式传输到服务器
+- 接收并播放合成语音音频
 
 :::python
-The pipeline uses async generators to enable streaming at each stage. This allows downstream components to begin processing before upstream stages complete, minimizing end-to-end latency.
+**服务器（Python）**
 :::
 :::js
-The pipeline uses async iterators to enable streaming at each stage. This allows downstream components to begin processing before upstream stages complete, minimizing end-to-end latency.
+**服务器（Node.js）**
 :::
 
-## Setup
+- 接收来自客户端的 WebSocket 连接
+- 编排三步管线：
+  - [Speech-to-text (STT)](#1-speech-to-text)：将音频转发给 STT provider（例如 AssemblyAI），接收 transcript events
+  - [Agent](#2-langchain-agent)：用 LangChain agent 处理 transcripts，并流式传输响应 tokens
+  - [Text-to-speech (TTS)](#3-text-to-speech)：将代理响应发送给 TTS provider（例如 Cartesia），接收音频 chunks
 
-For detailed installation instructions and setup, see the [repository README](https://github.com/langchain-ai/voice-sandwich-demo#readme).
+- 将合成音频返回给客户端播放
+
+:::python
+该管线使用 async generators 在每个阶段启用流式传输。这让下游组件可以在上游阶段完成前开始处理，从而最小化端到端延迟。
+:::
+:::js
+该管线使用 async iterators 在每个阶段启用流式传输。这让下游组件可以在上游阶段完成前开始处理，从而最小化端到端延迟。
+:::
+
+## 设置
+
+详细安装和设置说明请参阅 [repository README](https://github.com/langchain-ai/voice-sandwich-demo#readme)。
 
 ## 1. Speech-to-text
 
-The STT stage transforms an incoming audio stream into text transcripts. The implementation uses a producer-consumer pattern to handle audio streaming and transcript reception concurrently.
+STT 阶段会将传入音频流转换为文本 transcripts。该实现使用 producer-consumer pattern 并发处理音频流式传输和 transcript 接收。
 
-### Key concepts
+### 核心概念
 
-**Producer-Consumer Pattern**: Audio chunks are sent to the STT service concurrently with receiving transcript events. This allows transcription to begin before all audio has arrived.
+**Producer-Consumer Pattern**：音频 chunks 会在接收 transcript events 的同时发送给 STT 服务。这使转写可以在所有音频到达前开始。
 
-**Event Types**:
-- `stt_chunk`: Partial transcripts provided as the STT service processes audio
-- `stt_output`: Final, formatted transcripts that trigger agent processing
+**事件类型**：
+- `stt_chunk`：STT 服务处理音频时提供的部分 transcripts
+- `stt_output`：触发代理处理的最终格式化 transcripts
 
-**WebSocket Connection**: Maintains a persistent connection to AssemblyAI's real-time STT API, configured for 16kHz PCM audio with automatic turn formatting.
+**WebSocket 连接**：维护到 AssemblyAI 实时 STT API 的持久连接，并配置为 16kHz PCM 音频和自动 turn formatting。
 
-### Implementation
+### 实现
 
 :::python
 ```python
@@ -231,7 +231,7 @@ async function* sttStream(
 ```
 :::
 
-The application implements an AssemblyAI client to manage the WebSocket connection and message parsing. See below for implementations; similar adapters can be constructed for other STT providers.
+应用实现了一个 AssemblyAI client，用于管理 WebSocket 连接和消息解析。实现见下文；也可以为其他 STT providers 构建类似 adapters。
 
 <Accordion title="AssemblyAI Client">
 
@@ -333,15 +333,15 @@ export class AssemblyAISTT {
 
 ## 2. LangChain agent
 
-The agent stage processes text transcripts through a LangChain [agent](/oss/langchain/agents) and streams the response tokens. In this case, we stream all [text content blocks](/oss/langchain/messages#content-block-reference) generated by the agent.
+代理阶段会通过 LangChain [agent](/oss/langchain/agents) 处理文本 transcripts，并流式传输响应 tokens。在本例中，会流式传输代理生成的所有 [text content blocks](/oss/langchain/messages#content-block-reference)。
 
-### Key concepts
+### 核心概念
 
-**Streaming Responses**: The agent uses [`stream_mode="messages"`](/oss/langchain/streaming#llm-tokens) to emit response tokens as they're generated, rather than waiting for the complete response. This enables the TTS stage to begin synthesis immediately.
+**流式响应**：代理使用 [`stream_mode="messages"`](/oss/langchain/streaming#llm-tokens) 在响应 tokens 生成时发出它们，而不是等待完整响应。这让 TTS 阶段可以立即开始合成。
 
-**Conversation Memory**: A [checkpointer](/oss/langchain/short-term-memory) maintains conversation state across turns using a unique thread ID. This allows the agent to reference previous exchanges in the conversation.
+**对话记忆**：使用唯一 thread ID，[checkpointer](/oss/langchain/short-term-memory) 会跨轮次维护对话状态。这让代理可以引用对话中的先前交流。
 
-### Implementation
+### 实现
 
 :::python
 ```python
@@ -481,19 +481,19 @@ async function* agentStream(
 
 ## 3. Text-to-speech
 
-The TTS stage synthesizes agent response text into audio and streams it back to the client. Like the STT stage, it uses a producer-consumer pattern to handle concurrent text sending and audio reception.
+TTS 阶段会将代理响应文本合成为音频，并将其流式传回客户端。与 STT 阶段一样，它使用 producer-consumer pattern 并发处理文本发送和音频接收。
 
-### Key concepts
+### 核心概念
 
-**Concurrent Processing**: The implementation merges two async streams:
-- **Upstream processing**: Passes through all events and sends agent text chunks to the TTS provider
-- **Audio reception**: Receives synthesized audio chunks from the TTS provider
+**并发处理**：该实现会合并两个异步流：
+- **上游处理**：透传所有事件，并将代理文本 chunks 发送给 TTS provider
+- **音频接收**：从 TTS provider 接收合成音频 chunks
 
-**Streaming TTS**: Some providers (such as [Cartesia](https://cartesia.ai/)) begin synthesizing audio as soon as it receives text, enabling audio playback to start before the agent finishes generating its complete response.
+**流式 TTS**：有些 providers（例如 [Cartesia](https://cartesia.ai/)）在收到文本后就会开始合成音频，从而让音频播放可以在代理生成完整响应前开始。
 
-**Event Passthrough**: All upstream events flow through unchanged, allowing the client or other observers to track the full pipeline state.
+**事件透传**：所有上游事件都会原样流过，让客户端或其他观察者可以跟踪完整管线状态。
 
-### Implementation
+### 实现
 
 :::python
 ```python
@@ -575,7 +575,7 @@ async function* ttsStream(
 ```
 :::
 
-The application implements an Cartesia client to manage the WebSocket connection and audio streaming. See below for implementations; similar adapters can be constructed for other TTS providers.
+应用实现了一个 Cartesia client，用于管理 WebSocket 连接和音频流式传输。实现见下文；也可以为其他 TTS providers 构建类似 adapters。
 
 <Accordion title="Cartesia Client">
 
@@ -717,9 +717,9 @@ export class CartesiaTTS {
 
 ### LangSmith
 
-Many of the applications you build with LangChain will contain multiple steps with multiple invocations of LLM calls. As these applications get more complex, it becomes crucial to be able to inspect what exactly is going on inside your chain or agent. The best way to do this is with [LangSmith](https://smith.langchain.com).
+你使用 LangChain 构建的许多应用会包含多个步骤，并多次调用 LLM。随着这些应用越来越复杂，能够检查链或代理内部究竟发生了什么会变得至关重要。最好的方式是使用 [LangSmith](https://smith.langchain.com)。
 
-After you sign up at the link above, make sure to set your environment variables to start logging traces:
+在上方链接注册后，请设置环境变量以开始记录 traces：
 
 ```shell
 export LANGSMITH_TRACING="true"
@@ -727,7 +727,7 @@ export LANGSMITH_API_KEY="..."
 ```
 
 :::python
-Or, set them in Python:
+或者，在 Python 中设置：
 
 ```python
 import getpass
@@ -738,9 +738,9 @@ os.environ["LANGSMITH_API_KEY"] = getpass.getpass()
 ```
 :::
 
-## Putting it all together
+## 组合所有部分
 
-The complete pipeline chains the three stages together:
+完整管线会将三个阶段串联起来：
 
 :::python
 ```python
@@ -772,7 +772,7 @@ async def websocket_endpoint(websocket: WebSocket):
             await websocket.send_bytes(event.audio)
 ```
 
-We use [RunnableGenerators](https://reference.langchain.com/python/langchain_core/runnables/#langchain_core.runnables.base.RunnableGenerator) to compose each step of the pipeline. This is an abstraction LangChain uses internally to manage [streaming across components](https://reference.langchain.com/python/langchain_core/runnables/).
+这里使用 [RunnableGenerators](https://reference.langchain.com/python/langchain_core/runnables/#langchain_core.runnables.base.RunnableGenerator) 组合管线的每个步骤。这是 LangChain 内部用于管理[跨组件 streaming](https://reference.langchain.com/python/langchain_core/runnables/) 的抽象。
 :::
 
 :::js
@@ -812,6 +812,6 @@ app.get("/ws", upgradeWebSocket(async () => {
 ```
 :::
 
-Each stage processes events independently and concurrently: audio transcription begins as soon as audio arrives, the agent starts reasoning as soon as a transcript is available, and speech synthesis begins as soon as agent text is generated. This architecture can achieve sub-700ms latency to support natural conversation.
+每个阶段都会独立且并发处理事件：音频一到达就开始转写，transcript 可用后代理立即开始推理，代理文本生成后语音合成立即开始。该架构可以实现低于 700ms 的延迟，以支持自然对话。
 
-For more on building agents with LangChain, see the [Agents guide](/oss/langchain/agents).
+更多使用 LangChain 构建代理的内容，请参阅 [Agents guide](/oss/langchain/agents)。

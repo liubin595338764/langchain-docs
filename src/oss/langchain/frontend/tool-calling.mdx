@@ -1,37 +1,28 @@
 ---
-title: Tool calling
-description: Display agent tool calls with rich, type-safe UI cards
+title: 工具调用
+description: 使用丰富且类型安全的 UI 卡片展示代理工具调用
 ---
 
-Agents can invoke external tools like weather APIs, calculators, web search,
-database queries, and more. The results are in raw JSON. This pattern shows you
-how to render
-structured, type-safe UI cards for every tool call your agent makes, complete
-with loading states and error handling.
+代理可以调用天气 API、计算器、网页搜索、数据库查询等外部工具。结果以原始 JSON 表示。这个模式展示如何为代理发起的每个工具调用渲染结构化、类型安全的 UI 卡片，并包含加载状态和错误处理。
 
 import { PatternEmbed } from "/snippets/pattern-embed.jsx"
 import UseStreamTypeInference from '/snippets/oss/use-stream-type-inference.mdx';
 
 <PatternEmbed pattern="tool-calling" />
 
-## How tool calling works
+## 工具调用的工作原理
 
-When a LangGraph agent decides it needs external data, it emits one or more
-**tool calls** as part of an AI message. Each tool call includes:
+当 LangGraph 代理判断需要外部数据时，它会作为 AI 消息的一部分发出一个或多个 **tool calls**。每个工具调用包含：
 
-- **name**: the tool being invoked (e.g. `"get_weather"`, `"calculator"`)
-- **args**: the structured arguments passed to the tool
-- **id**: a unique identifier linking the call to its result
+- **name**：被调用的工具（例如 `"get_weather"`、`"calculator"`）
+- **args**：传给工具的结构化参数
+- **id**：将调用与结果关联起来的唯一标识符
 
-The agent runtime executes the tool, and the result comes back as a
-`ToolMessage`. The @[`useStream`] hook unifies all of this into a single
-`toolCalls` array you can render directly.
+代理运行时执行工具，结果会以 `ToolMessage` 返回。@[`useStream`] hook 会将这些内容统一到一个可直接渲染的 `toolCalls` 数组中。
 
-## Setting up `useStream`
+## 设置 `useStream`
 
-The first step is wiring up @[`useStream`] to your agent backend. The hook returns
-reactive state including a `toolCalls` array that updates in real time as the
-agent streams.
+第一步是将 @[`useStream`] 连接到你的代理后端。该 hook 返回响应式状态，其中包括一个 `toolCalls` 数组，会随代理流式传输实时更新。
 
 <UseStreamTypeInference />
 
@@ -123,9 +114,9 @@ export class ChatComponent {
 ```
 </CodeGroup>
 
-## The AssembledToolCall type
+## AssembledToolCall 类型
 
-Each entry in the `toolCalls` array is an `AssembledToolCall` object:
+`toolCalls` 数组中的每个条目都是一个 `AssembledToolCall` 对象：
 
 ```ts
 interface AssembledToolCall<
@@ -145,23 +136,21 @@ interface AssembledToolCall<
 }
 ```
 
-| Property | Description |
+| 属性 | 描述 |
 | --- | --- |
-| `name` | The name of the tool (e.g. `"get_weather"`) |
-| `callId` | Unique ID matching the AI message's `tool_calls` entry |
-| `id` | Alias for `callId`, matching message-level tool calls |
-| `namespace` | Namespace where the tool call was emitted |
-| `input` | Structured arguments the agent passed to the tool |
-| `args` | Alias for `input`, matching message-level tool calls |
-| `output` | Tool output after a successful call, or `null` while running or after an error |
-| `status` | Lifecycle state: `"running"`, `"finished"`, or `"error"` |
-| `error` | Error details when the tool call fails |
+| `name` | 工具名称（例如 `"get_weather"`） |
+| `callId` | 与 AI 消息的 `tool_calls` 条目匹配的唯一 ID |
+| `id` | `callId` 的别名，与消息级工具调用匹配 |
+| `namespace` | 发出工具调用的 namespace |
+| `input` | 代理传给工具的结构化参数 |
+| `args` | `input` 的别名，与消息级工具调用匹配 |
+| `output` | 成功调用后的工具输出；运行中或出错后为 `null` |
+| `status` | 生命周期状态：`"running"`、`"finished"` 或 `"error"` |
+| `error` | 工具调用失败时的错误详情 |
 
-## Filtering tool calls per message
+## 按消息筛选工具调用
 
-An AI message may trigger multiple tool calls, and your chat may contain many AI
-messages. To render the right tool cards under each message, filter by matching
-`callId` against the message's `tool_calls` array:
+一条 AI 消息可能触发多个工具调用，你的聊天中也可能包含多条 AI 消息。要在每条消息下渲染正确的工具卡片，请通过将 `callId` 与消息的 `tool_calls` 数组匹配来筛选：
 
 ```tsx
 function Message({
@@ -186,10 +175,9 @@ function Message({
 }
 ```
 
-## Building specialized tool cards
+## 构建专用工具卡片
 
-Rather than dumping raw JSON, build dedicated UI components for each tool. Use
-`name` to select the right card:
+不要直接倾倒原始 JSON，而是为每个工具构建专用 UI 组件。使用 `name` 选择正确卡片：
 
 ```tsx
 function ToolCard({ toolCall }: { toolCall: AssembledToolCall }) {
@@ -216,7 +204,7 @@ function ToolCard({ toolCall }: { toolCall: AssembledToolCall }) {
 }
 ```
 
-### Weather card example
+### Weather card 示例
 
 ```tsx
 function WeatherCard({
@@ -239,9 +227,9 @@ function WeatherCard({
 }
 ```
 
-### Loading and error states
+### 加载和错误状态
 
-Always handle the pending and error states to give users clear feedback:
+始终处理待处理和错误状态，向用户提供清晰反馈：
 
 ```tsx
 function LoadingCard({ name }: { name: string }) {
@@ -265,10 +253,9 @@ function ErrorCard({ name, error }: { name: string; error?: unknown }) {
 }
 ```
 
-## Type-safe tool arguments
+## 类型安全的工具参数
 
-If your tools are defined with structured schemas, you can use the
-`ToolCallFromTool` utility type to get fully typed `args`:
+如果你的工具使用结构化 schema 定义，可以使用 `ToolCallFromTool` utility type 获取完全类型化的 `args`：
 
 ```ts
 import { tool } from "@langchain/core/tools";
@@ -287,33 +274,26 @@ type WeatherToolCall = ToolCallFromTool<typeof getWeather>;
 ```
 
 <Tip>
-Using `ToolCallFromTool` gives you compile-time safety. If the tool schema
-changes, your UI components will flag type errors immediately.
+使用 `ToolCallFromTool` 可以获得编译期安全性。如果工具 schema 发生变化，你的 UI 组件会立即标记类型错误。
 </Tip>
 
-## Rendering tool calls inline with streaming text
+## 将工具调用与流式文本内联渲染
 
-Tool calls often arrive interleaved with streamed text. The @[`useStream`] hook
-keeps `toolCalls` in sync with the stream, so pending cards appear as soon as
-the agent emits the call, before the tool has finished executing.
+工具调用通常会与流式文本交错到达。@[`useStream`] hook 会让 `toolCalls` 与流保持同步，因此代理一发出调用，待处理卡片就会出现，即使工具尚未执行完成。
 
-This means users see:
+这意味着用户会看到：
 
-1. The AI's text as it streams in
-2. A loading card the moment a tool call is emitted
-3. The card updates to show the result once the tool completes
+1. AI 文本流式传入
+2. 工具调用发出时立即出现加载卡片
+3. 工具完成后，卡片更新并显示结果
 
 <Note>
-Tool calls update in place. The same `callId` transitions from `"running"` to
-`"finished"` (or `"error"`), so your UI re-renders the same component
-with new state.
+工具调用会原地更新。同一个 `callId` 会从 `"running"` 转换为 `"finished"`（或 `"error"`），因此你的 UI 会用新状态重新渲染同一个组件。
 </Note>
 
-## Handling multiple concurrent tool calls
+## 处理多个并发工具调用
 
-Agents can invoke several tools in parallel. The `toolCalls` array will contain
-multiple entries with `status: "running"` simultaneously. Each resolves
-independently, so your UI should handle partial completion gracefully:
+代理可以并行调用多个工具。`toolCalls` 数组会同时包含多个 `status: "running"` 的条目。每个条目都会独立完成，因此你的 UI 应该优雅处理部分完成状态：
 
 ```tsx
 function ToolCallList({ toolCalls }: { toolCalls: AssembledToolCall[] }) {
@@ -333,17 +313,12 @@ function ToolCallList({ toolCalls }: { toolCalls: AssembledToolCall[] }) {
 }
 ```
 
-## Best practices
+## 最佳实践
 
-Follow these guidelines when building tool call UIs:
+构建工具调用 UI 时，请遵循这些准则：
 
-- **Always handle all three states**: `running`, `finished`, and `error`.
-  Users should never see a blank card.
-- **Validate results safely**. Tool outputs are typed as `unknown` until you
-  narrow them for a specific card.
-- **Provide a generic fallback**. Not every tool needs a bespoke card. Render
-  a collapsible JSON view for unknown tool names.
-- **Show the tool name and args during loading**. Users want to know *what*
-  the agent is doing, even before the result arrives.
-- **Keep cards compact**. Tool cards sit inline with chat messages. Avoid
-  overwhelming the conversation with oversized widgets.
+- **始终处理三种状态**：`running`、`finished` 和 `error`。用户不应看到空白卡片。
+- **安全验证结果**。工具输出在你为特定卡片缩窄类型之前会被类型化为 `unknown`。
+- **提供通用回退**。不是每个工具都需要定制卡片。为未知工具名渲染可折叠的 JSON 视图。
+- **加载期间显示工具名称和 args**。即使结果尚未到达，用户也想知道代理正在做什么。
+- **保持卡片紧凑**。工具卡片会内联出现在聊天消息中。避免用过大的小组件压倒对话。

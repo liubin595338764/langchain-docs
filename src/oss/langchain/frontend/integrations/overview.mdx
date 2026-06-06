@@ -1,38 +1,38 @@
 ---
-title: Overview
-description: Connect useStream to any React UI component library or generative UI framework
+title: 概览
+description: 将 useStream 连接到任何 React UI 组件库或生成式 UI 框架
 ---
 
-@[`useStream`] is UI-agnostic. It returns plain reactive state with messages, tool calls, loading flags, values, and thread metadata that you wire to any visual layer you choose. These pages show how different libraries integrate with LangChain frontends, each with a different philosophy for building AI chat and generative UI.
+@[`useStream`] 与 UI 无关。它会返回普通的响应式状态，包括消息、工具调用、加载标志、值和线程元数据，你可以将这些状态连接到所选择的任何视觉层。这些页面展示不同库如何与 LangChain 前端集成，每个库在构建 AI 聊天和生成式 UI 时都有不同理念。
 
-## Integrations
+## 集成
 
 <CardGroup cols={2}>
   <Card title="CopilotKit" icon="package" href="/oss/langchain/frontend/integrations/copilotkit">
-    Full AI chat runtime with structured generative UI support. Add a custom CopilotKit endpoint to your LangGraph deployment, then render dynamic component trees in React.
+    完整的 AI 聊天运行时，并支持结构化生成式 UI。向 LangGraph 部署添加自定义 CopilotKit 端点，然后在 React 中渲染动态组件树。
   </Card>
   <Card title="AI Elements" icon="package" href="/oss/langchain/frontend/integrations/ai-elements">
-    Composable shadcn/ui-based components for AI chat. Drop in `Conversation`, `Message`, `Tool`, and `Reasoning` and wire them directly to `stream.messages`.
+    基于 shadcn/ui 的可组合 AI 聊天组件。直接加入 `Conversation`、`Message`、`Tool` 和 `Reasoning`，并将它们连接到 `stream.messages`。
   </Card>
   <Card title="assistant-ui" icon="package" href="/oss/langchain/frontend/integrations/assistant-ui">
-    Headless React framework with a full runtime layer. Bridge `useStream` to `AssistantRuntimeProvider` via the `useExternalStoreRuntime` adapter.
+    带完整运行时层的 headless React 框架。通过 `useExternalStoreRuntime` 适配器将 `useStream` 桥接到 `AssistantRuntimeProvider`。
   </Card>
   <Card title="OpenUI" icon="package" href="/oss/langchain/frontend/integrations/openui">
-    Generative UI library that lets the agent produce complete, interactive dashboards in a declarative component DSL. Purpose-built for data-rich, report-style UIs.
+    生成式 UI 库，让代理可以用声明式组件 DSL 生成完整的交互式仪表板。专为数据丰富、报告式 UI 构建。
   </Card>
 </CardGroup>
 
-## Choosing a library
+## 选择库
 
-Each library fits a slightly different integration model. The choice depends on what kind of UI you're building:
+每个库都适配略有不同的集成模型。选择取决于你要构建哪类 UI：
 
 | | CopilotKit | AI Elements | assistant-ui | OpenUI |
 | --- | --- | --- | --- | --- |
-| **Best for** | Full chat runtime plus structured generative UI | Chat with rich message types | Full-featured chat with minimal setup | Generated dashboards and reports |
-| **UI style** | CopilotKit chat shell + custom message renderers | Composable shadcn/ui components | Headless slots + default theme | Prebuilt component library with declarative DSL |
-| **Customisation** | Custom backend endpoint, agent context, and renderers | Edit source files directly | Override component slots | Theme via CSS custom properties |
-| **Streaming UX** | Runtime-managed chat stream with structured assistant payloads | Component-level progressive render | Built-in thread management | Hoisting — shell appears immediately, data fills in |
-| **Tool calls** | Via CopilotKit runtime and custom renderers | `Tool` / `ToolHeader` / `ToolOutput` | Custom via message slots | Inline in the generated UI |
-| **Agent format** | Structured assistant responses plus optional Markdown | Any `stream.messages` | Any `stream.messages` | Agent outputs openui-lang text |
+| **最适合** | 完整聊天运行时加结构化生成式 UI | 带丰富消息类型的聊天 | 最少设置的完整聊天 | 生成仪表板和报告 |
+| **UI 风格** | CopilotKit 聊天外壳 + 自定义消息渲染器 | 可组合 shadcn/ui 组件 | Headless slots + 默认主题 | 带声明式 DSL 的预构建组件库 |
+| **自定义** | 自定义后端端点、代理上下文和渲染器 | 直接编辑源文件 | 覆盖组件 slots | 通过 CSS 自定义属性设置主题 |
+| **流式 UX** | 运行时管理聊天流，并带结构化助手 payload | 组件级渐进式渲染 | 内置线程管理 | Hoisting：外壳立即出现，数据随后填充 |
+| **工具调用** | 通过 CopilotKit 运行时和自定义渲染器 | `Tool` / `ToolHeader` / `ToolOutput` | 通过消息 slots 自定义 | 内联在生成的 UI 中 |
+| **代理格式** | 结构化助手响应加可选 Markdown | 任意 `stream.messages` | 任意 `stream.messages` | 代理输出 openui-lang 文本 |
 
-All four work well with LangChain agents, and the latter three also connect directly to @[`useStream`]. CopilotKit is especially useful when you want a richer runtime layer and a dedicated endpoint that can sit alongside a [LangGraph](/oss/langgraph/overview) deployment.
+这四个库都能很好地配合 LangChain 代理使用，后三个也可以直接连接到 @[`useStream`]。当你需要更丰富的运行时层，以及一个可以与 [LangGraph](/oss/langgraph/overview) 部署并存的专用端点时，CopilotKit 尤其有用。

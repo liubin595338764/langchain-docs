@@ -1,38 +1,38 @@
 ---
-title: Build a personal assistant with subagents
-sidebarTitle: "Subagents: Personal assistant"
+title: 使用 subagents 构建个人助手
+sidebarTitle: "Subagents：个人助手"
 ---
 
 import ChatModelTabsPy from '/snippets/chat-model-tabs.mdx';
 import ChatModelTabsJs from '/snippets/chat-model-tabs-js.mdx';
 
-## Overview
+## 概览
 
-The **supervisor pattern** is a [multi-agent](/oss/langchain/multi-agent) architecture where a central supervisor agent coordinates specialized worker agents. This approach excels when tasks require different types of expertise. Rather than building one agent that manages tool selection across domains, you create focused specialists coordinated by a supervisor who understands the overall workflow.
+**supervisor pattern** 是一种 [multi-agent](/oss/langchain/multi-agent) 架构，其中中心 supervisor agent 会协调专门的工作 agent。当任务需要不同类型的专业能力时，这种方法尤其有效。与其构建一个跨领域管理工具选择的 agent，不如创建多个聚焦的专家，并由理解整体工作流的 supervisor 负责协调。
 
-In this tutorial, you'll build a personal assistant system that demonstrates these benefits through a realistic workflow. The system will coordinate two specialists with fundamentally different responsibilities:
+在本教程中，你将构建一个个人助手系统，并通过贴近真实场景的工作流展示这些优势。系统将协调两个职责根本不同的专家：
 
-- A **calendar agent** that handles scheduling, availability checking, and event management.
-- An **email agent** that manages communication, drafts messages, and sends notifications.
+- 一个处理日程安排、可用性检查和事件管理的 **calendar agent**。
+- 一个管理沟通、起草消息和发送通知的 **email agent**。
 
-We will also incorporate [human-in-the-loop review](/oss/langchain/human-in-the-loop) to allow users to approve, edit, and reject actions (such as outbound emails) as desired.
+你还将加入 [human-in-the-loop 审查](/oss/langchain/human-in-the-loop)，让用户可以按需批准、编辑和拒绝操作，例如外发电子邮件。
 
-### Why use a supervisor?
+### 为什么使用 supervisor？
 
-Multi-agent architectures allow you to partition [tools](/oss/langchain/tools) across workers, each with their own individual prompts or instructions. Consider an agent with direct access to all calendar and email APIs: it must choose from many similar tools, understand exact formats for each API, and handle multiple domains simultaneously. If performance degrades, it may be helpful to separate related tools and associated prompts into logical groups (in part to manage iterative improvements).
+Multi-agent 架构允许你将[工具](/oss/langchain/tools)分配给不同 worker，每个 worker 都有自己的 prompt 或指令。设想一个可以直接访问所有日历和电子邮件 API 的 agent：它必须从许多相似工具中做选择，理解每个 API 要求的精确格式，并同时处理多个领域。如果性能下降，将相关工具及其 prompt 拆分为逻辑分组会很有帮助，也便于迭代改进。
 
-### Concepts
+### 概念
 
-We will cover the following concepts:
+本教程将介绍以下概念：
 
-- [Multi-agent systems](/oss/langchain/multi-agent)
-- [Human-in-the-loop review](/oss/langchain/human-in-the-loop)
+- [多智能体系统](/oss/langchain/multi-agent)
+- [Human-in-the-loop 审查](/oss/langchain/human-in-the-loop)
 
-## Setup
+## 设置
 
-### Installation
+### 安装
 
-This tutorial requires the `langchain` package:
+本教程需要 `langchain` 包：
 
 :::python
 <CodeGroup>
@@ -59,11 +59,11 @@ pnpm add langchain
 </CodeGroup>
 :::
 
-For more details, see our [Installation guide](/oss/langchain/install).
+更多详情，请参阅[安装指南](/oss/langchain/install)。
 
 ### LangSmith
 
-Set up [LangSmith](https://smith.langchain.com) to inspect what is happening inside your agent. Then set the following environment variables:
+设置 [LangSmith](https://smith.langchain.com)，以检查 agent 内部发生了什么。然后设置以下环境变量：
 
 :::python
 <CodeGroup>
@@ -94,9 +94,9 @@ process.env.LANGSMITH_API_KEY = "...";
 </CodeGroup>
 :::
 
-### Components
+### 组件
 
-We will need to select a chat model from LangChain's suite of integrations:
+你需要从 LangChain 的集成套件中选择一个聊天模型：
 
 :::python
 <ChatModelTabsPy />
@@ -106,9 +106,9 @@ We will need to select a chat model from LangChain's suite of integrations:
 <ChatModelTabsJs />
 :::
 
-## 1. Define tools
+## 1. 定义工具
 
-Start by defining the tools that require structured inputs. In real applications, these would call actual APIs (Google Calendar, SendGrid, etc.). For this tutorial, you'll use stubs to demonstrate the pattern.
+首先定义需要结构化输入的工具。在真实应用中，这些工具会调用实际 API，例如 Google Calendar、SendGrid 等。在本教程中，你将使用 stub 来演示这种模式。
 
 :::python
 ```python
@@ -117,36 +117,36 @@ from langchain.tools import tool
 @tool
 def create_calendar_event(
     title: str,
-    start_time: str,       # ISO format: "2024-01-15T14:00:00"
-    end_time: str,         # ISO format: "2024-01-15T15:00:00"
-    attendees: list[str],  # email addresses
+    start_time: str,       # ISO 格式："2024-01-15T14:00:00"
+    end_time: str,         # ISO 格式："2024-01-15T15:00:00"
+    attendees: list[str],  # 电子邮件地址
     location: str = ""
 ) -> str:
-    """Create a calendar event. Requires exact ISO datetime format."""
-    # Stub: In practice, this would call Google Calendar API, Outlook API, etc.
+    """创建日历事件。需要精确的 ISO 日期时间格式。"""
+    # Stub：在实践中，这会调用 Google Calendar API、Outlook API 等。
     return f"Event created: {title} from {start_time} to {end_time} with {len(attendees)} attendees"
 
 
 @tool
 def send_email(
-    to: list[str],  # email addresses
+    to: list[str],  # 电子邮件地址
     subject: str,
     body: str,
     cc: list[str] = []
 ) -> str:
-    """Send an email via email API. Requires properly formatted addresses."""
-    # Stub: In practice, this would call SendGrid, Gmail API, etc.
+    """通过电子邮件 API 发送邮件。需要格式正确的地址。"""
+    # Stub：在实践中，这会调用 SendGrid、Gmail API 等。
     return f"Email sent to {', '.join(to)} - Subject: {subject}"
 
 
 @tool
 def get_available_time_slots(
     attendees: list[str],
-    date: str,  # ISO format: "2024-01-15"
+    date: str,  # ISO 格式："2024-01-15"
     duration_minutes: int
 ) -> list[str]:
-    """Check calendar availability for given attendees on a specific date."""
-    # Stub: In practice, this would query calendar APIs
+    """检查指定日期中给定参会者的日历可用性。"""
+    # Stub：在实践中，这会查询日历 API
     return ["09:00", "14:00", "16:00"]
 ```
 :::
@@ -158,17 +158,17 @@ import { z } from "zod";
 
 const createCalendarEvent = tool(
   async ({ title, startTime, endTime, attendees, location }) => {
-    // Stub: In practice, this would call Google Calendar API, Outlook API, etc.
+    // Stub：在实践中，这会调用 Google Calendar API、Outlook API 等。
     return `Event created: ${title} from ${startTime} to ${endTime} with ${attendees.length} attendees`;
   },
   {
     name: "create_calendar_event",
-    description: "Create a calendar event. Requires exact ISO datetime format.",
+    description: "创建日历事件。需要精确的 ISO 日期时间格式。",
     schema: z.object({
       title: z.string(),
-      startTime: z.string().describe("ISO format: '2024-01-15T14:00:00'"),
-      endTime: z.string().describe("ISO format: '2024-01-15T15:00:00'"),
-      attendees: z.array(z.string()).describe("email addresses"),
+      startTime: z.string().describe("ISO 格式：'2024-01-15T14:00:00'"),
+      endTime: z.string().describe("ISO 格式：'2024-01-15T15:00:00'"),
+      attendees: z.array(z.string()).describe("电子邮件地址"),
       location: z.string().optional(),
     }),
   }
@@ -176,14 +176,14 @@ const createCalendarEvent = tool(
 
 const sendEmail = tool(
   async ({ to, subject, body, cc }) => {
-    // Stub: In practice, this would call SendGrid, Gmail API, etc.
+    // Stub：在实践中，这会调用 SendGrid、Gmail API 等。
     return `Email sent to ${to.join(', ')} - Subject: ${subject}`;
   },
   {
     name: "send_email",
-    description: "Send an email via email API. Requires properly formatted addresses.",
+    description: "通过电子邮件 API 发送邮件。需要格式正确的地址。",
     schema: z.object({
-      to: z.array(z.string()).describe("email addresses"),
+      to: z.array(z.string()).describe("电子邮件地址"),
       subject: z.string(),
       body: z.string(),
       cc: z.array(z.string()).optional(),
@@ -193,15 +193,15 @@ const sendEmail = tool(
 
 const getAvailableTimeSlots = tool(
   async ({ attendees, date, durationMinutes }) => {
-    // Stub: In practice, this would query calendar APIs
+    // Stub：在实践中，这会查询日历 API
     return ["09:00", "14:00", "16:00"];
   },
   {
     name: "get_available_time_slots",
-    description: "Check calendar availability for given attendees on a specific date.",
+    description: "检查指定日期中给定参会者的日历可用性。",
     schema: z.object({
       attendees: z.array(z.string()),
-      date: z.string().describe("ISO format: '2024-01-15'"),
+      date: z.string().describe("ISO 格式：'2024-01-15'"),
       durationMinutes: z.number(),
     }),
   }
@@ -209,13 +209,13 @@ const getAvailableTimeSlots = tool(
 ```
 :::
 
-## 2. Create specialized sub-agents
+## 2. 创建专门的 sub-agents
 
-Next, we'll create specialized sub-agents that handle each domain.
+接下来，你将创建处理各个领域的专门 sub-agents。
 
-### Create a calendar agent
+### 创建 calendar agent
 
-The calendar agent understands natural language scheduling requests and translates them into precise API calls. It handles date parsing, availability checking, and event creation.
+Calendar agent 会理解自然语言日程安排请求，并将其转换为精确的 API 调用。它会处理日期解析、可用性检查和事件创建。
 
 :::python
 ```python
@@ -223,13 +223,13 @@ from langchain.agents import create_agent
 
 
 CALENDAR_AGENT_PROMPT = (
-    "You are a calendar scheduling assistant. "
-    "Parse natural language scheduling requests (e.g., 'next Tuesday at 2pm') "
-    "into proper ISO datetime formats. "
-    "Use get_available_time_slots to check availability when needed. "
-    "If there is no suitable time slot, stop and confirm unavailability in your response. "
-    "Use create_calendar_event to schedule events. "
-    "Always confirm what was scheduled in your final response."
+    "你是日历日程安排助手。"
+    "将自然语言日程安排请求（例如“下周二下午 2 点”）"
+    "解析为正确的 ISO 日期时间格式。"
+    "需要时使用 get_available_time_slots 检查可用性。"
+    "如果没有合适的时间段，请停止并在回复中确认不可用。"
+    "使用 create_calendar_event 安排事件。"
+    "始终在最终回复中确认已安排的内容。"
 )
 
 calendar_agent = create_agent(
@@ -245,13 +245,13 @@ calendar_agent = create_agent(
 import { createAgent } from "langchain";
 
 const CALENDAR_AGENT_PROMPT = `
-You are a calendar scheduling assistant.
-Parse natural language scheduling requests (e.g., 'next Tuesday at 2pm')
-into proper ISO datetime formats.
-Use get_available_time_slots to check availability when needed.
-If there is no suitable time slot, stop and confirm unavailability in your response.
-Use create_calendar_event to schedule events.
-Always confirm what was scheduled in your final response.
+你是日历日程安排助手。
+将自然语言日程安排请求（例如“下周二下午 2 点”）
+解析为正确的 ISO 日期时间格式。
+需要时使用 get_available_time_slots 检查可用性。
+如果没有合适的时间段，请停止并在回复中确认不可用。
+使用 create_calendar_event 安排事件。
+始终在最终回复中确认已安排的内容。
 `.trim();
 
 const calendarAgent = createAgent({
@@ -262,11 +262,11 @@ const calendarAgent = createAgent({
 ```
 :::
 
-Test the calendar agent to see how it handles natural language scheduling:
+测试 calendar agent，查看它如何处理自然语言日程安排：
 
 :::python
 ```python
-query = "Schedule a team meeting next Tuesday at 2pm for 1 hour"
+query = "将团队会议安排在下周二下午 2 点，持续 1 小时"
 
 for step in calendar_agent.stream(
     {"messages": [{"role": "user", "content": query}]}
@@ -279,7 +279,7 @@ for step in calendar_agent.stream(
 
 :::js
 ```typescript
-const query = "Schedule a team meeting next Tuesday at 2pm for 1 hour";
+const query = "将团队会议安排在下周二下午 2 点，持续 1 小时";
 
 const stream = await calendarAgent.stream({
   messages: [{ role: "user", content: query }]
@@ -314,33 +314,33 @@ Tool Calls:
   create_calendar_event (call_zgx3iJA66Ut0W8S3NpT93kEB)
  Call ID: call_zgx3iJA66Ut0W8S3NpT93kEB
   Args:
-    title: Team Meeting
+    title: 团队会议
     start_time: 2024-06-18T14:00:00
     end_time: 2024-06-18T15:00:00
     attendees: []
 ================================= Tool Message =================================
 Name: create_calendar_event
 
-Event created: Team Meeting from 2024-06-18T14:00:00 to 2024-06-18T15:00:00 with 0 attendees
+Event created: 团队会议 from 2024-06-18T14:00:00 to 2024-06-18T15:00:00 with 0 attendees
 ================================== Ai Message ==================================
 
-The team meeting has been scheduled for next Tuesday, June 18th, at 2:00 PM and will last for 1 hour. If you need to add attendees or a location, please let me know!
+团队会议已安排在下周二 6 月 18 日下午 2:00，持续 1 小时。如果需要添加参会者或地点，请告诉我！
 ```
 
-The agent parses "next Tuesday at 2pm" into ISO format ("2024-01-16T14:00:00"), calculates the end time, calls `create_calendar_event`, and returns a natural language confirmation.
+Agent 将“下周二下午 2 点”解析为 ISO 格式（`"2024-01-16T14:00:00"`），计算结束时间，调用 `create_calendar_event`，并返回自然语言确认。
 
-### Create an email agent
+### 创建 email agent
 
-The email agent handles message composition and sending. It focuses on extracting recipient information, crafting appropriate subject lines and body text, and managing email communication.
+Email agent 负责消息撰写和发送。它专注于提取收件人信息、生成合适的主题行和正文，并管理电子邮件沟通。
 
 :::python
 ```python
 EMAIL_AGENT_PROMPT = (
-    "You are an email assistant. "
-    "Compose professional emails based on natural language requests. "
-    "Extract recipient information and craft appropriate subject lines and body text. "
-    "Use send_email to send the message. "
-    "Always confirm what was sent in your final response."
+    "你是电子邮件助手。"
+    "根据自然语言请求撰写专业邮件。"
+    "提取收件人信息，并生成合适的主题行和正文。"
+    "使用 send_email 发送消息。"
+    "始终在最终回复中确认已发送的内容。"
 )
 
 email_agent = create_agent(
@@ -350,10 +350,10 @@ email_agent = create_agent(
 )
 ```
 
-Test the email agent with a natural language request:
+使用自然语言请求测试 email agent：
 
 ```python
-query = "Send the design team a reminder about reviewing the new mockups"
+query = "向设计团队发送提醒，请他们审阅新的 mockups"
 
 for step in email_agent.stream(
     {"messages": [{"role": "user", "content": query}]}
@@ -367,11 +367,11 @@ for step in email_agent.stream(
 :::js
 ```typescript
 const EMAIL_AGENT_PROMPT = `
-You are an email assistant.
-Compose professional emails based on natural language requests.
-Extract recipient information and craft appropriate subject lines and body text.
-Use send_email to send the message.
-Always confirm what was sent in your final response.
+你是电子邮件助手。
+根据自然语言请求撰写专业邮件。
+提取收件人信息，并生成合适的主题行和正文。
+使用 send_email 发送消息。
+始终在最终回复中确认已发送的内容。
 `.trim();
 
 const emailAgent = createAgent({
@@ -381,10 +381,10 @@ const emailAgent = createAgent({
 });
 ```
 
-Test the email agent with a natural language request:
+使用自然语言请求测试 email agent：
 
 ```typescript
-const query = "Send the design team a reminder about reviewing the new mockups";
+const query = "向设计团队发送提醒，请他们审阅新的 mockups";
 
 const stream = await emailAgent.stream({
   messages: [{ role: "user", content: query }]
@@ -408,42 +408,41 @@ Tool Calls:
  Call ID: call_OMl51FziTVY6CRZvzYfjYOZr
   Args:
     to: ['design-team@example.com']
-    subject: Reminder: Please Review the New Mockups
-    body: Hi Design Team,
+    subject: 提醒：请审阅新的 mockups
+    body: 设计团队你好，
 
-This is a friendly reminder to review the new mockups at your earliest convenience. Your feedback is important to ensure that we stay on track with our project timeline.
+这是一封友好提醒，请你们尽早审阅新的 mockups。你们的反馈很重要，可以帮助确保项目时间线按计划推进。
 
-Please let me know if you have any questions or need additional information.
+如果有任何问题或需要更多信息，请告诉我。
 
-Thank you!
+谢谢！
 
-Best regards,
+此致，
 ================================= Tool Message =================================
 Name: send_email
 
-Email sent to design-team@example.com - Subject: Reminder: Please Review the New Mockups
+Email sent to design-team@example.com - Subject: 提醒：请审阅新的 mockups
 ================================== Ai Message ==================================
 
-I've sent a reminder to the design team asking them to review the new mockups. If you need any further communication on this topic, just let me know!
+我已向设计团队发送提醒，请他们审阅新的 mockups。如果你还需要围绕这个主题进行其他沟通，请告诉我！
 ```
 
-The agent infers the recipient from the informal request, crafts a professional subject line and body, calls `send_email`, and returns a confirmation. Each sub-agent has a narrow focus with domain-specific tools and prompts, allowing it to excel at its specific task.
+Agent 会从非正式请求中推断收件人，生成专业的主题行和正文，调用 `send_email`，并返回确认。每个 sub-agent 都聚焦于狭窄任务，并配有特定领域的工具和 prompt，因此能更好地完成自己的任务。
 
-## 3. Wrap sub-agents as tools
+## 3. 将 sub-agents 包装成工具
 
-Now wrap each sub-agent as a tool that the supervisor can invoke. This is the key architectural step that creates the layered system. The supervisor will see high-level tools like "schedule_event", not low-level tools like "create_calendar_event".
+现在，将每个 sub-agent 包装成 supervisor 可以调用的工具。这是创建分层系统的关键架构步骤。Supervisor 会看到 `"schedule_event"` 这样的高层工具，而不是 `"create_calendar_event"` 这样的低层工具。
 
 :::python
 ```python
 @tool
 def schedule_event(request: str) -> str:
-    """Schedule calendar events using natural language.
+    """使用自然语言安排日历事件。
 
-    Use this when the user wants to create, modify, or check calendar appointments.
-    Handles date/time parsing, availability checking, and event creation.
+    当用户想要创建、修改或检查日历约会时使用。
+    处理日期/时间解析、可用性检查和事件创建。
 
-    Input: Natural language scheduling request (e.g., 'meeting with design team
-    next Tuesday at 2pm')
+    输入：自然语言日程安排请求（例如“下周二下午 2 点和设计团队开会”）
     """
     result = calendar_agent.invoke({
         "messages": [{"role": "user", "content": request}]
@@ -453,14 +452,12 @@ def schedule_event(request: str) -> str:
 
 @tool
 def manage_email(request: str) -> str:
-    """Send emails using natural language.
+    """使用自然语言发送电子邮件。
 
-    Use this when the user wants to send notifications, reminders, or any email
-    communication. Handles recipient extraction, subject generation, and email
-    composition.
+    当用户想要发送通知、提醒或任何电子邮件沟通时使用。
+    处理收件人提取、主题生成和邮件撰写。
 
-    Input: Natural language email request (e.g., 'send them a reminder about
-    the meeting')
+    输入：自然语言电子邮件请求（例如“向他们发送会议提醒”）
     """
     result = email_agent.invoke({
         "messages": [{"role": "user", "content": request}]
@@ -482,15 +479,15 @@ const scheduleEvent = tool(
   {
     name: "schedule_event",
     description: `
-Schedule calendar events using natural language.
+使用自然语言安排日历事件。
 
-Use this when the user wants to create, modify, or check calendar appointments.
-Handles date/time parsing, availability checking, and event creation.
+当用户想要创建、修改或检查日历约会时使用。
+处理日期/时间解析、可用性检查和事件创建。
 
-Input: Natural language scheduling request (e.g., 'meeting with design team next Tuesday at 2pm')
+输入：自然语言日程安排请求（例如“下周二下午 2 点和设计团队开会”）
     `.trim(),
     schema: z.object({
-      request: z.string().describe("Natural language scheduling request"),
+      request: z.string().describe("自然语言日程安排请求"),
     }),
   }
 );
@@ -506,34 +503,34 @@ const manageEmail = tool(
   {
     name: "manage_email",
     description: `
-Send emails using natural language.
+使用自然语言发送电子邮件。
 
-Use this when the user wants to send notifications, reminders, or any email communication.
-Handles recipient extraction, subject generation, and email composition.
+当用户想要发送通知、提醒或任何电子邮件沟通时使用。
+处理收件人提取、主题生成和邮件撰写。
 
-Input: Natural language email request (e.g., 'send them a reminder about the meeting')
+输入：自然语言电子邮件请求（例如“向他们发送会议提醒”）
     `.trim(),
     schema: z.object({
-      request: z.string().describe("Natural language email request"),
+      request: z.string().describe("自然语言电子邮件请求"),
     }),
   }
 );
 ```
 :::
 
-The tool descriptions help the supervisor decide when to use each tool, so make them clear and specific. We return only the sub-agent's final response, as the supervisor doesn't need to see intermediate reasoning or tool calls.
+工具描述会帮助 supervisor 判断何时使用每个工具，因此要让描述清晰且具体。这里仅返回 sub-agent 的最终响应，因为 supervisor 不需要看到中间推理或工具调用。
 
-## 4. Create the supervisor agent
+## 4. 创建 supervisor agent
 
-Now create the supervisor that orchestrates the sub-agents. The supervisor only sees high-level tools and makes routing decisions at the domain level, not the individual API level.
+现在创建用于编排 sub-agents 的 supervisor。Supervisor 只会看到高层工具，并在领域层级做路由决策，而不是在单个 API 层级做决策。
 
 :::python
 ```python
 SUPERVISOR_PROMPT = (
-    "You are a helpful personal assistant. "
-    "You can schedule calendar events and send emails. "
-    "Break down user requests into appropriate tool calls and coordinate the results. "
-    "When a request involves multiple actions, use multiple tools in sequence."
+    "你是乐于助人的个人助手。"
+    "你可以安排日历事件并发送电子邮件。"
+    "将用户请求拆解为合适的工具调用，并协调结果。"
+    "当请求涉及多个操作时，按顺序使用多个工具。"
 )
 
 supervisor_agent = create_agent(
@@ -547,10 +544,10 @@ supervisor_agent = create_agent(
 :::js
 ```typescript
 const SUPERVISOR_PROMPT = `
-You are a helpful personal assistant.
-You can schedule calendar events and send emails.
-Break down user requests into appropriate tool calls and coordinate the results.
-When a request involves multiple actions, use multiple tools in sequence.
+你是乐于助人的个人助手。
+你可以安排日历事件并发送电子邮件。
+将用户请求拆解为合适的工具调用，并协调结果。
+当请求涉及多个操作时，按顺序使用多个工具。
 `.trim();
 
 const supervisorAgent = createAgent({
@@ -561,15 +558,15 @@ const supervisorAgent = createAgent({
 ```
 :::
 
-## 5. Use the supervisor
+## 5. 使用 supervisor
 
-Now test your complete system with complex requests that require coordination across multiple domains:
+现在，使用需要跨多个领域协调的复杂请求测试完整系统：
 
-### Example 1: Simple single-domain request
+### 示例 1：简单单领域请求
 
 :::python
 ```python
-query = "Schedule a team standup for tomorrow at 9am"
+query = "将团队站会安排在明天上午 9 点"
 
 for step in supervisor_agent.stream(
     {"messages": [{"role": "user", "content": query}]}
@@ -582,7 +579,7 @@ for step in supervisor_agent.stream(
 
 :::js
 ```typescript
-const query = "Schedule a team standup for tomorrow at 9am";
+const query = "将团队站会安排在明天上午 9 点";
 
 const stream = await supervisorAgent.stream({
   messages: [{ role: "user", content: query }]
@@ -605,29 +602,29 @@ Tool Calls:
   schedule_event (call_mXFJJDU8bKZadNUZPaag8Lct)
  Call ID: call_mXFJJDU8bKZadNUZPaag8Lct
   Args:
-    request: Schedule a team standup for tomorrow at 9am with Alice and Bob.
+    request: 将 Alice 和 Bob 的团队站会安排在明天上午 9 点。
 ================================= Tool Message =================================
 Name: schedule_event
 
-The team standup has been scheduled for tomorrow at 9:00 AM with Alice and Bob. If you need to make any changes or add more details, just let me know!
+团队站会已安排在明天上午 9:00，参会者包括 Alice 和 Bob。如果你需要修改或添加更多详情，请告诉我！
 ================================== Ai Message ==================================
 
-The team standup with Alice and Bob is scheduled for tomorrow at 9:00 AM. If you need any further arrangements or adjustments, please let me know!
+Alice 和 Bob 的团队站会已安排在明天上午 9:00。如果还需要其他安排或调整，请告诉我！
 ```
 
-The supervisor identifies this as a calendar task, calls `schedule_event`, and the calendar agent handles date parsing and event creation.
+Supervisor 会识别出这是日历任务，调用 `schedule_event`，然后 calendar agent 处理日期解析和事件创建。
 
 <Tip>
-For full transparency into the information flow, including prompts and responses for each chat model call, check out the [LangSmith trace](https://smith.langchain.com/public/91a9a95f-fba9-4e84-aff0-371861ad2f4a/r) for the above run.
+如需完整了解信息流，包括每次聊天模型调用的 prompt 和响应，请查看上述运行的 [LangSmith trace](https://smith.langchain.com/public/91a9a95f-fba9-4e84-aff0-371861ad2f4a/r)。
 </Tip>
 
-### Example 2: Complex multi-domain request
+### 示例 2：复杂多领域请求
 
 :::python
 ```python
 query = (
-    "Schedule a meeting with the design team next Tuesday at 2pm for 1 hour, "
-    "and send them an email reminder about reviewing the new mockups."
+    "将和设计团队的会议安排在下周二下午 2 点，持续 1 小时，"
+    "并给他们发送电子邮件提醒，请他们审阅新的 mockups。"
 )
 
 for step in supervisor_agent.stream(
@@ -642,8 +639,8 @@ for step in supervisor_agent.stream(
 :::js
 ```typescript
 const query =
-  "Schedule a meeting with the design team next Tuesday at 2pm for 1 hour, " +
-  "and send them an email reminder about reviewing the new mockups.";
+  "将和设计团队的会议安排在下周二下午 2 点，持续 1 小时，" +
+  "并给他们发送电子邮件提醒，请他们审阅新的 mockups。";
 
 const stream = await supervisorAgent.stream({
   messages: [{ role: "user", content: query }]
@@ -666,48 +663,47 @@ Tool Calls:
   schedule_event (call_YA68mqF0koZItCFPx0kGQfZi)
  Call ID: call_YA68mqF0koZItCFPx0kGQfZi
   Args:
-    request: meeting with the design team next Tuesday at 2pm for 1 hour
+    request: 下周二下午 2 点和设计团队开会，持续 1 小时
   manage_email (call_XxqcJBvVIuKuRK794ZIzlLxx)
  Call ID: call_XxqcJBvVIuKuRK794ZIzlLxx
   Args:
-    request: send the design team an email reminder about reviewing the new mockups
+    request: 给设计团队发送电子邮件提醒，请他们审阅新的 mockups
 ================================= Tool Message =================================
 Name: schedule_event
 
-Your meeting with the design team is scheduled for next Tuesday, June 18th, from 2:00pm to 3:00pm. Let me know if you need to add more details or make any changes!
+你与设计团队的会议已安排在下周二 6 月 18 日下午 2:00 到 3:00。如果你需要添加更多详情或进行修改，请告诉我！
 ================================= Tool Message =================================
 Name: manage_email
 
-I've sent an email reminder to the design team requesting them to review the new mockups. If you need to include more information or recipients, just let me know!
+我已向设计团队发送电子邮件提醒，请他们审阅新的 mockups。如果需要包含更多信息或收件人，请告诉我！
 ================================== Ai Message ==================================
 
-Your meeting with the design team is scheduled for next Tuesday, June 18th, from 2:00pm to 3:00pm.
+你与设计团队的会议已安排在下周二 6 月 18 日下午 2:00 到 3:00。
 
-I've also sent an email reminder to the design team, asking them to review the new mockups.
+我也已向设计团队发送电子邮件提醒，请他们审阅新的 mockups。
 
-Let me know if you'd like to add more details to the meeting or include additional information in the email!
+如果你想向会议添加更多详情，或在邮件中加入其他信息，请告诉我！
 ```
 
-The supervisor recognizes this requires both calendar and email actions, calls `schedule_event` for the meeting, then calls `manage_email` for the reminder. Each sub-agent completes its task, and the supervisor synthesizes both results into a coherent response.
+Supervisor 识别出该请求同时需要日历和电子邮件操作，于是为会议调用 `schedule_event`，然后为提醒调用 `manage_email`。每个 sub-agent 完成自己的任务，supervisor 再将两个结果合成为连贯响应。
 
 <Tip>
-Refer to the [LangSmith trace](https://smith.langchain.com/public/95cd00a3-d1f9-4dba-9731-7bf733fb6a3c/r) to see the detailed information flow for the above run, including individual chat model prompts and responses.
+请参阅 [LangSmith trace](https://smith.langchain.com/public/95cd00a3-d1f9-4dba-9731-7bf733fb6a3c/r)，查看上述运行的详细信息流，包括每次聊天模型调用的 prompt 和响应。
 </Tip>
 
-### Complete working example
+### 完整工作示例
 
-Here's everything together in a runnable script:
+以下是整合后的可运行脚本：
 
-<Expandable title="View complete code" defaultOpen={false}>
+<Expandable title="查看完整代码" defaultOpen={false}>
 
 :::python
 ```python
 """
-Personal Assistant Supervisor Example
+个人助手 Supervisor 示例
 
-This example demonstrates the tool calling pattern for multi-agent systems.
-A supervisor agent coordinates specialized sub-agents (calendar and email)
-that are wrapped as tools.
+此示例演示 multi-agent 系统的工具调用模式。
+Supervisor agent 会协调包装成工具的专门 sub-agents（日历和电子邮件）。
 """
 
 from langchain.tools import tool
@@ -715,59 +711,59 @@ from langchain.agents import create_agent
 from langchain.chat_models import init_chat_model
 
 # ============================================================================
-# Step 1: Define low-level API tools (stubbed)
+# 步骤 1：定义低层 API 工具（stub）
 # ============================================================================
 
 @tool
 def create_calendar_event(
     title: str,
-    start_time: str,  # ISO format: "2024-01-15T14:00:00"
-    end_time: str,    # ISO format: "2024-01-15T15:00:00"
-    attendees: list[str],  # email addresses
+    start_time: str,  # ISO 格式："2024-01-15T14:00:00"
+    end_time: str,    # ISO 格式："2024-01-15T15:00:00"
+    attendees: list[str],  # 电子邮件地址
     location: str = ""
 ) -> str:
-    """Create a calendar event. Requires exact ISO datetime format."""
+    """创建日历事件。需要精确的 ISO 日期时间格式。"""
     return f"Event created: {title} from {start_time} to {end_time} with {len(attendees)} attendees"
 
 
 @tool
 def send_email(
-    to: list[str],      # email addresses
+    to: list[str],      # 电子邮件地址
     subject: str,
     body: str,
     cc: list[str] = []
 ) -> str:
-    """Send an email via email API. Requires properly formatted addresses."""
+    """通过电子邮件 API 发送邮件。需要格式正确的地址。"""
     return f"Email sent to {', '.join(to)} - Subject: {subject}"
 
 
 @tool
 def get_available_time_slots(
     attendees: list[str],
-    date: str,  # ISO format: "2024-01-15"
+    date: str,  # ISO 格式："2024-01-15"
     duration_minutes: int
 ) -> list[str]:
-    """Check calendar availability for given attendees on a specific date."""
+    """检查指定日期中给定参会者的日历可用性。"""
     return ["09:00", "14:00", "16:00"]
 
 
 # ============================================================================
-# Step 2: Create specialized sub-agents
+# 步骤 2：创建专门的 sub-agents
 # ============================================================================
 
-model = init_chat_model("gpt-5.4")  # for example
+model = init_chat_model("gpt-5.4")  # 示例模型
 
 calendar_agent = create_agent(
     model,
     tools=[create_calendar_event, get_available_time_slots],
     system_prompt=(
-        "You are a calendar scheduling assistant. "
-        "Parse natural language scheduling requests (e.g., 'next Tuesday at 2pm') "
-        "into proper ISO datetime formats. "
-        "Use get_available_time_slots to check availability when needed. "
-        "If there is no suitable time slot, stop and confirm unavailability in your response. "
-        "Use create_calendar_event to schedule events. "
-        "Always confirm what was scheduled in your final response."
+        "你是日历日程安排助手。"
+        "将自然语言日程安排请求（例如“下周二下午 2 点”）"
+        "解析为正确的 ISO 日期时间格式。"
+        "需要时使用 get_available_time_slots 检查可用性。"
+        "如果没有合适的时间段，请停止并在回复中确认不可用。"
+        "使用 create_calendar_event 安排事件。"
+        "始终在最终回复中确认已安排的内容。"
     )
 )
 
@@ -775,27 +771,26 @@ email_agent = create_agent(
     model,
     tools=[send_email],
     system_prompt=(
-        "You are an email assistant. "
-        "Compose professional emails based on natural language requests. "
-        "Extract recipient information and craft appropriate subject lines and body text. "
-        "Use send_email to send the message. "
-        "Always confirm what was sent in your final response."
+        "你是电子邮件助手。"
+        "根据自然语言请求撰写专业邮件。"
+        "提取收件人信息，并生成合适的主题行和正文。"
+        "使用 send_email 发送消息。"
+        "始终在最终回复中确认已发送的内容。"
     )
 )
 
 # ============================================================================
-# Step 3: Wrap sub-agents as tools for the supervisor
+# 步骤 3：将 sub-agents 包装为 supervisor 可用的工具
 # ============================================================================
 
 @tool
 def schedule_event(request: str) -> str:
-    """Schedule calendar events using natural language.
+    """使用自然语言安排日历事件。
 
-    Use this when the user wants to create, modify, or check calendar appointments.
-    Handles date/time parsing, availability checking, and event creation.
+    当用户想要创建、修改或检查日历约会时使用。
+    处理日期/时间解析、可用性检查和事件创建。
 
-    Input: Natural language scheduling request (e.g., 'meeting with design team
-    next Tuesday at 2pm')
+    输入：自然语言日程安排请求（例如“下周二下午 2 点和设计团队开会”）
     """
     result = calendar_agent.invoke({
         "messages": [{"role": "user", "content": request}]
@@ -805,14 +800,12 @@ def schedule_event(request: str) -> str:
 
 @tool
 def manage_email(request: str) -> str:
-    """Send emails using natural language.
+    """使用自然语言发送电子邮件。
 
-    Use this when the user wants to send notifications, reminders, or any email
-    communication. Handles recipient extraction, subject generation, and email
-    composition.
+    当用户想要发送通知、提醒或任何电子邮件沟通时使用。
+    处理收件人提取、主题生成和邮件撰写。
 
-    Input: Natural language email request (e.g., 'send them a reminder about
-    the meeting')
+    输入：自然语言电子邮件请求（例如“向他们发送会议提醒”）
     """
     result = email_agent.invoke({
         "messages": [{"role": "user", "content": request}]
@@ -821,32 +814,32 @@ def manage_email(request: str) -> str:
 
 
 # ============================================================================
-# Step 4: Create the supervisor agent
+# 步骤 4：创建 supervisor agent
 # ============================================================================
 
 supervisor_agent = create_agent(
     model,
     tools=[schedule_event, manage_email],
     system_prompt=(
-        "You are a helpful personal assistant. "
-        "You can schedule calendar events and send emails. "
-        "Break down user requests into appropriate tool calls and coordinate the results. "
-        "When a request involves multiple actions, use multiple tools in sequence."
+        "你是乐于助人的个人助手。"
+        "你可以安排日历事件并发送电子邮件。"
+        "将用户请求拆解为合适的工具调用，并协调结果。"
+        "当请求涉及多个操作时，按顺序使用多个工具。"
     )
 )
 
 # ============================================================================
-# Step 5: Use the supervisor
+# 步骤 5：使用 supervisor
 # ============================================================================
 
 if __name__ == "__main__":
-    # Example: User request requiring both calendar and email coordination
+    # 示例：需要同时协调日历和电子邮件的用户请求
     user_request = (
-        "Schedule a meeting with the design team next Tuesday at 2pm for 1 hour, "
-        "and send them an email reminder about reviewing the new mockups."
+        "将和设计团队的会议安排在下周二下午 2 点，持续 1 小时，"
+        "并给他们发送电子邮件提醒，请他们审阅新的 mockups。"
     )
 
-    print("User Request:", user_request)
+    print("用户请求：", user_request)
     print("\n" + "="*80 + "\n")
 
     for step in supervisor_agent.stream(
@@ -861,11 +854,10 @@ if __name__ == "__main__":
 :::js
 ```typescript
 /**
- * Personal Assistant Supervisor Example
+ * 个人助手 Supervisor 示例
  *
- * This example demonstrates the tool calling pattern for multi-agent systems.
- * A supervisor agent coordinates specialized sub-agents (calendar and email)
- * that are wrapped as tools.
+ * 此示例演示 multi-agent 系统的工具调用模式。
+ * Supervisor agent 会协调包装成工具的专门 sub-agents（日历和电子邮件）。
  */
 
 import { tool, createAgent } from "langchain";
@@ -873,22 +865,22 @@ import { ChatAnthropic } from "@langchain/anthropic";
 import { z } from "zod";
 
 // ============================================================================
-// Step 1: Define low-level API tools (stubbed)
+// 步骤 1：定义低层 API 工具（stub）
 // ============================================================================
 
 const createCalendarEvent = tool(
   async ({ title, startTime, endTime, attendees, location }) => {
-    // Stub: In practice, this would call Google Calendar API, Outlook API, etc.
+    // Stub：在实践中，这会调用 Google Calendar API、Outlook API 等。
     return `Event created: ${title} from ${startTime} to ${endTime} with ${attendees.length} attendees`;
   },
   {
     name: "create_calendar_event",
-    description: "Create a calendar event. Requires exact ISO datetime format.",
+    description: "创建日历事件。需要精确的 ISO 日期时间格式。",
     schema: z.object({
       title: z.string(),
-      startTime: z.string().describe("ISO format: '2024-01-15T14:00:00'"),
-      endTime: z.string().describe("ISO format: '2024-01-15T15:00:00'"),
-      attendees: z.array(z.string()).describe("email addresses"),
+      startTime: z.string().describe("ISO 格式：'2024-01-15T14:00:00'"),
+      endTime: z.string().describe("ISO 格式：'2024-01-15T15:00:00'"),
+      attendees: z.array(z.string()).describe("电子邮件地址"),
       location: z.string().optional().default(""),
     }),
   }
@@ -896,15 +888,15 @@ const createCalendarEvent = tool(
 
 const sendEmail = tool(
   async ({ to, subject, body, cc }) => {
-    // Stub: In practice, this would call SendGrid, Gmail API, etc.
+    // Stub：在实践中，这会调用 SendGrid、Gmail API 等。
     return `Email sent to ${to.join(", ")} - Subject: ${subject}`;
   },
   {
     name: "send_email",
     description:
-      "Send an email via email API. Requires properly formatted addresses.",
+      "通过电子邮件 API 发送邮件。需要格式正确的地址。",
     schema: z.object({
-      to: z.array(z.string()).describe("email addresses"),
+      to: z.array(z.string()).describe("电子邮件地址"),
       subject: z.string(),
       body: z.string(),
       cc: z.array(z.string()).optional().default([]),
@@ -914,23 +906,23 @@ const sendEmail = tool(
 
 const getAvailableTimeSlots = tool(
   async ({ attendees, date, durationMinutes }) => {
-    // Stub: In practice, this would query calendar APIs
+    // Stub：在实践中，这会查询日历 API
     return ["09:00", "14:00", "16:00"];
   },
   {
     name: "get_available_time_slots",
     description:
-      "Check calendar availability for given attendees on a specific date.",
+      "检查指定日期中给定参会者的日历可用性。",
     schema: z.object({
       attendees: z.array(z.string()),
-      date: z.string().describe("ISO format: '2024-01-15'"),
+      date: z.string().describe("ISO 格式：'2024-01-15'"),
       durationMinutes: z.number(),
     }),
   }
 );
 
 // ============================================================================
-// Step 2: Create specialized sub-agents
+// 步骤 2：创建专门的 sub-agents
 // ============================================================================
 
 const llm = new ChatAnthropic({
@@ -941,13 +933,13 @@ const calendarAgent = createAgent({
   model: llm,
   tools: [createCalendarEvent, getAvailableTimeSlots],
   systemPrompt: `
-You are a calendar scheduling assistant.
-Parse natural language scheduling requests (e.g., 'next Tuesday at 2pm')
-into proper ISO datetime formats.
-Use get_available_time_slots to check availability when needed.
-If there is no suitable time slot, stop and confirm unavailability in your response.
-Use create_calendar_event to schedule events.
-Always confirm what was scheduled in your final response.
+你是日历日程安排助手。
+将自然语言日程安排请求（例如“下周二下午 2 点”）
+解析为正确的 ISO 日期时间格式。
+需要时使用 get_available_time_slots 检查可用性。
+如果没有合适的时间段，请停止并在回复中确认不可用。
+使用 create_calendar_event 安排事件。
+始终在最终回复中确认已安排的内容。
   `.trim(),
 });
 
@@ -955,16 +947,16 @@ const emailAgent = createAgent({
   model: llm,
   tools: [sendEmail],
   systemPrompt: `
-You are an email assistant.
-Compose professional emails based on natural language requests.
-Extract recipient information and craft appropriate subject lines and body text.
-Use send_email to send the message.
-Always confirm what was sent in your final response.
+你是电子邮件助手。
+根据自然语言请求撰写专业邮件。
+提取收件人信息，并生成合适的主题行和正文。
+使用 send_email 发送消息。
+始终在最终回复中确认已发送的内容。
   `.trim(),
 });
 
 // ============================================================================
-// Step 3: Wrap sub-agents as tools for the supervisor
+// 步骤 3：将 sub-agents 包装为 supervisor 可用的工具
 // ============================================================================
 
 const scheduleEvent = tool(
@@ -978,15 +970,15 @@ const scheduleEvent = tool(
   {
     name: "schedule_event",
     description: `
-Schedule calendar events using natural language.
+使用自然语言安排日历事件。
 
-Use this when the user wants to create, modify, or check calendar appointments.
-Handles date/time parsing, availability checking, and event creation.
+当用户想要创建、修改或检查日历约会时使用。
+处理日期/时间解析、可用性检查和事件创建。
 
-Input: Natural language scheduling request (e.g., 'meeting with design team next Tuesday at 2pm')
+输入：自然语言日程安排请求（例如“下周二下午 2 点和设计团队开会”）
     `.trim(),
     schema: z.object({
-      request: z.string().describe("Natural language scheduling request"),
+      request: z.string().describe("自然语言日程安排请求"),
     }),
   }
 );
@@ -1002,44 +994,44 @@ const manageEmail = tool(
   {
     name: "manage_email",
     description: `
-Send emails using natural language.
+使用自然语言发送电子邮件。
 
-Use this when the user wants to send notifications, reminders, or any email communication.
-Handles recipient extraction, subject generation, and email composition.
+当用户想要发送通知、提醒或任何电子邮件沟通时使用。
+处理收件人提取、主题生成和邮件撰写。
 
-Input: Natural language email request (e.g., 'send them a reminder about the meeting')
+输入：自然语言电子邮件请求（例如“向他们发送会议提醒”）
     `.trim(),
     schema: z.object({
-      request: z.string().describe("Natural language email request"),
+      request: z.string().describe("自然语言电子邮件请求"),
     }),
   }
 );
 
 // ============================================================================
-// Step 4: Create the supervisor agent
+// 步骤 4：创建 supervisor agent
 // ============================================================================
 
 const supervisorAgent = createAgent({
   model: llm,
   tools: [scheduleEvent, manageEmail],
   systemPrompt: `
-You are a helpful personal assistant.
-You can schedule calendar events and send emails.
-Break down user requests into appropriate tool calls and coordinate the results.
-When a request involves multiple actions, use multiple tools in sequence.
+你是乐于助人的个人助手。
+你可以安排日历事件并发送电子邮件。
+将用户请求拆解为合适的工具调用，并协调结果。
+当请求涉及多个操作时，按顺序使用多个工具。
   `.trim(),
 });
 
 // ============================================================================
-// Step 5: Use the supervisor
+// 步骤 5：使用 supervisor
 // ============================================================================
 
-// Example: User request requiring both calendar and email coordination
+// 示例：需要同时协调日历和电子邮件的用户请求
 const userRequest =
-  "Schedule a meeting with the design team next Tuesday at 2pm for 1 hour, " +
-  "and send them an email reminder about reviewing the new mockups.";
+  "将和设计团队的会议安排在下周二下午 2 点，持续 1 小时，" +
+  "并给他们发送电子邮件提醒，请他们审阅新的 mockups。";
 
-console.log("User Request:", userRequest);
+console.log("用户请求：", userRequest);
 console.log(`\n${"=".repeat(80)}\n`);
 
 const stream = await supervisorAgent.stream({
@@ -1060,19 +1052,19 @@ for await (const step of stream) {
 
 </Expandable>
 
-### Understanding the architecture
+### 理解架构
 
-Your system has three layers. The bottom layer contains rigid API tools that require exact formats. The middle layer contains sub-agents that accept natural language, translate it to structured API calls, and return natural language confirmations. The top layer contains the supervisor that routes to high-level capabilities and synthesizes results.
+你的系统有三层。底层包含需要精确格式的严格 API 工具。中间层包含 sub-agents，它们接收自然语言，将其转换为结构化 API 调用，并返回自然语言确认。顶层包含 supervisor，它会路由到高层能力并综合结果。
 
-This separation of concerns provides several benefits: each layer has a focused responsibility, you can add new domains without affecting existing ones, and you can test and iterate on each layer independently.
+这种关注点分离带来多个好处：每一层都有聚焦的职责，你可以添加新领域而不影响现有领域，也可以独立测试和迭代每一层。
 
-## 6. Add human-in-the-loop review
+## 6. 添加 human-in-the-loop 审查
 
-It can be prudent to incorporate [human-in-the-loop review](/oss/langchain/human-in-the-loop) of sensitive actions. LangChain includes [built-in middleware](/oss/langchain/human-in-the-loop#configuring-interrupts) to review tool calls, in this case the tools invoked by sub-agents.
+对于敏感操作，加入 [human-in-the-loop 审查](/oss/langchain/human-in-the-loop) 是谨慎做法。LangChain 提供[内置 middleware](/oss/langchain/human-in-the-loop#configuring-interrupts) 用于审查工具调用，在本例中也就是 sub-agents 调用的工具。
 
-Let's add human-in-the-loop review to both sub-agents:
-- We configure the `create_calendar_event` and `send_email` tools to interrupt, permitting all [response types](/oss/langchain/human-in-the-loop) (`approve`, `edit`, `reject`)
-- We add a [checkpointer](/oss/langchain/short-term-memory) **only to the top-level agent**. This is required to pause and resume execution.
+为两个 sub-agents 添加 human-in-the-loop 审查：
+- 将 `create_calendar_event` 和 `send_email` 工具配置为触发中断，并允许所有[响应类型](/oss/langchain/human-in-the-loop)（`approve`、`edit`、`reject`）
+- **仅向顶层 agent** 添加 [checkpointer](/oss/langchain/short-term-memory)。暂停和恢复执行需要它。
 
 :::python
 ```python
@@ -1088,7 +1080,7 @@ calendar_agent = create_agent(
     middleware=[ # [!code highlight]
         HumanInTheLoopMiddleware( # [!code highlight]
             interrupt_on={"create_calendar_event": True}, # [!code highlight]
-            description_prefix="Calendar event pending approval", # [!code highlight]
+            description_prefix="日历事件待批准", # [!code highlight]
         ), # [!code highlight]
     ], # [!code highlight]
 )
@@ -1100,7 +1092,7 @@ email_agent = create_agent(
     middleware=[ # [!code highlight]
         HumanInTheLoopMiddleware( # [!code highlight]
             interrupt_on={"send_email": True}, # [!code highlight]
-            description_prefix="Outbound email pending approval", # [!code highlight]
+            description_prefix="外发电子邮件待批准", # [!code highlight]
         ), # [!code highlight]
     ], # [!code highlight]
 )
@@ -1126,7 +1118,7 @@ const calendarAgent = createAgent({
   middleware: [ // [!code highlight]
     humanInTheLoopMiddleware({ // [!code highlight]
       interruptOn: { create_calendar_event: true }, // [!code highlight]
-      descriptionPrefix: "Calendar event pending approval", // [!code highlight]
+      descriptionPrefix: "日历事件待批准", // [!code highlight]
     }), // [!code highlight]
   ], // [!code highlight]
 });
@@ -1138,7 +1130,7 @@ const emailAgent = createAgent({
   middleware: [ // [!code highlight]
     humanInTheLoopMiddleware({ // [!code highlight]
       interruptOn: { send_email: true }, // [!code highlight]
-      descriptionPrefix: "Outbound email pending approval", // [!code highlight]
+      descriptionPrefix: "外发电子邮件待批准", // [!code highlight]
     }), // [!code highlight]
   ], // [!code highlight]
 });
@@ -1152,13 +1144,13 @@ const supervisorAgent = createAgent({
 ```
 :::
 
-Let's repeat the query. Note that we gather interrupt events into a list to access downstream:
+重复同一个查询。请注意，这里会将中断事件收集到列表中，便于后续访问：
 
 :::python
 ```python
 query = (
-    "Schedule a meeting with the design team next Tuesday at 2pm for 1 hour, "
-    "and send them an email reminder about reviewing the new mockups."
+    "将和设计团队的会议安排在下周二下午 2 点，持续 1 小时，"
+    "并给他们发送电子邮件提醒，请他们审阅新的 mockups。"
 )
 
 config = {"configurable": {"thread_id": "6"}}
@@ -1182,8 +1174,8 @@ for step in supervisor_agent.stream(
 :::js
 ```typescript
 const query =
-  "Schedule a meeting with the design team next Tuesday at 2pm for 1 hour, " +
-  "and send them an email reminder about reviewing the new mockups.";
+  "将和设计团队的会议安排在下周二下午 2 点，持续 1 小时，" +
+  "并给他们发送电子邮件提醒，请他们审阅新的 mockups。";
 
 const config = { configurable: { thread_id: "6" } };
 
@@ -1211,17 +1203,17 @@ Tool Calls:
   schedule_event (call_t4Wyn32ohaShpEZKuzZbl83z)
  Call ID: call_t4Wyn32ohaShpEZKuzZbl83z
   Args:
-    request: Schedule a meeting with the design team next Tuesday at 2pm for 1 hour.
+    request: 将和设计团队的会议安排在下周二下午 2 点，持续 1 小时。
   manage_email (call_JWj4vDJ5VMnvkySymhCBm4IR)
  Call ID: call_JWj4vDJ5VMnvkySymhCBm4IR
   Args:
-    request: Send an email reminder to the design team about reviewing the new mockups before our meeting next Tuesday at 2pm.
+    request: 给设计团队发送电子邮件提醒，请他们在下周二下午 2 点的会议前审阅新的 mockups。
 
 INTERRUPTED: 4f994c9721682a292af303ec1a46abb7
 
 INTERRUPTED: 2b56f299be313ad8bc689eff02973f16
 ```
-This time we've interrupted execution. Let's inspect the interrupt events:
+这一次执行被中断了。检查中断事件：
 
 :::python
 ```python
@@ -1244,19 +1236,19 @@ for (const interrupt of interrupts) {
 :::
 ```
 INTERRUPTED: 4f994c9721682a292af303ec1a46abb7
-Calendar event pending approval
+日历事件待批准
 
 Tool: create_calendar_event
-Args: {'title': 'Meeting with the Design Team', 'start_time': '2024-06-18T14:00:00', 'end_time': '2024-06-18T15:00:00', 'attendees': ['design team']}
+Args: {'title': '和设计团队开会', 'start_time': '2024-06-18T14:00:00', 'end_time': '2024-06-18T15:00:00', 'attendees': ['design team']}
 
 INTERRUPTED: 2b56f299be313ad8bc689eff02973f16
-Outbound email pending approval
+外发电子邮件待批准
 
 Tool: send_email
-Args: {'to': ['designteam@example.com'], 'subject': 'Reminder: Review New Mockups Before Meeting Next Tuesday at 2pm', 'body': "Hello Team,\n\nThis is a reminder to review the new mockups ahead of our meeting scheduled for next Tuesday at 2pm. Your feedback and insights will be valuable for our discussion and next steps.\n\nPlease ensure you've gone through the designs and are ready to share your thoughts during the meeting.\n\nThank you!\n\nBest regards,\n[Your Name]"}
+Args: {'to': ['designteam@example.com'], 'subject': '提醒：请在下周二下午 2 点会议前审阅新的 mockups', 'body': "团队你好，\n\n这是一封提醒，请在下周二下午 2 点的会议前审阅新的 mockups。你们的反馈和见解会对我们的讨论和后续步骤很有价值。\n\n请确保你们已经看过设计，并准备好在会议中分享想法。\n\n谢谢！\n\n此致，\n[你的名字]"}
 ```
 
-We can specify decisions for each interrupt by referring to its ID using a @[`Command`]. Refer to the [human-in-the-loop guide](/oss/langchain/human-in-the-loop) for additional details. For demonstration purposes, here we will accept the calendar event, but edit the subject of the outbound email:
+你可以使用 @[`Command`] 并通过 ID 引用每个中断，为其指定决策。更多细节请参阅 [human-in-the-loop guide](/oss/langchain/human-in-the-loop)。为了演示，这里会接受日历事件，但编辑外发电子邮件的主题：
 
 :::python
 ```python
@@ -1265,9 +1257,9 @@ from langgraph.types import Command # [!code highlight]
 resume = {}
 for interrupt_ in interrupts:
     if interrupt_.id == "2b56f299be313ad8bc689eff02973f16":
-        # Edit email
+        # 编辑电子邮件
         edited_action = interrupt_.value["action_requests"][0].copy()
-        edited_action["args"]["subject"] = "Mockups reminder"
+        edited_action["args"]["subject"] = "Mockups 提醒"
         resume[interrupt_.id] = {
             "decisions": [{"type": "edit", "edited_action": edited_action}]
         }
@@ -1298,9 +1290,9 @@ const resume: Record<string, any> = {};
 for (const interrupt of interrupts) {
   const actionRequest = interrupt.value.actionRequests[0];
   if (actionRequest.name === "send_email") {
-    // Edit email
+    // 编辑电子邮件
     const editedAction = { ...actionRequest };
-    editedAction.args.subject = "Mockups reminder";
+    editedAction.args.subject = "Mockups 提醒";
     resume[interrupt.id] = {
       decisions: [{ type: "edit", editedAction }]
     };
@@ -1329,31 +1321,31 @@ for await (const step of resumeStream) {
 ================================= Tool Message =================================
 Name: schedule_event
 
-Your meeting with the design team has been scheduled for next Tuesday, June 18th, from 2:00 pm to 3:00 pm.
+你与设计团队的会议已安排在下周二 6 月 18 日下午 2:00 到 3:00。
 ================================= Tool Message =================================
 Name: manage_email
 
-Your email reminder to the design team has been sent. Here’s what was sent:
+你给设计团队的电子邮件提醒已发送。发送内容如下：
 
-- Recipient: designteam@example.com
-- Subject: Mockups reminder
-- Body: A reminder to review the new mockups before the meeting next Tuesday at 2pm, with a request for feedback and readiness for discussion.
+- 收件人：designteam@example.com
+- 主题：Mockups 提醒
+- 正文：提醒他们在下周二下午 2 点会议前审阅新的 mockups，并请求他们准备反馈和讨论内容。
 
-Let me know if you need any further assistance!
+如果你还需要其他帮助，请告诉我！
 ================================== Ai Message ==================================
 
-- Your meeting with the design team has been scheduled for next Tuesday, June 18th, from 2:00 pm to 3:00 pm.
-- An email reminder has been sent to the design team about reviewing the new mockups before the meeting.
+- 你与设计团队的会议已安排在下周二 6 月 18 日下午 2:00 到 3:00。
+- 已向设计团队发送电子邮件提醒，请他们在会议前审阅新的 mockups。
 
-Let me know if you need any further assistance!
+如果你还需要其他帮助，请告诉我！
 ```
-The run proceeds with our input.
+运行会带着你的输入继续执行。
 
-## 7. Advanced: Control information flow
+## 7. 高级：控制信息流
 
-By default, sub-agents receive only the request string from the supervisor. You might want to pass additional context, such as conversation history or user preferences.
+默认情况下，sub-agents 只会接收来自 supervisor 的请求字符串。你可能想传递额外上下文，例如对话历史或用户偏好。
 
-### Pass additional conversational context to sub-agents
+### 向 sub-agents 传递额外对话上下文
 
 :::python
 ```python
@@ -1364,16 +1356,16 @@ def schedule_event(
     request: str,
     runtime: ToolRuntime
 ) -> str:
-    """Schedule calendar events using natural language."""
-    # Customize context received by sub-agent
+    """使用自然语言安排日历事件。"""
+    # 自定义 sub-agent 接收的上下文
     original_user_message = next(
         message for message in runtime.state["messages"]
         if message.type == "human"
     )
     prompt = (
-        "You are assisting with the following user inquiry:\n\n"
+        "你正在协助处理以下用户问题：\n\n"
         f"{original_user_message.text}\n\n"
-        "You are tasked with the following sub-request:\n\n"
+        "你负责处理以下子请求：\n\n"
         f"{request}"
     )
     result = calendar_agent.invoke({
@@ -1390,16 +1382,16 @@ import { type BuiltInState, HumanMessage } from "langchain";
 
 const scheduleEvent = tool(
   async ({ request }, config) => {
-    // Customize context received by sub-agent
-    // Access full thread messages from the config
+    // 自定义 sub-agent 接收的上下文
+    // 从 config 访问完整线程消息
     const currentMessages = getCurrentTaskInput<BuiltInState>(config).messages;
     const originalUserMessage = currentMessages.find(HumanMessage.isInstance);
     const prompt = `
-You are assisting with the following user inquiry:
+你正在协助处理以下用户问题：
 
-${originalUserMessage?.content || "No context available"}
+${originalUserMessage?.content || "没有可用上下文"}
 
-You are tasked with the following sub-request:
+你负责处理以下子请求：
 
 ${request}
     `.trim();
@@ -1412,24 +1404,24 @@ ${request}
   },
   {
     name: "schedule_event",
-    description: "Schedule calendar events using natural language.",
+    description: "使用自然语言安排日历事件。",
     schema: z.object({
-      request: z.string().describe("Natural language scheduling request"),
+      request: z.string().describe("自然语言日程安排请求"),
     }),
   }
 );
 ```
 :::
 
-This allows sub-agents to see the full conversation context, which can be useful for resolving ambiguities like "schedule it for the same time tomorrow" (referencing a previous conversation).
+这允许 sub-agents 查看完整对话上下文，有助于消解“明天同一时间安排它”这类引用前文对话的歧义。
 
 <Tip>
-You can see the full context received by the sub agent in the [chat model call](https://smith.langchain.com/public/c7d54882-afb8-4039-9c5a-4112d0f458b0/r/6803571e-af78-4c68-904a-ecf55771084d) of the LangSmith trace.
+你可以在 LangSmith trace 的[聊天模型调用](https://smith.langchain.com/public/c7d54882-afb8-4039-9c5a-4112d0f458b0/r/6803571e-af78-4c68-904a-ecf55771084d)中查看 sub-agent 接收到的完整上下文。
 </Tip>
 
-### Control what supervisor receives
+### 控制 supervisor 接收的信息
 
-You can also customize what information flows back to the supervisor:
+你还可以自定义哪些信息会回流到 supervisor：
 
 :::python
 ```python
@@ -1437,15 +1429,15 @@ import json
 
 @tool
 def schedule_event(request: str) -> str:
-    """Schedule calendar events using natural language."""
+    """使用自然语言安排日历事件。"""
     result = calendar_agent.invoke({
         "messages": [{"role": "user", "content": request}]
     })
 
-    # Option 1: Return just the confirmation message
+    # 选项 1：仅返回确认消息
     return result["messages"][-1].text
 
-    # Option 2: Return structured data
+    # 选项 2：返回结构化数据
     # return json.dumps({
     #     "status": "success",
     #     "event_id": "evt_123",
@@ -1464,10 +1456,10 @@ const scheduleEvent = tool(
 
     const lastMessage = result.messages[result.messages.length - 1];
 
-    // Option 1: Return just the confirmation message
+    // 选项 1：仅返回确认消息
     return lastMessage.text;
 
-    // Option 2: Return structured data
+    // 选项 2：返回结构化数据
     // return JSON.stringify({
     //   status: "success",
     //   event_id: "evt_123",
@@ -1476,35 +1468,35 @@ const scheduleEvent = tool(
   },
   {
     name: "schedule_event",
-    description: "Schedule calendar events using natural language.",
+    description: "使用自然语言安排日历事件。",
     schema: z.object({
-      request: z.string().describe("Natural language scheduling request"),
+      request: z.string().describe("自然语言日程安排请求"),
     }),
   }
 );
 ```
 :::
 
-**Important:** Make sure sub-agent prompts emphasize that their final message should contain all relevant information. A common failure mode is sub-agents that perform tool calls but don't include the results in their final response.
+**重要：** 确保 sub-agent prompts 强调最终消息应包含所有相关信息。常见失败模式是 sub-agents 执行了工具调用，但没有在最终响应中包含结果。
 
 :::js
 <Tip>
-For a complete working example that demonstrates the full supervisor pattern with human-in-the-loop review and advanced information flow control, check out [`supervisor_complete.ts`](https://github.com/langchain-ai/langchainjs/blob/main/examples/src/createAgent/supervisor.ts) in the LangChain.js examples.
+如需查看演示完整 supervisor pattern、human-in-the-loop 审查和高级信息流控制的完整工作示例，请参阅 LangChain.js 示例中的 [`supervisor_complete.ts`](https://github.com/langchain-ai/langchainjs/blob/main/examples/src/createAgent/supervisor.ts)。
 </Tip>
 :::
 
-## 8. Key takeaways
+## 8. 关键要点
 
-The supervisor pattern creates layers of abstraction where each layer has a clear responsibility. When designing a supervisor system, start with clear domain boundaries and give each sub-agent focused tools and prompts. Write clear tool descriptions for the supervisor, test each layer independently before integration, and control information flow based on your specific needs.
+Supervisor pattern 会创建多层抽象，其中每一层都有明确职责。设计 supervisor 系统时，应从清晰的领域边界开始，并为每个 sub-agent 提供聚焦的工具和 prompt。为 supervisor 编写清晰的工具描述，在集成前独立测试每一层，并根据具体需求控制信息流。
 
 <Tip>
-**When to use the supervisor pattern**
+**何时使用 supervisor pattern**
 
-Use the supervisor pattern when you have multiple distinct domains (calendar, email, CRM, database), each domain has multiple tools or complex logic, you want centralized workflow control, and sub-agents don't need to converse directly with users.
+当你有多个彼此不同的领域（日历、电子邮件、CRM、数据库）、每个领域都有多个工具或复杂逻辑、希望集中控制工作流，并且 sub-agents 不需要直接与用户对话时，请使用 supervisor pattern。
 
-For simpler cases with just a few tools, use a single agent. When agents need to have conversations with users, use [handoffs](/oss/langchain/multi-agent/handoffs) instead. For peer-to-peer collaboration between agents, consider other multi-agent patterns.
+对于只有少量工具的简单场景，请使用单个 agent。当 agents 需要与用户对话时，请改用 [handoffs](/oss/langchain/multi-agent/handoffs)。对于 agents 之间的 peer-to-peer 协作，请考虑其他 multi-agent patterns。
 </Tip>
 
-## Next steps
+## 后续步骤
 
-Learn about [handoffs](/oss/langchain/multi-agent/handoffs) for agent-to-agent conversations, explore [context engineering](/oss/langchain/context-engineering) to fine-tune information flow, read the [multi-agent overview](/oss/langchain/multi-agent) to compare different patterns, and use [LangSmith](https://smith.langchain.com) to debug and monitor your multi-agent system.
+了解用于 agent-to-agent 对话的 [handoffs](/oss/langchain/multi-agent/handoffs)，探索 [context engineering](/oss/langchain/context-engineering) 以微调信息流，阅读 [multi-agent overview](/oss/langchain/multi-agent) 以比较不同模式，并使用 [LangSmith](https://smith.langchain.com) 调试和监控你的 multi-agent 系统。

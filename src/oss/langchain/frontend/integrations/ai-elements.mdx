@@ -1,36 +1,36 @@
 ---
 title: AI Elements
-description: Composable shadcn/ui-based components for AI chat interfaces with useStream
+description: 基于 shadcn/ui 的可组合组件，用于搭配 useStream 构建 AI 聊天界面
 ---
 
-[AI Elements](https://elements.ai-sdk.dev/) is a composable, shadcn/ui-based component library purpose-built for AI chat interfaces. Components like `Conversation`, `Message`, `Tool`, `Reasoning`, and `PromptInput` are designed to drop directly into any React project and wire to `stream.messages` with minimal glue code.
+[AI Elements](https://elements.ai-sdk.dev/) 是一个基于 shadcn/ui 的可组合组件库，专为 AI 聊天界面构建。`Conversation`、`Message`、`Tool`、`Reasoning` 和 `PromptInput` 等组件可以直接放入任何 React 项目，并用少量胶水代码连接到 `stream.messages`。
 
 import { ExampleEmbed } from "/snippets/example-embed.jsx"
 
 <ExampleEmbed example="ai-elements" minHeight={700} />
 
 <Tip>
-  Clone and run the [full AI Elements example](https://github.com/langchain-ai/langgraphjs/tree/main/examples/ai-elements) to see tool call rendering, reasoning display, streaming messages, and more in a working project.
+  克隆并运行[完整 AI Elements 示例](https://github.com/langchain-ai/langgraphjs/tree/main/examples/ai-elements)，在可运行项目中查看工具调用渲染、推理展示、流式消息等功能。
 </Tip>
 
-## How it works
+## 工作方式
 
-1. **Install components as source files:** AI Elements ships via a CLI that adds components directly to your project (shadcn/ui registry style)
-2. **Map messages to components:** iterate `stream.messages`, render `HumanMessage` instances as user bubbles and `AIMessage` instances as assistant responses
-3. **Compose richer UIs:** wrap tool calls in `<Tool>`, reasoning in `<Reasoning>`, and everything in `<Conversation>` for scroll management
+1. **将组件作为源文件安装**：AI Elements 通过 CLI 分发，直接将组件添加到项目中（shadcn/ui registry 风格）
+2. **将消息映射到组件**：遍历 `stream.messages`，将 `HumanMessage` 实例渲染为用户气泡，将 `AIMessage` 实例渲染为助手响应
+3. **组合更丰富的 UI**：用 `<Tool>` 包裹工具调用，用 `<Reasoning>` 包裹推理，并用 `<Conversation>` 包裹所有内容以管理滚动
 
-## Installation
+## 安装
 
-Install AI Elements components via the CLI. They're added as editable source files into your project:
+通过 CLI 安装 AI Elements 组件。它们会作为可编辑源文件添加到你的项目中：
 
 ```bash
 npm install @langchain/react
 npx ai-elements@latest add conversation message prompt-input tool reasoning suggestion
 ```
 
-## Wiring useStream
+## 连接 useStream
 
-Render AI Elements components directly from `stream.messages`. Each LangChain `BaseMessage` maps to a component:
+直接从 `stream.messages` 渲染 AI Elements 组件。每个 LangChain `BaseMessage` 都会映射到一个组件：
 
 ```tsx
 import { useStream } from "@langchain/react";
@@ -156,9 +156,9 @@ export function Chat() {
 }
 ```
 
-## Best practices
+## 最佳实践
 
-- **Edit source files freely:** components ship in your project, not as an external package dependency, so you can change anything without forking
-- **Use `MessageResponse` for streaming:** it handles streamed partial tokens correctly; avoid rendering raw message content directly during streaming
-- **Wrap in `Conversation`:** the `Conversation` component manages scroll behaviour so new messages auto-scroll into view
-- **Gate on `isInstance`:** use `HumanMessage.isInstance(msg)` and `AIMessage.isInstance(msg)` rather than checking `msg.getType()` for proper TypeScript narrowing
+- **自由编辑源文件**：组件会随项目分发，而不是作为外部包依赖，因此你可以无需 fork 就修改任何内容
+- **使用 `MessageResponse` 处理流式输出**：它能正确处理流式局部 token；避免在流式传输期间直接渲染原始消息内容
+- **用 `Conversation` 包裹**：`Conversation` 组件会管理滚动行为，使新消息自动滚动到视图中
+- **基于 `isInstance` 判断**：使用 `HumanMessage.isInstance(msg)` 和 `AIMessage.isInstance(msg)`，而不是检查 `msg.getType()`，以便正确进行 TypeScript 类型收窄

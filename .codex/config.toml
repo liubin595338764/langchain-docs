@@ -1,0 +1,8 @@
+[mcp_servers.docs-langchain]
+url = "https://docs.langchain.com/mcp"
+
+[mcp_servers.docs-langchain-reference]
+url = "https://reference.langchain.com/mcp"
+
+[mcp_servers.docs-mintlify]
+url = "https://mintlify.com/docs/mcp"

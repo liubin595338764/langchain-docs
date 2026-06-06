@@ -1,67 +1,67 @@
 ---
-title: Prebuilt middleware
-description: Prebuilt middleware for common agent use cases
+title: 预置 middleware
+description: 适用于常见 agent 用例的预置 middleware
 ---
 
-LangChain and [Deep Agents](/oss/deepagents/overview) provide prebuilt middleware for common use cases. Each middleware is production-ready and configurable for your specific needs.
+LangChain 和 [Deep Agents](/oss/deepagents/overview) 为常见用例提供预置 middleware。每个 middleware 都可用于生产环境，并且可以根据你的具体需求配置。
 
 ## Provider-agnostic middleware
 
-The following middleware work with any LLM provider:
+以下 middleware 可配合任意 LLM 提供商使用：
 
 :::python
 
-| Middleware | Description |
+| Middleware | 描述 |
 |------------|-------------|
-| [Summarization](#summarization) | Automatically summarize conversation history when approaching token limits. |
-| [Human-in-the-loop](#human-in-the-loop) | Pause execution for human approval of tool calls. |
-| [Model call limit](#model-call-limit) | Limit the number of model calls to prevent excessive costs. |
-| [Tool call limit](#tool-call-limit) | Control tool execution by limiting call counts. |
-| [Model fallback](#model-fallback) | Automatically fallback to alternative models when primary fails. |
-| [PII detection](#pii-detection) | Detect and handle Personally Identifiable Information (PII). |
-| [To-do list](#to-do-list) | Equip agents with task planning and tracking capabilities. |
-| [LLM tool selector](#llm-tool-selector) | Use an LLM to select relevant tools before calling main model. |
-| [Tool retry](#tool-retry) | Automatically retry failed tool calls with exponential backoff. |
-| [Model retry](#model-retry) | Automatically retry failed model calls with exponential backoff. |
-| [LLM tool emulator](#llm-tool-emulator) | Emulate tool execution using an LLM for testing purposes. |
-| [Context editing](#context-editing) | Manage conversation context by trimming or clearing tool uses. |
-| [Shell tool](#shell-tool) | Expose a persistent shell session to agents for command execution. |
-| [File search](#file-search) | Provide Glob and Grep search tools over filesystem files. |
-| [Filesystem](#filesystem-middleware) | Provide agents with a filesystem for storing context and long-term memories. |
-| [Subagent](#subagent) | Add the ability to spawn subagents. |
+| [Summarization](#summarization) | 接近 token 限制时自动总结对话历史。 |
+| [Human-in-the-loop](#human-in-the-loop) | 暂停执行，等待人工批准工具调用。 |
+| [Model call limit](#model-call-limit) | 限制模型调用次数，避免成本过高。 |
+| [Tool call limit](#tool-call-limit) | 通过限制调用次数来控制工具执行。 |
+| [Model fallback](#model-fallback) | 主模型失败时自动回退到备用模型。 |
+| [PII detection](#pii-detection) | 检测并处理个人身份信息 (PII)。 |
+| [To-do list](#to-do-list) | 为 agent 提供任务规划和跟踪能力。 |
+| [LLM tool selector](#llm-tool-selector) | 调用主模型前，使用 LLM 选择相关工具。 |
+| [Tool retry](#tool-retry) | 使用指数退避自动重试失败的工具调用。 |
+| [Model retry](#model-retry) | 使用指数退避自动重试失败的模型调用。 |
+| [LLM tool emulator](#llm-tool-emulator) | 使用 LLM 模拟工具执行，便于测试。 |
+| [Context editing](#context-editing) | 通过修剪或清除工具使用来管理对话上下文。 |
+| [Shell tool](#shell-tool) | 向 agent 暴露持久 shell 会话，用于执行命令。 |
+| [File search](#file-search) | 为文件系统文件提供 Glob 和 Grep 搜索工具。 |
+| [Filesystem](#filesystem-middleware) | 为 agent 提供用于存储上下文和长期记忆的文件系统。 |
+| [Subagent](#subagent) | 添加生成 subagent 的能力。 |
 
 :::
 
 :::js
 
-| Middleware | Description |
+| Middleware | 描述 |
 |------------|-------------|
-| [Summarization](#summarization) | Automatically summarize conversation history when approaching token limits. |
-| [Human-in-the-loop](#human-in-the-loop) | Pause execution for human approval of tool calls. |
-| [Model call limit](#model-call-limit) | Limit the number of model calls to prevent excessive costs. |
-| [Tool call limit](#tool-call-limit) | Control tool execution by limiting call counts. |
-| [Model fallback](#model-fallback) | Automatically fallback to alternative models when primary fails. |
-| [PII detection](#pii-detection) | Detect and handle Personally Identifiable Information (PII). |
-| [To-do list](#to-do-list) | Equip agents with task planning and tracking capabilities. |
-| [LLM tool selector](#llm-tool-selector) | Use an LLM to select relevant tools before calling main model. |
-| [Tool retry](#tool-retry) | Automatically retry failed tool calls with exponential backoff. |
-| [Model retry](#model-retry) | Automatically retry failed model calls with exponential backoff. |
-| [LLM tool emulator](#llm-tool-emulator) | Emulate tool execution using an LLM for testing purposes. |
-| [Context editing](#context-editing) | Manage conversation context by trimming or clearing tool uses. |
-| [Filesystem](#filesystem-middleware) | Provide agents with a filesystem for storing context and long-term memories. |
-| [Subagent middleware](#subagent) | Add the ability to spawn subagents. |
+| [Summarization](#summarization) | 接近 token 限制时自动总结对话历史。 |
+| [Human-in-the-loop](#human-in-the-loop) | 暂停执行，等待人工批准工具调用。 |
+| [Model call limit](#model-call-limit) | 限制模型调用次数，避免成本过高。 |
+| [Tool call limit](#tool-call-limit) | 通过限制调用次数来控制工具执行。 |
+| [Model fallback](#model-fallback) | 主模型失败时自动回退到备用模型。 |
+| [PII detection](#pii-detection) | 检测并处理个人身份信息 (PII)。 |
+| [To-do list](#to-do-list) | 为 agent 提供任务规划和跟踪能力。 |
+| [LLM tool selector](#llm-tool-selector) | 调用主模型前，使用 LLM 选择相关工具。 |
+| [Tool retry](#tool-retry) | 使用指数退避自动重试失败的工具调用。 |
+| [Model retry](#model-retry) | 使用指数退避自动重试失败的模型调用。 |
+| [LLM tool emulator](#llm-tool-emulator) | 使用 LLM 模拟工具执行，便于测试。 |
+| [Context editing](#context-editing) | 通过修剪或清除工具使用来管理对话上下文。 |
+| [Filesystem](#filesystem-middleware) | 为 agent 提供用于存储上下文和长期记忆的文件系统。 |
+| [Subagent middleware](#subagent) | 添加生成 subagent 的能力。 |
 
 :::
 
 ### Summarization
 
-Automatically summarize conversation history when approaching token limits, preserving recent messages while compressing older context. Summarization is useful for the following:
-- Long-running conversations that exceed context windows.
-- Multi-turn dialogues with extensive history.
-- Applications where preserving full conversation context matters.
+接近 token 限制时自动总结对话历史，保留近期消息并压缩较早的上下文。Summarization 适用于以下场景：
+- 超出上下文窗口的长时间运行对话。
+- 包含大量历史记录的多轮对话。
+- 需要保留完整对话上下文的应用。
 
 <Note>
-    Summarization is text-oriented context compression. It does not resize, downsample, or otherwise compress image/audio/video payloads. Recent messages retained by `keep` still include their original multimodal blocks, while older multimodal messages that are summarized are represented only by the generated text summary. For image-heavy applications, store media in a filesystem or object store and pass URLs or file references through message history.
+    Summarization 是面向文本的上下文压缩。它不会调整图片、音频或视频 payload 的大小、对其降采样，或以其他方式压缩这些 payload。`keep` 保留的近期消息仍包含原始多模态块，而被总结的较早多模态消息只由生成的文本摘要表示。对于大量使用图片的应用，请将媒体存储在文件系统或对象存储中，并通过消息历史传递 URL 或文件引用。
 </Note>
 
 :::python
@@ -108,7 +108,7 @@ const agent = createAgent({
 :::python
 
 <Tip>
-    The `fraction` conditions for `trigger` and `keep` (shown below) rely on a chat model's [profile data](/oss/langchain/models#model-profiles) if using `langchain>=1.1`. If data are not available, use another condition or specify manually:
+    使用 `langchain>=1.1` 时，`trigger` 和 `keep` 的 `fraction` 条件（如下所示）依赖聊天模型的 [profile data](/oss/langchain/models#model-profiles)。如果数据不可用，请使用其他条件或手动指定：
 
     ```python
     from langchain.chat_models import init_chat_model
@@ -122,64 +122,64 @@ const agent = createAgent({
 </Tip>
 
 <ParamField body="model" type="string | BaseChatModel" required>
-    Model for generating summaries. Can be a model identifier string (e.g., `'openai:gpt-5.4-mini'`) or a `BaseChatModel` instance. See @[`init_chat_model`][init_chat_model(model)] for more information.
+    用于生成摘要的模型。可以是模型标识符字符串（例如 `'openai:gpt-5.4-mini'`），也可以是 `BaseChatModel` 实例。更多信息，请参阅 @[`init_chat_model`][init_chat_model(model)]。
 </ParamField>
 
 <ParamField body="trigger" type="ContextSize | list[ContextSize] | None">
-    Condition(s) for triggering summarization. Can be:
+    触发总结的条件。可以是：
 
-    - A single @[`ContextSize`] tuple (specified condition must be met)
-    - A list of @[`ContextSize`] tuples (any condition must be met - OR logic)
+    - 单个 @[`ContextSize`] 元组（必须满足指定条件）
+    - @[`ContextSize`] 元组列表（满足任一条件即可，即 OR 逻辑）
 
-    Condition should be one of the following:
+    条件应为以下之一：
 
-    - `fraction` (float): Fraction of model's context size (0-1)
-    - `tokens` (int): Absolute token count
-    - `messages` (int): Message count
+    - `fraction` (float)：模型上下文大小的比例 (0-1)
+    - `tokens` (int)：绝对 token 数
+    - `messages` (int)：消息数
 
-    At least one condition must be specified. If not provided, summarization will not trigger automatically.
+    必须至少指定一个条件。如果未提供，summarization 不会自动触发。
 
-    See the API reference for @[`ContextSize`] for more information.
+    更多信息，请参阅 @[`ContextSize`] 的 API reference。
 </ParamField>
 
 <ParamField body="keep" type="ContextSize" default="('messages', 20)">
-    How much context to preserve after summarization. Specify exactly one of:
+    总结后要保留多少上下文。请仅指定以下一个条件：
 
-    - `fraction` (float): Fraction of model's context size to keep (0-1)
-    - `tokens` (int): Absolute token count to keep
-    - `messages` (int): Number of recent messages to keep
+    - `fraction` (float)：要保留的模型上下文大小比例 (0-1)
+    - `tokens` (int)：要保留的绝对 token 数
+    - `messages` (int)：要保留的近期消息数量
 
-    See the API reference for @[`ContextSize`] for more information.
+    更多信息，请参阅 @[`ContextSize`] 的 API reference。
 </ParamField>
 
 <ParamField body="token_counter" type="function">
-    Custom token counting function. Defaults to character-based counting.
+    自定义 token 计数函数。默认使用基于字符的计数。
 </ParamField>
 
 <ParamField body="summary_prompt" type="string">
-    Custom prompt template for summarization. Uses built-in template if not specified. The template should include `{messages}` placeholder where conversation history will be inserted.
+    用于总结的自定义 prompt 模板。如果未指定，则使用内置模板。模板应包含 `{messages}` 占位符，系统会在此插入对话历史。
 </ParamField>
 
 <ParamField body="trim_tokens_to_summarize" type="number" default="4000">
-    Maximum number of tokens to include when generating the summary. Messages will be trimmed to fit this limit before summarization.
+    生成摘要时包含的最大 token 数。总结前会修剪消息，使其符合此限制。
 </ParamField>
 
 <ParamField body="summary_prefix" type="string" deprecated>
-    **Deprecated:** Use `summary_prompt` to provide the full prompt instead.
+    **已弃用：** 请改用 `summary_prompt` 提供完整 prompt。
 </ParamField>
 
 <ParamField body="max_tokens_before_summary" type="number" deprecated>
-    **Deprecated:** Use `trigger: ("tokens", value)` instead. Token threshold for triggering summarization.
+    **已弃用：** 请改用 `trigger: ("tokens", value)`。这是触发 summarization 的 token 阈值。
 </ParamField>
 
 <ParamField body="messages_to_keep" type="number" deprecated>
-    **Deprecated:** Use `keep: ("messages", value)` instead. Recent messages to preserve.
+    **已弃用：** 请改用 `keep: ("messages", value)`。这是要保留的近期消息数量。
 </ParamField>
 :::
 
 :::js
 <Tip>
-    The `fraction` conditions for `trigger` and `keep` (shown below) rely on a chat model's [profile data](/oss/langchain/models#model-profiles) if using `langchain@1.1.0`. If data are not available, use another condition or specify manually:
+    使用 `langchain@1.1.0` 时，`trigger` 和 `keep` 的 `fraction` 条件（如下所示）依赖聊天模型的 [profile data](/oss/langchain/models#model-profiles)。如果数据不可用，请使用其他条件或手动指定：
     ```typescript
     const customProfile: ModelProfile = {
         maxInputTokens: 100_000,
@@ -192,53 +192,53 @@ const agent = createAgent({
 </Tip>
 
 <ParamField body="model" type="string | BaseChatModel" required>
-    Model for generating summaries. Can be a model identifier string (e.g., `'openai:gpt-5.4-mini'`) or a `BaseChatModel` instance.
+    用于生成摘要的模型。可以是模型标识符字符串（例如 `'openai:gpt-5.4-mini'`），也可以是 `BaseChatModel` 实例。
 </ParamField>
 
 <ParamField body="trigger" type="object | object[]">
-    Conditions for triggering summarization. Can be:
+    触发总结的条件。可以是：
 
-    - A single condition object (all properties must be met - AND logic)
-    - An array of condition objects (any condition must be met - OR logic)
+    - 单个条件对象（必须满足所有属性，即 AND 逻辑）
+    - 条件对象数组（满足任一条件即可，即 OR 逻辑）
 
-    Each condition can include:
-    - `fraction` (number): Fraction of model's context size (0-1)
-    - `tokens` (number): Absolute token count
-    - `messages` (number): Message count
+    每个条件可以包含：
+    - `fraction` (number)：模型上下文大小的比例 (0-1)
+    - `tokens` (number)：绝对 token 数
+    - `messages` (number)：消息数
 
-    At least one property must be specified per condition. If not provided, summarization will not trigger automatically.
+    每个条件必须至少指定一个属性。如果未提供，summarization 不会自动触发。
 </ParamField>
 
 <ParamField body="keep" type="object" default="{messages: 20}">
-    How much context to preserve after summarization. Specify exactly one of:
+    总结后要保留多少上下文。请仅指定以下一个条件：
 
-    - `fraction` (number): Fraction of model's context size to keep (0-1)
-    - `tokens` (number): Absolute token count to keep
-    - `messages` (number): Number of recent messages to keep
+    - `fraction` (number)：要保留的模型上下文大小比例 (0-1)
+    - `tokens` (number)：要保留的绝对 token 数
+    - `messages` (number)：要保留的近期消息数量
 </ParamField>
 
 <ParamField body="tokenCounter" type="function">
-    Custom token counting function. Defaults to character-based counting.
+    自定义 token 计数函数。默认使用基于字符的计数。
 </ParamField>
 
 <ParamField body="summaryPrompt" type="string">
-    Custom prompt template for summarization. Uses built-in template if not specified. The template should include `{messages}` placeholder where conversation history will be inserted.
+    用于总结的自定义 prompt 模板。如果未指定，则使用内置模板。模板应包含 `{messages}` 占位符，系统会在此插入对话历史。
 </ParamField>
 
 <ParamField body="trimTokensToSummarize" type="number" default="4000">
-    Maximum number of tokens to include when generating the summary. Messages will be trimmed to fit this limit before summarization.
+    生成摘要时包含的最大 token 数。总结前会修剪消息，使其符合此限制。
 </ParamField>
 
 <ParamField body="summaryPrefix" type="string">
-    Prefix to add to the summary message. If not provided, a default prefix is used.
+    要添加到摘要消息的前缀。如果未提供，则使用默认前缀。
 </ParamField>
 
 <ParamField body="maxTokensBeforeSummary" type="number" deprecated>
-    **Deprecated:** Use `trigger: { tokens: value }` instead. Token threshold for triggering summarization.
+    **已弃用：** 请改用 `trigger: { tokens: value }`。这是触发 summarization 的 token 阈值。
 </ParamField>
 
 <ParamField body="messagesToKeep" type="number" deprecated>
-    **Deprecated:** Use `keep: { messages: value }` instead. Recent messages to preserve.
+    **已弃用：** 请改用 `keep: { messages: value }`。这是要保留的近期消息数量。
 </ParamField>
 :::
 
@@ -246,17 +246,17 @@ const agent = createAgent({
 
 <Accordion title="Full example">
 
-The summarization middleware monitors message token counts and automatically summarizes older messages when thresholds are reached.
+Summarization middleware 会监控消息 token 数，并在达到阈值时自动总结较早消息。
 
-**Trigger conditions** control when summarization runs:
-- Single condition object (specified must be met)
-- Array of conditions (any condition must be met - OR logic)
-- Each condition can use `fraction` (of model's context size), `tokens` (absolute count), or `messages` (message count)
+**触发条件** 控制何时运行 summarization：
+- 单个条件对象（必须满足指定条件）
+- 条件数组（满足任一条件即可，即 OR 逻辑）
+- 每个条件都可以使用 `fraction`（模型上下文大小比例）、`tokens`（绝对数量）或 `messages`（消息数量）
 
-**Keep condition** control how much context to preserve (specify exactly one):
-- `fraction` - Fraction of model's context size to keep
-- `tokens` - Absolute token count to keep
-- `messages` - Number of recent messages to keep
+**保留条件** 控制要保留多少上下文（仅指定一个）：
+- `fraction`：要保留的模型上下文大小比例
+- `tokens`：要保留的绝对 token 数
+- `messages`：要保留的近期消息数量
 
 :::python
 ```python
@@ -264,7 +264,7 @@ from langchain.agents import create_agent
 from langchain.agents.middleware import SummarizationMiddleware
 
 
-# Single condition: trigger if tokens >= 4000
+# 单个条件：tokens >= 4000 时触发
 agent = create_agent(
     model="gpt-5.4",
     tools=[your_weather_tool, your_calculator_tool],
@@ -277,7 +277,7 @@ agent = create_agent(
     ],
 )
 
-# Multiple conditions: trigger if number of tokens >= 3000 OR messages >= 6
+# 多个条件：tokens >= 3000 或 messages >= 6 时触发
 agent2 = create_agent(
     model="gpt-5.4",
     tools=[your_weather_tool, your_calculator_tool],
@@ -293,7 +293,7 @@ agent2 = create_agent(
     ],
 )
 
-# Using fractional limits
+# 使用比例限制
 agent3 = create_agent(
     model="gpt-5.4",
     tools=[your_weather_tool, your_calculator_tool],
@@ -312,7 +312,7 @@ agent3 = create_agent(
 ```typescript
 import { createAgent, summarizationMiddleware } from "langchain";
 
-// Single condition
+// 单个条件
 const agent = createAgent({
   model: "gpt-5.4",
   tools: [weatherTool, calculatorTool],
@@ -325,7 +325,7 @@ const agent = createAgent({
   ],
 });
 
-// Multiple conditions
+// 多个条件
 const agent2 = createAgent({
   model: "gpt-5.4",
   tools: [weatherTool, calculatorTool],
@@ -340,7 +340,7 @@ const agent2 = createAgent({
   ],
 });
 
-// Using fractional limits
+// 使用比例限制
 const agent3 = createAgent({
   model: "gpt-5.4",
   tools: [weatherTool, calculatorTool],
@@ -359,18 +359,18 @@ const agent3 = createAgent({
 
 ### Human-in-the-loop
 
-Pause agent execution for human approval, editing, or rejection of tool calls before they execute. [Human-in-the-loop](/oss/langchain/human-in-the-loop) is useful for the following:
+在工具调用执行前暂停 agent 执行，以便人工批准、编辑或拒绝工具调用。[Human-in-the-loop](/oss/langchain/human-in-the-loop) 适用于以下场景：
 
-- High-stakes operations requiring human approval (e.g. database writes, financial transactions).
-- Compliance workflows where human oversight is mandatory.
-- Long-running conversations where human feedback guides the agent.
+- 需要人工批准的高风险操作（例如数据库写入、金融交易）。
+- 必须由人工监督的合规工作流。
+- 由人工反馈指导 agent 的长时间运行对话。
 
 :::python
 **API reference:** @[`HumanInTheLoopMiddleware`]
 :::
 
 <Warning>
-    Human-in-the-loop middleware requires a [checkpointer](/oss/langgraph/persistence#checkpoints) to maintain state across interruptions.
+    Human-in-the-loop middleware 需要 [checkpointer](/oss/langgraph/persistence#checkpoints)，以便在中断之间维护状态。
 </Warning>
 
 :::python
@@ -381,11 +381,11 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 
 def your_read_email_tool(email_id: str) -> str:
-    """Mock function to read an email by its ID."""
+    """按 ID 读取电子邮件的模拟函数。"""
     return f"Email content for ID: {email_id}"
 
 def your_send_email_tool(recipient: str, subject: str, body: str) -> str:
-    """Mock function to send an email."""
+    """发送电子邮件的模拟函数。"""
     return f"Email sent to {recipient} with subject '{subject}'"
 
 agent = create_agent(
@@ -411,12 +411,12 @@ agent = create_agent(
 import { createAgent, humanInTheLoopMiddleware } from "langchain";
 
 function readEmailTool(emailId: string): string {
-  /** Mock function to read an email by its ID. */
+  /** 按 ID 读取电子邮件的模拟函数。 */
   return `Email content for ID: ${emailId}`;
 }
 
 function sendEmailTool(recipient: string, subject: string, body: string): string {
-  /** Mock function to send an email. */
+  /** 发送电子邮件的模拟函数。 */
   return `Email sent to ${recipient} with subject '${subject}'`;
 }
 
@@ -438,28 +438,28 @@ const agent = createAgent({
 :::
 
 <Tip>
-    For complete examples, configuration options, and integration patterns, see the [Human-in-the-loop documentation](/oss/langchain/human-in-the-loop).
+    如需完整示例、配置选项和集成模式，请参阅 [Human-in-the-loop 文档](/oss/langchain/human-in-the-loop)。
 </Tip>
 
 :::python
 <Callout icon="player-play" iconType="solid">
-    Watch this [video guide](https://www.youtube.com/watch?v=SpfT6-YAVPk) demonstrating Human-in-the-loop middleware behavior.
+    观看这个[视频指南](https://www.youtube.com/watch?v=SpfT6-YAVPk)，了解 Human-in-the-loop middleware 的行为。
 </Callout>
 :::
 
 :::js
 <Callout icon="player-play" iconType="solid">
-    Watch this [video guide](https://www.youtube.com/watch?v=tdOeUVERukA) demonstrating Human-in-the-loop middleware behavior.
+    观看这个[视频指南](https://www.youtube.com/watch?v=tdOeUVERukA)，了解 Human-in-the-loop middleware 的行为。
 </Callout>
 :::
 
 ### Model call limit
 
-Limit the number of model calls to prevent infinite loops or excessive costs. Model call limit is useful for the following:
+限制模型调用次数，防止无限循环或成本过高。Model call limit 适用于以下场景：
 
-- Preventing runaway agents from making too many API calls.
-- Enforcing cost controls on production deployments.
-- Testing agent behavior within specific call budgets.
+- 防止失控的 agent 发起过多 API 调用。
+- 在生产部署中执行成本控制。
+- 在特定调用预算内测试 agent 行为。
 
 :::python
 **API reference:** @[`ModelCallLimitMiddleware`]
@@ -471,7 +471,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 agent = create_agent(
     model="gpt-5.4",
-    checkpointer=InMemorySaver(),  # Required for thread limiting
+    checkpointer=InMemorySaver(),  # thread 限制需要此项
     tools=[],
     middleware=[
         ModelCallLimitMiddleware(
@@ -491,7 +491,7 @@ import { MemorySaver } from "@langchain/langgraph";
 
 const agent = createAgent({
   model: "gpt-5.4",
-  checkpointer: new MemorySaver(), // Required for thread limiting
+  checkpointer: new MemorySaver(), // thread 限制需要此项
   tools: [],
   middleware: [
     modelCallLimitMiddleware({
@@ -506,13 +506,13 @@ const agent = createAgent({
 
 :::python
 <Callout icon="player-play" iconType="solid">
-    Watch this [video guide](https://www.youtube.com/watch?v=nJEER0uaNkE) demonstrating Model Call Limit middleware behavior.
+    观看这个[视频指南](https://www.youtube.com/watch?v=nJEER0uaNkE)，了解 Model Call Limit middleware 的行为。
 </Callout>
 :::
 
 :::js
 <Callout icon="player-play" iconType="solid">
-    Watch this [video guide](https://www.youtube.com/watch?v=x5jLQTFXR0Y) demonstrating Model Call Limit middleware behavior.
+    观看这个[视频指南](https://www.youtube.com/watch?v=x5jLQTFXR0Y)，了解 Model Call Limit middleware 的行为。
 </Callout>
 :::
 
@@ -520,29 +520,29 @@ const agent = createAgent({
 
 :::python
 <ParamField body="thread_limit" type="number">
-    Maximum model calls across all runs in a thread. Defaults to no limit.
+    一个 thread 中所有运行的最大模型调用次数。默认不限制。
 </ParamField>
 
 <ParamField body="run_limit" type="number">
-    Maximum model calls per single invocation. Defaults to no limit.
+    单次调用的最大模型调用次数。默认不限制。
 </ParamField>
 
 <ParamField body="exit_behavior" type="string" default="end">
-    Behavior when limit is reached. Options: `'end'` (graceful termination) or `'error'` (raise exception)
+    达到限制时的行为。选项：`'end'`（优雅终止）或 `'error'`（引发异常）
 </ParamField>
 :::
 
 :::js
 <ParamField body="threadLimit" type="number">
-    Maximum model calls across all runs in a thread. Defaults to no limit.
+    一个 thread 中所有运行的最大模型调用次数。默认不限制。
 </ParamField>
 
 <ParamField body="runLimit" type="number">
-    Maximum model calls per single invocation. Defaults to no limit.
+    单次调用的最大模型调用次数。默认不限制。
 </ParamField>
 
 <ParamField body="exitBehavior" type="string" default="end">
-    Behavior when limit is reached. Options: `'end'` (graceful termination) or `'error'` (throw exception)
+    达到限制时的行为。选项：`'end'`（优雅终止）或 `'error'`（抛出异常）
 </ParamField>
 :::
 
@@ -551,12 +551,12 @@ const agent = createAgent({
 
 ### Tool call limit
 
-Control agent execution by limiting the number of tool calls, either globally across all tools or for specific tools. Tool call limits are useful for the following:
+通过限制工具调用次数来控制 agent 执行，可以对所有工具全局限制，也可以针对特定工具限制。Tool call limit 适用于以下场景：
 
-- Preventing excessive calls to expensive external APIs.
-- Limiting web searches or database queries.
-- Enforcing rate limits on specific tool usage.
-- Protecting against runaway agent loops.
+- 防止过度调用成本较高的外部 API。
+- 限制 web 搜索或数据库查询。
+- 对特定工具的使用执行速率限制。
+- 防止失控的 agent 循环。
 
 :::python
 **API reference:** @[`ToolCallLimitMiddleware`]
@@ -569,9 +569,9 @@ agent = create_agent(
     model="gpt-5.4",
     tools=[search_tool, database_tool],
     middleware=[
-        # Global limit
+        # 全局限制
         ToolCallLimitMiddleware(thread_limit=20, run_limit=10),
-        # Tool-specific limit
+        # 工具专属限制
         ToolCallLimitMiddleware(
             tool_name="search",
             thread_limit=5,
@@ -603,13 +603,13 @@ const agent = createAgent({
 
 :::python
 <Callout icon="player-play" iconType="solid">
-    Watch this [video guide](https://www.youtube.com/watch?v=6gYlaJJ8t0w) demonstrating Tool Call Limit middleware behavior.
+    观看这个[视频指南](https://www.youtube.com/watch?v=6gYlaJJ8t0w)，了解 Tool Call Limit middleware 的行为。
 </Callout>
 :::
 
 :::js
 <Callout icon="player-play" iconType="solid">
-    Watch this [video guide](https://www.youtube.com/watch?v=oL6am5UqODY) demonstrating Tool Call Limit middleware behavior.
+    观看这个[视频指南](https://www.youtube.com/watch?v=oL6am5UqODY)，了解 Tool Call Limit middleware 的行为。
 </Callout>
 :::
 
@@ -617,49 +617,49 @@ const agent = createAgent({
 
 :::python
 <ParamField body="tool_name" type="string">
-    Name of specific tool to limit. If not provided, limits apply to **all tools globally**.
+    要限制的特定工具名称。如果未提供，限制将**全局应用于所有工具**。
 </ParamField>
 
 <ParamField body="thread_limit" type="number">
-    Maximum tool calls across all runs in a thread (conversation). Persists across multiple invocations with the same thread ID. Requires a checkpointer to maintain state. `None` means no thread limit.
+    一个 thread（对话）中所有运行的最大工具调用次数。它会在相同 thread ID 的多次调用之间保留。需要 checkpointer 维护状态。`None` 表示不设置 thread 限制。
 </ParamField>
 
 <ParamField body="run_limit" type="number">
-    Maximum tool calls per single invocation (one user message → response cycle). Resets with each new user message. `None` means no run limit.
+    单次调用（一次用户消息到响应的循环）的最大工具调用次数。每条新用户消息都会重置。`None` 表示不设置运行限制。
 
-    **Note:** At least one of `thread_limit` or `run_limit` must be specified.
+    **注意：** 必须至少指定 `thread_limit` 或 `run_limit` 之一。
 </ParamField>
 
 <ParamField body="exit_behavior" type="string" default="continue">
-    Behavior when limit is reached:
+    达到限制时的行为：
 
-    - `'continue'` (default) - Block exceeded tool calls with error messages, let other tools and the model continue. The model decides when to end based on the error messages.
-    - `'error'` - Raise a `ToolCallLimitExceededError` exception, stopping execution immediately
-    - `'end'` - Stop execution immediately with a `ToolMessage` and AI message for the exceeded tool call. Only works when limiting a single tool; raises `NotImplementedError` if other tools have pending calls.
+    - `'continue'`（默认）：用错误消息阻止超限工具调用，让其他工具和模型继续。模型会根据错误消息决定何时结束。
+    - `'error'`：引发 `ToolCallLimitExceededError` 异常，立即停止执行
+    - `'end'`：用超限工具调用对应的 `ToolMessage` 和 AI message 立即停止执行。仅在限制单个工具时有效；如果其他工具仍有待处理调用，则引发 `NotImplementedError`。
 </ParamField>
 :::
 
 :::js
 <ParamField body="toolName" type="string">
-    Name of specific tool to limit. If not provided, limits apply to **all tools globally**.
+    要限制的特定工具名称。如果未提供，限制将**全局应用于所有工具**。
 </ParamField>
 
 <ParamField body="threadLimit" type="number">
-    Maximum tool calls across all runs in a thread (conversation). Persists across multiple invocations with the same thread ID. Requires a checkpointer to maintain state. `undefined` means no thread limit.
+    一个 thread（对话）中所有运行的最大工具调用次数。它会在相同 thread ID 的多次调用之间保留。需要 checkpointer 维护状态。`undefined` 表示不设置 thread 限制。
 </ParamField>
 
 <ParamField body="runLimit" type="number">
-    Maximum tool calls per single invocation (one user message → response cycle). Resets with each new user message. `undefined` means no run limit.
+    单次调用（一次用户消息到响应的循环）的最大工具调用次数。每条新用户消息都会重置。`undefined` 表示不设置运行限制。
 
-    **Note:** At least one of `threadLimit` or `runLimit` must be specified.
+    **注意：** 必须至少指定 `threadLimit` 或 `runLimit` 之一。
 </ParamField>
 
 <ParamField body="exitBehavior" type="string" default="continue">
-    Behavior when limit is reached:
+    达到限制时的行为：
 
-    - `'continue'` (default) - Block exceeded tool calls with error messages, let other tools and the model continue. The model decides when to end based on the error messages.
-    - `'error'` - Throw a `ToolCallLimitExceededError` exception, stopping execution immediately
-    - `'end'` - Stop execution immediately with a ToolMessage and AI message for the exceeded tool call. Only works when limiting a single tool; throws error if other tools have pending calls.
+    - `'continue'`（默认）：用错误消息阻止超限工具调用，让其他工具和模型继续。模型会根据错误消息决定何时结束。
+    - `'error'`：抛出 `ToolCallLimitExceededError` 异常，立即停止执行
+    - `'end'`：用超限工具调用对应的 ToolMessage 和 AI message 立即停止执行。仅在限制单个工具时有效；如果其他工具仍有待处理调用，则抛出错误。
 </ParamField>
 :::
 
@@ -667,14 +667,14 @@ const agent = createAgent({
 
 <Accordion title="Full example">
 
-Specify limits with:
-- **Thread limit** - Max calls across all runs in a conversation (requires checkpointer)
-- **Run limit** - Max calls per single invocation (resets each turn)
+使用以下方式指定限制：
+- **Thread limit**：一个对话中所有运行的最大调用次数（需要 checkpointer）
+- **Run limit**：单次调用的最大调用次数（每轮重置）
 
-Exit behaviors:
-- `'continue'` (default) - Block exceeded calls with error messages, agent continues
-- `'error'` - Raise exception immediately
-- `'end'` - Stop with ToolMessage + AI message (single-tool scenarios only)
+退出行为：
+- `'continue'`（默认）：用错误消息阻止超限调用，agent 继续运行
+- `'error'`：立即引发异常
+- `'end'`：用 ToolMessage + AI message 停止（仅限单工具场景）
 
 :::python
 ```python
@@ -717,11 +717,11 @@ const agent = createAgent({
 
 ### Model fallback
 
-Automatically fallback to alternative models when the primary model fails. Model fallback is useful for the following:
+主模型失败时自动回退到备用模型。Model fallback 适用于以下场景：
 
-- Building resilient agents that handle model outages.
-- Cost optimization by falling back to cheaper models.
-- Provider redundancy across OpenAI, Anthropic, etc.
+- 构建能处理模型中断的弹性 agent。
+- 通过回退到更便宜的模型来优化成本。
+- 在 OpenAI、Anthropic 等提供商之间提供冗余。
 
 :::python
 **API reference:** @[`ModelFallbackMiddleware`]
@@ -762,7 +762,7 @@ const agent = createAgent({
 
 :::python
 <Callout icon="player-play" iconType="solid">
-    Watch this [video guide](https://www.youtube.com/watch?v=8rCRO0DUeIM) demonstrating Model Fallback middleware behavior.
+    观看这个[视频指南](https://www.youtube.com/watch?v=8rCRO0DUeIM)，了解 Model Fallback middleware 的行为。
 </Callout>
 :::
 
@@ -770,19 +770,19 @@ const agent = createAgent({
 
 :::python
 <ParamField body="first_model" type="string | BaseChatModel" required>
-    First fallback model to try when the primary model fails. Can be a model identifier string (e.g., `'openai:gpt-5.4-mini'`) or a `BaseChatModel` instance.
+    主模型失败时首先尝试的 fallback 模型。可以是模型标识符字符串（例如 `'openai:gpt-5.4-mini'`），也可以是 `BaseChatModel` 实例。
 </ParamField>
 
 <ParamField body="*additional_models" type="string | BaseChatModel">
-    Additional fallback models to try in order if previous models fail
+    当前面的模型失败时，按顺序尝试的其他 fallback 模型
 </ParamField>
 :::
 
 :::js
-The middleware accepts a variable number of string arguments representing fallback models in order:
+该 middleware 接受可变数量的字符串参数，按顺序表示 fallback 模型：
 
 <ParamField body="...models" type="string[]" required>
-  One or more fallback model strings to try in order when the primary model fails
+  主模型失败时要按顺序尝试的一个或多个 fallback 模型字符串
 
   ```typescript
   modelFallbackMiddleware(
@@ -798,15 +798,15 @@ The middleware accepts a variable number of string arguments representing fallba
 
 ### PII detection
 
-Detect and handle Personally Identifiable Information (PII) in conversations using configurable strategies. PII detection is useful for the following:
+使用可配置策略检测并处理对话中的个人身份信息 (PII)。PII detection 适用于以下场景：
 
-- Healthcare and financial applications with compliance requirements.
-- Customer service agents that need to sanitize logs.
-- Any application handling sensitive user data.
+- 有合规要求的医疗和金融应用。
+- 需要清理日志的客服 agent。
+- 任何处理敏感用户数据的应用。
 
 :::python
 <Note>
-With `apply_to_output=True`, `PIIMiddleware` also redacts streamed wire output—text deltas, tool-call args, tool outputs, and state snapshots—via a registered stream transformer. Requires `langchain>=1.3.2`. See [Register transformers on middleware](/oss/langchain/event-streaming#register-transformers-on-middleware).
+使用 `apply_to_output=True` 时，`PIIMiddleware` 还会通过注册的 stream transformer 编辑 streamed wire output，包括文本增量、工具调用参数、工具输出和状态快照。需要 `langchain>=1.3.2`。请参阅[在 middleware 上注册 transformer](/oss/langchain/event-streaming#register-transformers-on-middleware)。
 </Note>
 
 **API reference:** @[`PIIMiddleware`]
@@ -843,15 +843,15 @@ const agent = createAgent({
 
 #### Custom PII types
 
-You can create custom PII types by providing a `detector` parameter. This allows you to detect patterns specific to your use case beyond the built-in types.
+你可以通过提供 `detector` 参数创建自定义 PII 类型。这样可以检测内置类型之外、与你的用例相关的模式。
 
-**Three ways to create custom detectors:**
+**创建自定义 detector 的三种方式：**
 
-1. **Regex pattern string** - Simple pattern matching
+1. **Regex pattern string**：简单模式匹配
 :::js
-1. **RegExp object** - More control over regex flags
+1. **RegExp object**：更精细地控制 regex flag
 :::
-1. **Custom function** - Complex detection logic with validation
+1. **Custom function**：包含验证的复杂检测逻辑
 
 :::python
 ```python
@@ -860,7 +860,7 @@ from langchain.agents.middleware import PIIMiddleware
 import re
 
 
-# Method 1: Regex pattern string
+# 方法 1：regex pattern string
 agent1 = create_agent(
     model="gpt-5.4",
     tools=[],
@@ -873,7 +873,7 @@ agent1 = create_agent(
     ],
 )
 
-# Method 2: Compiled regex pattern
+# 方法 2：已编译的 regex pattern
 agent2 = create_agent(
     model="gpt-5.4",
     tools=[],
@@ -886,18 +886,18 @@ agent2 = create_agent(
     ],
 )
 
-# Method 3: Custom detector function
+# 方法 3：自定义 detector 函数
 def detect_ssn(content: str) -> list[dict[str, str | int]]:
-    """Detect SSN with validation.
+    """检测 SSN，并进行验证。
 
-    Returns a list of dictionaries with 'text', 'start', and 'end' keys.
+    返回包含 'text'、'start' 和 'end' 键的字典列表。
     """
     import re
     matches = []
     pattern = r"\d{3}-\d{2}-\d{4}"
     for match in re.finditer(pattern, content):
         ssn = match.group(0)
-        # Validate: first 3 digits shouldn't be 000, 666, or 900-999
+        # 验证：前 3 位不应为 000、666 或 900-999
         first_three = int(ssn[:3])
         if first_three not in [0, 666] and not (900 <= first_three <= 999):
             matches.append({
@@ -925,7 +925,7 @@ agent3 = create_agent(
 ```typescript
 import { createAgent, piiMiddleware, type PIIMatch } from "langchain";
 
-// Method 1: Regex pattern string
+// 方法 1：regex pattern string
 const agent1 = createAgent({
   model: "gpt-5.4",
   tools: [],
@@ -937,7 +937,7 @@ const agent1 = createAgent({
   ],
 });
 
-// Method 2: RegExp object
+// 方法 2：RegExp object
 const agent2 = createAgent({
   model: "gpt-5.4",
   tools: [],
@@ -949,7 +949,7 @@ const agent2 = createAgent({
   ],
 });
 
-// Method 3: Custom detector function
+// 方法 3：自定义 detector 函数
 function detectSSN(content: string): PIIMatch[] {
   const matches: PIIMatch[] = [];
   const pattern = /\d{3}-\d{2}-\d{4}/g;
@@ -957,7 +957,7 @@ function detectSSN(content: string): PIIMatch[] {
 
   while ((match = pattern.exec(content)) !== null) {
     const ssn = match[0];
-    // Validate: first 3 digits shouldn't be 000, 666, or 900-999
+    // 验证：前 3 位不应为 000、666 或 900-999
     const firstThree = parseInt(ssn.substring(0, 3), 10);
     if (firstThree !== 0 && firstThree !== 666 && !(firstThree >= 900 && firstThree <= 999)) {
       matches.push({
@@ -983,114 +983,114 @@ const agent3 = createAgent({
 ```
 :::
 
-**Custom detector function signature:**
+**自定义 detector 函数签名：**
 
-The detector function must accept a string (content) and return matches:
+detector 函数必须接受字符串（content）并返回匹配项：
 
 :::python
-Returns a list of dictionaries with `text`, `start`, and `end` keys:
+返回包含 `text`、`start` 和 `end` 键的字典列表：
 ```python
 def detector(content: str) -> list[dict[str, str | int]]:
     return [
         {"text": "matched_text", "start": 0, "end": 12},
-        # ... more matches
+        # ... 更多匹配项
     ]
 ```
 :::
 :::js
-Returns an array of `PIIMatch` objects:
+返回 `PIIMatch` 对象数组：
 ```typescript
 interface PIIMatch {
-  text: string;    // The matched text
-  start: number;   // Start index in content
-  end: number;      // End index in content
+  text: string;    // 匹配到的文本
+  start: number;   // content 中的起始索引
+  end: number;      // content 中的结束索引
 }
 
 function detector(content: string): PIIMatch[] {
   return [
     { text: "matched_text", start: 0, end: 12 },
-    // ... more matches
+    // ... 更多匹配项
   ];
 }
 ```
 :::
 
 <Tip>
-    For custom detectors:
+    对于自定义 detector：
 
-    - Use regex strings for simple patterns
-    - Use RegExp objects when you need flags (e.g., case-insensitive matching)
-    - Use custom functions when you need validation logic beyond pattern matching
-    - Custom functions give you full control over detection logic and can implement complex validation rules
+    - 对简单模式使用 regex 字符串
+    - 需要 flag（例如不区分大小写匹配）时使用 RegExp 对象
+    - 需要模式匹配之外的验证逻辑时使用自定义函数
+    - 自定义函数可让你完全控制检测逻辑，并实现复杂的验证规则
 </Tip>
 
 <Accordion title="Configuration options">
 
 :::python
 <ParamField body="pii_type" type="string" required>
-    Type of PII to detect. Can be a built-in type (`email`, `credit_card`, `ip`, `mac_address`, `url`) or a custom type name.
+    要检测的 PII 类型。可以是内置类型（`email`、`credit_card`、`ip`、`mac_address`、`url`），也可以是自定义类型名称。
 </ParamField>
 
 <ParamField body="strategy" type="string" default="redact">
-    How to handle detected PII. Options:
+    如何处理检测到的 PII。选项：
 
-    - `'block'` - Raise exception when detected
-    - `'redact'` - Replace with `[REDACTED_{PII_TYPE}]`
-    - `'mask'` - Partially mask (e.g., `****-****-****-1234`)
-    - `'hash'` - Replace with deterministic hash
+    - `'block'`：检测到时引发异常
+    - `'redact'`：替换为 `[REDACTED_{PII_TYPE}]`
+    - `'mask'`：部分遮盖（例如 `****-****-****-1234`）
+    - `'hash'`：替换为确定性 hash
 </ParamField>
 
 <ParamField body="detector" type="function | regex">
-    Custom detector function or regex pattern. If not provided, uses built-in detector for the PII type.
+    自定义 detector 函数或 regex pattern。如果未提供，则使用该 PII 类型的内置 detector。
 </ParamField>
 
 <ParamField body="apply_to_input" type="boolean" default="True">
-    Check user messages before model call
+    在模型调用前检查用户消息
 </ParamField>
 
 <ParamField body="apply_to_output" type="boolean" default="False">
-    Check AI messages after model call. With `langchain>=1.3.2`, also redacts streamed wire output (text deltas, tool-call args, tool outputs, state snapshots) via a registered stream transformer. See [event streaming](/oss/langchain/event-streaming#register-transformers-on-middleware).
+    在模型调用后检查 AI messages。使用 `langchain>=1.3.2` 时，还会通过注册的 stream transformer 编辑 streamed wire output（文本增量、工具调用参数、工具输出、状态快照）。请参阅 [event streaming](/oss/langchain/event-streaming#register-transformers-on-middleware)。
 </ParamField>
 
 <ParamField body="apply_to_tool_results" type="boolean" default="False">
-    Check tool result messages after execution
+    执行后检查工具结果消息
 </ParamField>
 :::
 
 :::js
 <ParamField body="piiType" type="string" required>
-    Type of PII to detect. Can be a built-in type (`email`, `credit_card`, `ip`, `mac_address`, `url`) or a custom type name.
+    要检测的 PII 类型。可以是内置类型（`email`、`credit_card`、`ip`、`mac_address`、`url`），也可以是自定义类型名称。
 </ParamField>
 
 <ParamField body="strategy" type="string" default="redact">
-    How to handle detected PII. Options:
+    如何处理检测到的 PII。选项：
 
-    - `'block'` - Throw error when detected
-    - `'redact'` - Replace with `[REDACTED_TYPE]`
-    - `'mask'` - Partially mask (e.g., `****-****-****-1234`)
-    - `'hash'` - Replace with deterministic hash (e.g., `<email_hash:a1b2c3d4>`)
+    - `'block'`：检测到时抛出错误
+    - `'redact'`：替换为 `[REDACTED_TYPE]`
+    - `'mask'`：部分遮盖（例如 `****-****-****-1234`）
+    - `'hash'`：替换为确定性 hash（例如 `<email_hash:a1b2c3d4>`）
 </ParamField>
 
 <ParamField body="detector" type="RegExp | string | function">
-    Custom detector. Can be:
+    自定义 detector。可以是：
 
-    - `RegExp` - Regex pattern for matching
-    - `string` - Regex pattern string (e.g., `"sk-[a-zA-Z0-9]{32}"`)
-    - `function` - Custom detector function `(content: string) => PIIMatch[]`
+    - `RegExp`：用于匹配的 regex pattern
+    - `string`：regex pattern 字符串（例如 `"sk-[a-zA-Z0-9]{32}"`）
+    - `function`：自定义 detector 函数 `(content: string) => PIIMatch[]`
 
-    If not provided, uses built-in detector for the PII type.
+    如果未提供，则使用该 PII 类型的内置 detector。
 </ParamField>
 
 <ParamField body="applyToInput" type="boolean" default="true">
-    Check user messages before model call
+    在模型调用前检查用户消息
 </ParamField>
 
 <ParamField body="applyToOutput" type="boolean" default="false">
-    Check AI messages after model call
+    在模型调用后检查 AI messages
 </ParamField>
 
 <ParamField body="applyToToolResults" type="boolean" default="false">
-    Check tool result messages after execution
+    执行后检查工具结果消息
 </ParamField>
 :::
 
@@ -1098,13 +1098,13 @@ function detector(content: string): PIIMatch[] {
 
 ### To-do list
 
-Equip agents with task planning and tracking capabilities for complex multi-step tasks. To-do lists are useful for the following:
+为 agent 提供面向复杂多步骤任务的任务规划和跟踪能力。To-do list 适用于以下场景：
 
-- Complex multi-step tasks requiring coordination across multiple tools.
-- Long-running operations where progress visibility is important.
+- 需要协调多个工具的复杂多步骤任务。
+- 进度可见性很重要的长时间运行操作。
 
 <Note>
-    This middleware automatically provides agents with a `write_todos` tool and system prompts to guide effective task planning.
+    此 middleware 会自动为 agent 提供 `write_todos` 工具和 system prompts，以指导有效的任务规划。
 </Note>
 
 :::python
@@ -1136,13 +1136,13 @@ const agent = createAgent({
 
 :::python
 <Callout icon="player-play" iconType="solid">
-    Watch this [video guide](https://www.youtube.com/watch?v=yTWocbVKQxw) demonstrating To-do List middleware behavior.
+    观看这个[视频指南](https://www.youtube.com/watch?v=yTWocbVKQxw)，了解 To-do List middleware 的行为。
 </Callout>
 :::
 
 :::js
 <Callout icon="player-play" iconType="solid">
-    Watch this [video guide](https://www.youtube.com/watch?v=dwvhZ1z_Pas) demonstrating To-do List middleware behavior.
+    观看这个[视频指南](https://www.youtube.com/watch?v=dwvhZ1z_Pas)，了解 To-do List middleware 的行为。
 </Callout>
 :::
 
@@ -1150,29 +1150,29 @@ const agent = createAgent({
 
 :::python
 <ParamField body="system_prompt" type="string">
-    Custom system prompt for guiding todo usage. Uses built-in prompt if not specified.
+    用于指导 todo 使用的自定义 system prompt。如果未指定，则使用内置 prompt。
 </ParamField>
 
 <ParamField body="tool_description" type="string">
-    Custom description for the `write_todos` tool. Uses built-in description if not specified.
+    `write_todos` 工具的自定义描述。如果未指定，则使用内置描述。
 </ParamField>
 :::
 
 :::js
-No configuration options available (uses defaults).
+没有可用的配置选项（使用默认值）。
 :::
 
 </Accordion>
 
 ### LLM tool selector
 
-Use an LLM to intelligently select relevant tools before calling the main model. LLM tool selectors are useful for the following:
+在调用主模型前，使用 LLM 智能选择相关工具。LLM tool selector 适用于以下场景：
 
-- Agents with many tools (10+) where most aren't relevant per query.
-- Reducing token usage by filtering irrelevant tools.
-- Improving model focus and accuracy.
+- 拥有大量工具（10+）且每个查询通常只需要其中少数工具的 agent。
+- 通过过滤无关工具减少 token 使用量。
+- 提升模型专注度和准确性。
 
-This middleware uses structured output to ask an LLM which tools are most relevant for the current query. The structured output schema defines the available tool names and descriptions. Model providers often add this structured output information to the system prompt behind the scenes.
+此 middleware 使用结构化输出询问 LLM 哪些工具与当前查询最相关。结构化输出 schema 定义可用的工具名称和描述。模型提供商通常会在后台将这些结构化输出信息添加到 system prompt 中。
 
 :::python
 **API reference:** @[`LLMToolSelectorMiddleware`]
@@ -1217,39 +1217,39 @@ const agent = createAgent({
 
 :::python
 <ParamField body="model" type="string | BaseChatModel">
-    Model for tool selection. Can be a model identifier string (e.g., `'openai:gpt-5.4-mini'`) or a `BaseChatModel` instance. See @[`init_chat_model`][init_chat_model(model)] for more information.
+    用于选择工具的模型。可以是模型标识符字符串（例如 `'openai:gpt-5.4-mini'`），也可以是 `BaseChatModel` 实例。更多信息，请参阅 @[`init_chat_model`][init_chat_model(model)]。
 
-    Defaults to the agent's main model.
+    默认使用 agent 的主模型。
 </ParamField>
 
 <ParamField body="system_prompt" type="string">
-    Instructions for the selection model. Uses built-in prompt if not specified.
+    给选择模型的指令。如果未指定，则使用内置 prompt。
 </ParamField>
 
 <ParamField body="max_tools" type="number">
-    Maximum number of tools to select. If the model selects more, only the first max_tools will be used. No limit if not specified.
+    可选择的最大工具数。如果模型选择了更多工具，则只使用前 `max_tools` 个。如果未指定，则不限制。
 </ParamField>
 
 <ParamField body="always_include" type="list[string]">
-    Tool names to always include regardless of selection. These do not count against the max_tools limit.
+    无论选择结果如何都始终包含的工具名称。这些工具不计入 `max_tools` 限制。
 </ParamField>
 :::
 
 :::js
 <ParamField body="model" type="string | BaseChatModel">
-    Model for tool selection. Can be a model identifier string (e.g., `'openai:gpt-5.4-mini'`) or a `BaseChatModel` instance. Defaults to the agent's main model.
+    用于选择工具的模型。可以是模型标识符字符串（例如 `'openai:gpt-5.4-mini'`），也可以是 `BaseChatModel` 实例。默认使用 agent 的主模型。
 </ParamField>
 
 <ParamField body="systemPrompt" type="string">
-    Instructions for the selection model. Uses built-in prompt if not specified.
+    给选择模型的指令。如果未指定，则使用内置 prompt。
 </ParamField>
 
 <ParamField body="maxTools" type="number">
-    Maximum number of tools to select. If the model selects more, only the first maxTools will be used. No limit if not specified.
+    可选择的最大工具数。如果模型选择了更多工具，则只使用前 `maxTools` 个。如果未指定，则不限制。
 </ParamField>
 
 <ParamField body="alwaysInclude" type="string[]">
-    Tool names to always include regardless of selection. These do not count against the maxTools limit.
+    无论选择结果如何都始终包含的工具名称。这些工具不计入 `maxTools` 限制。
 </ParamField>
 :::
 
@@ -1258,11 +1258,11 @@ const agent = createAgent({
 
 ### Tool retry
 
-Automatically retry failed tool calls with configurable exponential backoff. Tool retry is useful for the following:
+使用可配置的指数退避自动重试失败的工具调用。Tool retry 适用于以下场景：
 
-- Handling transient failures in external API calls.
-- Improving reliability of network-dependent tools.
-- Building resilient agents that gracefully handle temporary errors.
+- 处理外部 API 调用中的瞬时失败。
+- 提升依赖网络的工具的可靠性。
+- 构建能优雅处理临时错误的弹性 agent。
 
 :::python
 **API reference:** @[`ToolRetryMiddleware`]
@@ -1309,77 +1309,77 @@ const agent = createAgent({
 
 :::python
 <ParamField body="max_retries" type="number" default="2">
-    Maximum number of retry attempts after the initial call (3 total attempts with default)
+    初始调用后的最大重试次数（默认总共尝试 3 次）
 </ParamField>
 
 <ParamField body="tools" type="list[BaseTool | str]">
-    Optional list of tools or tool names to apply retry logic to. If `None`, applies to all tools.
+    可选的工具或工具名称列表，用于指定应用重试逻辑的工具。如果为 `None`，则应用于所有工具。
 </ParamField>
 
 <ParamField body="retry_on" type="tuple[type[Exception], ...] | callable" default="(Exception,)">
-    Either a tuple of exception types to retry on, or a callable that takes an exception and returns `True` if it should be retried.
+    可以是要重试的异常类型元组，也可以是接收异常并在应重试时返回 `True` 的 callable。
 </ParamField>
 
 <ParamField body="on_failure" type="string | callable" default="return_message">
-    Behavior when all retries are exhausted. Options:
-    - `'return_message'` - Return a `ToolMessage` with error details (allows LLM to handle failure)
-    - `'raise'` - Re-raise the exception (stops agent execution)
-    - Custom callable - Function that takes the exception and returns a string for the `ToolMessage` content
+    所有重试都耗尽时的行为。选项：
+    - `'return_message'`：返回包含错误详情的 `ToolMessage`（允许 LLM 处理失败）
+    - `'raise'`：重新引发异常（停止 agent 执行）
+    - 自定义 callable：接收异常并返回 `ToolMessage` 内容字符串的函数
 </ParamField>
 
 <ParamField body="backoff_factor" type="number" default="2.0">
-    Multiplier for exponential backoff. Each retry waits `initial_delay * (backoff_factor ** retry_number)` seconds. Set to `0.0` for constant delay.
+    指数退避的乘数。每次重试等待 `initial_delay * (backoff_factor ** retry_number)` 秒。设置为 `0.0` 可使用固定延迟。
 </ParamField>
 
 <ParamField body="initial_delay" type="number" default="1.0">
-    Initial delay in seconds before first retry
+    第一次重试前的初始延迟，单位为秒
 </ParamField>
 
 <ParamField body="max_delay" type="number" default="60.0">
-    Maximum delay in seconds between retries (caps exponential backoff growth)
+    两次重试之间的最大延迟，单位为秒（限制指数退避增长）
 </ParamField>
 
 <ParamField body="jitter" type="boolean" default="true">
-    Whether to add random jitter (`±25%`) to delay to avoid thundering herd
+    是否向延迟添加随机 jitter（`±25%`），以避免 thundering herd
 </ParamField>
 :::
 
 :::js
 <ParamField body="maxRetries" type="number" default="2">
-    Maximum number of retry attempts after the initial call (3 total attempts with default). Must be >= 0.
+    初始调用后的最大重试次数（默认总共尝试 3 次）。必须 >= 0。
 </ParamField>
 
 <ParamField body="tools" type="(ClientTool | ServerTool | string)[]">
-    Optional array of tools or tool names to apply retry logic to. Can be a list of `BaseTool` instances or tool name strings. If `undefined`, applies to all tools.
+    可选的工具或工具名称数组，用于指定应用重试逻辑的工具。可以是 `BaseTool` 实例列表，也可以是工具名称字符串。如果为 `undefined`，则应用于所有工具。
 </ParamField>
 
 <ParamField body="retryOn" type="((error: Error) => boolean) | (new (...args: any[]) => Error)[]" default="() => true">
-    Either an array of error constructors to retry on, or a function that takes an error and returns `true` if it should be retried. Default is to retry on all errors.
+    可以是要重试的错误构造函数数组，也可以是接收错误并在应重试时返回 `true` 的函数。默认对所有错误重试。
 </ParamField>
 
 <ParamField body="onFailure" type="'error' | 'continue' | ((error: Error) => string)" default="continue">
-    Behavior when all retries are exhausted. Options:
-    - `'continue'` (default) - Return a `ToolMessage` with error details, allowing the LLM to handle the failure and potentially recover
-    - `'error'` - Re-raise the exception, stopping agent execution
-    - Custom function - Function that takes the exception and returns a string for the `ToolMessage` content, allowing custom error formatting
+    所有重试都耗尽时的行为。选项：
+    - `'continue'`（默认）：返回包含错误详情的 `ToolMessage`，允许 LLM 处理失败并尝试恢复
+    - `'error'`：重新引发异常，停止 agent 执行
+    - 自定义函数：接收异常并返回 `ToolMessage` 内容字符串的函数，可用于自定义错误格式
 
-    **Deprecated values:** `'raise'` (use `'error'` instead) and `'return_message'` (use `'continue'` instead). These deprecated values still work but will show a warning.
+    **已弃用的值：** `'raise'`（请改用 `'error'`）和 `'return_message'`（请改用 `'continue'`）。这些已弃用值仍可工作，但会显示警告。
 </ParamField>
 
 <ParamField body="backoffFactor" type="number" default="2.0">
-    Multiplier for exponential backoff. Each retry waits `initialDelayMs * (backoffFactor ** retryNumber)` milliseconds. Set to `0.0` for constant delay. Must be >= 0.
+    指数退避的乘数。每次重试等待 `initialDelayMs * (backoffFactor ** retryNumber)` 毫秒。设置为 `0.0` 可使用固定延迟。必须 >= 0。
 </ParamField>
 
 <ParamField body="initialDelayMs" type="number" default="1000">
-    Initial delay in milliseconds before first retry. Must be >= 0.
+    第一次重试前的初始延迟，单位为毫秒。必须 >= 0。
 </ParamField>
 
 <ParamField body="maxDelayMs" type="number" default="60000">
-    Maximum delay in milliseconds between retries (caps exponential backoff growth). Must be >= 0.
+    两次重试之间的最大延迟，单位为毫秒（限制指数退避增长）。必须 >= 0。
 </ParamField>
 
 <ParamField body="jitter" type="boolean" default="true">
-    Whether to add random jitter (`±25%`) to delay to avoid thundering herd
+    是否向延迟添加随机 jitter（`±25%`），以避免 thundering herd
 </ParamField>
 :::
 
@@ -1387,33 +1387,33 @@ const agent = createAgent({
 
 <Accordion title="Full example">
 
-The middleware automatically retries failed tool calls with exponential backoff.
+该 middleware 会使用指数退避自动重试失败的工具调用。
 
 :::python
-**Key configuration:**
-- `max_retries` - Number of retry attempts (default: 2)
-- `backoff_factor` - Multiplier for exponential backoff (default: 2.0)
-- `initial_delay` - Starting delay in seconds (default: 1.0)
-- `max_delay` - Cap on delay growth (default: 60.0)
-- `jitter` - Add random variation (default: True)
+**关键配置：**
+- `max_retries`：重试次数（默认：2）
+- `backoff_factor`：指数退避乘数（默认：2.0）
+- `initial_delay`：起始延迟，单位为秒（默认：1.0）
+- `max_delay`：延迟增长上限（默认：60.0）
+- `jitter`：添加随机变化（默认：True）
 
-**Failure handling:**
-- `on_failure='return_message'` - Return error message
-- `on_failure='raise'` - Re-raise exception
-- Custom function - Function returning error message
+**失败处理：**
+- `on_failure='return_message'`：返回错误消息
+- `on_failure='raise'`：重新引发异常
+- 自定义函数：返回错误消息的函数
 :::
 :::js
-**Key configuration:**
-- `maxRetries` - Number of retry attempts (default: 2)
-- `backoffFactor` - Multiplier for exponential backoff (default: 2.0)
-- `initialDelayMs` - Starting delay in milliseconds (default: 1000ms)
-- `maxDelayMs` - Cap on delay growth (default: 60000ms)
-- `jitter` - Add random variation (default: true)
+**关键配置：**
+- `maxRetries`：重试次数（默认：2）
+- `backoffFactor`：指数退避乘数（默认：2.0）
+- `initialDelayMs`：起始延迟，单位为毫秒（默认：1000ms）
+- `maxDelayMs`：延迟增长上限（默认：60000ms）
+- `jitter`：添加随机变化（默认：true）
 
-**Failure handling:**
-- `onFailure: "continue"` (default) - Return error message
-- `onFailure: "error"` - Re-raise exception
-- Custom function - Function returning error message
+**失败处理：**
+- `onFailure: "continue"`（默认）：返回错误消息
+- `onFailure: "error"`：重新引发异常
+- 自定义函数：返回错误消息的函数
 :::
 
 :::python
@@ -1447,23 +1447,23 @@ import { createAgent, toolRetryMiddleware } from "langchain";
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 
-// Basic usage with default settings (2 retries, exponential backoff)
+// 使用默认设置的基本用法（2 次重试，指数退避）
 const agent = createAgent({
   model: "gpt-5.4",
   tools: [searchTool, databaseTool],
   middleware: [toolRetryMiddleware()],
 });
 
-// Retry specific exceptions only
+// 仅重试特定异常
 const retry = toolRetryMiddleware({
   maxRetries: 4,
   retryOn: [TimeoutError, NetworkError],
   backoffFactor: 1.5,
 });
 
-// Custom exception filtering
+// 自定义异常过滤
 function shouldRetry(error: Error): boolean {
-  // Only retry on 5xx errors
+  // 仅对 5xx 错误重试
   if (error.name === "HTTPError" && "statusCode" in error) {
     const statusCode = (error as any).statusCode;
     return 500 <= statusCode && statusCode < 600;
@@ -1476,7 +1476,7 @@ const retryWithFilter = toolRetryMiddleware({
   retryOn: shouldRetry,
 });
 
-// Apply to specific tools with custom error handling
+// 使用自定义错误处理应用于特定工具
 const formatError = (error: Error) =>
   "Database temporarily unavailable. Please try again later.";
 
@@ -1486,10 +1486,10 @@ const retrySpecificTools = toolRetryMiddleware({
   onFailure: formatError,
 });
 
-// Apply to specific tools using BaseTool instances
+// 使用 BaseTool 实例应用于特定工具
 const searchDatabase = tool(
   async ({ query }) => {
-    // Search implementation
+    // 搜索实现
     return results;
   },
   {
@@ -1501,20 +1501,20 @@ const searchDatabase = tool(
 
 const retryWithToolInstance = toolRetryMiddleware({
   maxRetries: 4,
-  tools: [searchDatabase], // Pass BaseTool instance
+  tools: [searchDatabase], // 传入 BaseTool 实例
 });
 
-// Constant backoff (no exponential growth)
+// 固定退避（无指数增长）
 const constantBackoff = toolRetryMiddleware({
   maxRetries: 5,
-  backoffFactor: 0.0, // No exponential growth
-  initialDelayMs: 2000, // Always wait 2 seconds
+  backoffFactor: 0.0, // 无指数增长
+  initialDelayMs: 2000, // 始终等待 2 秒
 });
 
-// Raise exception on failure
+// 失败时引发异常
 const strictRetry = toolRetryMiddleware({
   maxRetries: 2,
-  onFailure: "error", // Re-raise exception instead of returning message
+  onFailure: "error", // 重新引发异常，而不是返回消息
 });
 ```
 :::
@@ -1523,11 +1523,11 @@ const strictRetry = toolRetryMiddleware({
 
 ### Model retry
 
-Automatically retry failed model calls with configurable exponential backoff. Model retry is useful for the following:
+使用可配置的指数退避自动重试失败的模型调用。Model retry 适用于以下场景：
 
-- Handling transient failures in model API calls.
-- Improving reliability of network-dependent model requests.
-- Building resilient agents that gracefully handle temporary model errors.
+- 处理模型 API 调用中的瞬时失败。
+- 提升依赖网络的模型请求的可靠性。
+- 构建能优雅处理临时模型错误的弹性 agent。
 
 :::python
 **API reference:** @[`ModelRetryMiddleware`]
@@ -1574,67 +1574,67 @@ const agent = createAgent({
 
 :::python
 <ParamField body="max_retries" type="number" default="2">
-    Maximum number of retry attempts after the initial call (3 total attempts with default)
+    初始调用后的最大重试次数（默认总共尝试 3 次）
 </ParamField>
 
 <ParamField body="retry_on" type="tuple[type[Exception], ...] | callable" default="(Exception,)">
-    Either a tuple of exception types to retry on, or a callable that takes an exception and returns `True` if it should be retried.
+    可以是要重试的异常类型元组，也可以是接收异常并在应重试时返回 `True` 的 callable。
 </ParamField>
 
 <ParamField body="on_failure" type="string | callable" default="continue">
-    Behavior when all retries are exhausted. Options:
-    - `'continue'` (default) - Return an `AIMessage` with error details, allowing the agent to potentially handle the failure gracefully
-    - `'error'` - Re-raise the exception (stops agent execution)
-    - Custom callable - Function that takes the exception and returns a string for the `AIMessage` content
+    所有重试都耗尽时的行为。选项：
+    - `'continue'`（默认）：返回包含错误详情的 `AIMessage`，允许 agent 尝试优雅处理失败
+    - `'error'`：重新引发异常（停止 agent 执行）
+    - 自定义 callable：接收异常并返回 `AIMessage` 内容字符串的函数
 </ParamField>
 
 <ParamField body="backoff_factor" type="number" default="2.0">
-    Multiplier for exponential backoff. Each retry waits `initial_delay * (backoff_factor ** retry_number)` seconds. Set to `0.0` for constant delay.
+    指数退避的乘数。每次重试等待 `initial_delay * (backoff_factor ** retry_number)` 秒。设置为 `0.0` 可使用固定延迟。
 </ParamField>
 
 <ParamField body="initial_delay" type="number" default="1.0">
-    Initial delay in seconds before first retry
+    第一次重试前的初始延迟，单位为秒
 </ParamField>
 
 <ParamField body="max_delay" type="number" default="60.0">
-    Maximum delay in seconds between retries (caps exponential backoff growth)
+    两次重试之间的最大延迟，单位为秒（限制指数退避增长）
 </ParamField>
 
 <ParamField body="jitter" type="boolean" default="true">
-    Whether to add random jitter (`±25%`) to delay to avoid thundering herd
+    是否向延迟添加随机 jitter（`±25%`），以避免 thundering herd
 </ParamField>
 :::
 
 :::js
 <ParamField body="maxRetries" type="number" default="2">
-    Maximum number of retry attempts after the initial call (3 total attempts with default). Must be >= 0.
+    初始调用后的最大重试次数（默认总共尝试 3 次）。必须 >= 0。
 </ParamField>
 
 <ParamField body="retryOn" type="((error: Error) => boolean) | (new (...args: any[]) => Error)[]" default="() => true">
-    Either an array of error constructors to retry on, or a function that takes an error and returns `true` if it should be retried. Default is to retry on all errors.
+    可以是要重试的错误构造函数数组，也可以是接收错误并在应重试时返回 `true` 的函数。默认对所有错误重试。
 </ParamField>
 
 <ParamField body="onFailure" type="'error' | 'continue' | ((error: Error) => string)" default="continue">
-    Behavior when all retries are exhausted. Options:
-    - `'continue'` (default) - Return an `AIMessage` with error details, allowing the agent to potentially handle the failure gracefully
-    - `'error'` - Re-raise the exception, stopping agent execution
-    - Custom function - Function that takes the exception and returns a string for the `AIMessage` content, allowing custom error formatting
+    所有重试都耗尽时的行为。选项：
+    - `'continue'`（默认）：返回包含错误详情的 `AIMessage`，允许 agent 尝试优雅处理失败
+    - `'error'`：重新引发异常，停止 agent 执行
+    - 自定义函数：接收异常并返回 `AIMessage` 内容字符串的函数，可用于自定义错误格式
 </ParamField>
 
 <ParamField body="backoffFactor" type="number" default="2.0">
-    Multiplier for exponential backoff. Each retry waits `initialDelayMs * (backoffFactor ** retryNumber)` milliseconds. Set to `0.0` for constant delay. Must be >= 0.
+    指数退避的乘数。每次重试等待 `initialDelayMs * (backoffFactor ** retryNumber)` 毫秒。设置为 `0.0` 可使用固定延迟。必须 >= 0。
 </ParamField>
 
 <ParamField body="initialDelayMs" type="number" default="1000">
-    Initial delay in milliseconds before first retry. Must be >= 0.
+    第一次重试前的初始延迟，单位为毫秒。必须 >= 0。
 </ParamField>
 
 <ParamField body="maxDelayMs" type="number" default="60000">
-    Maximum delay in milliseconds between retries (caps exponential backoff growth). Must be >= 0.
+    两次重试之间的最大延迟，单位为毫秒（限制指数退避增长）。必须 >= 0。
 </ParamField>
 
 <ParamField body="jitter" type="boolean" default="true">
-    Whether to add random jitter (`±25%`) to delay to avoid thundering herd
+    是否向延迟添加随机 jitter（`±25%`），以避免 thundering herd
 </ParamField>
 :::
 
@@ -1642,7 +1642,7 @@ const agent = createAgent({
 
 <Accordion title="Full example">
 
-The middleware automatically retries failed model calls with exponential backoff.
+该 middleware 会使用指数退避自动重试失败的模型调用。
 
 :::python
 ```python
@@ -1650,7 +1650,7 @@ from langchain.agents import create_agent
 from langchain.agents.middleware import ModelRetryMiddleware
 
 
-# Basic usage with default settings (2 retries, exponential backoff)
+# 使用默认设置的基本用法（2 次重试，指数退避）
 agent = create_agent(
     model="gpt-5.4",
     tools=[search_tool],
@@ -1659,14 +1659,14 @@ agent = create_agent(
 
 # Custom exception filtering
 class TimeoutError(Exception):
-    """Custom exception for timeout errors."""
+    """用于超时错误的自定义异常。"""
     pass
 
 class ConnectionError(Exception):
-    """Custom exception for connection errors."""
+    """用于连接错误的自定义异常。"""
     pass
 
-# Retry specific exceptions only
+# 仅重试特定异常
 retry = ModelRetryMiddleware(
     max_retries=4,
     retry_on=(TimeoutError, ConnectionError),
@@ -1675,10 +1675,10 @@ retry = ModelRetryMiddleware(
 
 
 def should_retry(error: Exception) -> bool:
-    # Only retry on rate limit errors
+    # 仅对速率限制错误重试
     if isinstance(error, TimeoutError):
         return True
-    # Or check for specific HTTP status codes
+    # 或检查特定 HTTP status code
     if hasattr(error, "status_code"):
         return error.status_code in (429, 503)
     return False
@@ -1688,13 +1688,13 @@ retry_with_filter = ModelRetryMiddleware(
     retry_on=should_retry,
 )
 
-# Return error message instead of raising
+# 返回错误消息而不是引发异常
 retry_continue = ModelRetryMiddleware(
     max_retries=4,
-    on_failure="continue",  # Return AIMessage with error instead of raising
+    on_failure="continue",  # 返回包含错误的 AIMessage，而不是引发异常
 )
 
-# Custom error message formatting
+# 自定义错误消息格式
 def format_error(error: Exception) -> str:
     return f"Model call failed: {error}. Please try again later."
 
@@ -1703,17 +1703,17 @@ retry_with_formatter = ModelRetryMiddleware(
     on_failure=format_error,
 )
 
-# Constant backoff (no exponential growth)
+# 固定退避（无指数增长）
 constant_backoff = ModelRetryMiddleware(
     max_retries=5,
-    backoff_factor=0.0,  # No exponential growth
-    initial_delay=2.0,  # Always wait 2 seconds
+    backoff_factor=0.0,  # 无指数增长
+    initial_delay=2.0,  # 始终等待 2 秒
 )
 
-# Raise exception on failure
+# 失败时引发异常
 strict_retry = ModelRetryMiddleware(
     max_retries=2,
-    on_failure="error",  # Re-raise exception instead of returning message
+    on_failure="error",  # 重新引发异常，而不是返回消息
 )
 ```
 :::
@@ -1722,7 +1722,7 @@ strict_retry = ModelRetryMiddleware(
 ```typescript
 import { createAgent, modelRetryMiddleware } from "langchain";
 
-// Basic usage with default settings (2 retries, exponential backoff)
+// 使用默认设置的基本用法（2 次重试，指数退避）
 const agent = createAgent({
   model: "gpt-5.4",
   tools: [searchTool],
@@ -1736,20 +1736,20 @@ class NetworkError extends Error {
     // ...
 }
 
-// Retry specific exceptions only
+// 仅重试特定异常
 const retry = modelRetryMiddleware({
   maxRetries: 4,
   retryOn: [TimeoutError, NetworkError],
   backoffFactor: 1.5,
 });
 
-// Custom exception filtering
+// 自定义异常过滤
 function shouldRetry(error: Error): boolean {
-  // Only retry on rate limit errors
+  // 仅对速率限制错误重试
   if (error.name === "RateLimitError") {
     return true;
   }
-  // Or check for specific HTTP status codes
+  // 或检查特定 HTTP status code
   if (error.name === "HTTPError" && "statusCode" in error) {
     const statusCode = (error as any).statusCode;
     return statusCode === 429 || statusCode === 503;
@@ -1762,13 +1762,13 @@ const retryWithFilter = modelRetryMiddleware({
   retryOn: shouldRetry,
 });
 
-// Return error message instead of raising
+// 返回错误消息而不是引发异常
 const retryContinue = modelRetryMiddleware({
   maxRetries: 4,
-  onFailure: "continue", // Return AIMessage with error instead of throwing
+  onFailure: "continue", // 返回包含错误的 AIMessage，而不是抛出异常
 });
 
-// Custom error message formatting
+// 自定义错误消息格式
 const formatError = (error: Error) =>
   `Model call failed: ${error.message}. Please try again later.`;
 
@@ -1777,17 +1777,17 @@ const retryWithFormatter = modelRetryMiddleware({
   onFailure: formatError,
 });
 
-// Constant backoff (no exponential growth)
+// 固定退避（无指数增长）
 const constantBackoff = modelRetryMiddleware({
   maxRetries: 5,
-  backoffFactor: 0.0, // No exponential growth
-  initialDelayMs: 2000, // Always wait 2 seconds
+  backoffFactor: 0.0, // 无指数增长
+  initialDelayMs: 2000, // 始终等待 2 秒
 });
 
-// Raise exception on failure
+// 失败时引发异常
 const strictRetry = modelRetryMiddleware({
   maxRetries: 2,
-  onFailure: "error", // Re-raise exception instead of returning message
+  onFailure: "error", // 重新引发异常，而不是返回消息
 });
 ```
 :::
@@ -1796,11 +1796,11 @@ const strictRetry = modelRetryMiddleware({
 
 ### LLM tool emulator
 
-Emulate tool execution using an LLM for testing purposes, replacing actual tool calls with AI-generated responses. LLM tool emulators are useful for the following:
+使用 LLM 模拟工具执行以便测试，用 AI 生成的响应替代实际工具调用。LLM tool emulator 适用于以下场景：
 
-- Testing agent behavior without executing real tools.
-- Developing agents when external tools are unavailable or expensive.
-- Prototyping agent workflows before implementing actual tools.
+- 不执行真实工具也能测试 agent 行为。
+- 在外部工具不可用或成本较高时开发 agent。
+- 在实现实际工具前，为 agent 工作流制作原型。
 
 :::python
 **API reference:** @[`LLMToolEmulator`]
@@ -1813,7 +1813,7 @@ agent = create_agent(
     model="gpt-5.4",
     tools=[get_weather, search_database, send_email],
     middleware=[
-        LLMToolEmulator(),  # Emulate all tools
+        LLMToolEmulator(),  # 模拟所有工具
     ],
 )
 ```
@@ -1827,7 +1827,7 @@ const agent = createAgent({
   model: "gpt-5.4",
   tools: [getWeather, searchDatabase, sendEmail],
   middleware: [
-    toolEmulatorMiddleware(), // Emulate all tools
+    toolEmulatorMiddleware(), // 模拟所有工具
   ],
 });
 ```
@@ -1837,21 +1837,21 @@ const agent = createAgent({
 
 :::python
 <ParamField body="tools" type="list[str | BaseTool]">
-    List of tool names (str) or BaseTool instances to emulate. If `None` (default), ALL tools will be emulated. If empty list `[]`, no tools will be emulated. If array with tool names/instances, only those tools will be emulated.
+    要模拟的工具名称（str）或 BaseTool 实例列表。如果为 `None`（默认），则模拟所有工具。如果为空列表 `[]`，则不模拟任何工具。如果是包含工具名称或实例的数组，则只模拟这些工具。
 </ParamField>
 
 <ParamField body="model" type="string | BaseChatModel">
-    Model to use for generating emulated tool responses. Can be a model identifier string (e.g., `'google_genai:gemini-3.5-flash'`) or a `BaseChatModel` instance. Defaults to the agent's model if not specified. See @[`init_chat_model`][init_chat_model(model)] for more information.
+    用于生成模拟工具响应的模型。可以是模型标识符字符串（例如 `'google_genai:gemini-3.5-flash'`），也可以是 `BaseChatModel` 实例。如果未指定，则默认使用 agent 的模型。更多信息，请参阅 @[`init_chat_model`][init_chat_model(model)]。
 </ParamField>
 :::
 
 :::js
 <ParamField body="tools" type="(string | ClientTool | ServerTool)[]">
-    List of tool names (string) or tool instances to emulate. If `undefined` (default), ALL tools will be emulated. If empty array `[]`, no tools will be emulated. If array with tool names/instances, only those tools will be emulated.
+    要模拟的工具名称（string）或工具实例列表。如果为 `undefined`（默认），则模拟所有工具。如果为空数组 `[]`，则不模拟任何工具。如果是包含工具名称或实例的数组，则只模拟这些工具。
 </ParamField>
 
 <ParamField body="model" type="string | BaseChatModel">
-    Model to use for generating emulated tool responses. Can be a model identifier string (e.g., `'google_genai:gemini-3.5-flash'`) or a `BaseChatModel` instance. Defaults to the agent's model if not specified.
+    用于生成模拟工具响应的模型。可以是模型标识符字符串（例如 `'google_genai:gemini-3.5-flash'`），也可以是 `BaseChatModel` 实例。如果未指定，则默认使用 agent 的模型。
 </ParamField>
 :::
 
@@ -1859,7 +1859,7 @@ const agent = createAgent({
 
 <Accordion title="Full example">
 
-The middleware uses an LLM to generate plausible responses for tool calls instead of executing the actual tools.
+该 middleware 使用 LLM 为工具调用生成合理的响应，而不是执行实际工具。
 
 :::python
 ```python
@@ -1870,30 +1870,30 @@ from langchain.tools import tool
 
 @tool
 def get_weather(location: str) -> str:
-    """Get the current weather for a location."""
+    """获取某个地点的当前天气。"""
     return f"Weather in {location}"
 
 @tool
 def send_email(to: str, subject: str, body: str) -> str:
-    """Send an email."""
+    """发送电子邮件。"""
     return "Email sent"
 
 
-# Emulate all tools (default behavior)
+# 模拟所有工具（默认行为）
 agent = create_agent(
     model="gpt-5.4",
     tools=[get_weather, send_email],
     middleware=[LLMToolEmulator()],
 )
 
-# Emulate specific tools only
+# 仅模拟特定工具
 agent2 = create_agent(
     model="gpt-5.4",
     tools=[get_weather, send_email],
     middleware=[LLMToolEmulator(tools=["get_weather"])],
 )
 
-# Use custom model for emulation
+# 使用自定义模型进行模拟
 agent4 = create_agent(
     model="gpt-5.4",
     tools=[get_weather, send_email],
@@ -1929,14 +1929,14 @@ const sendEmail = tool(
   }
 );
 
-// Emulate all tools (default behavior)
+// 模拟所有工具（默认行为）
 const agent = createAgent({
   model: "gpt-5.4",
   tools: [getWeather, sendEmail],
   middleware: [toolEmulatorMiddleware()],
 });
 
-// Emulate specific tools by name
+// 按名称模拟特定工具
 const agent2 = createAgent({
   model: "gpt-5.4",
   tools: [getWeather, sendEmail],
@@ -1947,7 +1947,7 @@ const agent2 = createAgent({
   ],
 });
 
-// Emulate specific tools by passing tool instances
+// 通过传入工具实例模拟特定工具
 const agent3 = createAgent({
   model: "gpt-5.4",
   tools: [getWeather, sendEmail],
@@ -1958,7 +1958,7 @@ const agent3 = createAgent({
   ],
 });
 
-// Use custom model for emulation
+// 使用自定义模型进行模拟
 const agent5 = createAgent({
   model: "gpt-5.4",
   tools: [getWeather, sendEmail],
@@ -1975,11 +1975,11 @@ const agent5 = createAgent({
 
 ### Context editing
 
-Manage conversation context by clearing older tool call outputs when token limits are reached, while preserving recent results. This helps keep context windows manageable in long conversations with many tool calls. Context editing is useful for the following:
+达到 token 限制时，通过清除较早的工具调用输出来管理对话上下文，同时保留近期结果。这有助于在包含大量工具调用的长对话中保持上下文窗口可控。Context editing 适用于以下场景：
 
-- Long conversations with many tool calls that exceed token limits
-- Reducing token costs by removing older tool outputs that are no longer relevant
-- Maintaining only the most recent N tool results in context
+- 包含大量工具调用并超出 token 限制的长对话
+- 通过移除不再相关的较早工具输出降低 token 成本
+- 在上下文中只保留最近 N 个工具结果
 
 :::python
 **API reference:** @[`ContextEditingMiddleware`], @[`ClearToolUsesEdit`]
@@ -2030,69 +2030,69 @@ const agent = createAgent({
 
 :::python
 <ParamField body="edits" type="list[ContextEdit]" default="[ClearToolUsesEdit()]">
-    List of @[`ContextEdit`] strategies to apply
+    要应用的 @[`ContextEdit`] 策略列表
 </ParamField>
 
 <ParamField body="token_count_method" type="string" default="approximate">
-    Token counting method. Options: `'approximate'` or `'model'`
+    Token 计数方法。选项：`'approximate'` 或 `'model'`
 </ParamField>
 
 **@[`ClearToolUsesEdit`] options:**
 
 <ParamField body="trigger" type="number" default="100000">
-    Token count that triggers the edit. When the conversation exceeds this token count, older tool outputs will be cleared.
+    触发编辑的 token 数。当对话超过此 token 数时，较早的工具输出会被清除。
 </ParamField>
 
 <ParamField body="clear_at_least" type="number" default="0">
-    Minimum number of tokens to reclaim when the edit runs. If set to 0, clears as much as needed.
+    编辑运行时至少回收的 token 数。如果设置为 0，则按需尽可能清除。
 </ParamField>
 
 <ParamField body="keep" type="number" default="3">
-    Number of most recent tool results that must be preserved. These will never be cleared.
+    必须保留的最近工具结果数量。这些结果永远不会被清除。
 </ParamField>
 
 <ParamField body="clear_tool_inputs" type="boolean" default="False">
-    Whether to clear the originating tool call parameters on the AI message. When `True`, tool call arguments are replaced with empty objects.
+    是否清除 AI message 上原始工具调用参数。为 `True` 时，工具调用参数会被替换为空对象。
 </ParamField>
 
 <ParamField body="exclude_tools" type="list[string]" default="()">
-    List of tool names to exclude from clearing. These tools will never have their outputs cleared.
+    要排除在清除之外的工具名称列表。这些工具的输出永远不会被清除。
 </ParamField>
 
 <ParamField body="placeholder" type="string" default="[cleared]">
-    Placeholder text inserted for cleared tool outputs. This replaces the original tool message content.
+    为已清除工具输出插入的占位文本。它会替换原始工具消息内容。
 </ParamField>
 :::
 
 :::js
 <ParamField body="edits" type="ContextEdit[]" default="[new ClearToolUsesEdit()]">
-    Array of @[`ContextEdit`] strategies to apply
+    要应用的 @[`ContextEdit`] 策略数组
 </ParamField>
 
 **@[`ClearToolUsesEdit`] options:**
 
 <ParamField body="triggerTokens" type="number" default="100000">
-    Token count that triggers the edit. When the conversation exceeds this token count, older tool outputs will be cleared.
+    触发编辑的 token 数。当对话超过此 token 数时，较早的工具输出会被清除。
 </ParamField>
 
 <ParamField body="clearAtLeast" type="number" default="0">
-    Minimum number of tokens to reclaim when the edit runs. If set to 0, clears as much as needed.
+    编辑运行时至少回收的 token 数。如果设置为 0，则按需尽可能清除。
 </ParamField>
 
 <ParamField body="keep" type="number" default="3">
-    Number of most recent tool results that must be preserved. These will never be cleared.
+    必须保留的最近工具结果数量。这些结果永远不会被清除。
 </ParamField>
 
 <ParamField body="clearToolInputs" type="boolean" default="false">
-    Whether to clear the originating tool call parameters on the AI message. When `true`, tool call arguments are replaced with empty objects.
+    是否清除 AI message 上原始工具调用参数。为 `true` 时，工具调用参数会被替换为空对象。
 </ParamField>
 
 <ParamField body="excludeTools" type="string[]" default="[]">
-    List of tool names to exclude from clearing. These tools will never have their outputs cleared.
+    要排除在清除之外的工具名称列表。这些工具的输出永远不会被清除。
 </ParamField>
 
 <ParamField body="placeholder" type="string" default="[cleared]">
-    Placeholder text inserted for cleared tool outputs. This replaces the original tool message content.
+    为已清除工具输出插入的占位文本。它会替换原始工具消息内容。
 </ParamField>
 :::
 
@@ -2100,13 +2100,13 @@ const agent = createAgent({
 
 <Accordion title="Full example">
 
-The middleware applies context editing strategies when token limits are reached. The most common strategy is `ClearToolUsesEdit`, which clears older tool results while preserving recent ones.
+达到 token 限制时，该 middleware 会应用上下文编辑策略。最常见的策略是 `ClearToolUsesEdit`，它会清除较早的工具结果，同时保留近期结果。
 
-**How it works:**
-1. Monitor token count in conversation
-2. When threshold is reached, clear older tool outputs
-3. Keep most recent N tool results
-4. Optionally preserve tool call arguments for context
+**工作方式：**
+1. 监控对话中的 token 数
+2. 达到阈值时，清除较早的工具输出
+3. 保留最近 N 个工具结果
+4. 可选保留工具调用参数作为上下文
 
 :::python
 ```python
@@ -2163,19 +2163,19 @@ const agent = createAgent({
 :::python
 ### Shell tool
 
-Expose a persistent shell session to agents for command execution. Shell tool middleware is useful for the following:
+向 agent 暴露持久 shell 会话，用于执行命令。Shell tool middleware 适用于以下场景：
 
-- Agents that need to execute system commands
-- Development and deployment automation tasks
-- Testing and validation workflows
-- File system operations and script execution
+- 需要执行系统命令的 agent
+- 开发和部署自动化任务
+- 测试和验证工作流
+- 文件系统操作和脚本执行
 
 <Warning>
-    **Security consideration**: Use appropriate execution policies (`HostExecutionPolicy`, `DockerExecutionPolicy`, or `CodexSandboxExecutionPolicy`) to match your deployment's security requirements.
+    **安全注意事项**：使用合适的执行策略（`HostExecutionPolicy`、`DockerExecutionPolicy` 或 `CodexSandboxExecutionPolicy`）来匹配部署环境的安全要求。
 </Warning>
 
 <Note>
-    **Limitation**: Persistent shell sessions do not currently work with interrupts (human-in-the-loop). We anticipate adding support for this in the future.
+    **限制**：持久 shell 会话目前不能与 interrupts（human-in-the-loop）一起工作。未来会添加对此的支持。
 </Note>
 
 **API reference:** @[`ShellToolMiddleware`]
@@ -2202,54 +2202,54 @@ agent = create_agent(
 <Accordion title="Configuration options">
 
 <ParamField body="workspace_root" type="str | Path | None">
-    Base directory for the shell session. If omitted, a temporary directory is created when the agent starts and removed when it ends.
+    shell 会话的基础目录。如果省略，则在 agent 启动时创建临时目录，并在结束时移除。
 </ParamField>
 
 <ParamField body="startup_commands" type="tuple[str, ...] | list[str] | str | None">
-    Optional commands executed sequentially after the session starts
+    会话启动后按顺序执行的可选命令
 </ParamField>
 
 <ParamField body="shutdown_commands" type="tuple[str, ...] | list[str] | str | None">
-    Optional commands executed before the session shuts down
+    会话关闭前执行的可选命令
 </ParamField>
 
 <ParamField body="execution_policy" type="BaseExecutionPolicy | None">
-    Execution policy controlling timeouts, output limits, and resource configuration. Options:
+    控制超时、输出限制和资源配置的执行策略。选项：
 
-    - `HostExecutionPolicy` - Full host access (default); best for trusted environments where the agent already runs inside a container or VM
-    - `DockerExecutionPolicy` - Launches a separate Docker container for each agent run, providing harder isolation
-    - `CodexSandboxExecutionPolicy` - Reuses the Codex CLI sandbox for additional syscall/filesystem restrictions
+    - `HostExecutionPolicy`：完整主机访问权限（默认）；最适合 agent 已在容器或 VM 内运行的可信环境
+    - `DockerExecutionPolicy`：为每次 agent 运行启动单独的 Docker 容器，提供更强隔离
+    - `CodexSandboxExecutionPolicy`：复用 Codex CLI sandbox，提供额外的 syscall 和文件系统限制
 </ParamField>
 
 <ParamField body="redaction_rules" type="tuple[RedactionRule, ...] | list[RedactionRule] | None">
-    Optional redaction rules to sanitize command output before returning it to the model.
+    可选的编辑规则，用于在将命令输出返回给模型前清理输出。
     <Warning>
-    Redaction rules are applied post execution and do not prevent exfiltration of secrets or sensitive data when using `HostExecutionPolicy`.
+    Redaction rules 在执行后应用，使用 `HostExecutionPolicy` 时，它们无法防止 secret 或敏感数据被外传。
     </Warning>
 </ParamField>
 
 <ParamField body="tool_description" type="str | None">
-    Optional override for the registered shell tool description
+    已注册 shell 工具描述的可选覆盖
 </ParamField>
 
 <ParamField body="shell_command" type="Sequence[str] | str | None">
-    Optional shell executable (string) or argument sequence used to launch the persistent session. Defaults to `/bin/bash`.
+    用于启动持久会话的可选 shell 可执行文件（字符串）或参数序列。默认为 `/bin/bash`。
 </ParamField>
 
 <ParamField body="env" type="Mapping[str, Any] | None">
-    Optional environment variables to supply to the shell session. Values are coerced to strings before command execution.
+    提供给 shell 会话的可选环境变量。命令执行前，值会被强制转换为字符串。
 </ParamField>
 
 </Accordion>
 
 <Accordion title="Full example">
 
-The middleware provides a single persistent shell session that agents can use to execute commands sequentially.
+该 middleware 提供单个持久 shell 会话，agent 可用它按顺序执行命令。
 
-**Execution policies:**
-- `HostExecutionPolicy` (default) - Native execution with full host access
-- `DockerExecutionPolicy` - Isolated Docker container execution
-- `CodexSandboxExecutionPolicy` - Sandboxed execution via Codex CLI
+**执行策略：**
+- `HostExecutionPolicy`（默认）：拥有完整主机访问权限的原生执行
+- `DockerExecutionPolicy`：隔离的 Docker 容器执行
+- `CodexSandboxExecutionPolicy`：通过 Codex CLI 进行 sandbox 执行
 
 ```python
 from langchain.agents import create_agent
@@ -2261,7 +2261,7 @@ from langchain.agents.middleware import (
 )
 
 
-# Basic shell tool with host execution
+# 使用主机执行的基本 shell 工具
 agent = create_agent(
     model="gpt-5.4",
     tools=[search_tool],
@@ -2273,7 +2273,7 @@ agent = create_agent(
     ],
 )
 
-# Docker isolation with startup commands
+# 带启动命令的 Docker 隔离
 agent_docker = create_agent(
     model="gpt-5.4",
     tools=[],
@@ -2289,7 +2289,7 @@ agent_docker = create_agent(
     ],
 )
 
-# With output redaction (applied post execution)
+# 带输出编辑（执行后应用）
 agent_redacted = create_agent(
     model="gpt-5.4",
     tools=[],
@@ -2308,12 +2308,12 @@ agent_redacted = create_agent(
 
 ### File search
 
-Provide Glob and Grep search tools over a filesystem. File search middleware is useful for the following:
+在文件系统上提供 Glob 和 Grep 搜索工具。File search middleware 适用于以下场景：
 
-- Code exploration and analysis
-- Finding files by name patterns
-- Searching code content with regex
-- Large codebases where file discovery is needed
+- 代码探索和分析
+- 按名称模式查找文件
+- 使用 regex 搜索代码内容
+- 需要文件发现的大型代码库
 
 **API reference:** @[`FilesystemFileSearchMiddleware`]
 
@@ -2336,31 +2336,31 @@ agent = create_agent(
 <Accordion title="Configuration options">
 
 <ParamField body="root_path" type="str" required>
-    Root directory to search. All file operations are relative to this path.
+    要搜索的根目录。所有文件操作都相对于此路径。
 </ParamField>
 
 <ParamField body="use_ripgrep" type="bool" default="True">
-    Whether to use ripgrep for search. Falls back to Python regex if ripgrep is unavailable.
+    是否使用 ripgrep 进行搜索。如果 ripgrep 不可用，则回退到 Python regex。
 </ParamField>
 
 <ParamField body="max_file_size_mb" type="int" default="10">
-    Maximum file size to search in MB. Files larger than this are skipped.
+    要搜索的最大文件大小，单位为 MB。大于此大小的文件会被跳过。
 </ParamField>
 
 </Accordion>
 
 <Accordion title="Full example">
 
-The middleware adds two search tools to agents:
+该 middleware 会向 agent 添加两个搜索工具：
 
-**Glob tool** - Fast file pattern matching:
-- Supports patterns like `**/*.py`, `src/**/*.ts`
-- Returns matching file paths sorted by modification time
+**Glob tool**：快速文件模式匹配：
+- 支持 `**/*.py`、`src/**/*.ts` 等模式
+- 返回按修改时间排序的匹配文件路径
 
-**Grep tool** - Content search with regex:
-- Full regex syntax support
-- Filter by file patterns with `include` parameter
-- Three output modes: `files_with_matches`, `content`, `count`
+**Grep tool**：使用 regex 搜索内容：
+- 支持完整 regex 语法
+- 使用 `include` 参数按文件模式过滤
+- 三种输出模式：`files_with_matches`、`content`、`count`
 
 ```python
 from langchain.agents import create_agent
@@ -2380,14 +2380,14 @@ agent = create_agent(
     ],
 )
 
-# Agent can now use glob_search and grep_search tools
+# Agent 现在可以使用 glob_search 和 grep_search 工具
 result = agent.invoke({
     "messages": [HumanMessage("Find all Python files containing 'async def'")]
 })
 
-# The agent will use:
-# 1. glob_search(pattern="**/*.py") to find Python files
-# 2. grep_search(pattern="async def", include="*.py") to find async functions
+# Agent 会使用：
+# 1. glob_search(pattern="**/*.py") 查找 Python 文件
+# 2. grep_search(pattern="async def", include="*.py") 查找 async 函数
 ```
 </Accordion>
 
@@ -2395,32 +2395,32 @@ result = agent.invoke({
 
 ### Filesystem middleware
 
-Context engineering is a main challenge in building effective agents. This is particularly difficult when using tools that return variable-length results (for example, `web_search` and RAG), as long tool results can quickly fill your context window.
+上下文工程是构建有效 agent 的主要挑战。使用会返回可变长度结果的工具（例如 `web_search` 和 RAG）时尤其困难，因为较长的工具结果会快速填满上下文窗口。
 
-`FilesystemMiddleware` from [Deep Agents](/oss/deepagents/overview) provides four tools for interacting with both short-term and long-term memory:
+[Deep Agents](/oss/deepagents/overview) 的 `FilesystemMiddleware` 提供四个工具，用于与短期记忆和长期记忆交互：
 
-- `ls`: List the files in the filesystem
-- `read_file`: Read an entire file or a certain number of lines from a file
-- `write_file`: Write a new file to the filesystem
-- `edit_file`: Edit an existing file in the filesystem
+- `ls`：列出文件系统中的文件
+- `read_file`：读取整个文件，或读取文件中的指定行数
+- `write_file`：向文件系统写入新文件
+- `edit_file`：编辑文件系统中的现有文件
 
 :::python
 ```python
 from langchain.agents import create_agent
 from deepagents.middleware.filesystem import FilesystemMiddleware
 
-# FilesystemMiddleware is included by default in create_deep_agent
-# You can customize it if building a custom agent
+# create_deep_agent 默认包含 FilesystemMiddleware
+# 构建自定义 agent 时可以自定义它
 agent = create_agent(
     model="claude-sonnet-4-6",
     middleware=[
         FilesystemMiddleware(
-            backend=None,  # Optional: custom backend (defaults to StateBackend)
-            system_prompt="Write to the filesystem when...",  # Optional custom addition to the system prompt
+            backend=None,  # 可选：自定义 backend（默认为 StateBackend）
+            system_prompt="Write to the filesystem when...",  # 可选：添加到 system prompt 的自定义内容
             custom_tool_descriptions={
                 "ls": "Use the ls tool when...",
                 "read_file": "Use the read_file tool to..."
-            }  # Optional: Custom descriptions for filesystem tools
+            }  # 可选：filesystem 工具的自定义描述
         ),
     ],
 )
@@ -2432,18 +2432,18 @@ agent = create_agent(
 import { createAgent } from "langchain";
 import { createFilesystemMiddleware } from "deepagents";
 
-// FilesystemMiddleware is included by default in createDeepAgent
-// You can customize it if building a custom agent
+// createDeepAgent 默认包含 FilesystemMiddleware
+// 构建自定义 agent 时可以自定义它
 const agent = createAgent({
   model: "claude-sonnet-4-6",
   middleware: [
     createFilesystemMiddleware({
-      backend: undefined,  // Optional: custom backend (defaults to StateBackend)
-      systemPrompt: "Write to the filesystem when...",  // Optional custom system prompt override
+      backend: undefined,  // 可选：自定义 backend（默认为 StateBackend）
+      systemPrompt: "Write to the filesystem when...",  // 可选：自定义 system prompt 覆盖
       customToolDescriptions: {
         ls: "Use the ls tool when...",
         read_file: "Use the read_file tool to...",
-      },  // Optional: Custom descriptions for filesystem tools
+      },  // 可选：filesystem 工具的自定义描述
     }),
   ],
 });
@@ -2452,7 +2452,7 @@ const agent = createAgent({
 
 #### Short-term vs. long-term filesystem
 
-By default, these tools write to a local "filesystem" in your graph state. To enable persistent storage across threads, configure a `CompositeBackend` that routes specific paths (like `/memories/`) to a `StoreBackend`.
+默认情况下，这些工具会写入 graph state 中的本地 “filesystem”。要启用跨 thread 的持久存储，请配置 `CompositeBackend`，将特定路径（例如 `/memories/`）路由到 `StoreBackend`。
 
 :::python
 ```python
@@ -2475,7 +2475,7 @@ agent = create_agent(
             custom_tool_descriptions={
                 "ls": "Use the ls tool when...",
                 "read_file": "Use the read_file tool to..."
-            }  # Optional: Custom descriptions for filesystem tools
+            }  # 可选：filesystem 工具的自定义描述
         ),
     ],
 )
@@ -2499,24 +2499,24 @@ const agent = createAgent({
         new StateBackend(),
         { "/memories/": new StoreBackend() }
       ),
-      systemPrompt: "Write to the filesystem when...", // Optional custom system prompt override
+      systemPrompt: "Write to the filesystem when...", // 可选：自定义 system prompt 覆盖
       customToolDescriptions: {
         ls: "Use the ls tool when...",
         read_file: "Use the read_file tool to...",
-      }, // Optional: Custom descriptions for filesystem tools
+      }, // 可选：filesystem 工具的自定义描述
     }),
   ],
 });
 ```
 :::
 
-When you configure a `CompositeBackend` with a `StoreBackend` for `/memories/`, any files prefixed with **/memories/** are saved to persistent storage and survive across different threads. Files without this prefix remain in ephemeral state storage.
+当你为 `/memories/` 配置带 `StoreBackend` 的 `CompositeBackend` 时，所有以 **/memories/** 为前缀的文件都会保存到持久存储中，并在不同 thread 之间保留。没有此前缀的文件会留在临时状态存储中。
 
 ### Subagent
 
-Handing off tasks to subagents isolates context, keeping the main (supervisor) agent's context window clean while still going deep on a task.
+将任务交给 subagent 可以隔离上下文，让主（supervisor）agent 的上下文窗口保持干净，同时仍能深入处理任务。
 
-The subagents middleware from [Deep Agents](/oss/deepagents/overview) allows you to supply subagents through a `task` tool.
+[Deep Agents](/oss/deepagents/overview) 的 subagents middleware 允许你通过 `task` 工具提供 subagent。
 
 :::python
 ```python
@@ -2527,7 +2527,7 @@ from deepagents.middleware.subagents import SubAgentMiddleware
 
 @tool
 def get_weather(city: str) -> str:
-    """Get the weather in a city."""
+    """获取某个城市的天气。"""
     return f"The weather in {city} is sunny."
 
 agent = create_agent(
@@ -2594,9 +2594,9 @@ const agent = createAgent({
 ```
 :::
 
-A subagent is defined with a **name**, **description**, **system prompt**, and **tools**. You can also provide a subagent with a custom **model**, or with additional **middleware**. This can be particularly useful when you want to give the subagent an additional state key to share with the main agent.
+subagent 由 **name**、**description**、**system prompt** 和 **tools** 定义。你也可以为 subagent 提供自定义 **model** 或额外的 **middleware**。如果你想给 subagent 一个额外的状态键，与主 agent 共享，这会特别有用。
 
-For more complex use cases, you can also provide your own prebuilt LangGraph graph as a subagent.
+对于更复杂的用例，也可以将自己的预置 LangGraph graph 作为 subagent 提供。
 
 :::python
 ```python
@@ -2605,15 +2605,15 @@ from deepagents.middleware.subagents import SubAgentMiddleware
 from deepagents import CompiledSubAgent
 from langgraph.graph import StateGraph
 
-# Create a custom LangGraph graph
+# 创建自定义 LangGraph graph
 def create_weather_graph():
     workflow = StateGraph(...)
-    # Build your custom graph
+    # 构建你的自定义 graph
     return workflow.compile()
 
 weather_graph = create_weather_graph()
 
-# Wrap it in a CompiledSubAgent
+# 将其包装到 CompiledSubAgent 中
 weather_subagent = CompiledSubAgent(
     name="weather",
     description="This subagent can get weather in cities.",
@@ -2674,29 +2674,29 @@ const agent = createAgent({
 ```
 :::
 
-In addition to any user-defined subagents, the main agent has access to a `general-purpose` subagent at all times. This subagent has the same instructions as the main agent and all the tools it has access to. The primary purpose of the `general-purpose` subagent is context isolation—the main agent can delegate a complex task to this subagent and get a concise answer back without bloat from intermediate tool calls.
+除了用户定义的 subagent，主 agent 始终可以访问 `general-purpose` subagent。该 subagent 拥有与主 agent 相同的指令，以及主 agent 可访问的所有工具。`general-purpose` subagent 的主要用途是上下文隔离，主 agent 可以将复杂任务委派给它，并获得简洁答案，而不会把中间工具调用的冗余内容带回主上下文。
 
 ## Provider-specific middleware
 
-These middleware are optimized for specific LLM providers. See each provider's documentation for full details and examples.
+这些 middleware 针对特定 LLM 提供商进行了优化。完整详情和示例，请参阅各提供商文档。
 
 <Columns cols={2}>
 
 :::python
     <Card title="Anthropic" href="/oss/integrations/middleware/anthropic" icon="/images/providers/anthropic-icon.svg" arrow>
-        Prompt caching, bash tool, text editor, memory, and file search middleware for Claude models.
+        面向 Claude 模型的 prompt caching、bash tool、text editor、memory 和 file search middleware。
     </Card>
     <Card title="AWS" href="/oss/integrations/middleware/aws" icon="brand-aws" arrow>
-        Prompt caching middleware for Amazon Bedrock models.
+        面向 Amazon Bedrock 模型的 prompt caching middleware。
     </Card>
     <Card title="OpenAI" href="/oss/integrations/middleware/openai" icon="brand-openai" arrow>
-        Content moderation middleware for OpenAI models.
+        面向 OpenAI 模型的 content moderation middleware。
     </Card>
 :::
 
 :::js
     <Card title="Anthropic" href="/oss/integrations/middleware/anthropic" icon="/images/providers/anthropic-icon.svg" arrow>
-        Prompt caching, bash tool, text editor, memory, and file search middleware for Claude models.
+        面向 Claude 模型的 prompt caching、bash tool、text editor、memory 和 file search middleware。
     </Card>
 :::
 </Columns>

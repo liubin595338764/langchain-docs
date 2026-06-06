@@ -1,38 +1,38 @@
 ---
 title: CopilotKit
-description: Use CopilotKit with LangGraph, Deep Agents, and React with custom endpoints, the Python AG-UI bridge, and structured generative UI
+description: 通过自定义端点、Python AG-UI 桥接和结构化生成式 UI，将 CopilotKit 与 LangGraph、Deep Agents 和 React 搭配使用
 ---
 
-[CopilotKit](https://www.copilotkit.ai/) provides a full React chat runtime and pairs especially well with LangGraph when you want the agent to return **structured UI payloads** instead of only plain text. In this pattern, your LangGraph deployment serves both the graph API and a custom CopilotKit endpoint, while the frontend parses assistant messages into dynamic React components.
+[CopilotKit](https://www.copilotkit.ai/) 提供完整的 React 聊天运行时。当你希望代理返回**结构化 UI payload**，而不仅是纯文本时，它与 LangGraph 尤其搭配良好。在此模式中，LangGraph 部署会同时提供图 API 和自定义 CopilotKit 端点，而前端会将助手消息解析为动态 React 组件。
 
-On the server, the [copilotkit](https://pypi.org/project/copilotkit/) package provides [`CopilotKitMiddleware`](https://docs.copilotkit.ai) so a LangGraph graph, a LangChain agent, or a [Deep Agent](/oss/deepagents/overview) can speak the [Agent UI (AG-UI)](https://docs.ag-ui.com/) wire protocol, stream tool and message events to a chat UI, and read or write the shared **CopilotKit** slice of state, with helpers to mount a CopilotKit-compatible HTTP endpoint in front of your graph.
+在服务器端，[copilotkit](https://pypi.org/project/copilotkit/) 包提供 [`CopilotKitMiddleware`](https://docs.copilotkit.ai)，使 LangGraph 图、LangChain 代理或 [Deep Agent](/oss/deepagents/overview) 可以使用 [Agent UI (AG-UI)](https://docs.ag-ui.com/) 传输协议，将工具和消息事件流式传输到聊天 UI，并读取或写入共享的 **CopilotKit** 状态切片。它还提供 helper，用于在图前面挂载与 CopilotKit 兼容的 HTTP 端点。
 
-This approach is useful when you want:
+当你需要以下能力时，此方法很有用：
 
-- a ready-made chat runtime instead of wiring `stream.messages` yourself
-- a custom server endpoint that can add provider-specific behavior next to your deployed graph
-- structured generative UI rendered from a constrained component registry
+- 使用现成聊天运行时，而不是自己连接 `stream.messages`
+- 在已部署图旁边添加自定义服务器端点，以支持提供商特定行为
+- 从受约束组件注册表渲染结构化生成式 UI
 
-[CopilotKit for LangGraph](https://docs.copilotkit.ai/langgraph) also documents [generative UI](https://docs.copilotkit.ai/langgraph/generative-ui), [human in the loop](https://docs.copilotkit.ai/langgraph/human-in-the-loop) (HITL), and [shared state](https://docs.copilotkit.ai/langgraph/shared-state) on top of the same middleware and clients.
+[CopilotKit for LangGraph](https://docs.copilotkit.ai/langgraph) 还基于相同中间件和客户端，记录了[生成式 UI](https://docs.copilotkit.ai/langgraph/generative-ui)、[人在环路](https://docs.copilotkit.ai/langgraph/human-in-the-loop)（HITL）和[共享状态](https://docs.copilotkit.ai/langgraph/shared-state)。
 
 <Info>
-  For CopilotKit-specific APIs, UI patterns, and runtime configuration, see the
-  [CopilotKit docs](https://docs.copilotkit.ai/langgraph). For a Deep Agent walkthrough, see
-  [Deep Agents and CopilotKit](https://docs.copilotkit.ai/langgraph/deep-agents) in the CopilotKit docs.
+  如需 CopilotKit 专用 API、UI 模式和运行时配置，请参阅
+  [CopilotKit 文档](https://docs.copilotkit.ai/langgraph)。如需 Deep Agent 演练，请参阅 CopilotKit 文档中的
+  [Deep Agents and CopilotKit](https://docs.copilotkit.ai/langgraph/deep-agents)。
 </Info>
 
 import { ExampleEmbed } from "/snippets/example-embed.jsx"
 
 <ExampleEmbed example="copilotkit" minHeight={700} />
 
-## How it works
+## 工作方式
 
-At a high level, CopilotKit sits between your React app and the LangGraph deployment. The frontend sends conversation state to a custom `/api/copilotkit` route mounted alongside the graph API, that route forwards the request to LangGraph, and the response comes back with both assistant messages and any structured UI payloads your component registry can render.
+从高层看，CopilotKit 位于 React 应用和 LangGraph 部署之间。前端会将对话状态发送到与图 API 并列挂载的自定义 `/api/copilotkit` 路由，该路由将请求转发给 LangGraph，响应会带回助手消息以及组件注册表可渲染的任何结构化 UI payload。
 
-1. **Deploy the graph as usual** using LangSmith or using a LangGraph development server.
-2. **Extend the deployment with an HTTP app** that mounts a CopilotKit route next to the graph API.
-3. **Wrap the frontend in `CopilotKit`** and point it at that custom runtime URL.
-4. **Register dynamic UI components** and parse assistant responses into those components at render time.
+1. **照常部署图**，可以使用 LangSmith 或 LangGraph 开发服务器。
+2. **用 HTTP app 扩展部署**，在图 API 旁边挂载 CopilotKit 路由。
+3. **用 `CopilotKit` 包裹前端**，并将其指向该自定义运行时 URL。
+4. **注册动态 UI 组件**，并在渲染时将助手响应解析为这些组件。
 
 ```mermaid
 %%{
@@ -44,7 +44,7 @@ At a high level, CopilotKit sits between your React app and the LangGraph deploy
   }
 }%%
 graph LR
-  USER["User input"]
+  USER["用户输入"]
   UI["CopilotKit React app"]
   ENDPOINT["/api/copilotkit"]
   GRAPH["LangGraph deployment"]
@@ -59,25 +59,25 @@ graph LR
 ```
 
 :::python
-## What you get on the Python server
+## Python 服务器提供什么
 
-The [copilotkit](https://pypi.org/project/copilotkit/) and related packages bridge a LangGraph deployment and CopilotKit clients.
+[copilotkit](https://pypi.org/project/copilotkit/) 及相关包会桥接 LangGraph 部署和 CopilotKit 客户端。
 
-| Component | Role |
+| 组件 | 作用 |
 | --------- | ---- |
-| `CopilotKitMiddleware` | Merges CopilotKit and AG-UI state and requests into your agent, including frontend [tool calls](/oss/langchain/agents#tools) and context. Add it to the `middleware` list for @[create_agent] or @[create_deep_agent]. |
-| `CopilotKitState` (subclass) | [Custom state](/oss/langchain/short-term-memory): extend `CopilotKitState` so the CopilotKit key is part of graph state. |
-| `LangGraphAGUIAgent` | Bundles a compiled graph with a name and description for the runtime. |
-| `add_langgraph_fastapi_endpoint` (from [ag-ui-langgraph](https://pypi.org/project/ag-ui-langgraph/)) | Wires a **FastAPI** app so CopilotKit can run your graph on the same [LangGraph](/oss/langgraph/overview) process. Use it when you add a [custom `http` app in `langgraph.json`](#extend-the-langgraph-deployment-with-a-custom-endpoint) instead of a separate HTTP server. |
+| `CopilotKitMiddleware` | 将 CopilotKit 和 AG-UI 状态与请求合并到代理中，包括前端[工具调用](/oss/langchain/agents#tools)和上下文。将它添加到 @[create_agent] 或 @[create_deep_agent] 的 `middleware` 列表中。 |
+| `CopilotKitState`（子类） | [自定义状态](/oss/langchain/short-term-memory)：扩展 `CopilotKitState`，让 CopilotKit key 成为图状态的一部分。 |
+| `LangGraphAGUIAgent` | 为运行时打包一个已编译图，以及名称和描述。 |
+| `add_langgraph_fastapi_endpoint`（来自 [ag-ui-langgraph](https://pypi.org/project/ag-ui-langgraph/)） | 连接 **FastAPI** app，使 CopilotKit 可以在同一个 [LangGraph](/oss/langgraph/overview) 进程中运行你的图。当你在 `langgraph.json` 中添加[自定义 `http` app](#extend-the-langgraph-deployment-with-a-custom-endpoint)，而不是使用单独 HTTP 服务器时使用它。 |
 
-`CopilotKitMiddleware` is the same middleware for @[create_deep_agent] and for a graph from @[create_agent] when you add it to the `middleware` list. For a `create_agent` graph with `CopilotKitState` and a FastAPI bridge, follow the [Python `main.py` example](#extend-the-langgraph-deployment-with-a-custom-endpoint) below. Structured generative UI (for example `useAgentContext` and an `output_schema` from the client) needs extra middleware that maps Copilot state to a [structured output](/oss/langchain/agents#structured-output) strategy, as in the expandable `src/middleware.py` example in the same section.
+将 `CopilotKitMiddleware` 添加到 `middleware` 列表后，它既可用于 @[create_deep_agent]，也可用于来自 @[create_agent] 的图。对于带 `CopilotKitState` 和 FastAPI 桥接的 `create_agent` 图，请参考下面的 [Python `main.py` 示例](#extend-the-langgraph-deployment-with-a-custom-endpoint)。结构化生成式 UI（例如来自客户端的 `useAgentContext` 和 `output_schema`）需要额外中间件，将 Copilot 状态映射到[结构化输出](/oss/langchain/agents#structured-output)策略，如同一小节中可展开的 `src/middleware.py` 示例所示。
 
-Mounting `app` on the `http` key in `langgraph.json` follows the usual [LangGraph or LangSmith deployment](/oss/langgraph/deploy) so one process serves the graph and the same FastAPI app to the CopilotKit client.
+在 `langgraph.json` 的 `http` 键上挂载 `app` 遵循常规 [LangGraph 或 LangSmith 部署](/oss/langgraph/deploy)，因此同一进程可以同时向 CopilotKit 客户端提供图和同一个 FastAPI app。
 :::
 
-## Installation
+## 安装
 
-For the backend endpoint:
+对于后端端点：
 
 :::js
 ```bash
@@ -90,7 +90,7 @@ bun add @copilotkit/runtime hono
 uv add copilotkit ag-ui-langgraph fastapi uvicorn
 ```
 
-The middleware package sits alongside the Deep Agents stack. Install it with your [chat model](/oss/integrations/chat) package (this example uses OpenAI):
+该中间件包与 Deep Agents 栈配合使用。将它与你的[聊天模型](/oss/integrations/chat)包一起安装（此示例使用 OpenAI）：
 
 <CodeGroup>
 ```python pip
@@ -103,18 +103,18 @@ uv add deepagents copilotkit langchain-openai
 </CodeGroup>
 :::
 
-For the frontend app:
+对于前端应用：
 
 ```bash
 bun add @copilotkit/react-core @copilotkit/react-ui @hashbrownai/core @hashbrownai/react
 ```
 
 :::python
-## Use CopilotKit with a Deep Agent
+## 将 CopilotKit 与 Deep Agent 搭配使用
 
-Add `CopilotKitMiddleware` to the `middleware` list you pass to @[create_deep_agent]. The middleware lets CopilotKit route frontend tool calls and align chat state with your graph. Keep any other [middleware you configure](/oss/deepagents/customization#middleware) in the same list.
+将 `CopilotKitMiddleware` 添加到传给 @[create_deep_agent] 的 `middleware` 列表中。该中间件让 CopilotKit 可以路由前端工具调用，并使聊天状态与你的图保持一致。将你配置的任何其他[中间件](/oss/deepagents/customization#middleware)保留在同一个列表中。
 
-The compiled graph is then ready to plug into a CopilotKit- or AG-UI–aware process (for example, the [FastAPI pattern below](#extend-the-langgraph-deployment-with-a-custom-endpoint)) or a guide such as [Deep Agents and CopilotKit](https://docs.copilotkit.ai/langgraph/deep-agents) in the CopilotKit documentation.
+随后，已编译图就可以接入感知 CopilotKit 或 AG-UI 的进程（例如下面的 [FastAPI 模式](#extend-the-langgraph-deployment-with-a-custom-endpoint)），或接入 CopilotKit 文档中的 [Deep Agents and CopilotKit](https://docs.copilotkit.ai/langgraph/deep-agents) 指南。
 
 ```python
 from deepagents import create_deep_agent
@@ -137,11 +137,11 @@ agent = create_deep_agent(
 ```
 :::
 
-## Extend the LangGraph deployment with a custom endpoint
+## 使用自定义端点扩展 LangGraph 部署
 
-The key idea is that the LangGraph deployment does not only serve graphs. It can also load an HTTP app, which lets you mount extra routes next to the deployment itself.
+关键思路是，LangGraph 部署不只提供图服务。它还可以加载 HTTP app，使你可以在部署本身旁边挂载额外路由。
 
-In `langgraph.json`, point `http.app` at your custom app entrypoint:
+在 `langgraph.json` 中，将 `http.app` 指向自定义 app 入口点：
 
 :::js
 ```json
@@ -171,7 +171,7 @@ In `langgraph.json`, point `http.app` at your custom app entrypoint:
 :::
 
 :::js
-Then create the Hono app and register the CopilotKit route:
+然后创建 Hono app 并注册 CopilotKit 路由：
 
 ```ts app.ts
 import { Hono } from "hono";
@@ -184,7 +184,7 @@ registerCopilotKit(app);
 :::
 
 :::python
-In Python, create a `FastAPI` app and expose the LangGraph agent through CopilotKit's AG-UI bridge:
+在 Python 中，创建 `FastAPI` app，并通过 CopilotKit 的 AG-UI 桥接公开 LangGraph 代理：
 
 ```python main.py
 from typing import Any, TypedDict
@@ -234,10 +234,10 @@ add_langgraph_fastapi_endpoint(
 ```
 :::
 
-This custom app is the important extension point: it mounts a CopilotKit-aware runtime without replacing the underlying LangGraph deployment.
+这个自定义 app 是重要的扩展点：它会挂载感知 CopilotKit 的运行时，而不会替换底层 LangGraph 部署。
 
 :::js
-Inside that route, create a `CopilotRuntime` and point it back at the deployed graph using `LangGraphAgent`:
+在该路由内部，创建 `CopilotRuntime`，并使用 `LangGraphAgent` 将其指回已部署图：
 
 ```ts expandable copilotkit.ts
 import { type Hono } from "hono";
@@ -315,7 +315,7 @@ function normalizeCopilotContext(context: unknown): unknown {
 }
 ```
 
-The route adapter is only half of the TypeScript setup. Your LangChain agent also needs middleware that reads the forwarded `output_schema` and turns it into a structured `responseFormat` for the model:
+路由适配器只是 TypeScript 设置的一半。你的 LangChain 代理还需要中间件来读取转发的 `output_schema`，并将其转换为模型的结构化 `responseFormat`：
 
 ```ts expandable agent.ts
 import { createAgent, createMiddleware, toolStrategy } from "langchain";
@@ -412,11 +412,11 @@ function getRuntimeOutputSchema(runtime: {
 }
 ```
 
-This middleware is what makes `useAgentContext({ description: "output_schema", ... })` useful on the frontend. The CopilotKit runtime forwards the schema, and the agent turns it into the structured output contract the model must follow.
+这个中间件让前端的 `useAgentContext({ description: "output_schema", ... })` 变得有用。CopilotKit 运行时会转发 schema，代理会将其转换为模型必须遵循的结构化输出契约。
 :::
 
 :::python
-In Python, the equivalent work happens in middleware: normalize the CopilotKit context and forward the `output_schema` from `useAgentContext(...)` into the model's structured output configuration.
+在 Python 中，等价工作发生在中间件中：规范化 CopilotKit 上下文，并将来自 `useAgentContext(...)` 的 `output_schema` 转发到模型的结构化输出配置中。
 
 ```python expandable src/middleware.py
 import json
@@ -473,21 +473,21 @@ def normalize_context(state, runtime):
 ```
 :::
 
-The result is a clean separation of concerns:
+结果是清晰的关注点分离：
 
-- LangGraph still owns graph execution and persistence
-- CopilotKit owns the chat-facing runtime contract
-- your custom endpoint glues them together inside one deployment
+- LangGraph 仍负责图执行和持久化
+- CopilotKit 负责面向聊天的运行时契约
+- 你的自定义端点在一个部署内将二者粘合在一起
 
 :::python
-Point your CopilotKit `runtimeUrl` at the route the FastAPI (or other) app exposes, not only the raw graph REST surface, when you use the [CopilotKit](https://docs.copilotkit.ai) runtime adapter.
+使用 [CopilotKit](https://docs.copilotkit.ai) 运行时适配器时，请将 CopilotKit 的 `runtimeUrl` 指向 FastAPI（或其他）app 暴露的路由，而不只是原始图 REST 接口。
 :::
-Follow the CopilotKit documentation for [LangGraphHttpAgent](https://docs.copilotkit.ai/langgraph) or `LangGraphAgent` in the Node **CopilotRuntime**; the **Python** graph and middleware still define tool behavior and agent logic.
+请参考 CopilotKit 文档中 Node **CopilotRuntime** 的 [LangGraphHttpAgent](https://docs.copilotkit.ai/langgraph) 或 `LangGraphAgent`；**Python** 图和中间件仍定义工具行为和代理逻辑。
 :::
 
-## Structure the frontend app
+## 组织前端应用
 
-On the frontend, wrap your app in `CopilotKit` and point it at the custom runtime URL:
+在前端，用 `CopilotKit` 包裹应用，并将其指向自定义运行时 URL：
 
 ```tsx
 import { CopilotKit } from "@copilotkit/react-core";
@@ -517,14 +517,14 @@ function Page() {
 }
 ```
 
-There are two important pieces here:
+这里有两个重要部分：
 
-- `runtimeUrl="/api/copilotkit"` sends the chat to your custom backend route rather than directly to the raw LangGraph API
-- `useAgentContext(...)` sends the UI schema to the agent so the model knows what structured output format it should produce
+- `runtimeUrl="/api/copilotkit"` 会将聊天发送到自定义后端路由，而不是直接发送到原始 LangGraph API
+- `useAgentContext(...)` 会将 UI schema 发送给代理，让模型知道应生成什么结构化输出格式
 
-## Register the dynamic components
+## 注册动态组件
 
-The component registry lives in `useChatKit()`. This is where you define the set of components the agent is allowed to emit, such as cards, rows, columns, charts, code blocks, and buttons.
+组件注册表位于 `useChatKit()` 中。你可以在这里定义代理允许发出的组件集合，例如卡片、行、列、图表、代码块和按钮。
 
 ```tsx
 import { s } from "@hashbrownai/core";
@@ -581,15 +581,15 @@ export function useChatKit() {
 }
 ```
 
-This registry becomes the contract between the agent and the UI. The model is not generating arbitrary JSX. It is generating structured data that must validate against the components and props you exposed.
+此注册表会成为代理和 UI 之间的契约。模型不是在生成任意 JSX，而是在生成结构化数据，并且这些数据必须通过你暴露的组件和 props 校验。
 
-## Render assistant messages as dynamic UI
+## 将助手消息渲染为动态 UI
 
-Once the assistant response arrives, the custom message renderer decides how to display it. In this example:
+助手响应到达后，自定义消息渲染器会决定如何显示它。在此示例中：
 
-- assistant messages are parsed as structured JSON against the UI kit schema
-- valid structured output is rendered as real React components
-- user messages are rendered as ordinary chat bubbles
+- 助手消息会根据 UI kit schema 解析为结构化 JSON
+- 有效的结构化输出会渲染为真实 React 组件
+- 用户消息会渲染为普通聊天气泡
 
 ```tsx
 import type { AssistantMessage } from "@ag-ui/core";
@@ -632,22 +632,22 @@ export function CustomMessageRenderer({ message }: RenderMessageProps) {
 }
 ```
 
-This renderer pattern is what makes the integration feel native:
+这种渲染器模式让集成体验更接近原生：
 
-- CopilotKit handles chat state and transport
-- the custom renderer decides how assistant payloads become UI
-- [Hashbrown](https://hashbrown.dev/) turns validated structured data into concrete React elements
+- CopilotKit 处理聊天状态和传输
+- 自定义渲染器决定助手 payload 如何变成 UI
+- [Hashbrown](https://hashbrown.dev/) 将已验证的结构化数据转换为具体 React 元素
 
-## Resources
+## 资源
 
-- [Deep Agents and CopilotKit](https://docs.copilotkit.ai/langgraph/deep-agents) in the CopilotKit documentation — end-to-end Next.js, dev server, and **Deep Agent** path
-- [CopilotKit: LangGraph features](https://docs.copilotkit.ai/langgraph) — generative UI, HITL, shared state
-- [LangGraph deployment](/oss/langgraph/deploy) — production and dev server
+- CopilotKit 文档中的 [Deep Agents and CopilotKit](https://docs.copilotkit.ai/langgraph/deep-agents)：端到端 Next.js、开发服务器和 **Deep Agent** 路径
+- [CopilotKit: LangGraph features](https://docs.copilotkit.ai/langgraph)：生成式 UI、HITL、共享状态
+- [LangGraph deployment](/oss/langgraph/deploy)：生产和开发服务器
 
-## Best practices
+## 最佳实践
 
-- **Keep the custom endpoint thin:** use it to adapt CopilotKit to your graph deployment, not to duplicate business logic already inside the graph
-- **Send the schema explicitly:** `useAgentContext` should describe the UI contract every time the page mounts
-- **Register a constrained component set:** expose only the components and props you actually want the model to use
-- **Treat rendering as a parsing step:** parse assistant content against your schema before rendering it
-- **Keep user messages plain:** only assistant messages need the structured renderer; user messages can stay normal chat bubbles
+- **保持自定义端点精简**：用它将 CopilotKit 适配到图部署，而不是复制图中已有的业务逻辑
+- **显式发送 schema**：每次页面挂载时，`useAgentContext` 都应描述 UI 契约
+- **注册受约束的组件集合**：只暴露你真正希望模型使用的组件和 props
+- **将渲染视为解析步骤**：渲染前先根据 schema 解析助手内容
+- **保持用户消息为普通消息**：只有助手消息需要结构化渲染器；用户消息可以保持普通聊天气泡

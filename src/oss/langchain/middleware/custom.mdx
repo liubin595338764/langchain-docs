@@ -12,65 +12,65 @@ import MiddlewareToolCallMonitoringDecoratorPy from '/snippets/code-samples/midd
 import MiddlewareToolCallMonitoringClassPy from '/snippets/code-samples/middleware-tool-call-monitoring-class-py.mdx';
 import MiddlewareToolCallMonitoringJs from '/snippets/code-samples/middleware-tool-call-monitoring-js.mdx';
 
-Build custom middleware by implementing hooks that run at specific points in the agent execution flow.
+通过实现 hooks 构建自定义 middleware，这些 hooks 会在 agent 执行流的特定点运行。
 
 ## Hooks
 
-Middleware provides two styles of hooks to intercept agent execution:
+Middleware 提供两种 hook 风格来拦截 agent 执行：
 
 <CardGroup cols={2}>
     <Card title="Node-style hooks" icon="share" href="#node-style-hooks">
-        Run sequentially at specific execution points.
+        在特定执行点按顺序运行。
     </Card>
     <Card title="Wrap-style hooks" icon="container" href="#wrap-style-hooks">
-        Run around each model or tool call.
+        围绕每次模型或工具调用运行。
     </Card>
 </CardGroup>
 
 ### Node-style hooks
 
-Run sequentially at specific execution points. Use for logging, validation, and state updates.
+在特定执行点按顺序运行。用于 logging、validation 和 state updates。
 
-Choose the hooks your middleware needs. You can choose between node-style hooks and wrap-style hooks.
+选择 middleware 所需的 hooks。你可以在 node-style hooks 和 wrap-style hooks 之间选择。
 
-**Node-style hooks** run at specific execution points:
+**Node-style hooks** 会在特定执行点运行：
 
 :::python
 
-| Hook | When it runs |
+| Hook | 何时运行 |
 |------|-------------|
-| `before_agent` | Before agent starts (once per invocation) |
-| `before_model` | Before each model call |
-| `after_model` | After each model response |
-| `after_agent` | After agent completes (once per invocation) |
+| `before_agent` | Agent 启动前（每次 invocation 一次） |
+| `before_model` | 每次模型调用前 |
+| `after_model` | 每次模型响应后 |
+| `after_agent` | Agent 完成后（每次 invocation 一次） |
 :::
 
 :::js
-| Hook | When it runs |
+| Hook | 何时运行 |
 |------|-------------|
-| `beforeAgent` | Before agent starts (once per invocation) |
-| `beforeModel` | Before each model call |
-| `afterModel` | After each model response |
-| `afterAgent` | After agent completes (once per invocation) |
+| `beforeAgent` | Agent 启动前（每次 invocation 一次） |
+| `beforeModel` | 每次模型调用前 |
+| `afterModel` | 每次模型响应后 |
+| `afterAgent` | Agent 完成后（每次 invocation 一次） |
 :::
 
-**Wrap-style hooks** run around each call, giving you control over execution:
+**Wrap-style hooks** 会围绕每次调用运行，让你控制执行：
 
 :::python
-| Hook | When it runs |
+| Hook | 何时运行 |
 |------|-------------|
-| `wrap_model_call` | Around each model call |
-| `wrap_tool_call` | Around each tool call |
+| `wrap_model_call` | 围绕每次模型调用 |
+| `wrap_tool_call` | 围绕每次工具调用 |
 :::
 
 :::js
-| Hook | When it runs |
+| Hook | 何时运行 |
 |------|-------------|
-| `wrapModelCall` | Around each model call |
-| `wrapToolCall` | Around each tool call |
+| `wrapModelCall` | 围绕每次模型调用 |
+| `wrapToolCall` | 围绕每次工具调用 |
 :::
 
-**Example:**
+**示例：**
 
 :::python
 
@@ -166,23 +166,23 @@ const createMessageLimitMiddleware = (maxMessages: number = 50) => {
 
 ### Wrap-style hooks
 
-Intercept execution and control when the handler is called. Use for retries, caching, and transformation.
+拦截执行并控制何时调用 handler。用于 retries、caching 和 transformation。
 
-You decide if the handler is called zero times (short-circuit), once (normal flow), or multiple times (retry logic).
+你可以决定 handler 调用零次（短路）、一次（正常流程）或多次（重试逻辑）。
 
-**Available hooks:**
+**可用 hooks：**
 
 :::python
-- `wrap_model_call` - Around each model call
-- `wrap_tool_call` - Around each tool call
+- `wrap_model_call`：围绕每次模型调用
+- `wrap_tool_call`：围绕每次工具调用
 :::
 
 :::js
-- `wrapModelCall` - Around each model call
-- `wrapToolCall` - Around each tool call
+- `wrapModelCall`：围绕每次模型调用
+- `wrapToolCall`：围绕每次工具调用
 :::
 
-**Example:**
+**示例：**
 
 :::python
 
@@ -269,21 +269,21 @@ const createRetryMiddleware = (maxRetries: number = 3) => {
 
 ## State updates
 
-Both node-style and wrap-style hooks can update agent state. The mechanism differs:
+Node-style 和 wrap-style hooks 都可以更新 agent state。机制有所不同：
 
 :::python
-- **Node-style hooks** (`before_agent`, `before_model`, `after_model`, `after_agent`): Return a dict directly. The dict is applied to the agent state using the graph's reducers.
-- **Wrap-style hooks** (`wrap_model_call`, `wrap_tool_call`): For model calls, return @[`ExtendedModelResponse`] with a @[`Command`] to inject state updates alongside the model response. For tool calls, return a @[`Command`] directly. Use these when you need to track or update state based on logic that runs during the model or tool call, such as summarization trigger points, usage metadata, or custom fields calculated from the request or response.
+- **Node-style hooks**（`before_agent`、`before_model`、`after_model`、`after_agent`）：直接返回 dict。该 dict 会使用 graph 的 reducers 应用到 agent state。
+- **Wrap-style hooks**（`wrap_model_call`、`wrap_tool_call`）：对于模型调用，返回带有 @[`Command`] 的 @[`ExtendedModelResponse`]，以便在模型响应旁边注入 state updates。对于工具调用，直接返回 @[`Command`]。当你需要根据模型或工具调用期间运行的逻辑来追踪或更新 state 时使用它们，例如摘要触发点、usage metadata，或根据 request/response 计算出的自定义字段。
 :::
 
 :::js
-- **Node-style hooks** (`beforeAgent`, `beforeModel`, `afterModel`, `afterAgent`): Return a dict directly. The dict is applied to the agent state using the graph's reducers.
-- **Wrap-style hooks** (`wrapModelCall`, `wrapToolCall`): For model calls, return a @[`Command`] directly to inject state updates alongside the model response. For tool calls, return a @[`Command`] directly. Use these when you need to track or update state based on logic that runs during the model or tool call, such as summarization trigger points, usage metadata, or custom fields calculated from the request or response.
+- **Node-style hooks**（`beforeAgent`、`beforeModel`、`afterModel`、`afterAgent`）：直接返回 dict。该 dict 会使用 graph 的 reducers 应用到 agent state。
+- **Wrap-style hooks**（`wrapModelCall`、`wrapToolCall`）：对于模型调用，直接返回 @[`Command`]，以便在模型响应旁边注入 state updates。对于工具调用，直接返回 @[`Command`]。当你需要根据模型或工具调用期间运行的逻辑来追踪或更新 state 时使用它们，例如摘要触发点、usage metadata，或根据 request/response 计算出的自定义字段。
 :::
 
 ### Node-style hooks
 
-Return a dict from a node-style hook to merge updates into agent state. The dict keys map to state fields.
+从 node-style hook 返回 dict，将更新合并到 agent state 中。Dict keys 会映射到 state fields。
 
 :::python
 
@@ -330,7 +330,7 @@ const incrementAfterModel = createMiddleware({
 
 :::python
 
-Return a @[`ExtendedModelResponse`] with a @[`Command`] from `wrap_model_call` to inject state updates from the model call layer:
+从 `wrap_model_call` 返回带有 @[`Command`] 的 @[`ExtendedModelResponse`]，从模型调用层注入 state updates：
 
 ```python
 from typing import Callable
@@ -366,7 +366,7 @@ def track_usage(
 
 :::js
 
-Return a @[`Command`] directly from `wrapModelCall` to inject state updates from the model call layer:
+从 `wrapModelCall` 直接返回 @[`Command`]，从模型调用层注入 state updates：
 
 ```typescript
 import * as z from "zod";
@@ -389,27 +389,27 @@ const trackUsage = createMiddleware({
 
 :::
 
-The @[`Command`] flows through the graph's reducers, so updates are applied correctly and messages are additive rather than replacing existing state.
+@[`Command`] 会流经 graph 的 reducers，因此更新会正确应用，messages 会追加而不是替换现有 state。
 
 #### Composition with multiple middleware
 
 :::python
 
-When multiple middleware layers return `ExtendedModelResponse`, their commands compose:
+当多个 middleware 层返回 `ExtendedModelResponse` 时，它们的 commands 会组合：
 
-- **Commands are applied through reducers:** Each `Command` becomes a separate state update. For messages, this means they are additive.
-- **Outer wins on conflicts:** For non-reducer state fields, commands are applied inner-first, then outer. The outermost middleware's value takes precedence on conflicting keys.
-- **Retry-safe:** If the outer middleware implements logic that can result in multiple calls to `handler()` again (for example, retry logic), commands from earlier calls are discarded.
+- **Commands 通过 reducers 应用：** 每个 `Command` 都会成为单独的 state update。对 messages 来说，这意味着它们会追加。
+- **冲突时外层优先：** 对于非 reducer state fields，commands 会先应用内层，再应用外层。冲突 keys 上最外层 middleware 的值优先。
+- **重试安全：** 如果外层 middleware 实现了可能多次调用 `handler()` 的逻辑（例如 retry logic），较早调用产生的 commands 会被丢弃。
 
 :::
 
 :::js
 
-When multiple middleware layers return responses, the framework passes on the last `AIMessage`s produced:
+当多个 middleware 层返回 responses 时，framework 会传递最后生成的 `AIMessage`：
 
-- **AIMessage flows through:** Each middleware's `handler()` receives the `AIMessage` from the previous layer. When a middleware returns an `AIMessage`, that becomes the input to the next middleware's handler.
-- **Command without message updates is pass-through:** If a middleware returns a `Command` whose state update does not touch `messages`, the framework treats it as a no-op for message flow. The next middleware's handler receives the `AIMessage` from the middleware *before* the one that returned the Command.
-- **Reducer behavior and retry-safety:** Commands still apply through reducers (messages additive, outer wins on conflicts). Retry logic discards commands from earlier calls.
+- **AIMessage 会流经各层：** 每个 middleware 的 `handler()` 都会接收上一层的 `AIMessage`。当 middleware 返回 `AIMessage` 时，它会成为下一个 middleware handler 的输入。
+- **不更新 messages 的 Command 会透传：** 如果 middleware 返回的 `Command` 其 state update 未触及 `messages`，framework 会将其视为 message flow 的 no-op。下一个 middleware 的 handler 会收到返回 Command 的 middleware *之前* 那一层的 `AIMessage`。
+- **Reducer 行为和重试安全：** Commands 仍会通过 reducers 应用（messages 追加，冲突时外层优先）。Retry logic 会丢弃较早调用产生的 commands。
 
 :::
 
@@ -529,37 +529,37 @@ const innerMiddleware = createMiddleware({
 
 :::python
 
-You can create middleware in two ways:
+可以通过两种方式创建 middleware：
 
 <CardGroup cols={2}>
   <Card title="Decorator-based middleware" icon="at" href="#decorator-based-middleware">
-    Quick and simple for single-hook middleware. Use decorators to wrap individual functions.
+    对单 hook middleware 来说快速而简单。使用 decorators 包装单个函数。
   </Card>
   <Card title="Class-based middleware" icon="braces" href="#class-based-middleware">
-    More powerful for complex middleware with multiple hooks or configuration.
+    对具有多个 hooks 或配置的复杂 middleware 更强大。
   </Card>
 </CardGroup>
 
 ### Decorator-based middleware
 
-Quick and simple for single-hook middleware. Use decorators to wrap individual functions.
+对单 hook middleware 来说快速而简单。使用 decorators 包装单个函数。
 
-**Available decorators:**
+**可用 decorators：**
 
 **Node-style:**
-- @[`@before_agent`] - Runs before agent starts (once per invocation)
-- @[`@before_model`] - Runs before each model call
-- @[`@after_model`] - Runs after each model response
-- @[`@after_agent`] - Runs after agent completes (once per invocation)
+- @[`@before_agent`]：在 agent 启动前运行（每次 invocation 一次）
+- @[`@before_model`]：在每次模型调用前运行
+- @[`@after_model`]：在每次模型响应后运行
+- @[`@after_agent`]：在 agent 完成后运行（每次 invocation 一次）
 
 **Wrap-style:**
-- @[`@wrap_model_call`] - Wraps each model call with custom logic
-- @[`@wrap_tool_call`] - Wraps each tool call with custom logic
+- @[`@wrap_model_call`]：用自定义逻辑包装每次模型调用
+- @[`@wrap_tool_call`]：用自定义逻辑包装每次工具调用
 
 **Convenience:**
-- @[`@dynamic_prompt`] - Generates dynamic system prompts
+- @[`@dynamic_prompt`]：生成动态 system prompts
 
-**Example:**
+**示例：**
 
 ```python
 from langchain.agents.middleware import (
@@ -599,32 +599,32 @@ agent = create_agent(
 )
 ```
 
-**When to use decorators:**
-- Single hook needed
-- No complex configuration
-- Quick prototyping
+**何时使用 decorators：**
+- 只需要单个 hook
+- 没有复杂配置
+- 快速原型开发
 
 ### Class-based middleware
 
-More powerful for complex middleware with multiple hooks or configuration. Use classes when you need to define both sync and async implementations for the same hook, or when you want to combine multiple hooks in a single middleware.
+对具有多个 hooks 或配置的复杂 middleware 更强大。当需要为同一个 hook 定义同步和异步实现，或希望在单个 middleware 中组合多个 hooks 时，请使用 classes。
 
 :::python
-An `AgentMiddleware` subclass can declare three class attributes that the agent factory picks up at compile time:
+`AgentMiddleware` 子类可以声明三个 class attributes，agent factory 会在 compile time 读取它们：
 
-- `state_schema` — extend the agent state with custom fields. See [Custom state schema](#custom-state-schema).
-- `tools` — register additional tools that ship with the middleware (e.g., `write_todos` on the to-do list middleware).
-- `transformers` — register scope-aware stream transformer factories. See [Custom stream transformers](#custom-stream-transformers).
+- `state_schema`：使用自定义字段扩展 agent state。请参阅 [Custom state schema](#custom-state-schema)。
+- `tools`：注册随 middleware 提供的额外 tools，例如 to-do list middleware 上的 `write_todos`。
+- `transformers`：注册 scope-aware stream transformer factories。请参阅 [Custom stream transformers](#custom-stream-transformers)。
 :::
 
 :::js
-`createMiddleware` accepts three configuration fields that the agent factory picks up at compile time:
+`createMiddleware` 接受三个配置字段，agent factory 会在 compile time 读取它们：
 
-- `stateSchema` — extend the agent state with custom fields. See [Custom state schema](#custom-state-schema).
-- `tools` — register additional tools that ship with the middleware.
-- `streamTransformers` — register scope-aware stream transformer factories. See [Custom stream transformers](#custom-stream-transformers).
+- `stateSchema`：使用自定义字段扩展 agent state。请参阅 [Custom state schema](#custom-state-schema)。
+- `tools`：注册随 middleware 提供的额外 tools。
+- `streamTransformers`：注册 scope-aware stream transformer factories。请参阅 [Custom stream transformers](#custom-stream-transformers)。
 :::
 
-**Example:**
+**示例：**
 
 ```python
 from langchain.agents.middleware import (
@@ -666,17 +666,17 @@ agent = create_agent(
 )
 ```
 
-**When to use classes:**
-- Defining both sync and async implementations for the same hook
-- Multiple hooks needed in a single middleware
-- Complex configuration required (e.g., configurable thresholds, custom models)
-- Reuse across projects with init-time configuration
+**何时使用 classes：**
+- 为同一个 hook 同时定义同步和异步实现
+- 单个 middleware 需要多个 hooks
+- 需要复杂配置，例如可配置阈值、自定义模型
+- 需要通过初始化时配置在多个项目中复用
 
 :::
 
 :::js
 
-Use the `createMiddleware` function to define custom middleware:
+使用 `createMiddleware` 函数定义自定义 middleware：
 
 ```typescript
 import { createMiddleware } from "langchain";
@@ -699,17 +699,17 @@ const loggingMiddleware = createMiddleware({
 
 ## Custom state schema
 
-If your middleware needs to track state across hooks, middleware can extend the agent's state with custom properties. This enables middleware to:
+如果 middleware 需要跨 hooks 追踪 state，可以使用自定义属性扩展 agent state。这使 middleware 能够：
 
-- **Track state across execution**: Maintain counters, flags, or other values that persist throughout the agent's execution lifecycle
+- **跨执行追踪 state**：维护在 agent 执行生命周期中持续存在的计数器、flags 或其他值
 :::python
-- **Share data between hooks**: Pass information from `before_model` to `after_model` or between different middleware instances
+- **在 hooks 之间共享数据**：将信息从 `before_model` 传给 `after_model`，或在不同 middleware instances 之间传递
 :::
 :::js
-- **Share data between hooks**: Pass information from `beforeModel` to `afterModel` or between different middleware instances
+- **在 hooks 之间共享数据**：将信息从 `beforeModel` 传给 `afterModel`，或在不同 middleware instances 之间传递
 :::
-- **Implement cross-cutting concerns**: Add functionality like rate limiting, usage tracking, user context, or audit logging without modifying the core agent logic
-- **Make conditional decisions**: Use accumulated state to determine whether to continue execution, jump to different nodes, or modify behavior dynamically
+- **实现横切关注点**：添加 rate limiting、usage tracking、user context 或 audit logging 等功能，而不修改核心 agent 逻辑
+- **做出条件决策**：使用累积 state 决定是否继续执行、跳转到不同节点，或动态修改行为
 
 :::python
 
@@ -849,9 +849,9 @@ const result = await agent.invoke({
 });
 ```
 
-State fields can be either public or private. Fields that start with an underscore (`_`) are considered private and will not be included in the agent's result. Only public fields (those without a leading underscore) are returned.
+State fields 可以是 public 或 private。以下划线（`_`）开头的字段会被视为 private，不会包含在 agent 的结果中。只有 public fields（没有前导下划线）会被返回。
 
-This is useful for storing internal middleware state that shouldn't be exposed to the caller, such as temporary tracking variables or internal flags:
+这适合存储不应暴露给调用方的内部 middleware state，例如临时 tracking variables 或内部 flags：
 
 ```typescript
 import { StateSchema } from "@langchain/langgraph";
@@ -891,19 +891,19 @@ console.log(result._internalFlag); // undefined
 ## Custom stream transformers
 
 :::python
-<Note>Middleware-registered transformers require `langchain>=1.3.2`.</Note>
+<Note>Middleware-registered transformers 需要 `langchain>=1.3.2`。</Note>
 :::
 
 :::js
-<Note>Middleware-registered transformers require `langchain@1.4.3` or later.</Note>
+<Note>Middleware-registered transformers 需要 `langchain@1.4.3` 或更高版本。</Note>
 :::
 
-Middleware can register stream transformer factories that project events from the live agent stream onto typed extension channels. This is useful for surfacing counters, side-channel artifacts, partial outputs, or wire-level redaction without coupling to the framework's built-in projections.
+Middleware 可以注册 stream transformer factories，将 live agent stream 中的事件投影到类型化 extension channels。这适合在不耦合 framework 内置 projections 的情况下暴露计数器、side-channel artifacts、部分输出或 wire-level redaction。
 
-At compile time, middleware-registered factories merge with anything the caller passes directly to the agent factory. The [final ordering rules](/oss/langchain/event-streaming#register-transformers-on-middleware) keep the built-in `ToolCallTransformer` in front and let caller-supplied entries land last.
+在 compile time，middleware-registered factories 会与调用方直接传给 agent factory 的内容合并。[final ordering rules](/oss/langchain/event-streaming#register-transformers-on-middleware) 会让内置 `ToolCallTransformer` 保持在前面，并让调用方提供的条目排在最后。
 
 :::python
-Set the `transformers` class attribute to a tuple of factory callables. Each factory has the shape `Callable[[tuple[str, ...]], StreamTransformer]` and is invoked as `factory(scope)`, where `scope` is the mini-mux scope tuple (`()` for the root, non-empty for subgraphs); returning a fresh transformer per call keeps each subgraph isolated.
+将 `transformers` class attribute 设置为 factory callables tuple。每个 factory 形如 `Callable[[tuple[str, ...]], StreamTransformer]`，并以 `factory(scope)` 调用，其中 `scope` 是 mini-mux scope tuple（root 为 `()`，subgraphs 为非空）；每次调用返回新的 transformer 可以让每个 subgraph 保持隔离。
 
 ```python
 from langchain.agents import create_agent
@@ -923,7 +923,7 @@ agent = create_agent(
 :::
 
 :::js
-Pass `streamTransformers` to `createMiddleware` as a tuple of factories. Each factory has the shape `() => StreamTransformer<any>` (zero arguments) and is invoked once per scope; returning a fresh transformer per call keeps each subgraph isolated.
+将 `streamTransformers` 作为 factories tuple 传给 `createMiddleware`。每个 factory 形如 `() => StreamTransformer<any>`（零参数），并且每个 scope 调用一次；每次调用返回新的 transformer 可以让每个 subgraph 保持隔离。
 
 ```typescript
 import { createAgent, createMiddleware } from "langchain";
@@ -941,19 +941,19 @@ const agent = createAgent({
 ```
 :::
 
-See [Register transformers on middleware](/oss/langchain/event-streaming#register-transformers-on-middleware) for the full ordering rules and the PII redaction example.
+完整排序规则和 PII redaction 示例请参阅 [Register transformers on middleware](/oss/langchain/event-streaming#register-transformers-on-middleware)。
 
 :::js
 ## Custom context
 
-Middleware can define a custom context schema to access per-invocation metadata. Unlike state, context is read-only and not persisted between invocations. This makes it ideal for:
+Middleware 可以定义自定义 context schema 来访问每次 invocation 的 metadata。与 state 不同，context 是只读的，并且不会在 invocations 之间持久化。这使它非常适合：
 
-- **User information**: Pass user ID, roles, or preferences that don't change during execution
-- **Configuration overrides**: Provide per-invocation settings like rate limits or feature flags
-- **Tenant/workspace context**: Include organization-specific data for multi-tenant applications
-- **Request metadata**: Pass request IDs, API keys, or other metadata needed by middleware
+- **用户信息**：传递执行期间不会变化的用户 ID、角色或偏好
+- **配置覆盖**：提供每次 invocation 的设置，例如 rate limits 或 feature flags
+- **Tenant/workspace context**：为多租户应用包含组织专属数据
+- **Request metadata**：传递 middleware 所需的 request IDs、API keys 或其他 metadata
 
-Define a context schema using Zod and access it via `runtime.context` in middleware hooks. Required fields in the context schema will be enforced at the TypeScript level, ensuring you must provide them when calling `agent.invoke()`.
+使用 Zod 定义 context schema，并在 middleware hooks 中通过 `runtime.context` 访问它。Context schema 中的必填字段会在 TypeScript 层面强制执行，确保调用 `agent.invoke()` 时必须提供它们。
 
 ```typescript
 import { createAgent, createMiddleware, HumanMessage } from "langchain";
@@ -1002,7 +1002,7 @@ const result = await agent.invoke(
 );
 ```
 
-**Required context fields**: When you define required fields in your `contextSchema` (fields without `.optional()` or `.default()`), TypeScript will enforce that these fields must be provided during `agent.invoke()` calls. This ensures type safety and prevents runtime errors from missing required context.
+**必填 context 字段**：当你在 `contextSchema` 中定义必填字段（没有 `.optional()` 或 `.default()` 的字段）时，TypeScript 会强制要求在 `agent.invoke()` 调用期间提供这些字段。这可以确保类型安全，并防止缺少必填 context 导致 runtime errors。
 
 ```typescript
 // This will cause a TypeScript error if userId or tenantId are missing
@@ -1015,7 +1015,7 @@ const result = await agent.invoke(
 
 ## Execution order
 
-When using multiple middleware, understand how they execute:
+使用多个 middleware 时，需要理解它们如何执行：
 
 :::python
 ```python
@@ -1037,30 +1037,30 @@ const agent = createAgent({
 ```
 :::
 
-<Accordion title="Execution flow">
+<Accordion title="执行流程">
 
-**Before hooks run in order:**
+**Before hooks 按顺序运行：**
 1. `middleware1.before_agent()`
 2. `middleware2.before_agent()`
 3. `middleware3.before_agent()`
 
-__Agent loop starts__
+__Agent loop 开始__
 
 4. `middleware1.before_model()`
 5. `middleware2.before_model()`
 6. `middleware3.before_model()`
 
-**Wrap hooks nest like function calls:**
+**Wrap hooks 像函数调用一样嵌套：**
 
 7. `middleware1.wrap_model_call()` → `middleware2.wrap_model_call()` → `middleware3.wrap_model_call()` → model
 
-**After hooks run in reverse order:**
+**After hooks 按反向顺序运行：**
 
 8. `middleware3.after_model()`
 9. `middleware2.after_model()`
 10. `middleware1.after_model()`
 
-__Agent loop ends__
+__Agent loop 结束__
 
 11. `middleware3.after_agent()`
 12. `middleware2.after_agent()`
@@ -1068,19 +1068,19 @@ __Agent loop ends__
 
 </Accordion>
 
-**Key rules:**
-- `before_*` hooks: First to last
-- `after_*` hooks: Last to first (reverse)
-- `wrap_*` hooks: Nested (first middleware wraps all others)
+**关键规则：**
+- `before_*` hooks：从前到后
+- `after_*` hooks：从后到前（反向）
+- `wrap_*` hooks：嵌套执行（第一个 middleware 包装其他所有 middleware）
 
 ## Agent jumps
 
-To exit early from middleware, return a dictionary with `jump_to`:
+如需从 middleware 提前退出，请返回包含 `jump_to` 的 dictionary：
 
-**Available jump targets:**
-- `'end'`: Jump to the end of the agent execution (or the first `after_agent` hook)
-- `'tools'`: Jump to the tools node
-- `'model'`: Jump to the model node (or the first `before_model` hook)
+**可用 jump targets：**
+- `'end'`：跳到 agent execution 末尾（或第一个 `after_agent` hook）
+- `'tools'`：跳到 tools node
+- `'model'`：跳到 model node（或第一个 `before_model` hook）
 
 :::python
 
@@ -1173,25 +1173,25 @@ console.log(result.messages.at(-1)?.content);
 
 ## Best practices
 
-1. Keep middleware focused - each should do one thing well
-2. Handle errors gracefully - don't let middleware errors crash the agent
+1. 保持 middleware 聚焦，每个 middleware 都应做好一件事
+2. 优雅处理 errors，不要让 middleware errors 导致 agent 崩溃
 3. **Use appropriate hook types**:
-    - Node-style for sequential logic (logging, validation)
-    - Wrap-style for control flow (retry, fallback, caching)
-4. Clearly document any custom state properties
-5. Unit test middleware independently before integrating
-6. Consider execution order - place critical middleware first in the list
-7. Use built-in middleware when possible
+    - Node-style 用于顺序逻辑（logging、validation）
+    - Wrap-style 用于控制流（retry、fallback、caching）
+4. 清楚记录任何自定义 state properties
+5. 集成前独立对 middleware 做 unit test
+6. 考虑执行顺序，将关键 middleware 放在列表前面
+7. 尽可能使用 built-in middleware
 
 ## Examples
 
 ### Dynamic prompt
 
-Dynamically modify the system prompt at runtime to inject context, user-specific instructions, or other information before each model call. This is one of the most common middleware use cases.
+在 runtime 动态修改 system prompt，以便在每次模型调用前注入 context、用户专属指令或其他信息。这是最常见的 middleware 用例之一。
 
 :::python
 
-Use the `system_message` field on `ModelRequest` to read and modify the system prompt. It contains a @[`SystemMessage`] object (even if the agent was created with a string `system_prompt`).
+使用 `ModelRequest` 上的 `system_message` 字段读取和修改 system prompt。它包含 @[`SystemMessage`] 对象，即使 agent 是使用字符串 `system_prompt` 创建的也是如此。
 
 <Tabs>
 <Tab title="Decorator">
@@ -1208,21 +1208,21 @@ Use the `system_message` field on `ModelRequest` to read and modify the system p
 </Tabs>
 
 <Note>
-- `ModelRequest.system_message` is always a @[`SystemMessage`] object, even if the agent was created with `system_prompt="string"`
-- Use `SystemMessage.content_blocks` to access content as a list of blocks, regardless of whether the original content was a string or list
-- When modifying system messages, use `content_blocks` and append new blocks to preserve existing structure
-- You can pass @[`SystemMessage`] objects directly to `create_agent`'s `system_prompt` parameter for advanced use cases like cache control
+- `ModelRequest.system_message` 始终是 @[`SystemMessage`] 对象，即使 agent 是使用 `system_prompt="string"` 创建的
+- 使用 `SystemMessage.content_blocks` 将 content 作为 blocks 列表访问，无论原始 content 是字符串还是列表
+- 修改 system messages 时，使用 `content_blocks` 并追加新 blocks，以保留现有结构
+- 可以将 @[`SystemMessage`] 对象直接传给 `create_agent` 的 `system_prompt` 参数，以支持 cache control 等高级用例
 </Note>
 
 :::
 
 :::js
 
-Use the `systemMessage` field in `ModelRequest` to read and modify the system prompt. It contains a @[`SystemMessage`] object (even if the agent was created with a string @[`systemPrompt`]).
+使用 `ModelRequest` 中的 `systemMessage` 字段读取和修改 system prompt。它包含 @[`SystemMessage`] 对象，即使 agent 是使用字符串 @[`systemPrompt`] 创建的也是如此。
 
 <MiddlewareDynamicPromptJs />
 
-Use @[`SystemMessage.concat`] to preserve cache control metadata or structured content blocks created by other middleware.
+使用 @[`SystemMessage.concat`] 保留 cache control metadata 或其他 middleware 创建的 structured content blocks。
 
 :::
 
@@ -1254,12 +1254,12 @@ Use @[`SystemMessage.concat`] to preserve cache control metadata or structured c
 
 ### Dynamically selecting tools
 
-Select relevant tools at runtime to improve performance and accuracy. This section covers filtering pre-registered tools. For registering tools that are discovered at runtime (e.g., from MCP servers), see [Runtime tool registration](/oss/langchain/tools#dynamic-tool-selection).
+在 runtime 选择相关 tools，以提升性能和准确性。本节介绍如何过滤预注册 tools。对于在 runtime 发现的 tools（例如来自 MCP servers）的注册方式，请参阅 [Runtime tool registration](/oss/langchain/tools#dynamic-tool-selection)。
 
-**Benefits:**
-- **Shorter prompts** - Reduce complexity by exposing only relevant tools
-- **Better accuracy** - Models choose correctly from fewer options
-- **Permission control** - Dynamically filter tools based on user access
+**收益：**
+- **更短的 prompts**：仅暴露相关 tools，降低复杂度
+- **更高准确性**：模型从更少选项中做出正确选择
+- **权限控制**：根据用户访问权限动态过滤 tools
 
 :::python
 
@@ -1374,7 +1374,7 @@ const agent = createAgent({
 
 ### Prompt caching (Anthropic)
 
-When working with Anthropic models, use structured content blocks with cache control directives to cache large system prompts:
+使用 Anthropic models 时，使用带 cache control 指令的 structured content blocks 缓存大型 system prompts：
 
 <Tabs>
 <Tab title="Decorator">
@@ -1436,18 +1436,18 @@ class CachedContextMiddleware(AgentMiddleware):
 </Tab>
 </Tabs>
 
-**Notes:**
-- `ModelRequest.system_message` is always a @[`SystemMessage`] object, even if the agent was created with `system_prompt="string"`
-- Use `SystemMessage.content_blocks` to access content as a list of blocks, regardless of whether the original content was a string or list
-- When modifying system messages, use `content_blocks` and append new blocks to preserve existing structure
-- You can pass @[`SystemMessage`] objects directly to `create_agent`'s `system_prompt` parameter for advanced use cases like cache control
+**注意事项：**
+- `ModelRequest.system_message` 始终是 @[`SystemMessage`] 对象，即使 agent 是使用 `system_prompt="string"` 创建的
+- 使用 `SystemMessage.content_blocks` 将 content 作为 blocks 列表访问，无论原始 content 是字符串还是列表
+- 修改 system messages 时，使用 `content_blocks` 并追加新 blocks，以保留现有结构
+- 可以将 @[`SystemMessage`] 对象直接传给 `create_agent` 的 `system_prompt` 参数，以支持 cache control 等高级用例
 
 :::
 
 :::js
-Modify system messages in middleware using the `systemMessage` field in `ModelRequest`. It contains a @[`SystemMessage`] object (even if the agent was created with a string @[`systemPrompt`]).
+在 middleware 中使用 `ModelRequest` 的 `systemMessage` 字段修改 system messages。它包含 @[`SystemMessage`] 对象，即使 agent 是使用字符串 @[`systemPrompt`] 创建的也是如此。
 
-**Example: Chaining middleware** - Different middleware can use different approaches:
+**示例：链接 middleware**：不同 middleware 可以使用不同方式：
 
 ```typescript
 import { createMiddleware, SystemMessage, createAgent } from "langchain";
@@ -1491,7 +1491,7 @@ const agent = createAgent({
 });
 ```
 
-The resulting system message will be:
+生成的 system message 会是：
 
 ```typescript
 new SystemMessage({
@@ -1507,7 +1507,7 @@ new SystemMessage({
 });
 ```
 
-Use @[`SystemMessage.concat`] to preserve cache control metadata or structured content blocks created by other middleware.
+使用 @[`SystemMessage.concat`] 保留 cache control metadata 或其他 middleware 创建的 structured content blocks。
 
 :::
 

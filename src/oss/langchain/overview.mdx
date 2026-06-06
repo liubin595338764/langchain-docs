@@ -1,26 +1,26 @@
 ---
-title: LangChain overview
-sidebarTitle: Overview
-description: "LangChain provides create_agent: a minimal, highly configurable agent harness. Compose exactly the agent your use case needs from model, tools, prompt, and middleware."
+title: LangChain 概览
+sidebarTitle: 概览
+description: "LangChain 提供 create_agent：一个精简且高度可配置的代理运行框架。你可以用模型、工具、提示词和中间件组合出用例所需的代理。"
 ---
 
-**Agent = Model + Harness.** LangChain provides `create_agent`: a minimal, highly configurable harness. The harness is everything around the model loop: the prompt, the tools, and any middleware that shapes behavior. Start with the primitives and compose exactly what your use case needs. Supports [OpenAI, Anthropic, Google, and more](/oss/integrations/providers/overview).
+**代理 = 模型 + 运行框架。** LangChain 提供 `create_agent`：一个精简且高度可配置的运行框架。运行框架包含模型循环周围的一切：提示词、工具，以及任何塑造行为的中间件。从这些基础构件开始，组合出用例真正需要的能力。支持 [OpenAI、Anthropic、Google 等提供商](/oss/integrations/providers/overview)。
 
 <Tip>
-**LangChain vs. LangGraph vs. Deep Agents**
+**LangChain 与 LangGraph 与 Deep Agents**
 
-Start with [Deep Agents](/oss/deepagents/overview/) for a "batteries-included" agent with features like automatic context compression, a virtual filesystem, and subagent-spawning. Deep Agents are built on LangChain [agents](/oss/langchain/agents/) which you can also use directly.
+如果需要一个“开箱即用”的代理，请从 [Deep Agents](/oss/deepagents/overview/) 开始。它包含自动上下文压缩、虚拟文件系统和子代理生成等功能。Deep Agents 构建在 LangChain [agents](/oss/langchain/agents/) 之上，你也可以直接使用这些代理。
 
-Use [LangChain](/oss/langchain/agents) (`create_agent`) for a highly customizable harness, easily tailored to your use case and data.
+使用 [LangChain](/oss/langchain/agents)（`create_agent`）可以获得高度可自定义的运行框架，并根据你的用例和数据进行调整。
 
-Use [LangGraph](/oss/langgraph/overview), our low-level orchestration framework, for advanced needs combining deterministic and agentic workflows.
+对于需要结合确定性工作流和代理式工作流的高级场景，请使用底层编排框架 [LangGraph](/oss/langgraph/overview)。
 
-Use [LangSmith](/langsmith/home) to trace, debug, and evaluate agents built with any of these frameworks. Follow the [tracing quickstart](/langsmith/trace-with-langchain) to get set up. We recommend you also set up [LangSmith Engine](/langsmith/engine) which monitors your traces, detects issues, and proposes fixes.
+使用 [LangSmith](/langsmith/home) 跟踪、调试和评估用这些框架构建的代理。按照[跟踪快速入门](/langsmith/trace-with-langchain)完成设置。建议同时设置 [LangSmith Engine](/langsmith/engine)，它可以监控跟踪、检测问题并提出修复建议。
 </Tip>
 
-## <Icon icon="wand" /> Create an agent
+## <Icon icon="wand" /> 创建代理
 
-This example demonstrates how to create a simple LangChain agent with a custom tool:
+此示例演示如何使用自定义工具创建一个简单的 LangChain 代理：
 
 :::python
 <CodeGroup>
@@ -471,28 +471,28 @@ This example demonstrates how to create a simple LangChain agent with a custom t
 </CodeGroup>
 :::
 
-See the [Installation instructions](/oss/langchain/install) and [Quickstart guide](/oss/langchain/quickstart) to get started building your own agents and applications with LangChain.
+请查看[安装说明](/oss/langchain/install)和[快速入门指南](/oss/langchain/quickstart)，开始使用 LangChain 构建你自己的代理和应用。
 
 <Tip>
-Use [LangSmith](/langsmith/home) to trace requests, debug agent behavior, and evaluate outputs. Set `LANGSMITH_TRACING=true` and your API key to get started.
+使用 [LangSmith](/langsmith/home) 跟踪请求、调试代理行为并评估输出。设置 `LANGSMITH_TRACING=true` 和你的 API 密钥即可开始。
 </Tip>
 
-## <Icon icon="star" size={20} /> Core benefits
+## <Icon icon="star" size={20} /> 核心优势
 
 <Columns cols={2}>
-    <Card title="Standard model interface" icon="refresh" href="/oss/langchain/models" arrow cta="Learn more">
-        Different providers have unique APIs for interacting with models, including the format of responses. LangChain standardizes how you interact with models so that you can seamlessly swap providers and avoid lock-in.
+    <Card title="标准模型接口" icon="refresh" href="/oss/langchain/models" arrow cta="了解更多">
+        不同提供商用于模型交互的 API 各不相同，响应格式也不同。LangChain 标准化了你与模型交互的方式，让你可以无缝切换提供商并避免锁定。
     </Card>
 
-    <Card title="Highly configurable harness" icon="wand" href="/oss/langchain/agents" arrow cta="Learn more">
-        `create_agent` is a minimal harness: model, tools, prompt, loop. Extend it with middleware: each piece handles one concern and composes freely. Build exactly the agent your use case needs, nothing more.
+    <Card title="高度可配置的运行框架" icon="wand" href="/oss/langchain/agents" arrow cta="了解更多">
+        `create_agent` 是一个精简的运行框架：模型、工具、提示词和循环。你可以用中间件扩展它：每一部分处理一个关注点，并且可以自由组合。只构建用例真正需要的代理能力。
     </Card>
 
-    <Card title="Built on top of LangGraph" icon="/images/brand/langgraph-icon.png" href="/oss/langgraph/overview" arrow cta="Learn more">
-        LangChain's agents are built on top of LangGraph. This allows us to take advantage of LangGraph's durable execution, human-in-the-loop support, persistence, and more.
+    <Card title="构建在 LangGraph 之上" icon="/images/brand/langgraph-icon.png" href="/oss/langgraph/overview" arrow cta="了解更多">
+        LangChain 的代理构建在 LangGraph 之上。因此，LangChain 可以利用 LangGraph 的持久执行、人在环路支持、持久化等能力。
     </Card>
 
-    <Card title="Debug with LangSmith" icon="/images/brand/observability-icon-dark.png" href="/langsmith/observability" arrow cta="Learn more">
-        Gain deep visibility into complex agent behavior with visualization tools that trace execution paths, capture state transitions, and provide detailed runtime metrics.
+    <Card title="使用 LangSmith 调试" icon="/images/brand/observability-icon-dark.png" href="/langsmith/observability" arrow cta="了解更多">
+        借助可视化工具深入了解复杂的代理行为：跟踪执行路径、捕获状态转换，并提供详细的运行时指标。
     </Card>
 </Columns>

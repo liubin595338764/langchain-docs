@@ -1,33 +1,33 @@
 ---
-title: Build a multi-source knowledge base with routing
-sidebarTitle: "Router: Knowledge base"
+title: 使用路由构建多源知识库
+sidebarTitle: "Router：知识库"
 ---
 
 import ChatModelTabsPy from '/snippets/chat-model-tabs.mdx';
 import ChatModelTabsJs from '/snippets/chat-model-tabs-js.mdx';
 
-## Overview
+## 概览
 
-The **router pattern** is a [multi-agent](/oss/langchain/multi-agent) architecture where a routing step classifies input and directs it to specialized agents, with results synthesized into a combined response. This pattern excels when your organization's knowledge lives across distinct **verticals** (separate knowledge domains that each require their own agent with specialized tools and prompts).
+**router pattern** 是一种 [multi-agent](/oss/langchain/multi-agent) 架构，其中路由步骤会对输入进行分类，并将其定向到专用智能体，再将结果合成为一个组合响应。当组织知识分布在不同 **verticals** 中时，这种模式尤其有效。这里的 verticals 指彼此独立的知识领域，每个领域都需要带有专用工具和提示词的智能体。
 
-In this tutorial, you'll build a multi-source knowledge base router that demonstrates these benefits through a realistic enterprise scenario. The system will coordinate three specialists:
+在本教程中，你将构建一个多源知识库 router，并通过一个贴近真实企业场景的示例展示这些优势。系统将协调三个专家：
 
-- A **GitHub agent** that searches code, issues, and pull requests.
-- A **Notion agent** that searches internal documentation and wikis.
-- A **Slack agent** that searches relevant threads and discussions.
+- 一个搜索代码、issues 和 pull requests 的 **GitHub agent**。
+- 一个搜索内部文档和 wiki 的 **Notion agent**。
+- 一个搜索相关线程和讨论的 **Slack agent**。
 
-When a user asks "How do I authenticate API requests?", the router decomposes the query into source-specific sub-questions, routes them to the relevant agents in parallel, and synthesizes results into a coherent answer.
+当用户询问“如何对 API 请求进行身份验证？”时，router 会将查询拆解为面向不同来源的子问题，并行路由到相关智能体，然后将结果合成为一个连贯答案。
 
 ```mermaid
 graph LR
-    A([Query]) --> B[Classify]
+    A([查询]) --> B[分类]
     B --> C[GitHub agent]
     B --> D[Notion agent]
     B --> E[Slack agent]
-    C --> F[Synthesize]
+    C --> F[合成]
     D --> F
     E --> F
-    F --> G([Combined answer])
+    F --> G([组合答案])
 
     classDef trigger fill:#F6FFDB,stroke:#6E8900,stroke-width:2px,color:#2E3900
     classDef process fill:#E5F4FF,stroke:#006DDD,stroke-width:2px,color:#030710
@@ -36,33 +36,33 @@ graph LR
     class B,C,D,E,F process
 ```
 
-### Why use a router?
+### 为什么使用 router？
 
-The router pattern provides several advantages:
+router pattern 提供以下优势：
 
-- **Parallel execution**: Query multiple sources simultaneously, reducing latency compared to sequential approaches.
-- **Specialized agents**: Each vertical has focused tools and prompts optimized for its domain.
-- **Selective routing**: Not every query needs every source—the router intelligently selects relevant verticals.
-- **Targeted sub-questions**: Each agent receives a question tailored to its domain, improving result quality.
-- **Clean synthesis**: Results from multiple sources are combined into a single, coherent response.
+- **并行执行**：同时查询多个来源，与顺序方法相比可降低延迟。
+- **专用智能体**：每个 vertical 都有针对其领域优化的专用工具和提示词。
+- **选择性路由**：并非每个查询都需要每个来源，router 会智能选择相关 verticals。
+- **定向子问题**：每个智能体都会收到针对其领域定制的问题，从而提升结果质量。
+- **清晰合成**：来自多个来源的结果会被组合成单个连贯响应。
 
-### Concepts
+### 概念
 
-We will cover the following concepts:
+本教程将介绍以下概念：
 
-- [Multi-agent systems](/oss/langchain/multi-agent)
-- [StateGraph](/oss/langgraph/graph-api) for workflow orchestration
-- [Send API](/oss/langgraph/graph-api#send) for parallel execution
+- [多智能体系统](/oss/langchain/multi-agent)
+- 用于工作流编排的 [StateGraph](/oss/langgraph/graph-api)
+- 用于并行执行的 [Send API](/oss/langgraph/graph-api#send)
 
 <Tip>
-**Router vs. Subagents**: The [subagents pattern](/oss/langchain/multi-agent/subagents) can also route to multiple agents. Use the router pattern when you need specialized preprocessing, custom routing logic, or want explicit control over parallel execution. Use the subagents pattern when you want the LLM to decide which agents to call dynamically.
+**Router 与 Subagents**：[subagents pattern](/oss/langchain/multi-agent/subagents) 也可以路由到多个智能体。当你需要专用预处理、自定义路由逻辑，或希望显式控制并行执行时，请使用 router pattern。当你希望由 LLM 动态决定调用哪些智能体时，请使用 subagents pattern。
 </Tip>
 
-## Setup
+## 设置
 
-### Installation
+### 安装
 
-This tutorial requires the `langchain` and `langgraph` packages:
+本教程需要 `langchain` 和 `langgraph` 包：
 
 :::python
 <CodeGroup>
@@ -92,11 +92,11 @@ pnpm add langchain @langchain/langgraph
 </CodeGroup>
 :::
 
-For more details, see our [Installation guide](/oss/langchain/install).
+有关更多详细信息，请参阅[安装指南](/oss/langchain/install)。
 
 ### LangSmith
 
-Set up [LangSmith](https://smith.langchain.com) to inspect what is happening inside your agent. Then set the following environment variables:
+设置 [LangSmith](https://smith.langchain.com)，以检查智能体内部发生的情况。然后设置以下环境变量：
 
 :::python
 <CodeGroup>
@@ -127,9 +127,9 @@ process.env.LANGSMITH_API_KEY = "...";
 </CodeGroup>
 :::
 
-### Select an LLM
+### 选择 LLM
 
-Select a chat model from LangChain's suite of integrations:
+从 LangChain 的集成套件中选择一个聊天模型：
 
 :::python
 <ChatModelTabsPy />
@@ -139,13 +139,13 @@ Select a chat model from LangChain's suite of integrations:
 <ChatModelTabsJs />
 :::
 
-## 1. Define state
+## 1. 定义状态
 
-First, define the state schemas. We use three types:
+首先，定义状态 schema。本教程使用三种类型：
 
-- **`AgentInput`**: Simple state passed to each subagent (just a query)
-- **`AgentOutput`**: Result returned by each subagent (source name + result)
-- **`RouterState`**: Main workflow state tracking the query, classifications, results, and final answer
+- **`AgentInput`**：传递给每个 subagent 的简单状态，只包含查询
+- **`AgentOutput`**：每个 subagent 返回的结果，包含来源名称和结果
+- **`RouterState`**：主工作流状态，用于跟踪查询、分类、结果和最终答案
 
 :::python
 ```python
@@ -154,18 +154,18 @@ import operator
 
 
 class AgentInput(TypedDict):
-    """Simple input state for each subagent."""
+    """每个 subagent 的简单输入状态。"""
     query: str
 
 
 class AgentOutput(TypedDict):
-    """Output from each subagent."""
+    """每个 subagent 的输出。"""
     source: str
     result: str
 
 
 class Classification(TypedDict):
-    """A single routing decision: which agent to call with what query."""
+    """单个路由决策：使用哪个查询调用哪个智能体。"""
     source: Literal["github", "notion", "slack"]
     query: str
 
@@ -173,7 +173,7 @@ class Classification(TypedDict):
 class RouterState(TypedDict):
     query: str
     classifications: list[Classification]
-    results: Annotated[list[AgentOutput], operator.add]  # Reducer collects parallel results
+    results: Annotated[list[AgentOutput], operator.add]  # reducer 收集并行结果
     final_answer: str
 ```
 :::
@@ -205,11 +205,11 @@ const RouterState = new StateSchema({
 ```
 :::
 
-The `results` field uses a **reducer** (`operator.add` in Python, a concat function in JS) to collect outputs from parallel agent executions into a single list.
+`results` 字段使用 **reducer**（Python 中的 `operator.add`，JS 中的 concat 函数）将并行智能体执行的输出收集到单个列表中。
 
-## 2. Define tools for each vertical
+## 2. 为每个 vertical 定义工具
 
-Create tools for each knowledge domain. In a production system, these would call actual APIs. For this tutorial, we use stub implementations that return mock data. We define 7 tools across 3 verticals: GitHub (search code, issues, PRs), Notion (search docs, get page), and Slack (search messages, get thread).
+为每个知识领域创建工具。在生产系统中，这些工具会调用真实 API。在本教程中，使用返回模拟数据的 stub 实现。本教程跨 3 个 verticals 定义 7 个工具：GitHub（搜索代码、issues、PRs）、Notion（搜索文档、获取页面）和 Slack（搜索消息、获取线程）。
 
 :::python
 ```python expandable
@@ -218,44 +218,44 @@ from langchain.tools import tool
 
 @tool
 def search_code(query: str, repo: str = "main") -> str:
-    """Search code in GitHub repositories."""
-    return f"Found code matching '{query}' in {repo}: authentication middleware in src/auth.py"
+    """在 GitHub 仓库中搜索代码。"""
+    return f"在 {repo} 中找到与 '{query}' 匹配的代码：src/auth.py 中的身份验证中间件"
 
 
 @tool
 def search_issues(query: str) -> str:
-    """Search GitHub issues and pull requests."""
-    return f"Found 3 issues matching '{query}': #142 (API auth docs), #89 (OAuth flow), #203 (token refresh)"
+    """搜索 GitHub issues 和 pull requests。"""
+    return f"找到 3 个与 '{query}' 匹配的 issues：#142（API 身份验证文档）、#89（OAuth 流程）、#203（token 刷新）"
 
 
 @tool
 def search_prs(query: str) -> str:
-    """Search pull requests for implementation details."""
-    return f"PR #156 added JWT authentication, PR #178 updated OAuth scopes"
+    """搜索 pull requests 以查找实现细节。"""
+    return f"PR #156 添加了 JWT 身份验证，PR #178 更新了 OAuth scopes"
 
 
 @tool
 def search_notion(query: str) -> str:
-    """Search Notion workspace for documentation."""
-    return f"Found documentation: 'API Authentication Guide' - covers OAuth2 flow, API keys, and JWT tokens"
+    """在 Notion workspace 中搜索文档。"""
+    return f"找到文档：'API Authentication Guide'，涵盖 OAuth2 流程、API keys 和 JWT tokens"
 
 
 @tool
 def get_page(page_id: str) -> str:
-    """Get a specific Notion page by ID."""
-    return f"Page content: Step-by-step authentication setup instructions"
+    """按 ID 获取特定 Notion 页面。"""
+    return f"页面内容：逐步身份验证设置说明"
 
 
 @tool
 def search_slack(query: str) -> str:
-    """Search Slack messages and threads."""
-    return f"Found discussion in #engineering: 'Use Bearer tokens for API auth, see docs for refresh flow'"
+    """搜索 Slack 消息和线程。"""
+    return f"在 #engineering 中找到讨论：'使用 Bearer tokens 进行 API 身份验证，刷新流程请参阅文档'"
 
 
 @tool
 def get_thread(thread_id: str) -> str:
-    """Get a specific Slack thread."""
-    return f"Thread discusses best practices for API key rotation"
+    """获取特定 Slack 线程。"""
+    return f"线程讨论了 API key 轮换的最佳实践"
 ```
 :::
 
@@ -266,11 +266,11 @@ import { z } from "zod";
 
 const searchCode = tool(
   async ({ query, repo }) => {
-    return `Found code matching '${query}' in ${repo || "main"}: authentication middleware in src/auth.py`;
+    return `在 ${repo || "main"} 中找到与 '${query}' 匹配的代码：src/auth.py 中的身份验证中间件`;
   },
   {
     name: "search_code",
-    description: "Search code in GitHub repositories.",
+    description: "在 GitHub 仓库中搜索代码。",
     schema: z.object({
       query: z.string(),
       repo: z.string().optional().default("main"),
@@ -280,11 +280,11 @@ const searchCode = tool(
 
 const searchIssues = tool(
   async ({ query }) => {
-    return `Found 3 issues matching '${query}': #142 (API auth docs), #89 (OAuth flow), #203 (token refresh)`;
+    return `找到 3 个与 '${query}' 匹配的 issues：#142（API 身份验证文档）、#89（OAuth 流程）、#203（token 刷新）`;
   },
   {
     name: "search_issues",
-    description: "Search GitHub issues and pull requests.",
+    description: "搜索 GitHub issues 和 pull requests。",
     schema: z.object({
       query: z.string(),
     }),
@@ -293,11 +293,11 @@ const searchIssues = tool(
 
 const searchPrs = tool(
   async ({ query }) => {
-    return `PR #156 added JWT authentication, PR #178 updated OAuth scopes`;
+    return `PR #156 添加了 JWT 身份验证，PR #178 更新了 OAuth scopes`;
   },
   {
     name: "search_prs",
-    description: "Search pull requests for implementation details.",
+    description: "搜索 pull requests 以查找实现细节。",
     schema: z.object({
       query: z.string(),
     }),
@@ -306,11 +306,11 @@ const searchPrs = tool(
 
 const searchNotion = tool(
   async ({ query }) => {
-    return `Found documentation: 'API Authentication Guide' - covers OAuth2 flow, API keys, and JWT tokens`;
+    return `找到文档：'API Authentication Guide'，涵盖 OAuth2 流程、API keys 和 JWT tokens`;
   },
   {
     name: "search_notion",
-    description: "Search Notion workspace for documentation.",
+    description: "在 Notion workspace 中搜索文档。",
     schema: z.object({
       query: z.string(),
     }),
@@ -319,11 +319,11 @@ const searchNotion = tool(
 
 const getPage = tool(
   async ({ pageId }) => {
-    return `Page content: Step-by-step authentication setup instructions`;
+    return `页面内容：逐步身份验证设置说明`;
   },
   {
     name: "get_page",
-    description: "Get a specific Notion page by ID.",
+    description: "按 ID 获取特定 Notion 页面。",
     schema: z.object({
       pageId: z.string(),
     }),
@@ -332,11 +332,11 @@ const getPage = tool(
 
 const searchSlack = tool(
   async ({ query }) => {
-    return `Found discussion in #engineering: 'Use Bearer tokens for API auth, see docs for refresh flow'`;
+    return `在 #engineering 中找到讨论：'使用 Bearer tokens 进行 API 身份验证，刷新流程请参阅文档'`;
   },
   {
     name: "search_slack",
-    description: "Search Slack messages and threads.",
+    description: "搜索 Slack 消息和线程。",
     schema: z.object({
       query: z.string(),
     }),
@@ -345,11 +345,11 @@ const searchSlack = tool(
 
 const getThread = tool(
   async ({ threadId }) => {
-    return `Thread discusses best practices for API key rotation`;
+    return `线程讨论了 API key 轮换的最佳实践`;
   },
   {
     name: "get_thread",
-    description: "Get a specific Slack thread.",
+    description: "获取特定 Slack 线程。",
     schema: z.object({
       threadId: z.string(),
     }),
@@ -358,9 +358,9 @@ const getThread = tool(
 ```
 :::
 
-## 3. Create specialized agents
+## 3. 创建专用智能体
 
-Create an agent for each vertical. Each agent has domain-specific tools and a prompt optimized for its knowledge source. All three follow the same pattern—only the tools and system prompt differ.
+为每个 vertical 创建一个智能体。每个智能体都有领域专用工具，以及针对其知识来源优化的提示词。三个智能体都遵循相同模式，只有工具和系统提示词不同。
 
 :::python
 ```python expandable
@@ -373,9 +373,8 @@ github_agent = create_agent(
     model,
     tools=[search_code, search_issues, search_prs],
     system_prompt=(
-        "You are a GitHub expert. Answer questions about code, "
-        "API references, and implementation details by searching "
-        "repositories, issues, and pull requests."
+        "你是 GitHub 专家。通过搜索仓库、issues 和 pull requests，"
+        "回答有关代码、API references 和实现细节的问题。"
     ),
 )
 
@@ -383,9 +382,8 @@ notion_agent = create_agent(
     model,
     tools=[search_notion, get_page],
     system_prompt=(
-        "You are a Notion expert. Answer questions about internal "
-        "processes, policies, and team documentation by searching "
-        "the organization's Notion workspace."
+        "你是 Notion 专家。通过搜索组织的 Notion workspace，"
+        "回答有关内部流程、政策和团队文档的问题。"
     ),
 )
 
@@ -393,9 +391,8 @@ slack_agent = create_agent(
     model,
     tools=[search_slack, get_thread],
     system_prompt=(
-        "You are a Slack expert. Answer questions by searching "
-        "relevant threads and discussions where team members have "
-        "shared knowledge and solutions."
+        "你是 Slack 专家。通过搜索团队成员分享知识和解决方案的"
+        "相关线程和讨论来回答问题。"
     ),
 )
 ```
@@ -412,9 +409,8 @@ const githubAgent = createAgent({
   model: llm,
   tools: [searchCode, searchIssues, searchPrs],
   systemPrompt: `
-You are a GitHub expert. Answer questions about code,
-API references, and implementation details by searching
-repositories, issues, and pull requests.
+你是 GitHub 专家。通过搜索仓库、issues 和 pull requests，
+回答有关代码、API references 和实现细节的问题。
   `.trim(),
 });
 
@@ -422,9 +418,8 @@ const notionAgent = createAgent({
   model: llm,
   tools: [searchNotion, getPage],
   systemPrompt: `
-You are a Notion expert. Answer questions about internal
-processes, policies, and team documentation by searching
-the organization's Notion workspace.
+你是 Notion 专家。通过搜索组织的 Notion workspace，
+回答有关内部流程、政策和团队文档的问题。
   `.trim(),
 });
 
@@ -432,22 +427,21 @@ const slackAgent = createAgent({
   model: llm,
   tools: [searchSlack, getThread],
   systemPrompt: `
-You are a Slack expert. Answer questions by searching
-relevant threads and discussions where team members have
-shared knowledge and solutions.
+你是 Slack 专家。通过搜索团队成员分享知识和解决方案的
+相关线程和讨论来回答问题。
   `.trim(),
 });
 ```
 :::
 
-## 4. Build the router workflow
+## 4. 构建 router 工作流
 
-Now build the router workflow using a StateGraph. The workflow has four main steps:
+现在使用 StateGraph 构建 router 工作流。该工作流有四个主要步骤：
 
-1. **Classify**: Analyze the query and determine which agents to invoke with what sub-questions
-2. **Route**: Fan out to selected agents in parallel using `Send`
-3. **Query agents**: Each agent receives a simple `AgentInput` and returns an `AgentOutput`
-4. **Synthesize**: Combine collected results into a coherent response
+1. **分类**：分析查询，并确定用哪些子问题调用哪些智能体
+2. **路由**：使用 `Send` 并行 fan out 到选定智能体
+3. **查询智能体**：每个智能体接收简单的 `AgentInput`，并返回 `AgentOutput`
+4. **合成**：将收集到的结果组合成连贯响应
 
 :::python
 ```python
@@ -458,36 +452,36 @@ from langgraph.types import Send
 router_llm = init_chat_model("openai:gpt-5.4-mini")
 
 
-# Define structured output schema for the classifier
+# 为分类器定义结构化输出 schema
 class ClassificationResult(BaseModel):  # [!code highlight]
-    """Result of classifying a user query into agent-specific sub-questions."""
+    """将用户查询分类为智能体专用子问题的结果。"""
     classifications: list[Classification] = Field(
-        description="List of agents to invoke with their targeted sub-questions"
+        description="要调用的智能体列表及其定向子问题"
     )
 
 
 def classify_query(state: RouterState) -> dict:
-    """Classify query and determine which agents to invoke."""
+    """对查询进行分类，并确定要调用哪些智能体。"""
     structured_llm = router_llm.with_structured_output(ClassificationResult)  # [!code highlight]
 
     result = structured_llm.invoke([
         {
             "role": "system",
-            "content": """Analyze this query and determine which knowledge bases to consult.
-For each relevant source, generate a targeted sub-question optimized for that source.
+            "content": """分析此查询，并确定要查询哪些知识库。
+为每个相关来源生成针对该来源优化的定向子问题。
 
-Available sources:
-- github: Code, API references, implementation details, issues, pull requests
-- notion: Internal documentation, processes, policies, team wikis
-- slack: Team discussions, informal knowledge sharing, recent conversations
+可用来源：
+- github：代码、API references、实现细节、issues、pull requests
+- notion：内部文档、流程、政策、团队 wiki
+- slack：团队讨论、非正式知识分享、近期对话
 
-Return ONLY the sources that are relevant to the query. Each source should have
-a targeted sub-question optimized for that specific knowledge domain.
+仅返回与查询相关的来源。每个来源都应包含
+针对该特定知识领域优化的定向子问题。
 
-Example for "How do I authenticate API requests?":
-- github: "What authentication code exists? Search for auth middleware, JWT handling"
-- notion: "What authentication documentation exists? Look for API auth guides"
-(slack omitted because it's not relevant for this technical question)"""
+以“如何对 API 请求进行身份验证？”为例：
+- github："存在哪些身份验证代码？搜索 auth middleware 和 JWT handling"
+- notion："存在哪些身份验证文档？查找 API auth guides"
+（省略 slack，因为它与这个技术问题无关）"""
         },
         {"role": "user", "content": state["query"]}
     ])
@@ -496,7 +490,7 @@ Example for "How do I authenticate API requests?":
 
 
 def route_to_agents(state: RouterState) -> list[Send]:
-    """Fan out to agents based on classifications."""
+    """根据分类结果 fan out 到智能体。"""
     return [
         Send(c["source"], {"query": c["query"]})  # [!code highlight]
         for c in state["classifications"]
@@ -504,7 +498,7 @@ def route_to_agents(state: RouterState) -> list[Send]:
 
 
 def query_github(state: AgentInput) -> dict:
-    """Query the GitHub agent."""
+    """查询 GitHub agent。"""
     result = github_agent.invoke({
         "messages": [{"role": "user", "content": state["query"]}]  # [!code highlight]
     })
@@ -512,7 +506,7 @@ def query_github(state: AgentInput) -> dict:
 
 
 def query_notion(state: AgentInput) -> dict:
-    """Query the Notion agent."""
+    """查询 Notion agent。"""
     result = notion_agent.invoke({
         "messages": [{"role": "user", "content": state["query"]}]  # [!code highlight]
     })
@@ -520,7 +514,7 @@ def query_notion(state: AgentInput) -> dict:
 
 
 def query_slack(state: AgentInput) -> dict:
-    """Query the Slack agent."""
+    """查询 Slack agent。"""
     result = slack_agent.invoke({
         "messages": [{"role": "user", "content": state["query"]}]  # [!code highlight]
     })
@@ -528,25 +522,25 @@ def query_slack(state: AgentInput) -> dict:
 
 
 def synthesize_results(state: RouterState) -> dict:
-    """Combine results from all agents into a coherent answer."""
+    """将所有智能体的结果组合成连贯答案。"""
     if not state["results"]:
-        return {"final_answer": "No results found from any knowledge source."}
+        return {"final_answer": "未从任何知识来源找到结果。"}
 
-    # Format results for synthesis
+    # 格式化结果以便合成
     formatted = [
-        f"**From {r['source'].title()}:**\n{r['result']}"
+        f"**来自 {r['source'].title()}：**\n{r['result']}"
         for r in state["results"]
     ]
 
     synthesis_response = router_llm.invoke([
         {
             "role": "system",
-            "content": f"""Synthesize these search results to answer the original question: "{state['query']}"
+            "content": f"""合成这些搜索结果，以回答原始问题："{state['query']}"
 
-- Combine information from multiple sources without redundancy
-- Highlight the most relevant and actionable information
-- Note any discrepancies between sources
-- Keep the response concise and well-organized"""
+- 合并来自多个来源的信息，避免冗余
+- 突出最相关且可操作的信息
+- 标注不同来源之间的差异
+- 保持响应简洁且结构清晰"""
         },
         {"role": "user", "content": "\n\n".join(formatted)}
     ])
@@ -563,12 +557,12 @@ import { z } from "zod";
 const routerLlm = new ChatOpenAI({ model: "gpt-5.4-mini" });
 
 
-// Define structured output schema for the classifier
+// 为分类器定义结构化输出 schema
 const ClassificationResultSchema = z.object({  // [!code highlight]
   classifications: z.array(z.object({
     source: z.enum(["github", "notion", "slack"]),
     query: z.string(),
-  })).describe("List of agents to invoke with their targeted sub-questions"),
+  })).describe("要调用的智能体列表及其定向子问题"),
 });
 
 
@@ -578,21 +572,21 @@ async function classifyQuery(state: typeof RouterState.State) {
   const result = await structuredLlm.invoke([
     {
       role: "system",
-      content: `Analyze this query and determine which knowledge bases to consult.
-For each relevant source, generate a targeted sub-question optimized for that source.
+      content: `分析此查询，并确定要查询哪些知识库。
+为每个相关来源生成针对该来源优化的定向子问题。
 
-Available sources:
-- github: Code, API references, implementation details, issues, pull requests
-- notion: Internal documentation, processes, policies, team wikis
-- slack: Team discussions, informal knowledge sharing, recent conversations
+可用来源：
+- github：代码、API references、实现细节、issues、pull requests
+- notion：内部文档、流程、政策、团队 wiki
+- slack：团队讨论、非正式知识分享、近期对话
 
-Return ONLY the sources that are relevant to the query. Each source should have
-a targeted sub-question optimized for that specific knowledge domain.
+仅返回与查询相关的来源。每个来源都应包含
+针对该特定知识领域优化的定向子问题。
 
-Example for "How do I authenticate API requests?":
-- github: "What authentication code exists? Search for auth middleware, JWT handling"
-- notion: "What authentication documentation exists? Look for API auth guides"
-(slack omitted because it's not relevant for this technical question)`
+以“如何对 API 请求进行身份验证？”为例：
+- github："存在哪些身份验证代码？搜索 auth middleware 和 JWT handling"
+- notion："存在哪些身份验证文档？查找 API auth guides"
+（省略 slack，因为它与这个技术问题无关）`
     },
     { role: "user", content: state.query }
   ]);
@@ -634,23 +628,23 @@ async function querySlack(state: AgentInput) {
 
 async function synthesizeResults(state: typeof RouterState.State) {
   if (state.results.length === 0) {
-    return { finalAnswer: "No results found from any knowledge source." };
+    return { finalAnswer: "未从任何知识来源找到结果。" };
   }
 
-  // Format results for synthesis
+  // 格式化结果以便合成
   const formatted = state.results.map(
-    (r) => `**From ${r.source.charAt(0).toUpperCase() + r.source.slice(1)}:**\n${r.result}`
+    (r) => `**来自 ${r.source.charAt(0).toUpperCase() + r.source.slice(1)}：**\n${r.result}`
   );
 
   const synthesisResponse = await routerLlm.invoke([
     {
       role: "system",
-      content: `Synthesize these search results to answer the original question: "${state.query}"
+      content: `合成这些搜索结果，以回答原始问题："${state.query}"
 
-- Combine information from multiple sources without redundancy
-- Highlight the most relevant and actionable information
-- Note any discrepancies between sources
-- Keep the response concise and well-organized`
+- 合并来自多个来源的信息，避免冗余
+- 突出最相关且可操作的信息
+- 标注不同来源之间的差异
+- 保持响应简洁且结构清晰`
     },
     { role: "user", content: formatted.join("\n\n") }
   ]);
@@ -660,9 +654,9 @@ async function synthesizeResults(state: typeof RouterState.State) {
 ```
 :::
 
-## 5. Compile the workflow
+## 5. 编译工作流
 
-Now assemble the workflow by connecting nodes with edges. The key is using `add_conditional_edges` with the routing function to enable parallel execution:
+现在通过用边连接节点来组装工作流。关键是将 `add_conditional_edges` 与路由函数一起使用，以启用并行执行：
 
 :::python
 ```python
@@ -702,24 +696,24 @@ const workflow = new StateGraph(RouterState)
 ```
 :::
 
-The `add_conditional_edges` call connects the classify node to the agent nodes through the `route_to_agents` function. When `route_to_agents` returns multiple `Send` objects, those nodes execute in parallel.
+`add_conditional_edges` 调用通过 `route_to_agents` 函数将 classify 节点连接到 agent 节点。当 `route_to_agents` 返回多个 `Send` 对象时，这些节点会并行执行。
 
-## 6. Use the router
+## 6. 使用 router
 
-Test your router with queries that span multiple knowledge domains:
+使用跨多个知识领域的查询来测试 router：
 
 :::python
 ```python
 result = workflow.invoke({
-    "query": "How do I authenticate API requests?"
+    "query": "如何对 API 请求进行身份验证？"
 })
 
-print("Original query:", result["query"])
-print("\nClassifications:")
+print("原始查询：", result["query"])
+print("\n分类：")
 for c in result["classifications"]:
     print(f"  {c['source']}: {c['query']}")
 print("\n" + "=" * 60 + "\n")
-print("Final Answer:")
+print("最终答案：")
 print(result["final_answer"])
 ```
 :::
@@ -727,89 +721,89 @@ print(result["final_answer"])
 :::js
 ```typescript
 const result = await workflow.invoke({
-  query: "How do I authenticate API requests?"
+  query: "如何对 API 请求进行身份验证？"
 });
 
-console.log("Original query:", result.query);
-console.log("\nClassifications:");
+console.log("原始查询：", result.query);
+console.log("\n分类：");
 for (const c of result.classifications) {
   console.log(`  ${c.source}: ${c.query}`);
 }
 console.log("\n" + "=".repeat(60) + "\n");
-console.log("Final Answer:");
+console.log("最终答案：");
 console.log(result.finalAnswer);
 ```
 :::
 
-Expected output:
+预期输出：
 ```
-Original query: How do I authenticate API requests?
+原始查询：如何对 API 请求进行身份验证？
 
-Classifications:
-  github: What authentication code exists? Search for auth middleware, JWT handling
-  notion: What authentication documentation exists? Look for API auth guides
+分类：
+  github: 存在哪些身份验证代码？搜索 auth middleware 和 JWT handling
+  notion: 存在哪些身份验证文档？查找 API auth guides
 
 ============================================================
 
-Final Answer:
-To authenticate API requests, you have several options:
+最终答案：
+要对 API 请求进行身份验证，你有以下几种选择：
 
-1. **JWT Tokens**: The recommended approach for most use cases.
-   Implementation details are in `src/auth.py` (PR #156).
+1. **JWT Tokens**：大多数使用场景的推荐方法。
+   实现细节位于 `src/auth.py`（PR #156）。
 
-2. **OAuth2 Flow**: For third-party integrations, follow the OAuth2
-   flow documented in Notion's 'API Authentication Guide'.
+2. **OAuth2 Flow**：对于第三方集成，请遵循 Notion 的
+   'API Authentication Guide' 中记录的 OAuth2 流程。
 
-3. **API Keys**: For server-to-server communication, use Bearer tokens
-   in the Authorization header.
+3. **API Keys**：对于服务器到服务器通信，请在 Authorization
+   header 中使用 Bearer tokens。
 
-For token refresh handling, see issue #203 and PR #178 for the latest
-OAuth scope updates.
+关于 token 刷新处理，请查看 issue #203 和 PR #178，
+以了解最新 OAuth scope 更新。
 ```
 
-The router analyzed the query, classified it to determine which agents to invoke (GitHub and Notion, but not Slack for this technical question), queried both agents in parallel, and synthesized the results into a coherent answer.
+router 分析查询并进行分类，以确定要调用哪些智能体。对于这个技术问题，它调用 GitHub 和 Notion，但不调用 Slack。随后，router 并行查询两个智能体，并将结果合成为连贯答案。
 
-## 7. Understanding the architecture
+## 7. 理解架构
 
-The router workflow follows a clear pattern:
+router 工作流遵循清晰模式：
 
-### Classification phase
+### 分类阶段
 
-The `classify_query` function uses **structured output** to analyze the user's query and determine which agents to invoke. This is where the routing intelligence lives:
+`classify_query` 函数使用 **structured output** 分析用户查询，并确定要调用哪些智能体。路由智能就在这一阶段：
 
-- Uses a Pydantic model (Python) or Zod schema (JS) to ensure valid output
-- Returns a list of `Classification` objects, each with a `source` and targeted `query`
-- Only includes relevant sources—irrelevant ones are simply omitted
+- 使用 Pydantic model（Python）或 Zod schema（JS）确保输出有效
+- 返回 `Classification` 对象列表，每个对象都包含 `source` 和定向 `query`
+- 仅包含相关来源，不相关来源会被直接省略
 
-This structured approach is more reliable than free-form JSON parsing and makes the routing logic explicit.
+这种结构化方法比自由形式 JSON 解析更可靠，也让路由逻辑更明确。
 
-### Parallel execution with send
+### 使用 send 并行执行
 
-The `route_to_agents` function maps classifications to `Send` objects. Each `Send` specifies the target node and the state to pass:
+`route_to_agents` 函数将分类结果映射到 `Send` 对象。每个 `Send` 都指定目标节点和要传递的状态：
 
 :::python
 ```python
-# Classifications: [{"source": "github", "query": "..."}, {"source": "notion", "query": "..."}]
-# Becomes:
+# 分类结果：[{"source": "github", "query": "..."}, {"source": "notion", "query": "..."}]
+# 变为：
 [Send("github", {"query": "..."}), Send("notion", {"query": "..."})]
-# Both agents execute simultaneously, each receiving only the query it needs
+# 两个智能体同时执行，每个智能体只接收它需要的查询
 ```
 :::
 
 :::js
 ```typescript
-// Classifications: [{ source: "github", query: "..." }, { source: "notion", query: "..." }]
-// Becomes:
+// 分类结果：[{ source: "github", query: "..." }, { source: "notion", query: "..." }]
+// 变为：
 [new Send("github", { query: "..." }), new Send("notion", { query: "..." })]
-// Both agents execute simultaneously, each receiving only the query it needs
+// 两个智能体同时执行，每个智能体只接收它需要的查询
 ```
 :::
 
-Each agent node receives a simple `AgentInput` with just a `query` field—not the full router state. This keeps the interface clean and explicit.
+每个 agent 节点都会收到一个简单的 `AgentInput`，只包含 `query` 字段，而不是完整 router 状态。这使接口保持清晰且明确。
 
-### Result collection with reducers
+### 使用 reducer 收集结果
 
-Agent results flow back to the main state via a **reducer**. Each agent returns:
+智能体结果通过 **reducer** 流回主状态。每个智能体返回：
 
 :::python
 ```python
@@ -823,34 +817,34 @@ Agent results flow back to the main state via a **reducer**. Each agent returns:
 ```
 :::
 
-The reducer (`operator.add` in Python) concatenates these lists, collecting all parallel results into `state["results"]`.
+reducer（Python 中的 `operator.add`）会拼接这些列表，将所有并行结果收集到 `state["results"]` 中。
 
-### Synthesis phase
+### 合成阶段
 
-After all agents complete, the `synthesize_results` function iterates over the collected results:
+所有智能体完成后，`synthesize_results` 函数会遍历收集到的结果：
 
-- Waits for all parallel branches to complete (LangGraph handles this automatically)
-- References the original query to ensure the answer addresses what the user asked
-- Combines information from all sources without redundancy
+- 等待所有并行分支完成，LangGraph 会自动处理
+- 引用原始查询，确保答案回应用户提出的问题
+- 合并所有来源的信息，避免冗余
 
 <Note>
-**Partial results**: In this tutorial, all selected agents must complete before synthesis.
+**部分结果**：在本教程中，所有选定智能体都必须完成后才会进行合成。
 </Note>
 
-## 8. Complete working example
+## 8. 完整可运行示例
 
-Here's everything together in a runnable script:
+下面是整合所有内容的可运行脚本：
 
-<Expandable title="View complete code" defaultOpen={false}>
+<Expandable title="查看完整代码" defaultOpen={false}>
 
 :::python
 ```python
 """
-Multi-Source Knowledge Router Example
+多源知识 router 示例
 
-This example demonstrates the router pattern for multi-agent systems.
-A router classifies queries, routes them to specialized agents in parallel,
-and synthesizes results into a combined response.
+此示例演示多智能体系统的 router pattern。
+router 对查询进行分类，将查询并行路由到专用智能体，
+并将结果合成为组合响应。
 """
 
 import operator
@@ -864,20 +858,20 @@ from langgraph.types import Send
 from pydantic import BaseModel, Field
 
 
-# State definitions
+# 状态定义
 class AgentInput(TypedDict):
-    """Simple input state for each subagent."""
+    """每个 subagent 的简单输入状态。"""
     query: str
 
 
 class AgentOutput(TypedDict):
-    """Output from each subagent."""
+    """每个 subagent 的输出。"""
     source: str
     result: str
 
 
 class Classification(TypedDict):
-    """A single routing decision: which agent to call with what query."""
+    """单个路由决策：使用哪个查询调用哪个智能体。"""
     source: Literal["github", "notion", "slack"]
     query: str
 
@@ -889,58 +883,58 @@ class RouterState(TypedDict):
     final_answer: str
 
 
-# Structured output schema for classifier
+# 分类器的结构化输出 schema
 class ClassificationResult(BaseModel):
-    """Result of classifying a user query into agent-specific sub-questions."""
+    """将用户查询分类为智能体专用子问题的结果。"""
     classifications: list[Classification] = Field(
-        description="List of agents to invoke with their targeted sub-questions"
+        description="要调用的智能体列表及其定向子问题"
     )
 
 
-# Tools
+# 工具
 @tool
 def search_code(query: str, repo: str = "main") -> str:
-    """Search code in GitHub repositories."""
-    return f"Found code matching '{query}' in {repo}: authentication middleware in src/auth.py"
+    """在 GitHub 仓库中搜索代码。"""
+    return f"在 {repo} 中找到与 '{query}' 匹配的代码：src/auth.py 中的身份验证中间件"
 
 
 @tool
 def search_issues(query: str) -> str:
-    """Search GitHub issues and pull requests."""
-    return f"Found 3 issues matching '{query}': #142 (API auth docs), #89 (OAuth flow), #203 (token refresh)"
+    """搜索 GitHub issues 和 pull requests。"""
+    return f"找到 3 个与 '{query}' 匹配的 issues：#142（API 身份验证文档）、#89（OAuth 流程）、#203（token 刷新）"
 
 
 @tool
 def search_prs(query: str) -> str:
-    """Search pull requests for implementation details."""
-    return f"PR #156 added JWT authentication, PR #178 updated OAuth scopes"
+    """搜索 pull requests 以查找实现细节。"""
+    return f"PR #156 添加了 JWT 身份验证，PR #178 更新了 OAuth scopes"
 
 
 @tool
 def search_notion(query: str) -> str:
-    """Search Notion workspace for documentation."""
-    return f"Found documentation: 'API Authentication Guide' - covers OAuth2 flow, API keys, and JWT tokens"
+    """在 Notion workspace 中搜索文档。"""
+    return f"找到文档：'API Authentication Guide'，涵盖 OAuth2 流程、API keys 和 JWT tokens"
 
 
 @tool
 def get_page(page_id: str) -> str:
-    """Get a specific Notion page by ID."""
-    return f"Page content: Step-by-step authentication setup instructions"
+    """按 ID 获取特定 Notion 页面。"""
+    return f"页面内容：逐步身份验证设置说明"
 
 
 @tool
 def search_slack(query: str) -> str:
-    """Search Slack messages and threads."""
-    return f"Found discussion in #engineering: 'Use Bearer tokens for API auth, see docs for refresh flow'"
+    """搜索 Slack 消息和线程。"""
+    return f"在 #engineering 中找到讨论：'使用 Bearer tokens 进行 API 身份验证，刷新流程请参阅文档'"
 
 
 @tool
 def get_thread(thread_id: str) -> str:
-    """Get a specific Slack thread."""
-    return f"Thread discusses best practices for API key rotation"
+    """获取特定 Slack 线程。"""
+    return f"线程讨论了 API key 轮换的最佳实践"
 
 
-# Models and agents
+# 模型和智能体
 model = init_chat_model("openai:gpt-5.4")
 router_llm = init_chat_model("openai:gpt-5.4-mini")
 
@@ -948,9 +942,8 @@ github_agent = create_agent(
     model,
     tools=[search_code, search_issues, search_prs],
     system_prompt=(
-        "You are a GitHub expert. Answer questions about code, "
-        "API references, and implementation details by searching "
-        "repositories, issues, and pull requests."
+        "你是 GitHub 专家。通过搜索仓库、issues 和 pull requests，"
+        "回答有关代码、API references 和实现细节的问题。"
     ),
 )
 
@@ -958,9 +951,8 @@ notion_agent = create_agent(
     model,
     tools=[search_notion, get_page],
     system_prompt=(
-        "You are a Notion expert. Answer questions about internal "
-        "processes, policies, and team documentation by searching "
-        "the organization's Notion workspace."
+        "你是 Notion 专家。通过搜索组织的 Notion workspace，"
+        "回答有关内部流程、政策和团队文档的问题。"
     ),
 )
 
@@ -968,30 +960,29 @@ slack_agent = create_agent(
     model,
     tools=[search_slack, get_thread],
     system_prompt=(
-        "You are a Slack expert. Answer questions by searching "
-        "relevant threads and discussions where team members have "
-        "shared knowledge and solutions."
+        "你是 Slack 专家。通过搜索团队成员分享知识和解决方案的"
+        "相关线程和讨论来回答问题。"
     ),
 )
 
 
-# Workflow nodes
+# 工作流节点
 def classify_query(state: RouterState) -> dict:
-    """Classify query and determine which agents to invoke."""
+    """对查询进行分类，并确定要调用哪些智能体。"""
     structured_llm = router_llm.with_structured_output(ClassificationResult)
 
     result = structured_llm.invoke([
         {
             "role": "system",
-            "content": """Analyze this query and determine which knowledge bases to consult.
-For each relevant source, generate a targeted sub-question optimized for that source.
+            "content": """分析此查询，并确定要查询哪些知识库。
+为每个相关来源生成针对该来源优化的定向子问题。
 
-Available sources:
-- github: Code, API references, implementation details, issues, pull requests
-- notion: Internal documentation, processes, policies, team wikis
-- slack: Team discussions, informal knowledge sharing, recent conversations
+可用来源：
+- github：代码、API references、实现细节、issues、pull requests
+- notion：内部文档、流程、政策、团队 wiki
+- slack：团队讨论、非正式知识分享、近期对话
 
-Return ONLY the sources that are relevant to the query."""
+仅返回与查询相关的来源。"""
         },
         {"role": "user", "content": state["query"]}
     ])
@@ -1000,7 +991,7 @@ Return ONLY the sources that are relevant to the query."""
 
 
 def route_to_agents(state: RouterState) -> list[Send]:
-    """Fan out to agents based on classifications."""
+    """根据分类结果 fan out 到智能体。"""
     return [
         Send(c["source"], {"query": c["query"]})
         for c in state["classifications"]
@@ -1008,7 +999,7 @@ def route_to_agents(state: RouterState) -> list[Send]:
 
 
 def query_github(state: AgentInput) -> dict:
-    """Query the GitHub agent."""
+    """查询 GitHub agent。"""
     result = github_agent.invoke({
         "messages": [{"role": "user", "content": state["query"]}]
     })
@@ -1016,7 +1007,7 @@ def query_github(state: AgentInput) -> dict:
 
 
 def query_notion(state: AgentInput) -> dict:
-    """Query the Notion agent."""
+    """查询 Notion agent。"""
     result = notion_agent.invoke({
         "messages": [{"role": "user", "content": state["query"]}]
     })
@@ -1024,7 +1015,7 @@ def query_notion(state: AgentInput) -> dict:
 
 
 def query_slack(state: AgentInput) -> dict:
-    """Query the Slack agent."""
+    """查询 Slack agent。"""
     result = slack_agent.invoke({
         "messages": [{"role": "user", "content": state["query"]}]
     })
@@ -1032,24 +1023,24 @@ def query_slack(state: AgentInput) -> dict:
 
 
 def synthesize_results(state: RouterState) -> dict:
-    """Combine results from all agents into a coherent answer."""
+    """将所有智能体的结果组合成连贯答案。"""
     if not state["results"]:
-        return {"final_answer": "No results found from any knowledge source."}
+        return {"final_answer": "未从任何知识来源找到结果。"}
 
     formatted = [
-        f"**From {r['source'].title()}:**\n{r['result']}"
+        f"**来自 {r['source'].title()}：**\n{r['result']}"
         for r in state["results"]
     ]
 
     synthesis_response = router_llm.invoke([
         {
             "role": "system",
-            "content": f"""Synthesize these search results to answer the original question: "{state['query']}"
+            "content": f"""合成这些搜索结果，以回答原始问题："{state['query']}"
 
-- Combine information from multiple sources without redundancy
-- Highlight the most relevant and actionable information
-- Note any discrepancies between sources
-- Keep the response concise and well-organized"""
+- 合并来自多个来源的信息，避免冗余
+- 突出最相关且可操作的信息
+- 标注不同来源之间的差异
+- 保持响应简洁且结构清晰"""
         },
         {"role": "user", "content": "\n\n".join(formatted)}
     ])
@@ -1057,7 +1048,7 @@ def synthesize_results(state: RouterState) -> dict:
     return {"final_answer": synthesis_response.content}
 
 
-# Build workflow
+# 构建工作流
 workflow = (
     StateGraph(RouterState)
     .add_node("classify", classify_query)
@@ -1077,15 +1068,15 @@ workflow = (
 
 if __name__ == "__main__":
     result = workflow.invoke({
-        "query": "How do I authenticate API requests?"
+        "query": "如何对 API 请求进行身份验证？"
     })
 
-    print("Original query:", result["query"])
-    print("\nClassifications:")
+    print("原始查询：", result["query"])
+    print("\n分类：")
     for c in result["classifications"]:
         print(f"  {c['source']}: {c['query']}")
     print("\n" + "=" * 60 + "\n")
-    print("Final Answer:")
+    print("最终答案：")
     print(result["final_answer"])
 ```
 :::
@@ -1093,11 +1084,11 @@ if __name__ == "__main__":
 :::js
 ```typescript
 /**
- * Multi-Source Knowledge Router Example
+ * 多源知识 router 示例
  *
- * This example demonstrates the router pattern for multi-agent systems.
- * A router classifies queries, routes them to specialized agents in parallel,
- * and synthesizes results into a combined response.
+ * 此示例演示多智能体系统的 router pattern。
+ * router 对查询进行分类，将查询并行路由到专用智能体，
+ * 并将结果合成为组合响应。
  */
 import { z } from "zod/v4";
 import { tool } from "langchain";
@@ -1125,11 +1116,11 @@ const RouterState = new StateSchema({
 
 const searchCode = tool(
   async ({ query, repo }) => {
-    return `Found code matching '${query}' in ${repo || "main"}: authentication middleware in src/auth.py`;
+    return `在 ${repo || "main"} 中找到与 '${query}' 匹配的代码：src/auth.py 中的身份验证中间件`;
   },
   {
     name: "search_code",
-    description: "Search code in GitHub repositories.",
+    description: "在 GitHub 仓库中搜索代码。",
     schema: z.object({
       query: z.string(),
       repo: z.string().optional().default("main"),
@@ -1139,11 +1130,11 @@ const searchCode = tool(
 
 const searchIssues = tool(
   async ({ query }) => {
-    return `Found 3 issues matching '${query}': #142 (API auth docs), #89 (OAuth flow), #203 (token refresh)`;
+    return `找到 3 个与 '${query}' 匹配的 issues：#142（API 身份验证文档）、#89（OAuth 流程）、#203（token 刷新）`;
   },
   {
     name: "search_issues",
-    description: "Search GitHub issues and pull requests.",
+    description: "搜索 GitHub issues 和 pull requests。",
     schema: z.object({
       query: z.string(),
     }),
@@ -1152,11 +1143,11 @@ const searchIssues = tool(
 
 const searchPrs = tool(
   async ({ query }) => {
-    return `PR #156 added JWT authentication, PR #178 updated OAuth scopes`;
+    return `PR #156 添加了 JWT 身份验证，PR #178 更新了 OAuth scopes`;
   },
   {
     name: "search_prs",
-    description: "Search pull requests for implementation details.",
+    description: "搜索 pull requests 以查找实现细节。",
     schema: z.object({
       query: z.string(),
     }),
@@ -1165,11 +1156,11 @@ const searchPrs = tool(
 
 const searchNotion = tool(
   async ({ query }) => {
-    return `Found documentation: 'API Authentication Guide' - covers OAuth2 flow, API keys, and JWT tokens`;
+    return `找到文档：'API Authentication Guide'，涵盖 OAuth2 流程、API keys 和 JWT tokens`;
   },
   {
     name: "search_notion",
-    description: "Search Notion workspace for documentation.",
+    description: "在 Notion workspace 中搜索文档。",
     schema: z.object({
       query: z.string(),
     }),
@@ -1178,11 +1169,11 @@ const searchNotion = tool(
 
 const getPage = tool(
   async ({ pageId }) => {
-    return `Page content: Step-by-step authentication setup instructions`;
+    return `页面内容：逐步身份验证设置说明`;
   },
   {
     name: "get_page",
-    description: "Get a specific Notion page by ID.",
+    description: "按 ID 获取特定 Notion 页面。",
     schema: z.object({
       pageId: z.string(),
     }),
@@ -1191,11 +1182,11 @@ const getPage = tool(
 
 const searchSlack = tool(
   async ({ query }) => {
-    return `Found discussion in #engineering: 'Use Bearer tokens for API auth, see docs for refresh flow'`;
+    return `在 #engineering 中找到讨论：'使用 Bearer tokens 进行 API 身份验证，刷新流程请参阅文档'`;
   },
   {
     name: "search_slack",
-    description: "Search Slack messages and threads.",
+    description: "搜索 Slack 消息和线程。",
     schema: z.object({
       query: z.string(),
     }),
@@ -1204,11 +1195,11 @@ const searchSlack = tool(
 
 const getThread = tool(
   async ({ threadId }) => {
-    return `Thread discusses best practices for API key rotation`;
+    return `线程讨论了 API key 轮换的最佳实践`;
   },
   {
     name: "get_thread",
-    description: "Get a specific Slack thread.",
+    description: "获取特定 Slack 线程。",
     schema: z.object({
       threadId: z.string(),
     }),
@@ -1224,9 +1215,8 @@ const githubAgent = createAgent({
   model: llm,
   tools: [searchCode, searchIssues, searchPrs],
   systemPrompt: `
-You are a GitHub expert. Answer questions about code,
-API references, and implementation details by searching
-repositories, issues, and pull requests.
+你是 GitHub 专家。通过搜索仓库、issues 和 pull requests，
+回答有关代码、API references 和实现细节的问题。
   `.trim(),
 });
 
@@ -1234,9 +1224,8 @@ const notionAgent = createAgent({
   model: llm,
   tools: [searchNotion, getPage],
   systemPrompt: `
-You are a Notion expert. Answer questions about internal
-processes, policies, and team documentation by searching
-the organization's Notion workspace.
+你是 Notion 专家。通过搜索组织的 Notion workspace，
+回答有关内部流程、政策和团队文档的问题。
   `.trim(),
 });
 
@@ -1244,15 +1233,14 @@ const slackAgent = createAgent({
   model: llm,
   tools: [searchSlack, getThread],
   systemPrompt: `
-You are a Slack expert. Answer questions by searching
-relevant threads and discussions where team members have
-shared knowledge and solutions.
+你是 Slack 专家。通过搜索团队成员分享知识和解决方案的
+相关线程和讨论来回答问题。
   `.trim(),
 });
 
 const routerLlm = new ChatOpenAI({ model: "gpt-5.4-mini" });
 
-// Define structured output schema for the classifier
+// 为分类器定义结构化输出 schema
 const ClassificationResultSchema = z.object({
   // [!code highlight]
   classifications: z
@@ -1262,7 +1250,7 @@ const ClassificationResultSchema = z.object({
         query: z.string(),
       })
     )
-    .describe("List of agents to invoke with their targeted sub-questions"),
+    .describe("要调用的智能体列表及其定向子问题"),
 });
 
 async function classifyQuery(state: typeof RouterState.State) {
@@ -1273,21 +1261,21 @@ async function classifyQuery(state: typeof RouterState.State) {
   const result = await structuredLlm.invoke([
     {
       role: "system",
-      content: `Analyze this query and determine which knowledge bases to consult.
-For each relevant source, generate a targeted sub-question optimized for that source.
+      content: `分析此查询，并确定要查询哪些知识库。
+为每个相关来源生成针对该来源优化的定向子问题。
 
-Available sources:
-- github: Code, API references, implementation details, issues, pull requests
-- notion: Internal documentation, processes, policies, team wikis
-- slack: Team discussions, informal knowledge sharing, recent conversations
+可用来源：
+- github：代码、API references、实现细节、issues、pull requests
+- notion：内部文档、流程、政策、团队 wiki
+- slack：团队讨论、非正式知识分享、近期对话
 
-Return ONLY the sources that are relevant to the query. Each source should have
-a targeted sub-question optimized for that specific knowledge domain.
+仅返回与查询相关的来源。每个来源都应包含
+针对该特定知识领域优化的定向子问题。
 
-Example for "How do I authenticate API requests?":
-- github: "What authentication code exists? Search for auth middleware, JWT handling"
-- notion: "What authentication documentation exists? Look for API auth guides"
-(slack omitted because it's not relevant for this technical question)`,
+以“如何对 API 请求进行身份验证？”为例：
+- github："存在哪些身份验证代码？搜索 auth middleware 和 JWT handling"
+- notion："存在哪些身份验证文档？查找 API auth guides"
+（省略 slack，因为它与这个技术问题无关）`,
     },
     { role: "user", content: state.query },
   ]);
@@ -1330,24 +1318,24 @@ async function querySlack(state: typeof RouterState.State) {
 
 async function synthesizeResults(state: typeof RouterState.State) {
   if (state.results.length === 0) {
-    return { finalAnswer: "No results found from any knowledge source." };
+    return { finalAnswer: "未从任何知识来源找到结果。" };
   }
 
-  // Format results for synthesis
+  // 格式化结果以便合成
   const formatted = state.results.map(
     (r) =>
-      `**From ${r.source.charAt(0).toUpperCase() + r.source.slice(1)}:**\n${r.result}`
+      `**来自 ${r.source.charAt(0).toUpperCase() + r.source.slice(1)}：**\n${r.result}`
   );
 
   const synthesisResponse = await routerLlm.invoke([
     {
       role: "system",
-      content: `Synthesize these search results to answer the original question: "${state.query}"
+      content: `合成这些搜索结果，以回答原始问题："${state.query}"
 
-- Combine information from multiple sources without redundancy
-- Highlight the most relevant and actionable information
-- Note any discrepancies between sources
-- Keep the response concise and well-organized`,
+- 合并来自多个来源的信息，避免冗余
+- 突出最相关且可操作的信息
+- 标注不同来源之间的差异
+- 保持响应简洁且结构清晰`,
     },
     { role: "user", content: formatted.join("\n\n") },
   ]);
@@ -1370,29 +1358,29 @@ const workflow = new StateGraph(RouterState)
   .compile();
 
 const result = await workflow.invoke({
-  query: "How do I authenticate API requests?",
+  query: "如何对 API 请求进行身份验证？",
 });
 
-console.log("Original query:", result.query);
-console.log("\nClassifications:");
+console.log("原始查询：", result.query);
+console.log("\n分类：");
 for (const c of result.classifications) {
   console.log(`  ${c.source}: ${c.query}`);
 }
 console.log(`\n${"=".repeat(60)}\n`);
-console.log("Final Answer:");
+console.log("最终答案：");
 console.log(result.finalAnswer);
 ```
 :::
 
 </Expandable>
 
-## 9. Advanced: Stateful routers
+## 9. 进阶：有状态 router
 
-The router we've built so far is **stateless** (each request is handled independently with no memory between calls). For multi-turn conversations, you need a **stateful** approach.
+到目前为止构建的 router 是**无状态**的，每个请求都会独立处理，调用之间没有记忆。对于多轮对话，你需要一种**有状态**方法。
 
-### Tool wrapper approach
+### 工具包装方法
 
-The simplest way to add conversation memory is to wrap the stateless router as a tool that a conversational agent can call:
+添加对话记忆的最简单方法，是将无状态 router 包装为一个可由对话式智能体调用的工具：
 
 :::python
 ```python
@@ -1401,9 +1389,9 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 @tool
 def search_knowledge_base(query: str) -> str:
-    """Search across multiple knowledge sources (GitHub, Notion, Slack).
+    """跨多个知识来源（GitHub、Notion、Slack）搜索。
 
-    Use this to find information about code, documentation, or team discussions.
+    使用此工具查找有关代码、文档或团队讨论的信息。
     """
     result = workflow.invoke({"query": query})
     return result["final_answer"]
@@ -1413,9 +1401,9 @@ conversational_agent = create_agent(
     model,
     tools=[search_knowledge_base],
     system_prompt=(
-        "You are a helpful assistant that answers questions about our organization. "
-        "Use the search_knowledge_base tool to find information across our code, "
-        "documentation, and team discussions."
+        "你是一个有帮助的助手，负责回答有关我们组织的问题。"
+        "使用 search_knowledge_base 工具，在我们的代码、文档和团队讨论中"
+        "查找信息。"
     ),
     checkpointer=InMemorySaver(),
 )
@@ -1433,10 +1421,10 @@ const searchKnowledgeBase = tool(
   },
   {
     name: "search_knowledge_base",
-    description: `Search across multiple knowledge sources (GitHub, Notion, Slack).
-Use this to find information about code, documentation, or team discussions.`,
+    description: `跨多个知识来源（GitHub、Notion、Slack）搜索。
+使用此工具查找有关代码、文档或团队讨论的信息。`,
     schema: z.object({
-      query: z.string().describe("The search query"),
+      query: z.string().describe("搜索查询"),
     }),
   }
 );
@@ -1445,29 +1433,29 @@ const conversationalAgent = createAgent({
   model: llm,
   tools: [searchKnowledgeBase],
   systemPrompt: `
-You are a helpful assistant that answers questions about our organization.
-Use the search_knowledge_base tool to find information across our code,
-documentation, and team discussions.
+你是一个有帮助的助手，负责回答有关我们组织的问题。
+使用 search_knowledge_base 工具，在我们的代码、文档和团队讨论中
+查找信息。
   `.trim(),
   checkpointer: new MemorySaver(),
 });
 ```
 :::
 
-This approach keeps the router stateless while the conversational agent handles memory and context. The user can have a multi-turn conversation, and the agent will call the router tool as needed.
+这种方法让 router 保持无状态，而由对话式智能体处理记忆和上下文。用户可以进行多轮对话，智能体会按需调用 router 工具。
 
 :::python
 ```python
 config = {"configurable": {"thread_id": "user-123"}}
 
 result = conversational_agent.invoke(
-    {"messages": [{"role": "user", "content": "How do I authenticate API requests?"}]},
+    {"messages": [{"role": "user", "content": "如何对 API 请求进行身份验证？"}]},
     config
 )
 print(result["messages"][-1].content)
 
 result = conversational_agent.invoke(
-    {"messages": [{"role": "user", "content": "What about rate limiting for those endpoints?"}]},
+    {"messages": [{"role": "user", "content": "这些 endpoints 的 rate limiting 怎么处理？"}]},
     config
 )
 print(result["messages"][-1].content)
@@ -1480,7 +1468,7 @@ const config = { configurable: { thread_id: "user-123" } };
 let conversationalAgentResult = await conversationalAgent.invoke(
   {
     messages: [
-      { role: "user", content: "How do I authenticate API requests?" },
+      { role: "user", content: "如何对 API 请求进行身份验证？" },
     ],
   },
   config
@@ -1492,7 +1480,7 @@ conversationalAgentResult = await conversationalAgent.invoke(
     messages: [
       {
         role: "user",
-        content: "What about rate limiting for those endpoints?",
+        content: "这些 endpoints 的 rate limiting 怎么处理？",
       },
     ],
   },
@@ -1503,38 +1491,38 @@ console.log(conversationalAgentResult.messages.at(-1)?.content);
 :::
 
 <Tip>
-The tool wrapper approach is recommended for most use cases. It provides clean separation: the router handles multi-source querying, while the conversational agent handles context and memory.
+对于大多数使用场景，推荐使用工具包装方法。它提供了清晰分离：router 处理多源查询，对话式智能体处理上下文和记忆。
 </Tip>
 
-### Full persistence approach
+### 完整持久化方法
 
-If you need the router itself to maintain state—for example, to use previous search results in routing decisions—use [persistence](/oss/langchain/short-term-memory) to store message history at the router level.
+如果你需要 router 本身维护状态，例如在路由决策中使用之前的搜索结果，请使用 [persistence](/oss/langchain/short-term-memory) 在 router 层级存储消息历史。
 
 <Warning>
-**Stateful routers add complexity.** When routing to different agents across turns, conversations may feel inconsistent if agents have different tones or prompts. Consider the [handoffs pattern](/oss/langchain/multi-agent/handoffs) or [subagents pattern](/oss/langchain/multi-agent/subagents) instead—both provide clearer semantics for multi-turn conversations with different agents.
+**有状态 router 会增加复杂性。** 跨轮次路由到不同智能体时，如果智能体的语气或提示词不同，对话可能显得不一致。可以改用 [handoffs pattern](/oss/langchain/multi-agent/handoffs) 或 [subagents pattern](/oss/langchain/multi-agent/subagents)，二者都能为涉及不同智能体的多轮对话提供更清晰的语义。
 </Warning>
 
-## 10. Key takeaways
+## 10. 关键要点
 
-The router pattern excels when you have:
+当你具备以下需求时，router pattern 尤其适用：
 
-- **Distinct verticals**: Separate knowledge domains that each require specialized tools and prompts
-- **Parallel query needs**: Questions that benefit from querying multiple sources simultaneously
-- **Synthesis requirements**: Results from multiple sources need to be combined into a coherent response
+- **不同 verticals**：彼此独立的知识领域，每个领域都需要专用工具和提示词
+- **并行查询需求**：适合同时查询多个来源的问题
+- **合成需求**：需要将多个来源的结果组合为连贯响应
 
-The pattern has three phases: **decompose** (analyze the query and generate targeted sub-questions), **route** (execute queries in parallel), and **synthesize** (combine results).
+该模式包含三个阶段：**decompose**（分析查询并生成定向子问题）、**route**（并行执行查询）和 **synthesize**（组合结果）。
 
 <Tip>
-**When to use the router pattern**
+**何时使用 router pattern**
 
-Use the router pattern when you have multiple independent knowledge sources, need low-latency parallel queries, and want explicit control over routing logic.
+当你有多个独立知识来源、需要低延迟并行查询，并且希望显式控制路由逻辑时，请使用 router pattern。
 
-For simpler cases with dynamic tool selection, consider the [subagents pattern](/oss/langchain/multi-agent/subagents). For workflows where agents need to converse with users sequentially, consider [handoffs](/oss/langchain/multi-agent/handoffs).
+对于动态工具选择这类更简单的场景，请考虑 [subagents pattern](/oss/langchain/multi-agent/subagents)。对于智能体需要按顺序与用户对话的工作流，请考虑 [handoffs](/oss/langchain/multi-agent/handoffs)。
 </Tip>
 
-## Next steps
+## 后续步骤
 
-- Learn about [handoffs](/oss/langchain/multi-agent/handoffs) for agent-to-agent conversations
-- Explore the [subagents pattern](/oss/langchain/multi-agent/subagents-personal-assistant) for centralized orchestration
-- Read the [multi-agent overview](/oss/langchain/multi-agent) to compare different patterns
-- Use [LangSmith](https://smith.langchain.com) to debug and monitor your router
+- 了解用于 agent-to-agent 对话的 [handoffs](/oss/langchain/multi-agent/handoffs)
+- 探索用于集中编排的 [subagents pattern](/oss/langchain/multi-agent/subagents-personal-assistant)
+- 阅读 [multi-agent overview](/oss/langchain/multi-agent)，比较不同模式
+- 使用 [LangSmith](https://smith.langchain.com) 调试和监控 router

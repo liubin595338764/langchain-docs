@@ -1,48 +1,33 @@
 ---
 title: Human-in-the-Loop
-description: Add approval workflows with interrupt-based human review
+description: 使用基于 interrupt 的人工审核添加审批工作流
 ---
 
-Not every agent action should run unsupervised. When an agent is about to send
-an email, delete a record, execute a financial transaction, or perform any
-irreversible operation, you need a human to review and approve the action first.
-The Human-in-the-Loop (HITL) pattern lets your agent pause execution, present
-the pending action to the user, and resume only after explicit approval.
+并非每个代理动作都应该在无人监督的情况下运行。当代理即将发送电子邮件、删除记录、执行金融交易或执行任何不可逆操作时，你需要先让人工审核并批准该动作。Human-in-the-Loop（HITL）模式让代理暂停执行，向用户展示待处理动作，并且只有在明确批准后才恢复执行。
 
-Because HITL is built on LangGraph interrupts and checkpoints, the pause is
-durable. A user can refresh the page, a reviewer can answer from a different
-component, and the agent still resumes from the exact point where execution
-stopped instead of replaying the whole run.
+因为 HITL 构建在 LangGraph interrupts 和 checkpoints 之上，所以暂停是持久的。用户可以刷新页面，审核者可以从另一个组件回答，代理仍会从执行停止的确切位置恢复，而不是重放整个运行。
 
 import { PatternEmbed } from "/snippets/pattern-embed.jsx"
 import UseStreamTypeInference from '/snippets/oss/use-stream-type-inference.mdx';
 
 <PatternEmbed pattern="human-in-the-loop" />
 
-## How interrupts work
+## Interrupts 的工作原理
 
-LangGraph agents support **interrupts**, explicit pause points where the agent
-yields control back to the client. When the agent hits an interrupt:
+LangGraph 代理支持 **interrupts**，即代理将控制权交还给客户端的显式暂停点。当代理遇到 interrupt 时：
 
-1. The agent stops executing and emits an interrupt payload
-2. The @[`useStream`] hook surfaces the interrupt via `stream.interrupt`
-3. Your UI renders a review card with approve/reject/edit options
-4. The user makes a decision
-5. Your code calls `stream.submit()` with a resume command
-6. The agent picks up where it left off
+1. 代理停止执行并发出 interrupt payload
+2. @[`useStream`] hook 通过 `stream.interrupt` 暴露 interrupt
+3. 你的 UI 渲染一个包含 approve/reject/edit 选项的审核卡片
+4. 用户做出决策
+5. 你的代码使用 resume 命令调用 `stream.submit()`
+6. 代理从停止处继续执行
 
-The frontend SDK keeps the interrupt alongside the rest of the thread state, so
-your UI can render it wherever it makes sense: inline in the transcript, in a
-review queue, in an admin dashboard, or in a modal that blocks the next user
-action until the decision is made.
+前端 SDK 会将 interrupt 与线程的其余状态一起保存，因此你的 UI 可以在合适的位置渲染它：对话记录内联位置、审核队列、管理员仪表板，或在做出决策前阻塞用户下一个动作的模态框中。
 
-## Setting up `useStream`
+## 设置 `useStream`
 
-Connect @[`useStream`] to your human-in-the-loop agent. When the graph hits an
-interrupt, the hook exposes the pending payload on `stream.interrupt`. Render an
-approval card while that value is set, then resume the run with
-`stream.submit(null, { command: { resume: response } })` after the user
-approves, rejects, or edits the action.
+将 @[`useStream`] 连接到你的 human-in-the-loop 代理。当图遇到 interrupt 时，hook 会在 `stream.interrupt` 上暴露待处理 payload。该值存在时渲染审批卡片，然后在用户批准、拒绝或编辑该动作后，通过 `stream.submit(null, { command: { resume: response } })` 恢复运行。
 
 <UseStreamTypeInference />
 
@@ -171,10 +156,9 @@ export class ChatComponent {
 ```
 </CodeGroup>
 
-## The interrupt payload
+## Interrupt payload
 
-When the agent pauses, `stream.interrupt` contains a @[HITLRequest] with the
-following structure:
+代理暂停时，`stream.interrupt` 包含一个结构如下的 @[HITLRequest]：
 
 ```ts
 interface HITLRequest {
@@ -193,22 +177,22 @@ interface ReviewConfig {
 }
 ```
 
-| Property | Description |
+| 属性 | 描述 |
 | --- | --- |
-| `actionRequests` | Array of pending actions the agent wants to perform |
-| `actionRequests[].name` | The action name (e.g. `"send_email"`, `"delete_record"`) |
-| `actionRequests[].args` | Structured arguments for the action |
-| `actionRequests[].description` | Optional human-readable description of what the action does |
-| `reviewConfigs` | Per-action configuration controlling which decisions are allowed |
-| `reviewConfigs[].allowedDecisions` | Which buttons to show: `"approve"`, `"reject"`, `"edit"`, `"respond"` |
+| `actionRequests` | 代理想要执行的待处理动作数组 |
+| `actionRequests[].name` | 动作名称（例如 `"send_email"`、`"delete_record"`） |
+| `actionRequests[].args` | 动作的结构化参数 |
+| `actionRequests[].description` | 可选的人类可读描述，说明该动作会做什么 |
+| `reviewConfigs` | 每个动作的配置，用于控制允许哪些决策 |
+| `reviewConfigs[].allowedDecisions` | 要显示哪些按钮：`"approve"`、`"reject"`、`"edit"`、`"respond"` |
 
-## Decision types
+## 决策类型
 
-The HITL pattern supports four decision types:
+HITL 模式支持四种决策类型：
 
-### Approve
+### 批准
 
-The user confirms the action should proceed as-is:
+用户确认该动作应按原样继续执行：
 
 ```ts
 const response: HITLResponse = {
@@ -218,9 +202,9 @@ const response: HITLResponse = {
 stream.submit(null, { command: { resume: response } });
 ```
 
-### Reject
+### 拒绝
 
-The user denies the action with an optional reason. The tool is not executed:
+用户拒绝该动作，并可选择提供原因。工具不会执行：
 
 ```ts
 const response: HITLResponse = {
@@ -236,17 +220,12 @@ stream.submit(null, { command: { resume: response } });
 ```
 
 <Note>
-When an action is rejected, the agent receives the rejection reason and can
-decide how to proceed. If you omit `message`, the backend uses a default
-message that tells the model the tool was not executed and not to retry the
-same tool call unless the user asks. For side-effecting tools, pass a clear
-message that tells the agent whether to abandon the action, ask a follow-up
-question, or try a safer alternative.
+动作被拒绝时，代理会收到拒绝原因，并可以决定如何继续。如果省略 `message`，后端会使用默认消息，告诉模型该工具未执行，并且除非用户要求，否则不要重试同一个工具调用。对于有副作用的工具，请传入清晰消息，告诉代理是放弃该动作、询问后续问题，还是尝试更安全的替代方案。
 </Note>
 
-### Edit
+### 编辑
 
-The user modifies the action's arguments before approving:
+用户在批准前修改动作参数：
 
 ```ts
 const response: HITLResponse = {
@@ -268,9 +247,9 @@ const response: HITLResponse = {
 stream.submit(null, { command: { resume: response } });
 ```
 
-### Respond
+### 响应
 
-The user provides a direct reply for "ask user" style tools. The `message` becomes the tool result and the tool itself is not executed:
+用户为“ask user”风格的工具提供直接回复。`message` 会成为工具结果，工具本身不会执行：
 
 ```ts
 const response: HITLResponse = {
@@ -281,14 +260,12 @@ stream.submit(null, { command: { resume: response } });
 ```
 
 <Note>
-Use `respond` when the tool is intentionally a placeholder for human input, for example, an `ask_user` tool that prompts the agent to collect information from the user. Do not use `respond` to deny a proposed action, because it is returned to the model as a successful tool result.
+当工具有意作为人工输入占位符时使用 `respond`，例如提示代理向用户收集信息的 `ask_user` 工具。不要用 `respond` 拒绝拟议动作，因为它会作为成功的工具结果返回给模型。
 </Note>
 
-## Building the ApprovalCard
+## 构建 ApprovalCard
 
-Here is the decision wiring used by the approval cards. The UI can split each
-action into its own card, but the resume payload is a single `HITLResponse`
-with one decision per pending action:
+下面是审批卡片使用的决策连接方式。UI 可以将每个动作拆成单独卡片，但 resume payload 是单个 `HITLResponse`，其中每个待处理动作对应一个决策：
 
 ```tsx
 async function approveAll() {
@@ -325,31 +302,26 @@ async function editOne(index: number, editedArgs: Record<string, unknown>) {
 }
 ```
 
-## The resume flow
+## Resume 流程
 
-After the user makes a decision, the full cycle looks like this:
+用户做出决策后，完整周期如下：
 
-1. Call `stream.submit(null, { command: { resume: hitlResponse } })`
-2. The @[`useStream`] hook sends the resume command to the LangGraph backend
-3. The agent receives the `HITLResponse` and continues execution. Each entry in
-   `decisions` may be one of:
-    - `{ type: "approve" }`: The agent continues executing the action
-    - `{ type: "reject", message }`: The tool is not executed, and the agent receives the rejection message before deciding its next step
-    - `{ type: "edit", editedAction }`: The agent runs the tool with edited arguments
-    - `{ type: "respond", message }`: The human's message is returned directly as the tool result without executing the tool
-4. The `interrupt` property resets to `null` as the agent resumes streaming
+1. 调用 `stream.submit(null, { command: { resume: hitlResponse } })`
+2. @[`useStream`] hook 将 resume 命令发送到 LangGraph 后端
+3. 代理接收 `HITLResponse` 并继续执行。`decisions` 中的每个条目可以是：
+    - `{ type: "approve" }`：代理继续执行该动作
+    - `{ type: "reject", message }`：工具不会执行，代理会先收到拒绝消息，再决定下一步
+    - `{ type: "edit", editedAction }`：代理使用编辑后的参数运行工具
+    - `{ type: "respond", message }`：人工消息不执行工具，直接作为工具结果返回
+4. 代理恢复流式传输时，`interrupt` 属性重置为 `null`
 
 <Tip>
-You can chain multiple HITL checkpoints in a single agent run. For example, an
-agent might ask for approval to search, then ask again before sending an email
-with the results. Each interrupt is handled independently.
+你可以在单次代理运行中串联多个 HITL checkpoints。例如，代理可能先请求批准搜索，然后在发送包含结果的电子邮件前再次请求批准。每个 interrupt 都会独立处理。
 </Tip>
 
-## Handling multiple pending actions
+## 处理多个待处理动作
 
-An interrupt can contain multiple `actionRequests` when the agent wants to
-perform several actions at once. Render a card for each and collect all
-decisions before resuming:
+当代理想要一次执行多个动作时，一个 interrupt 可以包含多个 `actionRequests`。为每个动作渲染一张卡片，并在恢复前收集所有决策：
 
 ```tsx
 function MultiActionReview({
@@ -394,21 +366,13 @@ function MultiActionReview({
 }
 ```
 
-## Best practices
+## 最佳实践
 
-Keep these guidelines in mind when implementing HITL workflows:
+实现 HITL 工作流时，请记住这些准则：
 
-- **Show clear context**. Always display *what* the agent wants to do and
-  *why*. Include the action description and the full arguments.
-- **Make approve the easiest path**. If the action looks correct, approving
-  should be a single click. Reserve multi-step flows for reject/edit.
-- **Validate edited args**. When users edit action arguments, validate the
-  JSON structure before sending. Show inline errors for malformed input.
-- **Persist the interrupt state**. If the user refreshes the page, the
-  interrupt should still be visible. @[`useStream`] handles this via the thread's
-  checkpoint.
-- **Log all decisions**. For audit trails, log every approve/reject/edit
-  decision with timestamps and the user who made the decision.
-- **Set timeouts thoughtfully**. Long-running agents should not block
-  indefinitely on human review. Consider showing how long the agent has been
-  waiting.
+- **显示清晰上下文**。始终展示代理想做什么以及为什么要这么做。包含动作描述和完整参数。
+- **让批准成为最简单路径**。如果动作看起来正确，批准应该只需单击。将多步流程留给拒绝/编辑。
+- **验证编辑后的 args**。用户编辑动作参数时，在发送前验证 JSON 结构。对格式错误的输入显示行内错误。
+- **持久化 interrupt 状态**。如果用户刷新页面，interrupt 应该仍然可见。@[`useStream`] 通过线程 checkpoint 处理这一点。
+- **记录所有决策**。为了审计跟踪，记录每个 approve/reject/edit 决策，包括时间戳和做出决策的用户。
+- **谨慎设置超时**。长时间运行的代理不应无限期阻塞在人工审核上。可以考虑显示代理已经等待了多长时间。

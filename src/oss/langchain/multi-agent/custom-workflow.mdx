@@ -1,16 +1,16 @@
 ---
-title: Custom workflow
+title: 自定义工作流
 ---
 
-In the **custom workflow** architecture, you define your own bespoke execution flow using [LangGraph](/oss/langgraph/overview). You have complete control over the graph structure—including sequential steps, conditional branches, loops, and parallel execution.
+在 **custom workflow** 架构中，你使用 [LangGraph](/oss/langgraph/overview) 定义自己的定制执行流程。你可以完全控制图结构，包括顺序步骤、条件分支、循环和并行执行。
 
 ```mermaid
 graph LR
-    A([Input]) --> B{{Conditional}}
-    B -->|path_a| C[Deterministic step]
-    B -->|path_b| D((Agentic step))
-    C --> G([Output])
-    D --> G([Output])
+    A([输入]) --> B{{条件}}
+    B -->|path_a| C[确定性步骤]
+    B -->|path_b| D((代理式步骤))
+    C --> G([输出])
+    D --> G([输出])
 
     classDef trigger fill:#F6FFDB,stroke:#6E8900,stroke-width:2px,color:#2E3900
     classDef process fill:#E5F4FF,stroke:#006DDD,stroke-width:2px,color:#030710
@@ -21,34 +21,34 @@ graph LR
     class B decision
 ```
 
-## Key characteristics
+## 关键特征
 
-* Complete control over graph structure
-* Mix deterministic logic with agentic behavior
-* Support for sequential steps, conditional branches, loops, and parallel execution
-* Embed other patterns as nodes in your workflow
+* 完全控制图结构
+* 混合确定性逻辑和代理式行为
+* 支持顺序步骤、条件分支、循环和并行执行
+* 将其他模式作为节点嵌入工作流
 
-## When to use
+## 何时使用
 
-Use custom workflows when standard patterns (subagents, skills, etc.) don't fit your requirements, you need to mix deterministic logic with agentic behavior, or your use case requires complex routing or multi-stage processing.
+当标准模式（subagents、skills 等）不符合你的需求、你需要混合确定性逻辑与代理式行为，或用例需要复杂路由或多阶段处理时，请使用自定义工作流。
 
-Each node in your workflow can be a simple function, an LLM call, or an entire [agent](/oss/langchain/agents) with [tools](/oss/langchain/tools). You can also compose other architectures within a custom workflow—for example, embedding a multi-agent system as a single node.
+工作流中的每个节点都可以是一个简单函数、一次 LLM 调用，或一个带[工具](/oss/langchain/tools)的完整[代理](/oss/langchain/agents)。你也可以在自定义工作流中组合其他架构，例如将多代理系统嵌入为单个节点。
 
-For a complete example of a custom workflow, see the tutorial below.
+如需自定义工作流的完整示例，请参阅下面的教程。
 
 <Card
-    title="Tutorial: Build a multi-source knowledge base with routing"
+    title="教程：使用路由构建多源知识库"
     icon="book"
     href="/oss/langchain/multi-agent/router-knowledge-base"
-    arrow cta="Learn more"
+    arrow cta="了解更多"
 >
-    The [router pattern](/oss/langchain/multi-agent/router) is an example of a custom workflow. This tutorial walks through building a router that queries GitHub, Notion, and Slack in parallel, then synthesizes results.
+    [router 模式](/oss/langchain/multi-agent/router)是自定义工作流的一个示例。本教程介绍如何构建一个并行查询 GitHub、Notion 和 Slack 的 router，然后综合结果。
 >
 </Card>
 
-## Basic implementation
+## 基本实现
 
-The core insight is that you can call a LangChain agent directly inside any LangGraph node, combining the flexibility of custom workflows with the convenience of prebuilt agents:
+核心思路是，你可以在任何 LangGraph 节点中直接调用 LangChain 代理，将自定义工作流的灵活性与预构建代理的便利性结合起来：
 
 :::python
 ```python
@@ -104,24 +104,24 @@ const workflow = new StateGraph(State)
 ```
 :::
 
-## Example: RAG pipeline
+## 示例：RAG 管道
 
-A common use case is combining [retrieval](/oss/langchain/retrieval) with an agent. This example builds a WNBA stats assistant that retrieves from a knowledge base and can fetch live news.
+一个常见用例是将[检索](/oss/langchain/retrieval)与代理结合。此示例构建了一个 WNBA 统计助手，它可以从知识库中检索信息，并获取实时新闻。
 
-<Accordion title="Custom RAG workflow">
+<Accordion title="自定义 RAG 工作流">
 
-The workflow demonstrates three types of nodes:
+该工作流展示了三类节点：
 
-- **Model node** (Rewrite): Rewrites the user query for better retrieval using [structured output](/oss/langchain/structured-output).
-- **Deterministic node** (Retrieve): Performs vector similarity search — no LLM involved.
-- **Agent node** (Agent): Reasons over retrieved context and can fetch additional information via tools.
+- **模型节点**（Rewrite）：使用[结构化输出](/oss/langchain/structured-output)重写用户查询，以改善检索效果。
+- **确定性节点**（Retrieve）：执行向量相似度搜索，不涉及 LLM。
+- **代理节点**（Agent）：基于检索到的上下文进行推理，并可以通过工具获取其他信息。
 
 ```mermaid
 graph LR
-    A([Query]) --> B{{Rewrite}}
+    A([查询]) --> B{{重写}}
     B --> C[(Retrieve)]
     C --> D((Agent))
-    D --> E([Response])
+    D --> E([响应])
 
     classDef trigger fill:#F6FFDB,stroke:#6E8900,stroke-width:2px,color:#2E3900
     classDef process fill:#E5F4FF,stroke:#006DDD,stroke-width:2px,color:#030710
@@ -131,7 +131,7 @@ graph LR
 ```
 
 <Tip>
-You can use LangGraph state to pass information between workflow steps. This allows each part of your workflow to read and update structured fields, making it easy to share data and context across nodes.
+你可以使用 LangGraph 状态在工作流步骤之间传递信息。这让工作流的每个部分都能读取和更新结构化字段，从而更容易在节点之间共享数据和上下文。
 </Tip>
 
 :::python

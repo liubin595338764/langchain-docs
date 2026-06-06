@@ -1,9 +1,9 @@
 ---
-title: Message queues
-description: Queue multiple messages and manage them while the agent processes sequentially
+title: 消息队列
+description: 将多条消息排队，并在代理顺序处理时管理它们
 ---
 
-Message queuing lets users send multiple messages in rapid succession without waiting for the agent to finish processing the current one. Each message is accepted immediately, queued for the active thread, and processed sequentially, giving you full visibility and control over the pending work.
+消息队列让用户无需等待代理完成当前消息处理，就能快速连续发送多条消息。每条消息都会被立即接受，加入活动线程的队列，并按顺序处理，让你完全了解并控制待处理工作。
 
 import { PatternEmbed } from "/snippets/pattern-embed.jsx"
 
@@ -14,55 +14,44 @@ import UseStreamTypeInference from '/snippets/oss/use-stream-type-inference.mdx'
 
 <RequiresLanggraphServer />
 
-## Why message queues?
+## 为什么使用消息队列？
 
-In a typical chat interface, users must wait for the agent to finish responding before sending another message. This creates friction in several scenarios:
+在典型聊天界面中，用户必须等待代理完成响应后才能发送下一条消息。这会在几种场景中造成阻力：
 
-- **Batch questions**: a user wants to ask five related questions at once rather than waiting for each answer
-- **Follow-up chains**: submitting clarifications or additional context while the agent is still working
-- **Automated testing sequences**: programmatically sending a series of prompts to validate agent behavior
-- **Data entry workflows**: feeding structured inputs one after another for processing
+- **批量问题**：用户想一次提出五个相关问题，而不是等待每个答案
+- **后续追问链**：在代理仍在工作时提交澄清或额外上下文
+- **自动化测试序列**：以编程方式发送一系列 prompt 来验证代理行为
+- **数据录入工作流**：逐个输入结构化数据进行处理
 
-Message queuing solves this by accepting all submissions immediately and processing them in order.
+消息队列通过立即接受所有提交并按顺序处理它们来解决这个问题。
 
-This is an agent UX primitive rather than a cosmetic chat feature. The SDK keeps
-track of the queue as part of the stream controller, so your UI can show pending
-work, cancel stale requests, and keep the composer active while the current run
-continues.
+这是一种代理 UX 原语，而不是表层聊天功能。SDK 会将队列作为流控制器的一部分进行跟踪，因此你的 UI 可以显示待处理工作、取消过期请求，并在当前运行继续时保持输入框可用。
 
-## How it works
+## 工作原理
 
-Pass `multitaskStrategy: "enqueue"` when you want a submission to wait behind
-the currently running request. While the agent is processing, queued submissions
-are added to the active thread's queue. Once the current run completes, the
-next queued message is dispatched automatically.
+当你希望某次提交排在当前正在运行的请求之后等待时，传入 `multitaskStrategy: "enqueue"`。代理处理期间，排队提交会加入活动线程的队列。当前运行完成后，下一条排队消息会自动分发。
 
-Read queue state with the companion queue helper for your framework:
+使用对应框架的队列 helper 读取队列状态：
 
-| Property | Type | Description |
+| 属性 | 类型 | 描述 |
 |---|---|---|
-| `queue.entries` | `SubmissionQueueEntry[]` | Array of all pending queue entries |
-| `queue.size` | `number` | Number of entries currently in the queue |
-| `queue.cancel(id)` | `(id: string) => Promise<void>` | Cancel a specific queued entry by ID |
-| `queue.clear()` | `() => Promise<void>` | Cancel all queued entries |
+| `queue.entries` | `SubmissionQueueEntry[]` | 所有待处理队列条目的数组 |
+| `queue.size` | `number` | 当前队列中的条目数 |
+| `queue.cancel(id)` | `(id: string) => Promise<void>` | 按 ID 取消指定队列条目 |
+| `queue.clear()` | `() => Promise<void>` | 取消所有队列条目 |
 
-Each @[SubmissionQueueEntry] object contains:
+每个 @[SubmissionQueueEntry] 对象包含：
 
-| Field | Type | Description |
+| 字段 | 类型 | 描述 |
 |---|---|---|
-| `id` | `string` | Unique identifier for this queue entry |
-| `values` | `object` | The input values (including messages) that were submitted |
-| `options` | `object` | Any additional options passed with the submission |
-| `createdAt` | `string` | ISO timestamp of when the entry was created |
+| `id` | `string` | 该队列条目的唯一标识符 |
+| `values` | `object` | 已提交的输入值（包括消息） |
+| `options` | `object` | 随提交传入的任何额外选项 |
+| `createdAt` | `string` | 创建该条目的 ISO 时间戳 |
 
-## Setting up `useStream`
+## 设置 `useStream`
 
-Connect @[`useStream`] to your agent, then pair it with the submission queue
-helper for your framework. Call `stream.submit()` to send messages while a run
-is in progress; pass `multitaskStrategy: "enqueue"` on submissions that should
-wait behind the active request. Read `queue.entries` and `queue.size` to render
-pending work, and use `queue.cancel()` or `queue.clear()` to remove items before
-they start processing.
+将 @[`useStream`] 连接到你的代理，然后搭配对应框架的提交队列 helper。运行正在进行时调用 `stream.submit()` 发送消息；对需要排在活动请求之后等待的提交传入 `multitaskStrategy: "enqueue"`。读取 `queue.entries` 和 `queue.size` 渲染待处理工作，并使用 `queue.cancel()` 或 `queue.clear()` 在条目开始处理前移除它们。
 
 <UseStreamTypeInference />
 
@@ -184,9 +173,9 @@ export class ChatComponent {
 
 </CodeGroup>
 
-## Displaying the queue
+## 显示队列
 
-Build a `QueueList` component that shows each pending message with a cancel button. This gives users visibility into what's waiting and the ability to remove items they no longer need.
+构建一个 `QueueList` 组件，用取消按钮显示每条待处理消息。这让用户看到正在等待的内容，并能移除不再需要的条目。
 
 ```tsx
 function QueueList({ entries, queue }) {
@@ -221,38 +210,36 @@ function QueueList({ entries, queue }) {
 ```
 
 <Tip>
-Display the first few characters of each queued message as a preview so users can quickly identify which items to cancel without reading full messages.
+将每条排队消息的前几个字符显示为预览，让用户无需阅读完整消息也能快速识别要取消的条目。
 </Tip>
 
-## Cancelling queued messages
+## 取消排队消息
 
-You have two levels of cancellation:
+你有两种级别的取消：
 
-### Cancel a single entry
+### 取消单个条目
 
-Remove a specific message from the queue by its ID. The agent will skip it and move to the next entry.
+按 ID 从队列中移除指定消息。代理会跳过它并移动到下一个条目。
 
 ```ts
 await queue.cancel(entryId);
 ```
 
-### Clear the entire queue
+### 清空整个队列
 
-Remove all pending messages at once. Useful when the user changes context or wants to start over.
+一次移除所有待处理消息。当用户切换上下文或想重新开始时，这很有用。
 
 ```ts
 await queue.clear();
 ```
 
 <Note>
-Cancelling a queue entry only affects messages that have **not yet started
-processing**. If the agent is already working on a message, cancelling it from
-the queue has no effect. Use `stream.stop()` to interrupt the current run.
+取消队列条目只影响**尚未开始处理**的消息。如果代理已经在处理某条消息，从队列中取消它不会产生效果。使用 `stream.stop()` 中断当前运行。
 </Note>
 
-## Chaining follow-up submissions with `onCreated`
+## 使用 `onCreated` 串联后续提交
 
-The `onCreated` callback fires when a new run is created, giving you a hook to submit follow-up messages programmatically. This is useful for building multi-step workflows where the next question depends on the previous submission being accepted.
+创建新运行时会触发 `onCreated` 回调，让你可以通过 hook 以编程方式提交后续消息。这适合构建多步工作流，其中下一个问题依赖前一个提交已被接受。
 
 ```ts
 stream.submit(
@@ -269,14 +256,11 @@ stream.submit(
 );
 ```
 
-This pattern naturally fills the queue. The first message starts processing
-immediately, and the follow-up is queued behind it.
+这个模式会自然填充队列。第一条消息会立即开始处理，后续消息会排在它之后。
 
-## Starting a new thread
+## 启动新线程
 
-When a user wants to begin a fresh conversation, update the reactive `threadId`
-that you pass into the stream. Passing `null` clears the current thread binding;
-the next submission creates a new thread.
+当用户想开始新对话时，更新传入流的响应式 `threadId`。传入 `null` 会清除当前线程绑定；下一次提交会创建新线程。
 
 <CodeGroup>
 
@@ -332,14 +316,11 @@ stream = injectStream<typeof myAgent>({
 
 </CodeGroup>
 
-## Best practices
+## 最佳实践
 
-- **Limit queue size**: While there is no hard client-side limit on queue size,
-be mindful that very large queues can degrade user experience. Consider
-showing a warning when the queue exceeds a reasonable threshold (e.g., 10
-items).
-- **Show queue position**: Number each queued item so users know the processing order.
-- **Preserve input focus**: Keep the input field focused after submission so users can type the next message immediately.
-- **Animate transitions**: Smoothly move items from the queue panel into the message list as they start processing.
-- **Handle errors gracefully**: If a queued message fails, surface the error without blocking subsequent queue entries.
-- **Debounce rapid submissions**: For automated or programmatic submissions, add a small delay between messages to avoid overwhelming the server.
+- **限制队列大小**：虽然客户端没有硬性队列大小限制，但很大的队列可能降低用户体验。可以考虑在队列超过合理阈值（例如 10 个条目）时显示警告。
+- **显示队列位置**：为每个排队条目编号，让用户知道处理顺序。
+- **保留输入焦点**：提交后保持输入框聚焦，让用户可以立即输入下一条消息。
+- **添加过渡动画**：条目开始处理时，将它们从队列面板平滑移动到消息列表中。
+- **优雅处理错误**：如果排队消息失败，显示错误且不阻塞后续队列条目。
+- **对快速提交做防抖**：对于自动化或编程式提交，在消息之间添加小延迟，避免压垮服务器。

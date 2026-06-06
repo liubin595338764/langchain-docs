@@ -1,13 +1,9 @@
 ---
-title: Time travel
-description: Inspect, navigate, and resume from any checkpoint in the conversation history
+title: 时间旅行
+description: 检查、浏览并从对话历史中的任意 checkpoint 恢复
 ---
 
-Every state change in a LangGraph agent creates a **checkpoint**, a complete
-snapshot of the agent's state at that moment. Time travel lets you inspect any
-checkpoint, view the exact state the agent held, and **resume execution from
-that point** to explore alternative paths. It's a debugger, an undo button, and
-an audit log all in one.
+LangGraph 代理中的每次状态变化都会创建一个 **checkpoint**，即该时刻代理状态的完整快照。时间旅行让你可以检查任意 checkpoint，查看代理当时持有的确切状态，并**从该点恢复执行**以探索替代路径。它同时是调试器、撤销按钮和审计日志。
 
 import { PatternEmbed } from "/snippets/pattern-embed.jsx"
 
@@ -18,25 +14,20 @@ import UseStreamTypeInference from '/snippets/oss/use-stream-type-inference.mdx'
 
 <RequiresLanggraphServer />
 
-## How checkpoints work
+## Checkpoints 的工作原理
 
-LangGraph persists agent state after every node execution. Each persisted state
-is a @[ThreadState][ThreadStateJS] object that captures:
+LangGraph 会在每个节点执行后持久化代理状态。每个持久化状态都是一个 @[ThreadState][ThreadStateJS] 对象，捕获以下内容：
 
-- **checkpoint**: metadata identifying this specific snapshot (ID, timestamp)
-- **values**: the full agent state at this point (messages, custom keys)
-- **tasks**: the graph nodes that were scheduled to run next
-- **next**: the names of upcoming nodes in the execution plan
+- **checkpoint**：标识该特定快照的元数据（ID、时间戳）
+- **values**：该点的完整代理状态（messages、自定义键）
+- **tasks**：计划接下来运行的图节点
+- **next**：执行计划中即将运行的节点名称
 
-This creates a linear timeline of every decision the agent made, every tool it
-called, and every response it produced. Your UI can render this timeline and let
-users jump to any point.
+这会创建一条线性时间线，记录代理做出的每个决策、调用的每个工具和生成的每个响应。你的 UI 可以渲染这条时间线，并允许用户跳转到任意点。
 
-## Setting up `useStream`
+## 设置 `useStream`
 
-Create the stream for your agent, then fetch checkpoint history explicitly from
-the LangGraph client for the active thread. Resuming from a checkpoint uses
-`forkFrom: { checkpointId }`.
+为你的代理创建流，然后从 LangGraph client 显式获取活动线程的 checkpoint 历史。从 checkpoint 恢复时使用 `forkFrom: { checkpointId }`。
 
 <UseStreamTypeInference />
 
@@ -209,10 +200,9 @@ export class TimeTravelChatComponent {
 ```
 </CodeGroup>
 
-## Building a checkpoint timeline
+## 构建 checkpoint 时间线
 
-The timeline sidebar shows every checkpoint as a clickable entry. Each entry
-displays the node that ran and how many messages existed at that point:
+时间线侧边栏会将每个 checkpoint 显示为可点击条目。每个条目显示运行过的节点，以及该点存在的消息数量：
 
 ```tsx
 function TimelineSidebar({
@@ -256,10 +246,9 @@ function TimelineSidebar({
 }
 ```
 
-## Inspecting checkpoint state
+## 检查 checkpoint 状态
 
-Clicking a checkpoint should show the full state at that point. A JSON viewer
-gives developers complete visibility into what the agent knew and decided:
+点击 checkpoint 应显示该点的完整状态。JSON 查看器让开发者完整了解代理知道什么以及做出了什么决策：
 
 ```tsx
 function CheckpointInspector({ checkpoint }: { checkpoint: ThreadState }) {
@@ -307,17 +296,12 @@ function CheckpointInspector({ checkpoint }: { checkpoint: ThreadState }) {
 ```
 
 <Tip>
-For production UIs, consider using a proper JSON viewer component with
-collapsible nodes instead of raw `JSON.stringify`. Libraries like
-`react-json-view` or `react-json-tree` give users a much better exploration
-experience.
+对于生产 UI，可以考虑使用带可折叠节点的合适 JSON 查看器组件，而不是原始 `JSON.stringify`。`react-json-view` 或 `react-json-tree` 等库可以为用户提供更好的探索体验。
 </Tip>
 
-## Resuming from a checkpoint
+## 从 checkpoint 恢复
 
-The core of time travel is the ability to **resume execution from any prior
-checkpoint**. When a user selects a checkpoint, call `submit` with `null` input
-and pass the checkpoint ID:
+时间旅行的核心能力是**从任意先前 checkpoint 恢复执行**。用户选择 checkpoint 时，使用 `null` input 调用 `submit` 并传入 checkpoint ID：
 
 ```ts
 stream.submit({}, {
@@ -325,26 +309,21 @@ stream.submit({}, {
 });
 ```
 
-This tells LangGraph to:
+这会告诉 LangGraph：
 
-1. Roll back to the selected checkpoint's state
-2. Re-execute the graph from that point forward
-3. Stream the new results to the client
+1. 回滚到所选 checkpoint 的状态
+2. 从该点开始重新执行图
+3. 将新结果流式传输到客户端
 
-The existing messages after the selected checkpoint are replaced by the new
-execution path. This effectively creates a **branch** in the conversation
-timeline.
+所选 checkpoint 之后的现有消息会被新的执行路径替换。这实际上会在对话时间线中创建一个**分支**。
 
 <Note>
-Resuming from a checkpoint does not delete the original timeline. The previous
-checkpoints remain available in the history. This means users can always go back
-and try a different path without losing any prior work.
+从 checkpoint 恢复不会删除原始时间线。先前 checkpoints 仍会保留在历史中。这意味着用户始终可以回去尝试不同路径，而不会丢失任何先前工作。
 </Note>
 
-## The SplitView layout
+## SplitView 布局
 
-Time travel works best with a split layout, with the main chat on the left and the
-timeline on the right:
+时间旅行最适合使用分栏布局，主聊天位于左侧，时间线位于右侧：
 
 ```tsx
 function TimeTravelLayout() {
@@ -403,9 +382,9 @@ function TimeTravelLayout() {
 }
 ```
 
-## Extracting checkpoint metadata
+## 提取 checkpoint 元数据
 
-Transform raw checkpoint data into display-friendly entries for your timeline:
+将原始 checkpoint 数据转换为适合在时间线中显示的条目：
 
 ```ts
 function formatCheckpoints(history: ThreadState[]) {
@@ -420,36 +399,25 @@ function formatCheckpoints(history: ThreadState[]) {
 }
 ```
 
-This makes it easy to render timeline entries with meaningful labels instead of
-raw IDs.
+这样就可以用有意义的标签渲染时间线条目，而不是显示原始 ID。
 
-## Use cases
+## 用例
 
-Time travel is invaluable across many scenarios:
+时间旅行在许多场景中都很有价值：
 
-- **Debugging agent behavior**: step through the agent's decisions to
-  understand why it chose a particular path
-- **Undoing actions**: if the agent took a wrong turn, resume from an earlier
-  checkpoint and try again
-- **Exploring alternatives**: fork from a mid-conversation checkpoint to see
-  how different inputs change the outcome
-- **Auditing**: review the complete history of an agent's actions for
-  compliance, quality assurance, or post-incident analysis
-- **Teaching**: walk through an agent's execution step by step to explain how
-  multi-step reasoning works
+- **调试代理行为**：逐步查看代理决策，理解它为什么选择特定路径
+- **撤销动作**：如果代理走错方向，从较早的 checkpoint 恢复并重试
+- **探索替代路径**：从对话中途的 checkpoint fork，查看不同输入如何改变结果
+- **审计**：查看代理动作的完整历史，用于合规、质量保证或事故后分析
+- **教学**：逐步走查代理执行过程，解释多步推理如何工作
 
 <Info>
-Time travel is especially powerful when combined with
-[human-in-the-loop](/oss/langchain/frontend/human-in-the-loop) patterns. If a human reviewer
-rejects an agent's action at an interrupt, they can resume from the checkpoint
-before the action was taken and provide corrective input.
+时间旅行与 [human-in-the-loop](/oss/langchain/frontend/human-in-the-loop) 模式结合时尤其强大。如果人工审核者在 interrupt 处拒绝了代理动作，可以从该动作执行前的 checkpoint 恢复，并提供纠正输入。
 </Info>
 
-## Handling interrupts in the timeline
+## 在时间线中处理 interrupts
 
-Checkpoints that contain interrupts (human-in-the-loop pauses) deserve special
-visual treatment. They represent moments where the agent stopped and waited for
-human input:
+包含 interrupts（human-in-the-loop 暂停）的 checkpoints 应该有特殊视觉处理。它们代表代理停止并等待人工输入的时刻：
 
 ```tsx
 function TimelineEntry({
@@ -487,20 +455,11 @@ function TimelineEntry({
 }
 ```
 
-## Best practices
+## 最佳实践
 
-- **Load history lazily**: for threads with hundreds of checkpoints, paginate
-  or load only the most recent N entries to keep the UI responsive.
-- **Show meaningful labels**: display node names and message counts instead of
-  raw checkpoint IDs. Users need context, not UUIDs.
-- **Confirm before resuming**: resuming from an old checkpoint replaces the
-  current execution path. Show a confirmation dialog so users don't
-  accidentally lose the current conversation state.
-- **Highlight the current checkpoint**: make it visually obvious which
-  checkpoint corresponds to the current state of the conversation.
-- **Support keyboard navigation**: power users will want to step through
-  checkpoints with arrow keys. Add keyboard handlers to the timeline for a
-  smooth debugging experience.
-- **Diff state between checkpoints**: for advanced users, showing what changed
-  between two consecutive checkpoints can reveal exactly how the agent's state
-  evolved at each step.
+- **惰性加载历史**：对于包含数百个 checkpoints 的线程，使用分页或只加载最近 N 个条目，以保持 UI 响应。
+- **显示有意义的标签**：显示节点名称和消息数，而不是原始 checkpoint ID。用户需要上下文，而不是 UUID。
+- **恢复前确认**：从旧 checkpoint 恢复会替换当前执行路径。显示确认对话框，避免用户意外丢失当前对话状态。
+- **高亮当前 checkpoint**：让用户清楚看到哪个 checkpoint 对应当前对话状态。
+- **支持键盘导航**：高级用户会想用方向键逐步浏览 checkpoints。为时间线添加键盘处理器，提供流畅的调试体验。
+- **对比 checkpoints 之间的状态差异**：对于高级用户，展示两个连续 checkpoints 之间发生了什么变化，可以揭示代理状态在每一步的具体演化。

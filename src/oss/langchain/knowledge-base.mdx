@@ -1,6 +1,6 @@
 ---
-title: Build a semantic search engine with LangChain
-sidebarTitle: Semantic search
+title: 使用 LangChain 构建语义搜索引擎
+sidebarTitle: 语义搜索
 ---
 
 import EmbeddingsTabsPy from '/snippets/embeddings-tabs-py.mdx';
@@ -8,28 +8,28 @@ import EmbeddingsTabsJS from '/snippets/embeddings-tabs-js.mdx';
 import VectorstoreTabsPy from '/snippets/vectorstore-tabs-py.mdx';
 import VectorstoreTabsJS from '/snippets/vectorstore-tabs-js.mdx';
 
-## Overview
+## 概览
 
-This tutorial will familiarize you with LangChain's [embedding](/oss/integrations/embeddings) and [vector store](/oss/integrations/vectorstores) abstractions. These abstractions are designed to support retrieval of data--  from (vector) databases and other sources -- for integration with LLM workflows. They are important for applications that fetch data to be reasoned over as part of model inference, as in the case of retrieval-augmented generation, or [RAG](/oss/langchain/retrieval).
+本教程会帮助你熟悉 LangChain 的 [embedding](/oss/integrations/embeddings) 和 [vector store](/oss/integrations/vectorstores) 抽象。这些抽象用于支持从（向量）数据库和其他来源检索数据，并将其集成到 LLM 工作流中。对于需要获取数据并将其作为模型推理一部分的应用，它们非常重要，例如 retrieval-augmented generation 或 [RAG](/oss/langchain/retrieval)。
 
-Here we will build a search engine over a PDF document. This will allow us to retrieve passages in the PDF that are similar to an input query. The guide also includes a minimal RAG implementation on top of the search engine.
+这里将基于 PDF 文档构建一个搜索引擎。这样可以检索 PDF 中与输入查询相似的段落。本指南还包含一个基于该搜索引擎的最小 RAG 实现。
 
-### Concepts
+### 概念
 
-This guide focuses on retrieval of text data. We will cover the following concepts:
+本指南聚焦文本数据检索。将介绍以下概念：
 
 - [Documents](https://reference.langchain.com/python/langchain-core/documents);
 - [Text splitters](/oss/integrations/splitters);
 - [Embeddings](/oss/integrations/embeddings);
 - [Vector stores](/oss/integrations/vectorstores) and [retrievers](/oss/integrations/retrievers).
 
-## Setup
+## 设置
 
-### Installation
+### 安装
 
 :::python
 
-This tutorial reads a PDF using the `pypdf` package:
+本教程使用 `pypdf` 包读取 PDF：
 
 <CodeGroup>
 ```bash pip
@@ -47,7 +47,7 @@ uv add pypdf
 
 :::js
 
-This guide reads a PDF using the `pdf-parse` package:
+本指南使用 `pdf-parse` 包读取 PDF：
 
 <CodeGroup>
 ```bash npm
@@ -63,15 +63,15 @@ pnpm add pdf-parse
 
 :::
 
-For more details, see our [Installation guide](/oss/langchain/install).
+更多详情请参阅 [Installation guide](/oss/langchain/install)。
 
 ### LangSmith
 
-Many of the applications you build with LangChain will contain multiple steps with multiple invocations of LLM calls.
-As these applications get more and more complex, it becomes crucial to be able to inspect what exactly is going on inside your chain or agent.
-The best way to do this is with [LangSmith](https://smith.langchain.com).
+你用 LangChain 构建的许多应用会包含多个步骤，并多次调用 LLM。
+随着这些应用越来越复杂，能够检查链或代理内部究竟发生了什么会变得至关重要。
+最好的方式是使用 [LangSmith](https://smith.langchain.com)。
 
-After you sign up at the link above, make sure to set your environment variables to start logging traces:
+在上方链接注册后，请设置环境变量以开始记录 traces：
 
 ```shell
 export LANGSMITH_TRACING="true"
@@ -80,7 +80,7 @@ export LANGSMITH_API_KEY="..."
 
 :::python
 
-Or, if in a notebook, you can set them with:
+或者，如果在 notebook 中，可以这样设置：
 
 ```python
 import getpass
@@ -92,24 +92,24 @@ os.environ["LANGSMITH_API_KEY"] = getpass.getpass()
 
 :::
 
-## 1. Documents
+## 1. 文档
 
-LangChain implements a @[Document] abstraction, which is intended to represent a unit of text and associated metadata. It has three attributes:
+LangChain 实现了 @[Document] 抽象，用于表示一个文本单元及其关联 metadata。它有三个属性：
 
 :::python
-- `page_content`: a string representing the content;
-- `metadata`: a dict containing arbitrary metadata;
-- `id`: (optional) a string identifier for the document.
+- `page_content`：表示内容的字符串；
+- `metadata`：包含任意 metadata 的 dict；
+- `id`：（可选）文档的字符串标识符。
 :::
 :::js
-- `pageContent`: a string representing the content;
-- `metadata`: a dict containing arbitrary metadata;
-- `id`: (optional) a string identifier for the document.
+- `pageContent`：表示内容的字符串；
+- `metadata`：包含任意 metadata 的 dict；
+- `id`：（可选）文档的字符串标识符。
 :::
 
-The `metadata` attribute can capture information about the source of the document, its relationship to other documents, and other information. Note that an individual @[`Document`] object often represents a chunk of a larger document.
+`metadata` 属性可以捕获文档来源、与其他文档的关系以及其他信息。请注意，单个 @[`Document`] 对象通常表示较大文档的一个 chunk。
 
-We can generate sample documents when desired:
+需要时，可以生成示例文档：
 
 :::python
 ```python
@@ -147,9 +147,9 @@ const documents = [
 
 ## 2. Embeddings
 
-Vector search is a common way to store and search over unstructured data (such as unstructured text). The idea is to store numeric vectors that are associated with the text. Given a query, we can [embed](/oss/integrations/embeddings) it as a vector of the same dimension and use vector similarity metrics (such as cosine similarity) to identify related text.
+向量搜索是一种存储和搜索非结构化数据（例如非结构化文本）的常见方式。其思想是存储与文本关联的数字向量。给定查询后，可以将其 [embed](/oss/integrations/embeddings) 为相同维度的向量，并使用向量相似度指标（例如余弦相似度）识别相关文本。
 
-LangChain supports embeddings from [dozens of providers](/oss/integrations/embeddings/). These models specify how text should be converted into a numeric vector. Let's select a model:
+LangChain 支持来自[数十个 providers](/oss/integrations/embeddings/) 的 embeddings。这些模型指定如何将文本转换为数字向量。选择一个模型：
 
 :::python
 <EmbeddingsTabsPy />
@@ -181,13 +181,13 @@ Generated vectors of length 1536
 
 [-0.008586574345827103, -0.03341241180896759, -0.008936782367527485, -0.0036674530711025, 0.010564599186182022, 0.009598285891115665, -0.028587326407432556, -0.015824200585484505, 0.0030416189692914486, -0.012899317778646946]
 ```
-Armed with a model for generating text embeddings, we can next store them in a special data structure that supports efficient similarity search.
+有了用于生成文本 embeddings 的模型后，接下来可以将它们存储到支持高效相似度搜索的特殊数据结构中。
 
 ## 3. Vector stores
 
-LangChain @[VectorStore] objects contain methods for adding text and @[`Document`] objects to the store, and querying them using various similarity metrics. They are often initialized with [embedding](/oss/integrations/embeddings) models, which determine how text data is translated to numeric vectors.
+LangChain @[VectorStore] 对象包含用于向 store 添加文本和 @[`Document`] 对象的方法，以及使用各种相似度指标查询它们的方法。它们通常使用 [embedding](/oss/integrations/embeddings) 模型初始化，这些模型决定文本数据如何转换为数字向量。
 
-LangChain includes a suite of [integrations](/oss/integrations/vectorstores) with different vector store technologies. Some vector stores are hosted by a provider and require specific credentials to use; some run in separate infrastructure that can be run locally or via a third-party; others can run in-memory for lightweight workloads. Let's select a vector store:
+LangChain 包含一组面向不同 vector store 技术的 [integrations](/oss/integrations/vectorstores)。有些 vector stores 由 provider 托管，使用时需要特定凭证；有些运行在单独基础设施中，可以本地运行或通过第三方运行；还有一些可以在内存中运行，适合轻量工作负载。选择一个 vector store：
 
 :::python
 <VectorstoreTabsPy />
@@ -196,9 +196,9 @@ LangChain includes a suite of [integrations](/oss/integrations/vectorstores) wit
 <VectorstoreTabsJS />
 :::
 
-### Seeding the vector store
+### 为 vector store 填充数据
 
-Let's seed the store with content from a PDF. [Here is a sample PDF](https://github.com/langchain-ai/langchain/blob/v0.3/docs/docs/example_data/nke-10k-2023.pdf) -- a 10-k filing for Nike from 2023. We'll read the PDF directly with a small helper and split it into smaller chunks before indexing.
+用 PDF 内容填充 store。[这里有一个示例 PDF](https://github.com/langchain-ai/langchain/blob/v0.3/docs/docs/example_data/nke-10k-2023.pdf)，它是 Nike 2023 年的 10-K 文件。将使用一个小型 helper 直接读取 PDF，并在索引前将其拆分为更小的 chunks。
 
 :::python
 ```python
@@ -258,10 +258,10 @@ console.log(docs.length);
 107
 ```
 
-A page may be too coarse a representation for retrieval and downstream question-answering. Further splitting helps ensure that the meanings of relevant portions of the document are not "washed out" by surrounding text. We use [`RecursiveCharacterTextSplitter`](/oss/integrations/splitters), which recursively splits a document using common separators like new lines until each chunk is the appropriate size. This is the recommended text splitter for generic text use cases.
+对于检索和下游问答来说，页面粒度可能过粗。进一步拆分有助于确保文档相关部分的含义不会被周围文本“冲淡”。这里使用 [`RecursiveCharacterTextSplitter`](/oss/integrations/splitters)，它会使用换行等常见分隔符递归拆分文档，直到每个 chunk 达到合适大小。这是通用文本用例推荐的 text splitter。
 
 :::python
-We set `add_start_index=True` so that the character index where each split Document starts within the initial Document is preserved as metadata attribute `start_index`.
+设置 `add_start_index=True`，以便将每个拆分 Document 在初始 Document 中开始处的字符索引保留为 metadata 属性 `start_index`。
 
 ```python
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -293,7 +293,7 @@ console.log(allSplits.length);
 516
 ```
 
-We can now index the chunks into the vector store.
+现在可以将 chunks 索引到 vector store 中。
 
 :::python
 ```python
@@ -306,35 +306,35 @@ await vectorStore.addDocuments(allSplits);
 ```
 :::
 
-Note that most vector store implementations will allow you to connect to an existing vector store--  e.g., by providing a client, index name, or other information. See the documentation for a specific [integration](/oss/integrations/vectorstores) for more detail.
+请注意，大多数 vector store 实现都允许你连接到现有 vector store，例如通过提供 client、index name 或其他信息。更多详情请参阅特定 [integration](/oss/integrations/vectorstores) 的文档。
 
 :::python
 
-Once we've instantiated a @[`VectorStore`] that contains documents, we can query it. @[VectorStore] includes methods for querying:
-- Synchronously and asynchronously;
-- By string query and by vector;
-- With and without returning similarity scores;
-- By similarity and @[maximum marginal relevance][VectorStore.max_marginal_relevance_search] (to balance similarity with query to diversity in retrieved results).
+实例化包含文档的 @[`VectorStore`] 后，就可以查询它。@[VectorStore] 包含以下查询方法：
+- 同步和异步查询；
+- 按字符串查询和按向量查询；
+- 返回或不返回相似度分数；
+- 按相似度和 @[maximum marginal relevance][VectorStore.max_marginal_relevance_search] 查询（在与查询的相似度和检索结果多样性之间取得平衡）。
 
 :::
 
 :::js
 
-Once we've instantiated a @[`VectorStore`] that contains documents, we can query it. @[VectorStore] includes methods for querying:
-- Synchronously and asynchronously;
-- By string query and by vector;
-- With and without returning similarity scores;
-- By similarity and @[maximum marginal relevance][VectorStore.maxMarginalRelevanceSearch] (to balance similarity with query to diversity in retrieved results).
+实例化包含文档的 @[`VectorStore`] 后，就可以查询它。@[VectorStore] 包含以下查询方法：
+- 同步和异步查询；
+- 按字符串查询和按向量查询；
+- 返回或不返回相似度分数；
+- 按相似度和 @[maximum marginal relevance][VectorStore.maxMarginalRelevanceSearch] 查询（在与查询的相似度和检索结果多样性之间取得平衡）。
 
 :::
 
-The methods will generally include a list of @[Document] objects in their outputs.
+这些方法的输出通常会包含 @[Document] 对象列表。
 
-**Usage**
+**用法**
 
-Embeddings typically represent text as a "dense" vector such that texts with similar meanings are geometrically close. This lets us retrieve relevant information just by passing in a question, without knowledge of any specific key-terms used in the document.
+Embeddings 通常将文本表示为“稠密”向量，使含义相似的文本在几何空间中彼此接近。这样只需传入问题即可检索相关信息，而不需要知道文档中使用的任何特定关键词。
 
-Return documents based on similarity to a string query:
+根据与字符串查询的相似度返回文档：
 
 :::python
 ```python
@@ -372,7 +372,7 @@ Document {
 :::
 
 :::python
-Async query:
+异步查询：
 
 ```python
 results = await vector_store.asimilarity_search("When was Nike incorporated?")
@@ -392,7 +392,7 @@ and sales through our digital platforms (also referred to as "NIKE Brand Digital
 ```
 :::
 
-Return scores:
+返回分数：
 
 :::python
 ```python
@@ -437,7 +437,7 @@ Document {
 ```
 :::
 
-Return documents based on similarity to an embedded query:
+根据与嵌入查询的相似度返回文档：
 
 :::python
 ```python
@@ -488,17 +488,17 @@ Document {
 ```
 :::
 
-Learn more:
+了解更多：
 
 - @[API Reference][VectorStore]
-- [Integration-specific docs](/oss/integrations/vectorstores)
+- [特定集成文档](/oss/integrations/vectorstores)
 
 ## 4. Retrievers
 
-LangChain @[`VectorStore`] objects do not subclass @[Runnable]. LangChain @[Retrievers] are Runnables, so they implement a standard set of methods (e.g., synchronous and asynchronous `invoke` and `batch` operations). Although we can construct retrievers from vector stores, retrievers can interface with non-vector store sources of data, as well (such as external APIs).
+LangChain @[`VectorStore`] 对象不是 @[Runnable] 的子类。LangChain @[Retrievers] 是 Runnables，因此它们实现了一组标准方法（例如同步和异步 `invoke` 与 `batch` 操作）。虽然可以从 vector stores 构造 retrievers，但 retrievers 也可以与非 vector store 数据来源对接（例如外部 API）。
 
 :::python
-We can create a simple version of this ourselves, without subclassing `Retriever`. If we choose what method we wish to use to retrieve documents, we can create a runnable easily. Below we will build one around the `similarity_search` method:
+可以自己创建一个简单版本，而不需要继承 `Retriever`。如果选择希望用于检索文档的方法，就可以轻松创建一个 runnable。下面围绕 `similarity_search` 方法构建一个：
 
 
 ```python
@@ -528,7 +528,7 @@ retriever.batch(
 ```
 :::
 
-Vectorstores implement an `as_retriever` method that will generate a Retriever, specifically a [`VectorStoreRetriever`](https://reference.langchain.com/python/langchain-core/vectorstores/base/VectorStoreRetriever). These retrievers include specific `search_type` and `search_kwargs` attributes that identify what methods of the underlying vector store to call, and how to parameterize them. For instance, we can replicate the above with the following:
+Vectorstores 实现了 `as_retriever` 方法，会生成一个 Retriever，具体来说是 [`VectorStoreRetriever`](https://reference.langchain.com/python/langchain-core/vectorstores/base/VectorStoreRetriever)。这些 retrievers 包含特定的 `search_type` 和 `search_kwargs` 属性，用于标识应调用底层 vector store 的哪些方法，以及如何参数化它们。例如，可以用下面的方式复现上面的行为：
 
 :::python
 ```python
@@ -549,7 +549,7 @@ retriever.batch(
  [Document(metadata={'page': 3, 'source': '../example_data/nke-10k-2023.pdf', 'start_index': 0}, page_content='Table of Contents\nPART I\nITEM 1. BUSINESS\nGENERAL\nNIKE, Inc. was incorporated in 1967 under the laws of the State of Oregon. As used in this Annual Report on Form 10-K (this "Annual Report"), the terms "we," "us," "our,"\n"NIKE" and the "Company" refer to NIKE, Inc. and its predecessors, subsidiaries and affiliates, collectively, unless the context indicates otherwise.\nOur principal business activity is the design, development and worldwide marketing and selling of athletic footwear, apparel, equipment, accessories and services. NIKE is\nthe largest seller of athletic footwear and apparel in the world. We sell our products through NIKE Direct operations, which are comprised of both NIKE-owned retail stores\nand sales through our digital platforms (also referred to as "NIKE Brand Digital"), to retail accounts and to a mix of independent distributors, licensees and sales')]]
 ```
 
-`VectorStoreRetriever` supports search types of `"similarity"` (default), `"mmr"` (maximum marginal relevance, described above), and `"similarity_score_threshold"`. We can use the latter to threshold documents output by the retriever by similarity score.
+`VectorStoreRetriever` 支持 `"similarity"`（默认）、`"mmr"`（maximum marginal relevance，上文已描述）和 `"similarity_score_threshold"` 搜索类型。可以使用后者根据相似度分数对 retriever 输出的文档设置阈值。
 :::
 :::js
 ```typescript
@@ -579,23 +579,23 @@ await retriever.batch([
 ```
 :::
 
-Retrievers can easily be incorporated into more complex applications, such as [retrieval-augmented generation (RAG)](/oss/langchain/retrieval) applications that combine a given question with retrieved context into a prompt for a LLM. To learn more about building such an application, check out the [RAG tutorial](/oss/langchain/rag) tutorial.
+Retrievers 可以轻松并入更复杂的应用，例如 [retrieval-augmented generation (RAG)](/oss/langchain/retrieval) 应用，它们会将给定问题与检索到的上下文组合成 LLM prompt。要进一步了解如何构建这类应用，请查看 [RAG tutorial](/oss/langchain/rag)。
 
 
-## Next steps
+## 下一步
 
-You've now seen how to build a semantic search engine over a PDF document.
+现在你已经了解如何基于 PDF 文档构建语义搜索引擎。
 
-For more on embeddings:
+更多 embeddings 相关内容：
 
-- [Overview](/oss/langchain/retrieval)
-- [Available integrations](/oss/integrations/embeddings/)
+- [概览](/oss/langchain/retrieval)
+- [可用集成](/oss/integrations/embeddings/)
 
-For more on vector stores:
+更多 vector stores 相关内容：
 
-- [Overview](/oss/langchain/retrieval)
-- [Available integrations](/oss/integrations/vectorstores/)
+- [概览](/oss/langchain/retrieval)
+- [可用集成](/oss/integrations/vectorstores/)
 
-For more on RAG, see:
+更多 RAG 相关内容：
 
-- [Build a Retrieval Augmented Generation (RAG) App](/oss/langchain/rag/)
+- [构建 Retrieval Augmented Generation (RAG) 应用](/oss/langchain/rag/)

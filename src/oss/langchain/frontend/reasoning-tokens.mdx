@@ -1,23 +1,23 @@
 ---
-title: Reasoning tokens
-description: Display model thinking and reasoning processes in collapsible blocks
+title: 推理 token
+description: 在可折叠块中显示模型思考和推理过程
 ---
 
-Reasoning tokens expose the internal thought process of advanced models like OpenAI's GPT-5 and Anthropic's Claude with extended thinking. These models produce structured content blocks that separate reasoning from the final answer, letting you build UIs that show *how* the model arrived at its response.
+推理 token 会暴露 OpenAI GPT-5 和带 extended thinking 的 Anthropic Claude 等高级模型的内部思考过程。这些模型会生成结构化内容块，将推理与最终答案分离，让你可以构建展示模型*如何*得出响应的 UI。
 
 import { PatternEmbed } from "/snippets/pattern-embed.jsx"
 import UseStreamTypeInference from '/snippets/oss/use-stream-type-inference.mdx';
 
 <PatternEmbed pattern="reasoning-tokens" />
 
-## What are reasoning tokens?
+## 什么是推理 token？
 
-When models with reasoning capabilities process a prompt, they generate two distinct types of content:
+具备推理能力的模型处理提示词时，会生成两种不同类型的内容：
 
-1. **Reasoning blocks**: the model's internal chain-of-thought, problem decomposition, and step-by-step analysis
-2. **Text blocks**: the final, polished response presented to the user
+1. **推理块**：模型的内部思维链、问题拆解和逐步分析
+2. **文本块**：呈现给用户的最终润色响应
 
-These are delivered as typed content blocks within an `AIMessage`, accessible via the `contentBlocks` property:
+这些内容会作为 `AIMessage` 中的类型化内容块交付，可通过 `contentBlocks` 属性访问：
 
 ```ts
 // Reasoning block
@@ -28,20 +28,20 @@ These are delivered as typed content blocks within an `AIMessage`, accessible vi
 ```
 
 <Note>
-Not all models produce reasoning tokens. This pattern applies specifically to models that support extended thinking or chain-of-thought output. Standard chat models return only text blocks.
+并非所有模型都会生成推理 token。此模式专门适用于支持 extended thinking 或思维链输出的模型。标准聊天模型只返回文本块。
 </Note>
 
-## Use cases
+## 用例
 
-- **Transparency**: show users the model's reasoning process to build trust in its answers
-- **Debugging**: inspect the model's thought process to identify where it goes wrong
-- **Educational tools**: teach students problem-solving by revealing how an AI approaches questions
-- **Decision support**: let domain experts validate the reasoning behind recommendations
-- **Quality assurance**: audit reasoning chains for compliance in regulated industries
+- **透明度**：向用户展示模型推理过程，建立对答案的信任
+- **调试**：检查模型思考过程，找出出错位置
+- **教育工具**：展示 AI 如何处理问题，帮助学生学习解题
+- **决策支持**：让领域专家验证推荐背后的推理
+- **质量保证**：在受监管行业中审计推理链以确保合规
 
-## Extracting reasoning and text blocks
+## 提取推理块和文本块
 
-The `contentBlocks` array on an `AIMessage` contains all blocks in the order they were generated. Filter them by `type` to separate reasoning from text:
+`AIMessage` 上的 `contentBlocks` 数组按生成顺序包含所有块。按 `type` 过滤它们，即可将推理与文本分离：
 
 ```ts
 import { AIMessage } from "langchain";
@@ -62,16 +62,11 @@ function extractBlocks(msg: AIMessage) {
 }
 ```
 
-A single message may contain multiple reasoning blocks (e.g., if the model pauses its reasoning, produces partial text, then reasons further). Joining them gives you the complete thought process.
+单条消息可能包含多个推理块（例如模型暂停推理、生成部分文本，然后继续推理）。将它们拼接起来即可得到完整思考过程。
 
-## Accessing messages from `useStream`
+## 从 `useStream` 访问消息
 
-Connect @[`useStream`] to your reasoning-capable agent and iterate
-`stream.messages` in your chat UI. Branch on `HumanMessage.isInstance` and
-`AIMessage.isInstance`, then pass each assistant message to a component that
-reads `contentBlocks` and separates reasoning from text. Set `isStreaming` on
-the last message while `stream.isLoading` is true so thinking blocks update as
-tokens arrive.
+将 @[`useStream`] 连接到具备推理能力的代理，并在聊天 UI 中遍历 `stream.messages`。基于 `HumanMessage.isInstance` 和 `AIMessage.isInstance` 分支，然后将每条助手消息传给读取 `contentBlocks` 并分离推理和文本的组件。当 `stream.isLoading` 为 true 时，在最后一条消息上设置 `isStreaming`，这样思考块会随着 token 到达而更新。
 
 <UseStreamTypeInference />
 
@@ -194,9 +189,9 @@ export class ChatComponent {
 
 </CodeGroup>
 
-## Building a ThinkingBubble component
+## 构建 ThinkingBubble 组件
 
-The `ThinkingBubble` presents reasoning tokens in a visually distinct, collapsible container. Users can expand it to see the full thought process or collapse it to focus on the final answer.
+`ThinkingBubble` 会在视觉上独立、可折叠的容器中展示推理 token。用户可以展开它查看完整思考过程，也可以折叠它以专注于最终答案。
 
 ```tsx
 import { useState } from "react";
@@ -250,9 +245,9 @@ function ThinkingBubble({
 }
 ```
 
-## Rendering the complete AI response
+## 渲染完整 AI 响应
 
-Combine the `ThinkingBubble` and a standard text bubble into a single `AIResponse` component:
+将 `ThinkingBubble` 和标准文本气泡组合成单个 `AIResponse` 组件：
 
 ```tsx
 function AIResponse({
@@ -297,24 +292,24 @@ function AIResponse({
 }
 ```
 
-## Handling edge cases
+## 处理边缘情况
 
-### Messages without reasoning
+### 没有推理的消息
 
-Not every AI message will contain reasoning blocks. When `contentBlocks` has only text blocks, render a standard message bubble without the ThinkingBubble.
+并非每条 AI 消息都包含推理块。当 `contentBlocks` 只有文本块时，渲染标准消息气泡即可，不需要 ThinkingBubble。
 
-### Empty reasoning blocks
+### 空推理块
 
-Some models produce empty reasoning blocks as placeholders. Filter these out:
+一些模型会生成空推理块作为占位符。请过滤掉这些块：
 
 ```ts
 const meaningfulReasoning = message.contentBlocks
   .filter((b) => b.type === "reasoning" && b.reasoning.trim().length > 0);
 ```
 
-### Multiple reasoning-text cycles
+### 多个推理-文本循环
 
-A single message can alternate between reasoning and text blocks. If you need to preserve this interleaving, iterate `contentBlocks` in order rather than grouping by type:
+单条消息可能在推理块和文本块之间交替。如果需要保留这种交错顺序，请按顺序遍历 `contentBlocks`，而不是按类型分组：
 
 ```ts
 message.contentBlocks.forEach((block) => {
@@ -326,11 +321,11 @@ message.contentBlocks.forEach((block) => {
 });
 ```
 
-## Best practices
+## 最佳实践
 
-- **Default to collapsed**: show reasoning on demand, not by default
-- **Show character count**: gives users a quick sense of how much thinking went into the response
-- **Differentiate visually**: use distinct colors, borders, or backgrounds so reasoning is never confused with the actual answer
-- **Animate transitions**: smooth expand/collapse animations improve perceived quality
-- **Consider accessibility**: use proper ARIA attributes (`aria-expanded`, `aria-controls`) on the toggle button
-- **Truncate in previews**: show a short preview of the reasoning when collapsed so users can decide whether to expand
+- **默认折叠**：按需显示推理，而不是默认显示
+- **显示字符数**：让用户快速了解响应中包含多少思考内容
+- **视觉区分**：使用不同颜色、边框或背景，避免推理与实际答案混淆
+- **添加过渡动画**：平滑的展开/折叠动画可以提升感知质量
+- **考虑可访问性**：在切换按钮上使用合适的 ARIA 属性（`aria-expanded`、`aria-controls`）
+- **在预览中截断**：折叠时显示简短推理预览，让用户决定是否展开

@@ -1,20 +1,20 @@
 ---
-title: Quickstart
-description: Build your first agent in minutes
+title: 快速开始
+description: 几分钟内构建第一个代理
 ---
 
-This quickstart shows you how to create a fully functional AI agent in just a few minutes.
+本快速开始展示如何在几分钟内创建一个功能完整的 AI 代理。
 
 <Tip>
-    **Using an AI coding assistant?**
+    **正在使用 AI 编程助手？**
 
-    - Install the [LangChain Docs MCP server](/use-these-docs) to give your agent access to up-to-date LangChain documentation and examples.
-    - Install [LangChain Skills](https://github.com/langchain-ai/langchain-skills) to improve your agent's performance on LangChain ecosystem tasks.
+    - 安装 [LangChain Docs MCP server](/use-these-docs)，让你的代理能够访问最新 LangChain 文档和示例。
+    - 安装 [LangChain Skills](https://github.com/langchain-ai/langchain-skills)，提升代理在 LangChain 生态任务上的表现。
 </Tip>
 
-## Install dependencies
+## 安装依赖
 
-Install the following packages to follow along:
+安装以下包以跟随操作：
 
 :::python
 <CodeGroup>
@@ -61,11 +61,11 @@ Install the following packages to follow along:
 </CodeGroup>
 :::
 
-## Set up API keys
+## 设置 API keys
 
-Get an API key from [any supported model provider](/oss/integrations/providers/overview) (for example, Google Gemini or OpenAI).
+从[任意支持的模型 provider](/oss/integrations/providers/overview) 获取 API key（例如 Google Gemini 或 OpenAI）。
 
-Set the API keys, for example:
+设置 API keys，例如：
 
 <Tabs>
   <Tab title="OpenAI">
@@ -145,13 +145,13 @@ export HUGGINGFACEHUB_API_TOKEN="hf_..."
 
   </Tab>
   <Tab title="Other">
-    See the full list of supported [chat model integrations](/oss/integrations/chat).
+    查看支持的 [chat model integrations](/oss/integrations/chat) 完整列表。
   </Tab>
 </Tabs>
 
-## Build a basic agent
+## 构建基础代理
 
-Start by creating a simple agent that can answer questions and call tools. The agent in this example uses the chosen language model, a basic weather function as a tool, and a simple prompt to guide its behavior:
+首先创建一个可以回答问题并调用工具的简单代理。此示例中的代理使用所选语言模型、作为工具的基础天气函数，以及用于引导其行为的简单 prompt：
 
 :::python
 <CodeGroup>
@@ -583,30 +583,30 @@ Start by creating a simple agent that can answer questions and call tools. The a
 </CodeGroup>
 :::
 
-When you run the code and prompt the agent to tell you about the weather in San Francisco, the agent uses that input and its available context.
-The agent understands that you are asking about the weather for the city San Francisco and therefore calls the weather tool with the provided city name.
+运行代码并提示代理告诉你 San Francisco 的天气时，代理会使用该输入和它可用的上下文。
+代理会理解你在询问 San Francisco 这座城市的天气，因此会使用提供的城市名称调用天气工具。
 
 <Tip>
-You can use [any supported model](/oss/integrations/providers/overview) by changing the model name and setting up the appropriate API key. Trace what is happening inside your agent with [LangSmith](https://smith.langchain.com). Follow the [tracing quickstart](/langsmith/trace-with-langchain) to get set up.
+可以通过更改模型名称并设置相应 API key 来使用[任意支持的模型](/oss/integrations/providers/overview)。使用 [LangSmith](https://smith.langchain.com) 跟踪代理内部发生的事情。按照 [tracing quickstart](/langsmith/trace-with-langchain) 完成设置。
 
-We recommend you also set up [LangSmith Engine](/langsmith/engine) which monitors your traces, detects issues, and proposes fixes.
+还建议设置 [LangSmith Engine](/langsmith/engine)，它会监控 traces、检测问题并提出修复建议。
 </Tip>
 
-## Build a real-world agent
+## 构建真实世界代理
 
-In the following example you will build a research agent that can answer questions about text files.
-Along the way you will explore the following concepts:
+在下面的示例中，你将构建一个可以回答文本文件相关问题的研究代理。
+在此过程中，你将探索以下概念：
 
-1. **Detailed system prompts** for better agent behavior
-1. **Create tools** that integrate with external data
-1. **Model configuration** for consistent responses
-1. **Conversational memory** for chat-like interactions
-1. **Deep Agents** for built-in features
-1. **Testing** your agent
+1. 用于改善代理行为的**详细 system prompts**
+1. **创建工具**以集成外部数据
+1. 用于一致响应的**模型配置**
+1. 用于聊天式交互的**对话记忆**
+1. 提供内置功能的 **Deep Agents**
+1. **测试**你的代理
 
 <Steps>
-    <Step title="Define the system prompt">
-        The system prompt defines your agent’s role and behavior. Keep it specific and actionable:
+    <Step title="定义 system prompt">
+        System prompt 定义代理的角色和行为。保持具体且可执行：
 
         :::python
         ```python wrap
@@ -631,11 +631,11 @@ Along the way you will explore the following concepts:
         :::
 
     </Step>
-    <Step title="Create tools">
-        [Tools](/oss/langchain/tools) let a model interact with external systems by calling functions you define.
-        Tools can depend on [runtime context](/oss/langchain/runtime) and also interact with [agent memory](/oss/langchain/short-term-memory).
+    <Step title="创建工具">
+        [Tools](/oss/langchain/tools) 让模型通过调用你定义的函数与外部系统交互。
+        Tools 可以依赖 [runtime context](/oss/langchain/runtime)，也可以与 [agent memory](/oss/langchain/short-term-memory) 交互。
 
-        This example uses a tool to load a document from a given URL:
+        此示例使用一个工具从给定 URL 加载文档：
 
         :::python
         ```python
@@ -663,9 +663,9 @@ Along the way you will explore the following concepts:
         ```
 
         <Tip>
-            Tools should be well-documented: their name, description, and argument names become part of the model's prompt.
-            LangChain's @[`@tool` decorator][@tool] adds metadata and enables runtime injection with the `ToolRuntime` parameter.
-            Learn more in the [tools guide](/oss/langchain/tools).
+            工具应该有清晰文档：它们的名称、描述和参数名会成为模型 prompt 的一部分。
+            LangChain 的 @[`@tool` decorator][@tool] 会添加 metadata，并通过 `ToolRuntime` 参数启用 runtime injection。
+            详情请参阅 [tools guide](/oss/langchain/tools)。
         </Tip>
         :::
 
@@ -707,11 +707,11 @@ Along the way you will explore the following concepts:
         ```
 
         <Note>
-            [Zod](https://zod.dev/) is a library for validating and parsing pre-defined schemas. You can use it to define the input schema for your tools to make sure the agent only calls the tool with the correct arguments.
+            [Zod](https://zod.dev/) 是一个用于验证和解析预定义 schemas 的库。可以使用它定义工具输入 schema，确保代理只使用正确参数调用工具。
 
-            Alternatively, you can define the `schema` property as a [JSON schema](https://json-schema.org/overview/what-is-jsonschema) object. Keep in mind that JSON schemas **won't** be validated at runtime.
+            也可以将 `schema` 属性定义为 [JSON schema](https://json-schema.org/overview/what-is-jsonschema) 对象。请注意，JSON schemas **不会**在运行时验证。
 
-            <Accordion title="Example: Using JSON schema for tool input">
+            <Accordion title="示例：为工具输入使用 JSON schema">
                 ```ts
                 import { tool } from "@langchain/core/tools";
 
@@ -758,8 +758,8 @@ Along the way you will explore the following concepts:
         </Note>
         :::
     </Step>
-    <Step title="Configure your model">
-        Set up your [language model](/oss/langchain/models) with the right parameters for your use case. For example:
+    <Step title="配置模型">
+        使用适合用例的参数设置你的 [language model](/oss/langchain/models)。例如：
 
         :::python
         <CodeGroup>
@@ -959,12 +959,11 @@ Along the way you will explore the following concepts:
         </CodeGroup>
         :::
 
-        Depending on the model and provider chosen, initialization parameters may vary; refer to their reference pages for details.
+        根据所选模型和 provider，初始化参数可能有所不同；详情请参阅各自的参考页面。
     </Step>
-    <Step title="Add memory">
+    <Step title="添加 memory">
 
-        Add [memory](/oss/langchain/short-term-memory) to your agent to maintain state across interactions. This allows
-        the agent to remember previous conversations and context.
+        为代理添加 [memory](/oss/langchain/short-term-memory)，以在交互之间维护状态。这让代理能够记住先前对话和上下文。
 
         :::python
         ```python
@@ -983,28 +982,28 @@ Along the way you will explore the following concepts:
         :::
 
         <Info>
-            In production, use a persistent checkpointer that saves message history to a database.
-            See [Add and manage memory](/oss/langgraph/add-memory#manage-short-term-memory) for more details.
+            在生产环境中，请使用将消息历史保存到数据库的持久 checkpointer。
+            更多详情请参阅 [Add and manage memory](/oss/langgraph/add-memory#manage-short-term-memory)。
         </Info>
 
     </Step>
-    <Step title="Create and run the agent">
+    <Step title="创建并运行代理">
 
-        Now assemble your agent with all the components and run it.
+        现在用所有组件组装你的代理并运行它。
 
-        There are two different frameworks for creating agents: LangChain agents and deep agents.
-        Both LangChain and deep agents provide you with fine-grained control over tools, memory, and more.
-        The main difference between both is that deep agents come with a range of commonly useful capabilities already built in, such as planning, file system tools, and subagents.
+        创建代理有两个不同框架：LangChain agents 和 deep agents。
+        LangChain 和 deep agents 都为工具、memory 等提供细粒度控制。
+        二者主要区别是 deep agents 已内置一系列常用能力，例如规划、文件系统工具和 subagents。
 
-        Use deep agents when you want maximum capability with minimal setup; choose LangChain agents when you need fine-grained control.
+        当你想用最少设置获得最大能力时使用 deep agents；当你需要细粒度控制时选择 LangChain agents。
 
         <Warning>
-            Since the code invokes the model with the entire text from The Great Gatsby, it uses a large amount of tokens.
+            由于代码会使用 The Great Gatsby 全文调用模型，因此会消耗大量 tokens。
 
-            You can view example output in the next step.
+            可以在下一步查看示例输出。
         </Warning>
 
-        Let's try both:
+        两者都试一下：
 
         :::python
 
@@ -1107,7 +1106,7 @@ Along the way you will explore the following concepts:
         ```
         :::
 
-        <Expandable title="Full example code">
+        <Expandable title="完整示例代码">
 
         :::python
         ```python wrap
@@ -1303,9 +1302,9 @@ Along the way you will explore the following concepts:
 
         </Expandable>
     </Step>
-    <Step title="Review the results">
+    <Step title="查看结果">
 
-        The results will differ based on the model and the execution.
+        结果会根据模型和执行情况而有所不同。
 
         <Tabs default="LangChain agents">
         <Tab title="LangChain agents">
@@ -1347,51 +1346,51 @@ Along the way you will explore the following concepts:
         </Tab>
         </Tabs>
 
-        If you look at the output on both tabs, you notice that the LangChain agent provided answers but they are estimates. The agent lacks the tools to answer this question. You may also get errors that the prompt is too long.
+        如果查看两个标签页中的输出，会发现 LangChain agent 提供了答案，但这些答案是估计值。该代理缺少回答此问题所需的工具。你也可能遇到 prompt 过长的错误。
 
-        The deep agent, on the other hand can:
+        另一方面，deep agent 可以：
 
-        1. **Plans its approach** using the built-in [`write_todos`](/oss/deepagents/harness#task-planning) tool to break down the research task.
-        1. **Loads the file** by calling the `fetch_text_from_url` tool to gather information.
-        1. **Manages context** by using file system tools ([`grep`](/oss/deepagents/harness#virtual-filesystem-access) and [`read_file`](/oss/deepagents/harness#virtual-filesystem-access)).
-        1. **Spawns subagents** as needed to delegate complex subtasks to specialized subagents.
+        1. 使用内置 [`write_todos`](/oss/deepagents/harness#task-planning) 工具**规划方法**，分解研究任务。
+        1. 调用 `fetch_text_from_url` 工具**加载文件**以收集信息。
+        1. 使用文件系统工具（[`grep`](/oss/deepagents/harness#virtual-filesystem-access) 和 [`read_file`](/oss/deepagents/harness#virtual-filesystem-access)）**管理上下文**。
+        1. 按需**生成 subagents**，将复杂子任务委派给专门的 subagents。
 
-        For LangChain agents, you must implement more capabilities to get a similar level of service and can customize them along the way as needed.
+        对于 LangChain agents，你必须实现更多能力才能获得类似服务水平，并且可以在过程中按需自定义。
 
     </Step>
 </Steps>
 
-## Trace agent calls
+## 跟踪代理调用
 
-Most interesting applications you build with LangChain make many calls to LLMs. As these applications get more complex, it becomes important to be able to inspect what exactly is going on inside your agent. The best way to do this is with [LangSmith](https://smith.langchain.com).
+你使用 LangChain 构建的大多数有趣应用都会多次调用 LLM。随着这些应用变得更复杂，能够检查代理内部究竟发生了什么会变得很重要。最好的方式是使用 [LangSmith](https://smith.langchain.com)。
 
-Sign up for a [LangSmith](https://smith.langchain.com) account and set these to start logging traces:
+注册 [LangSmith](https://smith.langchain.com) 账户，并设置这些环境变量以开始记录 traces：
 
 ```shell
 export LANGSMITH_TRACING="true"
 export LANGSMITH_API_KEY="..."
 ```
 
-Once set, run your script again and then inspect what happened during your agent calls on [LangSmith](https://smith.langchain.com) .
+设置完成后，再次运行脚本，然后在 [LangSmith](https://smith.langchain.com) 上检查代理调用期间发生的事情。
 
 <Tip>
-To learn more about tracing your agent with LangSmith, see the [LangSmith documentation](/langsmith/trace-with-langchain).
+要进一步了解如何使用 LangSmith 跟踪代理，请参阅 [LangSmith documentation](/langsmith/trace-with-langchain)。
 
-We recommend you also set up [LangSmith Engine](/langsmith/engine) which monitors your traces, detects issues, and proposes fixes.
+还建议设置 [LangSmith Engine](/langsmith/engine)，它会监控 traces、检测问题并提出修复建议。
 </Tip>
 
-## Next steps
+## 下一步
 
-You now have agents that can:
+现在你的代理可以：
 
-- **Understand context** and remember conversations
-- **Use tools** intelligently
-- **Provide structured responses** in a consistent format
-- **Handle user-specific information** through context
-- **Maintain conversation state** across interactions
-- **Plan, research, and synthesize** (deep agents only)
+- **理解上下文**并记住对话
+- 智能**使用工具**
+- 以一致格式**提供结构化响应**
+- 通过 context **处理用户特定信息**
+- 跨交互**维护对话状态**
+- **规划、研究并综合信息**（仅 deep agents）
 
-Continue with:
+继续阅读：
 
-- **LangChain agents**: [Add and manage memory](/oss/langgraph/add-memory#manage-short-term-memory), [deploy to production](/oss/langgraph/deploy)
-- **Deep Agents**: [Customization options](/oss/deepagents/customization), [persistent memory](/oss/deepagents/long-term-memory), [deploy to production](/oss/langgraph/deploy)
+- **LangChain agents**：[Add and manage memory](/oss/langgraph/add-memory#manage-short-term-memory)、[deploy to production](/oss/langgraph/deploy)
+- **Deep Agents**：[Customization options](/oss/deepagents/customization)、[persistent memory](/oss/deepagents/long-term-memory)、[deploy to production](/oss/langgraph/deploy)

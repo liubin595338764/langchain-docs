@@ -1,115 +1,115 @@
 ---
-title: Context engineering in agents
+title: 代理中的 context engineering
 sidebarTitle: Context engineering
 ---
 
-## Overview
+## 概览
 
-The hard part of building agents (or any LLM application) is making them reliable enough. While they may work for a prototype, they often fail in real-world use cases.
+构建代理（或任何 LLM 应用）的难点在于让它们足够可靠。它们可能适合原型，但在真实用例中经常失败。
 
-### Why do agents fail?
+### 代理为什么会失败？
 
-When agents fail, it's usually because the LLM call inside the agent took the wrong action / didn't do what we expected. LLMs fail for one of two reasons:
+代理失败时，通常是因为代理内部的 LLM 调用采取了错误操作，或者没有按预期行动。LLM 失败通常有两个原因：
 
-1. The underlying LLM is not capable enough
-2. The "right" context was not passed to the LLM
+1. 底层 LLM 的能力不足
+2. 没有向 LLM 传入“正确”的上下文
 
-More often than not - it's actually the second reason that causes agents to not be reliable.
+多数情况下，导致代理不可靠的真正原因是第二点。
 
-**Context engineering** is providing the right information and tools in the right format so the LLM can accomplish a task. This is the number one job of AI Engineers. This lack of "right" context is the number one blocker for more reliable agents, and LangChain's agent abstractions are uniquely designed to facilitate context engineering.
+**Context engineering** 是以正确格式向 LLM 提供正确的信息和工具，使其能够完成任务。这是 AI Engineers 最重要的工作。缺少“正确”的上下文，是提升代理可靠性的最大阻碍，而 LangChain 的代理抽象专门设计用于支持 context engineering。
 
 <Tip>
-New to context engineering? Start with the [conceptual overview](/oss/concepts/context) to understand the different types of context and when to use them.
+如果你刚开始了解 context engineering，请从 [conceptual overview](/oss/concepts/context) 开始，了解不同类型的上下文以及何时使用它们。
 </Tip>
 
-### The agent loop
+### 代理循环
 
-A typical agent loop consists of two main steps:
+典型的代理循环包含两个主要步骤：
 
-1. **Model call** - calls the LLM with a prompt and available tools, returns either a response or a request to execute tools
-2. **Tool execution** - executes the tools that the LLM requested, returns tool results
+1. **Model call**：使用 prompt 和可用工具调用 LLM，返回响应或执行工具的请求
+2. **Tool execution**：执行 LLM 请求的工具，并返回工具结果
 
 <div style={{ display: "flex", justifyContent: "center" }}>
   <img
     src="/oss/images/core_agent_loop.png"
-    alt="Core agent loop diagram"
+    alt="核心代理循环图"
     className="rounded-lg"
   />
 </div>
 
-This loop continues until the LLM decides to finish.
+该循环会持续运行，直到 LLM 决定结束。
 
-### What you can control
+### 你可以控制什么
 
-To build reliable agents, you need to control what happens at each step of the agent loop, as well as what happens between steps.
+如需构建可靠代理，你需要控制代理循环每一步中发生的事情，以及步骤之间发生的事情。
 
-| Context Type | What You Control | Transient or Persistent |
+| 上下文类型 | 你控制什么 | 临时还是持久 |
 |--------------|------------------|-------------------------|
-| **[Model Context](#model-context)** | What goes into model calls (instructions, message history, tools, response format) | Transient |
-| **[Tool Context](#tool-context)** | What tools can access and produce (reads/writes to state, store, runtime context) | Persistent |
-| **[Life-cycle Context](#life-cycle-context)** | What happens between model and tool calls (summarization, guardrails, logging, etc.) | Persistent |
+| **[Model Context](#model-context)** | 传入模型调用的内容（指令、消息历史、工具、响应格式） | 临时 |
+| **[Tool Context](#tool-context)** | 工具可以访问和产生的内容（对 state、store、runtime context 的读写） | 持久 |
+| **[Life-cycle Context](#life-cycle-context)** | 模型调用和工具调用之间发生的事情（摘要、guardrails、日志记录等） | 持久 |
 
 <CardGroup>
-  <Card title="Transient context" icon="bolt" iconType="duotone">
-    What the LLM sees for a single call. You can modify messages, tools, or prompts without changing what's saved in state.
+  <Card title="临时上下文" icon="bolt" iconType="duotone">
+    LLM 在单次调用中看到的内容。你可以修改 messages、tools 或 prompts，而不改变 state 中保存的内容。
   </Card>
-  <Card title="Persistent context" icon="database" iconType="duotone">
-    What gets saved in state across turns. Life-cycle hooks and tool writes modify this permanently.
+  <Card title="持久上下文" icon="database" iconType="duotone">
+    跨轮次保存在 state 中的内容。Life-cycle hooks 和工具写入会永久修改这些内容。
   </Card>
 </CardGroup>
 
-### Data sources
+### 数据源
 
-Throughout this process, your agent accesses (reads / writes) different sources of data:
+在整个过程中，代理会访问（读取/写入）不同的数据源：
 
-| Data Source | Also Known As | Scope | Examples |
+| 数据源 | 也称为 | 范围 | 示例 |
 |-------------|---------------|-------|----------|
-| **Runtime Context** | Static configuration | Conversation-scoped | User ID, API keys, database connections, permissions, environment settings |
-| **State** | Short-term memory | Conversation-scoped | Current messages, uploaded files, authentication status, tool results |
-| **Store** | Long-term memory | Cross-conversation | User preferences, extracted insights, memories, historical data |
+| **Runtime Context** | 静态配置 | 对话范围 | 用户 ID、API keys、数据库连接、权限、环境设置 |
+| **State** | 短期记忆 | 对话范围 | 当前 messages、上传文件、认证状态、工具结果 |
+| **Store** | 长期记忆 | 跨对话 | 用户偏好、提取的洞察、记忆、历史数据 |
 
-### How it works
+### 工作原理
 
-LangChain [middleware](/oss/langchain/middleware) is the mechanism under the hood that makes context engineering practical for developers using LangChain.
+LangChain [middleware](/oss/langchain/middleware) 是底层机制，使使用 LangChain 的开发者能够实际落地 context engineering。
 
-Middleware allows you to hook into any step in the agent lifecycle and:
+Middleware 允许你挂接到代理生命周期中的任意步骤，并：
 
-* Update context
-* Jump to a different step in the agent lifecycle
+* 更新上下文
+* 跳转到代理生命周期中的不同步骤
 
-Throughout this guide, you'll see frequent use of the middleware API as a means to the context engineering end.
+在本指南中，你会频繁看到使用 middleware API 来实现 context engineering 目标。
 
 ## Model context
 
-Control what goes into each model call - instructions, available tools, which model to use, and output format. These decisions directly impact reliability and cost.
+控制每次模型调用传入的内容，包括指令、可用工具、使用哪个模型以及输出格式。这些决策会直接影响可靠性和成本。
 
 <CardGroup cols={2}>
     <Card title="System Prompt" icon="message-2" href="#system-prompt">
-        Base instructions from the developer to the LLM.
+        开发者提供给 LLM 的基础指令。
     </Card>
     <Card title="Messages" icon="messages" href="#messages">
-        The full list of messages (conversation history) sent to the LLM.
+        发送给 LLM 的完整 messages 列表（对话历史）。
     </Card>
     <Card title="Tools" icon="tool" href="#tools">
-        Utilities the agent has access to for taking actions.
+        代理可访问的、用于执行操作的实用工具。
     </Card>
     <Card title="Model" icon="cpu" href="#model">
-        The actual model (including configuration) to be called.
+        实际调用的模型（包括配置）。
     </Card>
     <Card title="Response Format" icon="braces" href="#response-format">
-        Schema specification for the model's final response.
+        模型最终响应的 schema 规范。
     </Card>
 </CardGroup>
 
-All of these types of model context can draw from **state** (short-term memory), **store** (long-term memory), or **runtime context** (static configuration).
+所有这些 model context 都可以来自 **state**（短期记忆）、**store**（长期记忆）或 **runtime context**（静态配置）。
 
 ### System Prompt
 
-The system prompt sets the LLM's behavior and capabilities. Different users, contexts, or conversation stages need different instructions. Successful agents draw on memories, preferences, and configuration to provide the right instructions for the current state of the conversation.
+System prompt 会设置 LLM 的行为和能力。不同用户、上下文或对话阶段需要不同指令。成功的代理会利用记忆、偏好和配置，为当前对话状态提供正确指令。
 
 <Tabs>
   <Tab title="State">
-    Access message count or conversation context from state:
+    从 state 访问消息数量或对话上下文：
 
     :::python
 
@@ -164,7 +164,7 @@ The system prompt sets the LLM's behavior and capabilities. Different users, con
   </Tab>
 
   <Tab title="Store">
-    Access user preferences from long-term memory:
+    从长期记忆访问用户偏好：
 
     :::python
 
@@ -243,7 +243,7 @@ The system prompt sets the LLM's behavior and capabilities. Different users, con
   </Tab>
 
   <Tab title="Runtime Context">
-    Access user ID or configuration from Runtime Context:
+    从 Runtime Context 访问用户 ID 或配置：
 
     :::python
 
@@ -330,12 +330,12 @@ The system prompt sets the LLM's behavior and capabilities. Different users, con
 
 ### Messages
 
-Messages make up the prompt that is sent to the LLM.
-It's critical to manage the content of messages to ensure that the LLM has the right information to respond well.
+Messages 组成了发送给 LLM 的 prompt。
+管理 messages 的内容非常关键，这可以确保 LLM 拥有正确的信息来给出高质量响应。
 
 <Tabs>
   <Tab title="State">
-    Inject uploaded file context from State when relevant to current query:
+    当上传文件上下文与当前查询相关时，从 State 注入该上下文：
 
     :::python
 
@@ -426,7 +426,7 @@ Reference these files when answering questions.`;
   </Tab>
 
   <Tab title="Store">
-    Inject user's email writing style from Store to guide drafting:
+    从 Store 注入用户的邮件写作风格，以指导草稿生成：
 
     :::python
 
@@ -527,7 +527,7 @@ ${style.exampleEmail || ''}`;
   </Tab>
 
   <Tab title="Runtime Context">
-    Inject compliance rules from Runtime Context based on user's jurisdiction:
+    根据用户所属司法辖区，从 Runtime Context 注入合规规则：
 
     :::python
 
@@ -643,32 +643,32 @@ ${rules.join("\n")}`;
 </Tabs>
 
 <Note>
-**Transient vs Persistent Message Updates:**
+**临时和持久的 message 更新：**
 
-The examples above use `wrap_model_call` to make **transient** updates - modifying what messages are sent to the model for a single call without changing what's saved in state.
+上面的示例使用 `wrap_model_call` 进行**临时**更新，即修改单次调用发送给模型的 messages，而不改变 state 中保存的内容。
 
-For **persistent** updates that modify state, you can:
+如需进行会修改 state 的**持久**更新，可以：
 
 :::python
-- Return a @[`ExtendedModelResponse`] with a @[`Command`] from `wrap_model_call` to inject state updates from the model call layer.
-- Use life-cycle hooks like `before_model`, `after_model`, or `wrap_tool_call` (for tool returns) to update the conversation history. See the [middleware documentation](/oss/langchain/middleware) for more details.
+- 从 `wrap_model_call` 返回带有 @[`Command`] 的 @[`ExtendedModelResponse`]，从模型调用层注入 state 更新。
+- 使用 `before_model`、`after_model` 或 `wrap_tool_call`（用于工具返回）等 life-cycle hooks 更新对话历史。更多详情请参阅 [middleware documentation](/oss/langchain/middleware)。
 :::
 
 :::js
-- Return a @[`Command`] directly from `wrapModelCall` to inject state updates from the model call layer.
-- Use life-cycle hooks like `beforeModel`, `afterModel`, or `wrapToolCall` (for tool returns) to update the conversation history. See the [middleware documentation](/oss/langchain/middleware) for more details.
+- 从 `wrapModelCall` 直接返回 @[`Command`]，从模型调用层注入 state 更新。
+- 使用 `beforeModel`、`afterModel` 或 `wrapToolCall`（用于工具返回）等 life-cycle hooks 更新对话历史。更多详情请参阅 [middleware documentation](/oss/langchain/middleware)。
 :::
 
-See [State updates](/oss/langchain/middleware/custom#state-updates) for more information.
+更多信息请参阅 [State updates](/oss/langchain/middleware/custom#state-updates)。
 </Note>
 
 ### Tools
 
-Tools let the model interact with databases, APIs, and external systems. How you define and select tools directly impacts whether the model can complete tasks effectively.
+Tools 让模型能够与数据库、API 和外部系统交互。你如何定义和选择 tools，会直接影响模型能否有效完成任务。
 
-#### Defining tools
+#### 定义 tools
 
-Each tool needs a clear name, description, argument names, and argument descriptions. These aren't just metadata—they guide the model's reasoning about when and how to use the tool.
+每个 tool 都需要清晰的名称、描述、参数名称和参数描述。这些不仅是 metadata，它们会引导模型推理何时以及如何使用该工具。
 
 :::python
 ```python
@@ -720,13 +720,13 @@ const searchOrders = tool(
 ```
 :::
 
-#### Selecting tools
+#### 选择 tools
 
-Not every tool is appropriate for every situation. Too many tools may overwhelm the model (overload context) and increase errors; too few limit capabilities. Dynamic tool selection adapts the available toolset based on authentication state, user permissions, feature flags, or conversation stage.
+并非每个 tool 都适合所有场景。工具太多可能会压垮模型（上下文过载）并增加错误；工具太少则会限制能力。动态工具选择会根据认证状态、用户权限、feature flags 或对话阶段调整可用工具集。
 
 <Tabs>
   <Tab title="State">
-    Enable advanced tools only after certain conversation milestones:
+    仅在达到特定对话里程碑后启用高级工具：
 
     :::python
 
@@ -794,7 +794,7 @@ Not every tool is appropriate for every situation. Too many tools may overwhelm 
   </Tab>
 
   <Tab title="Store">
-    Filter tools based on user preferences or feature flags in Store:
+    根据 Store 中的用户偏好或 feature flags 过滤 tools：
 
     :::python
 
@@ -873,7 +873,7 @@ Not every tool is appropriate for every situation. Too many tools may overwhelm 
   </Tab>
 
   <Tab title="Runtime Context">
-    Filter tools based on user permissions from Runtime Context:
+    根据 Runtime Context 中的用户权限过滤 tools：
 
     :::python
 
@@ -953,16 +953,15 @@ Not every tool is appropriate for every situation. Too many tools may overwhelm 
   </Tab>
 </Tabs>
 
-See [Dynamic tools](/oss/langchain/tools#dynamic-tool-selection) for both filtering pre-registered tools and registering tools at runtime (e.g., from MCP servers).
+如需了解过滤预注册 tools 和在 runtime 注册 tools（例如来自 MCP 服务器）的方式，请参阅 [Dynamic tools](/oss/langchain/tools#dynamic-tool-selection)。
 
 ### Model
 
-Different models have different strengths, costs, and context windows. Select the right model for the task at hand, which
-might change during an agent run.
+不同模型有不同优势、成本和上下文窗口。请为当前任务选择合适模型，该选择可能会在代理运行期间变化。
 
 <Tabs>
   <Tab title="State">
-    Use different models based on conversation length from State:
+    根据 State 中的对话长度使用不同模型：
 
     :::python
 
@@ -1041,7 +1040,7 @@ might change during an agent run.
   </Tab>
 
   <Tab title="Store">
-    Use user's preferred model from Store:
+    使用 Store 中用户偏好的模型：
 
     :::python
 
@@ -1137,7 +1136,7 @@ might change during an agent run.
   </Tab>
 
   <Tab title="Runtime Context">
-    Select model based on cost limits or environment from Runtime Context:
+    根据 Runtime Context 中的成本限制或环境选择模型：
 
     :::python
 
@@ -1233,17 +1232,17 @@ might change during an agent run.
   </Tab>
 </Tabs>
 
-See [Dynamic model](/oss/langchain/models#dynamic-model-selection) for more examples.
+更多示例请参阅 [Dynamic model](/oss/langchain/models#dynamic-model-selection)。
 
 ### Response format
 
-Structured output transforms unstructured text into validated, structured data. When extracting specific fields or returning data for downstream systems, free-form text isn't sufficient.
+Structured output 会将非结构化文本转换为经过验证的结构化数据。当需要提取特定字段或为下游系统返回数据时，自由格式文本并不足够。
 
-**How it works:** When you provide a schema as the response format, the model's final response is guaranteed to conform to that schema. The agent runs the model / tool calling loop until the model is done calling tools, then the final response is coerced into the provided format.
+**工作原理：** 当你提供一个 schema 作为响应格式时，模型的最终响应会保证符合该 schema。代理会运行模型/工具调用循环，直到模型完成工具调用，然后将最终响应强制转换为所提供的格式。
 
-#### Defining formats
+#### 定义格式
 
-Schema definitions guide the model. Field names, types, and descriptions specify exactly what format the output should adhere to.
+Schema 定义会引导模型。字段名称、类型和描述会明确指定输出应遵循的格式。
 
 :::python
 ```python
@@ -1288,13 +1287,13 @@ const customerSupportTicket = z.object({
 ```
 :::
 
-#### Selecting formats
+#### 选择格式
 
-Dynamic response format selection adapts schemas based on user preferences, conversation stage, or role—returning simple formats early and detailed formats as complexity increases.
+动态响应格式选择会根据用户偏好、对话阶段或角色调整 schema，在早期返回简单格式，并随着复杂度增加返回详细格式。
 
 <Tabs>
   <Tab title="State">
-    Configure structured output based on conversation state:
+    根据对话状态配置 structured output：
 
     :::python
 
@@ -1379,7 +1378,7 @@ Dynamic response format selection adapts schemas based on user preferences, conv
   </Tab>
 
   <Tab title="Store">
-    Configure output format based on user preferences in Store:
+    根据 Store 中的用户偏好配置输出格式：
 
     :::python
 
@@ -1478,7 +1477,7 @@ Dynamic response format selection adapts schemas based on user preferences, conv
   </Tab>
 
   <Tab title="Runtime Context">
-    Configure output format based on Runtime Context like user role or environment:
+    根据用户角色或环境等 Runtime Context 配置输出格式：
 
     :::python
 
@@ -1577,19 +1576,19 @@ Dynamic response format selection adapts schemas based on user preferences, conv
 
 ## Tool context
 
-Tools are special in that they both read and write context.
+Tools 的特殊之处在于它们既会读取上下文，也会写入上下文。
 
-In the most basic case, when a tool executes, it receives the LLM's request parameters and returns a tool message back. The tool does its work and produces a result.
+在最基本的情况下，工具执行时会接收 LLM 的请求参数，并返回一条工具消息。工具完成自己的工作并生成结果。
 
-Tools can also fetch important information for the model that allows it to perform and complete tasks.
+Tools 也可以为模型获取重要信息，使模型能够执行并完成任务。
 
-### Reads
+### 读取
 
-Most real-world tools need more than just the LLM's parameters. They need user IDs for database queries, API keys for external services, or current session state to make decisions. Tools read from state, store, and runtime context to access this information.
+大多数真实世界的 tools 需要的不只是 LLM 参数。它们可能需要用于数据库查询的用户 ID、用于外部服务的 API keys，或用于决策的当前会话状态。Tools 会从 state、store 和 runtime context 中读取这些信息。
 
 <Tabs>
   <Tab title="State">
-    Read from State to check current session information:
+    从 State 读取信息，以检查当前会话信息：
 
     :::python
 
@@ -1647,7 +1646,7 @@ Most real-world tools need more than just the LLM's parameters. They need user I
   </Tab>
 
   <Tab title="Store">
-    Read from Store to access persisted user preferences:
+    从 Store 读取信息，以访问持久化的用户偏好：
 
     :::python
 
@@ -1726,7 +1725,7 @@ Most real-world tools need more than just the LLM's parameters. They need user I
   </Tab>
 
   <Tab title="Runtime Context">
-    Read from Runtime Context for configuration like API keys and user IDs:
+    从 Runtime Context 读取 API keys 和用户 ID 等配置：
 
     :::python
 
@@ -1817,14 +1816,13 @@ Most real-world tools need more than just the LLM's parameters. They need user I
   </Tab>
 </Tabs>
 
-### Writes
+### 写入
 
-Tool results can be used to help an agent complete a given task. Tools can both return results directly to the model
-and update the memory of the agent to make important context available to future steps.
+工具结果可用于帮助代理完成给定任务。Tools 既可以直接向模型返回结果，也可以更新代理记忆，让重要上下文可供后续步骤使用。
 
 <Tabs>
   <Tab title="State">
-    Write to State to track session-specific information using Command:
+    使用 Command 写入 State，以追踪会话专属信息：
 
     :::python
 
@@ -1888,7 +1886,7 @@ and update the memory of the agent to make important context available to future
   </Tab>
 
   <Tab title="Store">
-    Write to Store to persist data across sessions:
+    写入 Store，以跨会话持久化数据：
 
     :::python
 
@@ -1970,30 +1968,30 @@ and update the memory of the agent to make important context available to future
   </Tab>
 </Tabs>
 
-See [Tools](/oss/langchain/tools) for comprehensive examples of accessing state, store, and runtime context in tools.
+如需查看在 tools 中访问 state、store 和 runtime context 的完整示例，请参阅 [Tools](/oss/langchain/tools)。
 
 ## Life-cycle context
 
-Control what happens **between** the core agent steps - intercepting data flow to implement cross-cutting concerns like summarization, guardrails, and logging.
+控制核心代理步骤**之间**发生的事情，即拦截数据流以实现摘要、guardrails 和日志记录等横切关注点。
 
-As you've seen in [Model Context](#model-context) and [Tool Context](#tool-context), [middleware](/oss/langchain/middleware) is the mechanism that makes context engineering practical. Middleware allows you to hook into any step in the agent lifecycle and either:
+如你在 [Model Context](#model-context) 和 [Tool Context](#tool-context) 中所见，[middleware](/oss/langchain/middleware) 是让 context engineering 可落地的机制。Middleware 允许你挂接到代理生命周期中的任意步骤，并执行以下操作之一：
 
-1. **Update context** - Modify state and store to persist changes, update conversation history, or save insights
-2. **Jump in the lifecycle** - Move to different steps in the agent cycle based on context (e.g., skip tool execution if a condition is met, repeat model call with modified context)
+1. **更新上下文**：修改 state 和 store 以持久化更改、更新对话历史或保存洞察
+2. **在生命周期中跳转**：根据上下文移动到代理循环中的不同步骤，例如在满足条件时跳过工具执行，或使用修改后的上下文重复模型调用
 
 <div style={{ display: "flex", justifyContent: "center" }}>
   <img
     src="/oss/images/middleware_final.png"
-    alt="Middleware hooks in the agent loop"
+    alt="代理循环中的 middleware hooks"
     className="rounded-lg"
   />
 </div>
 
-### Example: Summarization
+### 示例：摘要
 
-One of the most common life-cycle patterns is automatically condensing conversation history when it gets too long. Unlike the transient message trimming shown in [Model Context](#messages), summarization **persistently updates state** - permanently replacing old messages with a summary that's saved for all future turns.
+最常见的 life-cycle 模式之一，是在对话历史过长时自动压缩它。与 [Model Context](#messages) 中展示的临时消息裁剪不同，摘要会**持久更新 state**，即使用摘要永久替换旧 messages，并保存供所有未来轮次使用。
 
-LangChain offers built-in middleware for this:
+LangChain 为此提供了内置 middleware：
 
 :::python
 ```python
@@ -2032,30 +2030,30 @@ const agent = createAgent({
 ```
 :::
 
-When the conversation exceeds the token limit, `SummarizationMiddleware` automatically:
-1. Summarizes older messages using a separate LLM call
-2. Replaces them with a summary message in State (permanently)
-3. Keeps recent messages intact for context
+当对话超过 token 限制时，`SummarizationMiddleware` 会自动：
+1. 使用单独的 LLM 调用总结较早 messages
+2. 在 State 中用摘要 message 替换它们（永久替换）
+3. 保留最近 messages 作为上下文
 
-The summarized conversation history is permanently updated - future turns will see the summary instead of the original messages.
+摘要后的对话历史会被永久更新，未来轮次会看到摘要，而不是原始 messages。
 
 <Note>
-For a complete list of built-in middleware, available hooks, and how to create custom middleware, see the [Middleware documentation](/oss/langchain/middleware).
+如需查看内置 middleware、可用 hooks 以及如何创建自定义 middleware 的完整列表，请参阅 [Middleware documentation](/oss/langchain/middleware)。
 </Note>
 
-## Best practices
+## 最佳实践
 
-1. **Start simple** - Begin with static prompts and tools, add dynamics only when needed
-2. **Test incrementally** - Add one context engineering feature at a time
-3. **Monitor performance** - Track model calls, token usage, and latency
-4. **Use built-in middleware** - Leverage [`SummarizationMiddleware`](/oss/langchain/middleware#summarization), [`LLMToolSelectorMiddleware`](/oss/langchain/middleware#llm-tool-selector), etc.
-5. **Document your context strategy** - Make it clear what context is being passed and why
-6. **Understand transient vs persistent**: Model context changes are transient (per-call), while life-cycle context changes persist to state
+1. **从简单开始**：先使用静态 prompts 和 tools，仅在需要时添加动态逻辑
+2. **增量测试**：一次只添加一个 context engineering 功能
+3. **监控性能**：追踪模型调用、token 用量和延迟
+4. **使用内置 middleware**：利用 [`SummarizationMiddleware`](/oss/langchain/middleware#summarization)、[`LLMToolSelectorMiddleware`](/oss/langchain/middleware#llm-tool-selector) 等
+5. **记录上下文策略**：清楚说明传递了什么上下文以及为什么传递
+6. **理解临时和持久的区别**：Model context 更改是临时的（按调用生效），而 life-cycle context 更改会持久保存到 state
 
-## Related resources
+## 相关资源
 
-- [Context conceptual overview](/oss/concepts/context) - Understand context types and when to use them
-- [Middleware](/oss/langchain/middleware) - Complete middleware guide
-- [Tools](/oss/langchain/tools) - Tool creation and context access
-- [Memory](/oss/concepts/memory) - Short-term and long-term memory patterns
-- [Agents](/oss/langchain/agents) - Core agent concepts
+- [Context conceptual overview](/oss/concepts/context)：了解上下文类型以及何时使用它们
+- [Middleware](/oss/langchain/middleware)：完整 middleware 指南
+- [Tools](/oss/langchain/tools)：工具创建和上下文访问
+- [Memory](/oss/concepts/memory)：短期记忆和长期记忆模式
+- [Agents](/oss/langchain/agents)：核心代理概念
