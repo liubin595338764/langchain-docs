@@ -1,51 +1,44 @@
 ---
 title: Subagent streaming
-description: Display specialist subagents with streaming content, progress tracking, and collapsible cards
+description: 使用 streaming content、progress tracking 和 collapsible cards 展示 specialist subagents
 ---
 
-When a coordinator agent spawns specialist subagents (a researcher, an
-analyst, a writer), you need to render the orchestrator's messages separately
-from each subagent's streaming output. The v1 SDK keeps coordinator messages on
-the root stream and exposes subagents as discovery snapshots. Pass a snapshot to
-selector hooks or composables such as `useMessages(stream, subagent)` to render
-the specialist's scoped stream.
+当 coordinator agent 生成 specialist subagents（researcher、analyst、writer）时，
+你需要将 orchestrator messages 与每个 subagent 的 streaming output 分开渲染。
+v1 SDK 会将 coordinator messages 保留在 root stream 上，并将 subagents 暴露为 discovery snapshots。
+将 snapshot 传给 selector hooks 或 composables，例如 `useMessages(stream, subagent)`，
+即可渲染 specialist 的 scoped stream。
 
-This is where the LangChain frontend SDKs go beyond a flat chat transcript:
-subagents are first-class stream entities with their own status, messages,
-tool-call metadata, and results. Your UI can show delegation, progress, errors,
-and final synthesis without asking users to read interleaved tokens from every
-worker.
+这正是 LangChain frontend SDKs 超越 flat chat transcript 的地方：
+subagents 是 first-class stream entities，拥有自己的 status、messages、
+tool-call metadata 和 results。你的 UI 可以展示 delegation、progress、errors
+和 final synthesis，而无需让 users 阅读来自每个 worker 的交错 tokens。
 
 import { PatternEmbed } from "/snippets/pattern-embed.jsx"
 import UseStreamTypeInference from '/snippets/oss/use-stream-type-inference.mdx';
 
 <PatternEmbed pattern="deep-agent-subagent-cards" />
 
-## Why selector-based subagent streams
+## 为什么使用 selector-based subagent streams
 
-The root stream stays focused on the coordinator conversation:
+Root stream 会保持聚焦于 coordinator conversation：
 
-- `stream.messages` contains only the coordinator's messages
-- `stream.subagents` contains discovery snapshots with identity, namespace, and status
-- Each subagent's messages, tool calls, and values are read with selector helpers
-- The UI stays clean: the coordinator's reasoning is separate from the
-  specialists' work
+- `stream.messages` 只包含 coordinator messages
+- `stream.subagents` 包含带 identity、namespace 和 status 的 discovery snapshots
+- 每个 subagent 的 messages、tool calls 和 values 都通过 selector helpers 读取
+- UI 保持清晰：coordinator reasoning 与 specialists work 分离
 
-This separation lets you render the orchestrator's messages in one place and
-mount subagent cards only when the user needs to see specialist work.
+这种分离让你可以在一个位置渲染 orchestrator messages，并且只在 user 需要查看 specialist work 时 mount subagent cards。
 
-For large tasks, this also keeps the UI scalable. Users can skim the
-coordinator's high-level plan, expand only the specialist work they care about,
-and still retain the full subagent trace for debugging, audit, or replay.
+对于 large tasks，这也能保持 UI scalable。Users 可以浏览 coordinator 的 high-level plan，
+只展开自己关心的 specialist work，同时仍保留完整 subagent trace，用于 debugging、audit 或 replay。
 
-## Setting up `useStream`
+## 设置 `useStream`
 
-No extra stream options are required. Point the stream at your deep agent,
-render coordinator messages from `stream.messages`, and use `stream.subagents`
-to mount cards for active specialists. In chat layouts, index subagents by the
-tool-call ID that spawned them so each card appears under the coordinator turn
-Point the stream at your deep agent, render coordinator messages from `stream.messages`, and use `stream.subagents` to mount cards for active specialists. In chat layouts, index subagents by the
-tool-call ID that spawned them so each card appears under the coordinator turn that delegated the work.
+不需要额外 stream options。将 stream 指向 deep agent，
+从 `stream.messages` 渲染 coordinator messages，并使用 `stream.subagents`
+为 active specialists mount cards。在 chat layouts 中，按生成 subagent 的
+tool-call ID 索引 subagents，这样每张 card 都会出现在委派该 work 的 coordinator turn 下。
 
 <UseStreamTypeInference />
 
@@ -188,11 +181,10 @@ export class DeepAgentChatComponent {
 ```
 </CodeGroup>
 
-## Submitting messages
+## 提交 messages
 
-Submit messages through the root stream. Deep agent workflows often involve
-multiple layers of nested subgraphs, so set an appropriate recursion limit if
-your agent can delegate deeply:
+通过 root stream 提交 messages。Deep agent workflows 经常涉及多层 nested subgraphs，
+因此如果 agent 可能进行深层 delegation，请设置合适的 recursion limit：
 
 ```ts
 stream.submit(
@@ -202,27 +194,24 @@ stream.submit(
 ```
 
 <Note>
-Deep Agents sets a default recursion limit of 10,000, which is sufficient for
-most multi-expert setups. You can override this via `config.recursion_limit` if
-needed.
+Deep Agents 设置的 default recursion limit 为 10,000，足以满足大多数 multi-expert setups。
+如有需要，你可以通过 `config.recursion_limit` 覆盖它。
 </Note>
 
 ## The SubagentDiscoverySnapshot
 
-Each @[SubagentDiscoverySnapshot] is a lightweight discovery record for a
-subagent running inside the thread. It tells your UI that a subagent exists,
-where it sits in the subagent tree, and what lifecycle state it is in.
+每个 @[SubagentDiscoverySnapshot] 都是 thread 内运行的 subagent 的 lightweight discovery record。
+它会告诉 UI：subagent 存在、它位于 subagent tree 的哪个位置，以及当前处于哪种 lifecycle state。
 
-The snapshot does **not** include the subagent's streamed messages or tool calls.
-Instead, pass the snapshot to selector hooks such as
-`useMessages(stream, subagent)` or `useToolCalls(stream, subagent)`. These hooks
-use the snapshot namespace to subscribe to the subagent's stream primitives only
-when the corresponding card or panel is mounted.
+Snapshot **不**包含 subagent 的 streamed messages 或 tool calls。
+请改为将 snapshot 传给 `useMessages(stream, subagent)` 或
+`useToolCalls(stream, subagent)` 等 selector hooks。这些 hooks 会使用 snapshot namespace，
+只有在对应 card 或 panel 被 mounted 时才订阅 subagent stream primitives。
 
-## Building the SubagentCard
+## 构建 SubagentCard
 
-Each subagent card shows the specialist's name, status, streaming content, and
-tool calls. Use selector hooks to subscribe to the subagent namespace:
+每个 subagent card 都会显示 specialist name、status、streaming content 和 tool calls。
+使用 selector hooks 订阅 subagent namespace：
 
 ```tsx
 import { useState } from "react";
@@ -289,7 +278,7 @@ function SubagentCard({
 
 ## Progress tracking
 
-Show a progress bar and counter so users know how many subagents have finished:
+显示 progress bar 和 counter，让 users 知道已有多少 subagents 完成：
 
 ```tsx
 function SubagentProgress({
@@ -320,10 +309,10 @@ function SubagentProgress({
 }
 ```
 
-## Rendering messages with subagent cards
+## 使用 subagent cards 渲染 messages
 
-The key layout pattern is to render coordinator messages from the root stream
-and attach subagent cards to the AI message whose tool call spawned them:
+关键 layout pattern 是从 root stream 渲染 coordinator messages，
+并将 subagent cards 附加到产生这些 subagents 的 AI message 上：
 
 ```tsx
 function DeepAgentLayout({ stream }: { stream: AnyStream }) {
@@ -358,21 +347,15 @@ function DeepAgentLayout({ stream }: { stream: AnyStream }) {
 }
 ```
 
-You can combine inline cards with a global subagent view: index subagents by
-the coordinator tool call that spawned them for transcript cards, and use
-`stream.subagents` for a persistent sidebar that summarizes all active workers.
-That gives users both local context and a bird's-eye view of the whole run.
+你可以将 inline cards 与 global subagent view 结合使用：对于 transcript cards，
+按生成它们的 coordinator tool call 索引 subagents；同时使用 `stream.subagents`
+创建 persistent sidebar，总结所有 active workers。这样 users 既能看到 local context，
+也能获得整个 run 的全局视图。
 
 ## Best practices
 
-- **Mount selectors only where needed**. Scoped messages and tool calls stream
-  when a card calls `useMessages(stream, subagent)` or `useToolCalls(stream, subagent)`.
-- **Show specialist names**. `subagent.name` tells users which worker is active.
-- **Use collapsible cards**. In workflows with 5+ subagents, auto-collapse
-  completed cards so users can focus on active work.
-- **Override recursion only when needed**. Deep Agents sets a high default
-  recursion limit; pass `config.recursion_limit` only for unusually deep custom
-  workflows.
-- **Handle errors per subagent**. One subagent failing shouldn't crash the
-  entire UI. Show the error in that subagent's card while others continue
-  running.
+- **只在需要的位置 mount selectors**。当 card 调用 `useMessages(stream, subagent)` 或 `useToolCalls(stream, subagent)` 时，scoped messages 和 tool calls 才会 stream。
+- **显示 specialist names**。`subagent.name` 会告诉 users 当前 active 的 worker 是谁。
+- **使用 collapsible cards**。在包含 5 个以上 subagents 的 workflows 中，自动 collapse completed cards，让 users 聚焦 active work。
+- **只在需要时覆盖 recursion**。Deep Agents 设置了较高的 default recursion limit；只有 unusually deep custom workflows 才需要传入 `config.recursion_limit`。
+- **按 subagent 处理 errors**。一个 subagent failed 不应让整个 UI 崩溃。在该 subagent card 中显示 error，同时让其他 subagents 继续运行。

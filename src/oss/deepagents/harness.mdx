@@ -3,39 +3,39 @@ title: Harness capabilities
 sidebarTitle: Overview
 ---
 
-A Deep Agents harness provides four categories of built-in capabilities that make building long-running, reliable agents easier:
+Deep Agents harness 提供四类内置 capabilities，让构建 long-running、reliable agents 更容易：
 
 <CardGroup cols={2}>
   <Card title="Execution environment" icon="bolt" href="#execution-environment">
-    Tools, virtual filesystem, optional sandbox, and REPL (interpreter)
+    Tools、virtual filesystem、可选 sandbox 和 REPL（interpreter）
   </Card>
   <Card title="Context management" icon="database" href="#context-management">
-    Skills, memory, summarization, context offloading, and prompt caching
+    Skills、memory、summarization、context offloading 和 prompt caching
   </Card>
   <Card title="Delegation" icon="sitemap" href="#delegation">
-    Subagent spawning and task planning
+    Subagent spawning 和 task planning
   </Card>
   <Card title="Steering" icon="user" href="#steering">
-    Human-in-the-loop approval and interrupts
+    Human-in-the-loop approval 和 interrupts
   </Card>
 </CardGroup>
 
-Alongside these four components, [harness profiles](#harness-profiles) let you package per-model configuration into reusable bundles.
+除这四个 components 外，[harness profiles](#harness-profiles) 还可将 per-model configuration 打包为 reusable bundles。
 
 ![The Deep Agents open harness: planning, virtual filesystem, permissions, subagents, context management, code execution, human-in-the-loop, skills, and memory](/oss/images/deepagents/production/open-harness.png)
 
 ## Execution environment
 
-The execution environment is where an agent acts. It has four layers:
+Execution environment 是 agent 执行动作的位置。它有四层：
 
-- **[Tools](#tools)**: custom functions, APIs, and databases the agent can call
-- **[Virtual filesystem](#virtual-filesystem-access)**: file tools backed by pluggable backends
-- **[Filesystem permissions](#filesystem-permissions)**: declarative access control over which paths agents can read or write
-- **[Code execution](#code-execution)**: sandboxed shell execution and an in-process JavaScript interpreter
+- **[Tools](#tools)**：Agent 可以调用的 custom functions、APIs 和 databases
+- **[Virtual filesystem](#virtual-filesystem-access)**：由 pluggable backends 支撑的 file tools
+- **[Filesystem permissions](#filesystem-permissions)**：对 agents 可以 read 或 write 的 paths 进行 declarative access control
+- **[Code execution](#code-execution)**：Sandboxed shell execution 和 in-process JavaScript interpreter
 
 ### Tools
 
-Pass any Python callable, LangChain tool, or tool dict to `create_deep_agent` via the `tools=` parameter. These are the domain-specific actions your agent can take—web search, database queries, API calls, or any function you define.
+通过 `tools=` parameter 将任意 Python callable、LangChain tool 或 tool dict 传给 `create_deep_agent`。这些是你的 agent 可以执行的 domain-specific actions，例如 web search、database queries、API calls，或你定义的任何 function。
 
 ```python
 from deepagents import create_deep_agent
@@ -46,22 +46,22 @@ agent = create_deep_agent(
 )
 ```
 
-For more information on defining and using tools, see [Tools](/oss/langchain/tools).
+有关定义和使用 tools 的更多信息，请参阅 [Tools](/oss/langchain/tools)。
 
 ### Virtual filesystem access
 
-The harness provides a configurable virtual filesystem which can be backed by different pluggable backends.
-The backends support the following file system operations:
+Harness 提供可配置的 virtual filesystem，可由不同的 pluggable backends 支撑。
+这些 backends 支持以下 file system operations：
 
 | Tool | Description |
 | ---- | ----------- |
-| `ls` | List files in a directory with metadata (size, modified time) |
-| `read_file` | Read file contents with line numbers, supports offset/limit for large files. Also supports returning multimodal content blocks for non-text files (images, video, audio, and documents). See supported extensions below. |
-| `write_file` | Create new files |
-| `edit_file` | Perform exact string replacements in files (with global replace mode) |
-| `glob` | Find files matching patterns (e.g., `**/*.py`) |
-| `grep` | Search file contents with multiple output modes (files only, content with context, or counts) |
-| `execute` | Run shell commands in the environment (available with [sandbox backends](/oss/deepagents/sandboxes) only) |
+| `ls` | 列出 directory 中的 files 及 metadata（size、modified time） |
+| `read_file` | 读取带 line numbers 的 file contents，支持为 large files 设置 offset/limit。也支持为 non-text files（images、video、audio 和 documents）返回 multimodal content blocks。请参阅下方 supported extensions。 |
+| `write_file` | 创建 new files |
+| `edit_file` | 在 files 中执行 exact string replacements（带 global replace mode） |
+| `glob` | 查找匹配 patterns 的 files（例如 `**/*.py`） |
+| `grep` | 使用多种 output modes 搜索 file contents（仅 files、带 context 的 content，或 counts） |
+| `execute` | 在 environment 中运行 shell commands（仅适用于 [sandbox backends](/oss/deepagents/sandboxes)） |
 
 <Accordion title="Supported multimodal file extensions">
 
@@ -75,7 +75,7 @@ The backends support the following file system operations:
 </Accordion>
 
 <Accordion title="Running without the default filesystem tools" icon="ban">
-    To hide the filesystem tools listed above from the model, register a [harness profile](#harness-profiles) with `excluded_tools`:
+    若要对 model 隐藏上面列出的 filesystem tools，请使用 `excluded_tools` 注册 [harness profile](#harness-profiles)：
 
     ```python
     from deepagents import HarnessProfile, register_harness_profile
@@ -90,190 +90,190 @@ The backends support the following file system operations:
     )
     ```
 
-    Removing `FilesystemMiddleware` itself via `excluded_middleware` is intentionally rejected—use `excluded_tools` to hide only the model-visible tool surface and leave the middleware in place. To remove the `task` tool, see [Running without subagents](/oss/deepagents/subagents#running-without-subagents).
+    通过 `excluded_middleware` 移除 `FilesystemMiddleware` 本身会被有意拒绝。请使用 `excluded_tools` 只隐藏 model-visible tool surface，并保留 middleware。若要移除 `task` tool，请参阅 [Running without subagents](/oss/deepagents/subagents#running-without-subagents)。
 </Accordion>
 
-The virtual filesystem is used by several other harness capabilities such as skills, memory, code execution, and context management.
-You can also use the file system when building custom tools and middleware for Deep Agents.
+Virtual filesystem 会被 skills、memory、code execution 和 context management 等其他 harness capabilities 使用。
+构建 Deep Agents 的 custom tools 和 middleware 时，你也可以使用 file system。
 
-For more information, see [backends](/oss/deepagents/backends).
+更多信息请参阅 [backends](/oss/deepagents/backends)。
 
 ### Filesystem permissions
 
-The harness supports declarative permission rules that control which files and directories the agent can read or write. Permissions apply to the built-in filesystem tools listed above and are evaluated in declaration order with first-match-wins semantics.
+Harness 支持 declarative permission rules，用于控制 agent 可以 read 或 write 哪些 files 和 directories。Permissions 会应用于上面列出的 built-in filesystem tools，并按 declaration order 以 first-match-wins semantics 求值。
 
-**How it works:**
-- Pass a list of rules to `permissions=` when creating the agent
-- Each rule specifies `operations` (`"read"`, `"write"`), `paths` (glob patterns), and `mode` (`"allow"` or `"deny"`)
-- The first matching rule wins. If no rule matches, the operation is allowed.
+**工作原理：**
+- 创建 agent 时向 `permissions=` 传入 rules list
+- 每条 rule 指定 `operations`（`"read"`、`"write"`）、`paths`（glob patterns）和 `mode`（`"allow"` 或 `"deny"`）
+- 第一条匹配的 rule 生效。如果没有 rule 匹配，则允许该 operation。
 
-**Why it's useful:**
-- Restrict agents to specific directories (e.g., `/workspace/`)
-- Protect sensitive files (e.g., `.env`, credentials)
-- Give subagents narrower access than the parent agent
+**为什么有用：**
+- 将 agents 限制在特定 directories（例如 `/workspace/`）
+- 保护 sensitive files（例如 `.env`、credentials）
+- 为 subagents 提供比 parent agent 更窄的 access
 
-Permissions do not apply to [sandbox backends](/oss/deepagents/sandboxes), which support arbitrary command execution via the `execute` tool. For custom validation logic, use [backend policy hooks](/oss/deepagents/backends#add-policy-hooks).
+Permissions 不适用于 [sandbox backends](/oss/deepagents/sandboxes)，后者通过 `execute` tool 支持任意 command execution。对于 custom validation logic，请使用 [backend policy hooks](/oss/deepagents/backends#add-policy-hooks)。
 
-For the full rule structure, examples, and subagent inheritance, see [Permissions](/oss/deepagents/permissions).
+完整 rule structure、examples 和 subagent inheritance 请参阅 [Permissions](/oss/deepagents/permissions)。
 
 ### Code execution
 
-Deep Agents supports code execution in two ways:
+Deep Agents 通过两种方式支持 code execution：
 
-- [Sandbox backends](/oss/deepagents/sandboxes) expose an `execute` tool for shell commands in an isolated environment.
-- [Interpreters](/oss/deepagents/interpreters) add an `eval` tool that runs JavaScript in a scoped QuickJS runtime.
+- [Sandbox backends](/oss/deepagents/sandboxes) 会暴露 `execute` tool，用于在 isolated environment 中运行 shell commands。
+- [Interpreters](/oss/deepagents/interpreters) 会添加 `eval` tool，用于在 scoped QuickJS runtime 中运行 JavaScript。
 
-Use sandbox backends when the agent needs to install dependencies, run tests, call CLIs, or work with an operating-system filesystem. Sandbox backends implement the `SandboxBackendProtocolV2`; when detected, the harness adds the `execute` tool to the agent's available tools.
+当 agent 需要 install dependencies、run tests、call CLIs，或操作 operating-system filesystem 时，请使用 sandbox backends。Sandbox backends 实现 `SandboxBackendProtocolV2`；harness 检测到它时，会将 `execute` tool 添加到 agent 的 available tools 中。
 
-Use interpreters when the agent needs a lightweight programmable layer for loops, batching, deterministic data transformations, or programmatic tool calling. Interpreters do not provide shell access, package installs, or filesystem and network access.
+当 agent 需要轻量 programmable layer 来执行 loops、batching、deterministic data transformations 或 programmatic tool calling 时，请使用 interpreters。Interpreters 不提供 shell access、package installs，或 filesystem 和 network access。
 
-For sandbox setup, providers, and file transfer APIs, see [Sandboxes](/oss/deepagents/sandboxes). For the QuickJS runtime and programmatic tool calling, see [Interpreters](/oss/deepagents/interpreters).
+Sandbox setup、providers 和 file transfer APIs 请参阅 [Sandboxes](/oss/deepagents/sandboxes)。QuickJS runtime 和 programmatic tool calling 请参阅 [Interpreters](/oss/deepagents/interpreters)。
 
 ## Context management
 
-The context management component controls what the agent knows, how long it can operate within token limits, and what it retains across sessions. It has four layers:
+Context management component 控制 agent 知道什么、能在 token limits 内运行多久，以及跨 sessions 保留什么。它有四层：
 
-- **[Skills](#skills)**—on-demand domain knowledge loaded progressively from skill files
-- **[Memory](#memory)**—persistent instructions and preferences loaded at startup from `AGENTS.md` files
-- **[Summarization and context offloading](#summarization-and-context-offloading)**—automatic compression of conversation history and large tool results
-- **[Prompt caching](#prompt-caching)**—static prompt sections are cache-eligible to speed up inference and reduce cost on supported models
+- **[Skills](#skills)**，按需从 skill files 逐步加载的 domain knowledge
+- **[Memory](#memory)**，startup 时从 `AGENTS.md` files 加载的 persistent instructions 和 preferences
+- **[Summarization and context offloading](#summarization-and-context-offloading)**，自动压缩 conversation history 和 large tool results
+- **[Prompt caching](#prompt-caching)**，static prompt sections 可被 cache，以便在 supported models 上加速 inference 并降低 cost
 
 ### Skills
 
-The harness supports skills that provide specialized workflows and domain knowledge to your deep agent.
+Harness 支持 skills，用于为你的 deep agent 提供 specialized workflows 和 domain knowledge。
 
-**How it works:**
-- Skills follow the [Agent Skills standard](https://agentskills.io/)
-- Each skill is a directory containing a `SKILL.md` file with instructions and metadata
-- Skills can include additional scripts, reference docs, templates, and other resources
-- Skills use progressive disclosure—they are only loaded when the agent determines they're useful for the current task
-- Agent reads frontmatter from each `SKILL.md` file at startup, then reviews full skill content when needed
+**工作原理：**
+- Skills 遵循 [Agent Skills standard](https://agentskills.io/)
+- 每个 skill 都是包含 `SKILL.md` file 的 directory，内含 instructions 和 metadata
+- Skills 可以包含额外 scripts、reference docs、templates 和其他 resources
+- Skills 使用 progressive disclosure，只有当 agent 判断它们对当前 task 有用时才加载
+- Agent 在 startup 时读取每个 `SKILL.md` file 的 frontmatter，然后在需要时查看完整 skill content
 
-**Why it's useful:**
-- Reduces token usage by only loading relevant skills when needed
-- Bundles capabilities together into larger actions with additional context
-- Provides specialized expertise without cluttering the system prompt
-- Enables modular, reusable agent capabilities
+**为什么有用：**
+- 只在需要时加载 relevant skills，减少 token usage
+- 将 capabilities 与额外 context 打包成更大的 actions
+- 提供 specialized expertise，而不会让 system prompt 变得杂乱
+- 支持 modular、reusable agent capabilities
 
-For more information, see [Skills](/oss/deepagents/skills).
+更多信息请参阅 [Skills](/oss/deepagents/skills)。
 
 ### Memory
 
-The harness supports persistent memory files that provide extra context to your deep agent across conversations.
-These files often contain general coding style, preferences, conventions, and guidelines that help the agent understand how to work with your codebase and follow your preferences.
+Harness 支持 persistent memory files，为你的 deep agent 在 conversations 之间提供额外 context。
+这些 files 通常包含 general coding style、preferences、conventions 和 guidelines，帮助 agent 理解如何处理你的 codebase 并遵循你的 preferences。
 
-**How it works:**
-- Uses [`AGENTS.md` files](https://agents.md/) to provide persistent context
-- Memory files are always loaded (unlike skills, which use progressive disclosure)
-- Pass one or more file paths to the `memory` parameter when creating your agent
-- Files are stored in the agent's backend (StateBackend, StoreBackend, or FilesystemBackend)
-- The agent can update memory based on your interactions, feedback, and identified patterns
+**工作原理：**
+- 使用 [`AGENTS.md` files](https://agents.md/) 提供 persistent context
+- Memory files 会始终加载（不同于使用 progressive disclosure 的 skills）
+- 创建 agent 时将一个或多个 file paths 传给 `memory` parameter
+- Files 存储在 agent 的 backend 中（StateBackend、StoreBackend 或 FilesystemBackend）
+- Agent 可以根据你的 interactions、feedback 和 identified patterns 更新 memory
 
-**Why it's useful:**
-- Provides persistent context that does not need to be re-specified each conversation
-- Useful for storing user preferences, project guidelines, or domain knowledge
-- Always available to the agent, ensuring consistent behavior
+**为什么有用：**
+- 提供不需要每次 conversation 重新指定的 persistent context
+- 适合存储 user preferences、project guidelines 或 domain knowledge
+- 始终可供 agent 使用，确保 consistent behavior
 
-For configuration details and examples, see [Memory](/oss/deepagents/customization#memory).
+配置细节和 examples 请参阅 [Memory](/oss/deepagents/customization#memory)。
 
 ### Summarization and context offloading
 
-The harness manages context so deep agents can handle long-running tasks within token limits while retaining the information they need.
+Harness 会管理 context，使 deep agents 能够在 token limits 内处理 long-running tasks，同时保留所需信息。
 
-**How it works:**
-- **Input context**—System prompt, memory, skills, and tool prompts shape what the agent knows at startup
-- **Compression**—Built-in offloading and summarization keep context within window limits as tasks progress
-- **Isolation**—Subagents quarantine heavy work and return only results (see [Delegation](#delegation))
-- **Long-term memory**—Persistent storage across threads via the virtual filesystem
+**工作原理：**
+- **Input context**，System prompt、memory、skills 和 tool prompts 会塑造 agent 在 startup 时知道什么
+- **Compression**，内置 offloading 和 summarization 会在 tasks 推进时让 context 保持在 window limits 内
+- **Isolation**，Subagents 隔离 heavy work，只返回 results（请参阅 [Delegation](#delegation)）
+- **Long-term memory**，通过 virtual filesystem 在 threads 之间持久存储
 
-**Why it's useful:**
-- Enables multi-step tasks that exceed a single context window
-- Keeps the most relevant information in scope without manual trimming
-- Reduces token usage through automatic summarization and offloading
+**为什么有用：**
+- 支持超过单个 context window 的 multi-step tasks
+- 无需 manual trimming，也能保留最相关信息
+- 通过 automatic summarization 和 offloading 减少 token usage
 
-For configuration details, see [Context engineering](/oss/deepagents/context-engineering).
+配置细节请参阅 [Context engineering](/oss/deepagents/context-engineering)。
 
 ### Prompt caching
 
-For Anthropic models, `create_deep_agent` automatically applies prompt caching to static sections of the system prompt—the base agent instructions, memory, and skill content that repeat on every turn. This avoids reprocessing the same tokens across calls, reducing both latency and cost on long-running agents.
+对于 Anthropic models，`create_deep_agent` 会自动对 system prompt 中的 static sections 应用 prompt caching，这些 sections 包括每 turn 重复的 base agent instructions、memory 和 skill content。这避免了跨 calls 重复处理相同 tokens，从而降低 long-running agents 的 latency 和 cost。
 
-Prompt caching is enabled by default when using an Anthropic model. No configuration is required.
+使用 Anthropic model 时，prompt caching 默认启用。不需要配置。
 
-For other providers, see [Middleware integrations](/oss/integrations/middleware#official-integrations) for available provider-specific caching middleware.
+对于其他 providers，请参阅 [Middleware integrations](/oss/integrations/middleware#official-integrations)，了解可用的 provider-specific caching middleware。
 
 ## Delegation
 
-The delegation component enables agents to break large problems into smaller, parallelizable units of work. It has two layers:
+Delegation component 让 agents 可以把 large problems 拆成更小、可并行的 work units。它有两层：
 
-- **[Task planning](#task-planning)**: a built-in `write_todos` tool for structured task tracking
-- **[Subagents](#subagents)**: ephemeral child agents that handle isolated subtasks
+- **[Task planning](#task-planning)**：用于 structured task tracking 的内置 `write_todos` tool
+- **[Subagents](#subagents)**：处理 isolated subtasks 的 ephemeral child agents
 
 ### Task planning
 
-The harness provides a `write_todos` tool that agents can use to maintain a structured task list.
+Harness 提供 `write_todos` tool，agents 可以用它维护 structured task list。
 
-**Features:**
-- Track multiple tasks with statuses (`'pending'`, `'in_progress'`, `'completed'`)
-- Persisted in agent state
-- Helps agent organize complex multi-step work
-- Useful for long-running tasks and planning
+**Features：**
+- 使用 statuses（`'pending'`、`'in_progress'`、`'completed'`）跟踪多个 tasks
+- 持久保存在 agent state 中
+- 帮助 agent 组织 complex multi-step work
+- 适合 long-running tasks 和 planning
 
 ### Subagents
 
-The harness allows the main agent to create ephemeral "subagents" for isolated multi-step tasks.
+Harness 允许 main agent 为 isolated multi-step tasks 创建 ephemeral "subagents"。
 
-**Why it's useful:**
-- **Context isolation**—Subagent's work does not clutter main agent's context
-- **Parallel execution**—Multiple subagents can run concurrently
-- **Specialization**—Subagents can have different tools and configurations
-- **Token efficiency**—Large subtask context is compressed into a single result
+**为什么有用：**
+- **Context isolation**，Subagent 的 work 不会污染 main agent 的 context
+- **Parallel execution**，多个 subagents 可以 concurrent 运行
+- **Specialization**，Subagents 可以拥有不同 tools 和 configurations
+- **Token efficiency**，Large subtask context 会压缩成单个 result
 
-**How it works:**
-- Main agent has a `task` tool
-- When invoked, it creates a fresh agent instance with its own context
-- Subagent executes autonomously until completion
-- Returns a single final report to the main agent
-- Can use [default `general-purpose` subagent](/oss/deepagents/subagents#default-subagent) (enabled by default) or add [custom subagents](/oss/deepagents/subagents#custom-subagents)
-- Subagents are stateless (cannot send multiple messages back)
+**工作原理：**
+- Main agent 拥有 `task` tool
+- 调用时，它会创建带自身 context 的 fresh agent instance
+- Subagent 自主执行直到完成
+- 向 main agent 返回单个 final report
+- 可以使用 [default `general-purpose` subagent](/oss/deepagents/subagents#default-subagent)（默认启用），或添加 [custom subagents](/oss/deepagents/subagents#custom-subagents)
+- Subagents 是 stateless 的（不能返回多个 messages）
 
 <Accordion title="Running without subagents (no `task` tool)" icon="ban">
-    To run an agent without the `task` tool, see [Running without subagents](/oss/deepagents/subagents#running-without-subagents). Do not try removing `SubAgentMiddleware` via `excluded_middleware`—that is intentionally rejected. Instead, disable the auto-added subagent via the [harness profile](#harness-profiles) and pass no synchronous subagents via `subagents=`. Async subagents are unaffected.
+    若要运行没有 `task` tool 的 agent，请参阅 [Running without subagents](/oss/deepagents/subagents#running-without-subagents)。不要尝试通过 `excluded_middleware` 移除 `SubAgentMiddleware`，这会被有意拒绝。请改为通过 [harness profile](#harness-profiles) 禁用 auto-added subagent，并且不要通过 `subagents=` 传入 synchronous subagents。Async subagents 不受影响。
 </Accordion>
 
-For more information, see [Subagents](/oss/deepagents/subagents).
+更多信息请参阅 [Subagents](/oss/deepagents/subagents)。
 
 ## Steering
 
-The steering component gives humans control over agent behavior at runtime.
+Steering component 让 humans 能够在 runtime 控制 agent behavior。
 
 ### Human-in-the-loop
 
-The harness can pause agent execution at specified tool calls to allow human approval or modification. This feature is opt-in via the `interrupt_on` parameter.
+Harness 可以在指定 tool calls 处暂停 agent execution，以允许 human approval 或 modification。该 feature 通过 `interrupt_on` parameter 选择启用。
 
-**Configuration:**
-- Pass `interrupt_on` to `create_deep_agent` with a mapping of tool names to interrupt configurations
-- Example: `interrupt_on={"edit_file": True}` pauses before every edit
-- You can provide approval messages or modify tool inputs when prompted
+**Configuration：**
+- 将 `interrupt_on` 传给 `create_deep_agent`，其值为 tool names 到 interrupt configurations 的 mapping
+- 示例：`interrupt_on={"edit_file": True}` 会在每次 edit 前暂停
+- Prompted 时，你可以提供 approval messages 或修改 tool inputs
 
-**Why it's useful:**
-- Safety gates for destructive operations
-- User verification before expensive API calls
-- Interactive debugging and guidance
+**为什么有用：**
+- 为 destructive operations 设置 safety gates
+- 在 expensive API calls 前进行 user verification
+- 支持 interactive debugging 和 guidance
 
-For more information, see [Human-in-the-loop](/oss/deepagents/human-in-the-loop).
+更多信息请参阅 [Human-in-the-loop](/oss/deepagents/human-in-the-loop)。
 
 ## Harness profiles
 
-The harness can apply a declarative configuration bundle (a `HarnessProfile`) whenever a given provider or model is selected. Profiles tune runtime behavior after the model is built, without requiring per-agent setup code.
+每当选择给定 provider 或 model 时，harness 都可以应用 declarative configuration bundle（`HarnessProfile`）。Profiles 会在 model 构建后调整 runtime behavior，而无需 per-agent setup code。
 
-**How it works:**
-- Register a profile under a provider name (`"openai"`) or a `provider:model` key (`"openai:gpt-5.4"`)
-- `create_deep_agent` looks up and applies the profile when resolving the model
-- Provider-level and model-level profiles merge at resolution time
+**工作原理：**
+- 在 provider name（`"openai"`）或 `provider:model` key（`"openai:gpt-5.4"`）下注册 profile
+- `create_deep_agent` 会在解析 model 时查找并应用 profile
+- Provider-level 和 model-level profiles 会在 resolution time 合并
 
-**Why it's useful:**
-- Package per-provider or per-model defaults (system-prompt tweaks, tool overrides, middleware) in one place
-- Keep the `create_deep_agent` call site unchanged when switching models
-- Ship reusable profiles as plugins via entry points
+**为什么有用：**
+- 将 per-provider 或 per-model defaults（system-prompt tweaks、tool overrides、middleware）打包到一个位置
+- 切换 models 时保持 `create_deep_agent` call site 不变
+- 通过 entry points 将 reusable profiles 作为 plugins 发布
 
-For the full field list, merge semantics, and plugin packaging, see [Profiles](/oss/deepagents/profiles).
+完整 field list、merge semantics 和 plugin packaging 请参阅 [Profiles](/oss/deepagents/profiles)。

@@ -1,7 +1,7 @@
 ---
-title: Build a content builder agent
+title: 构建 content builder agent
 sidebarTitle: Content Builder
-description: Build a content writing agent with brand memory, skills, subagents, and image generation
+description: 使用 brand memory、skills、subagents 和 image generation 构建 content writing agent
 ---
 
 import ContentBuilderToolsPy from '/snippets/code-samples/content-builder-tools-py.mdx';
@@ -11,51 +11,51 @@ import ContentBuilderToolsJs from '/snippets/code-samples/content-builder-tools-
 import ContentBuilderCreateAgentJs from '/snippets/code-samples/content-builder-create-agent-js.mdx';
 import ContentBuilderEntryPointJs from '/snippets/code-samples/content-builder-entry-point-js.mdx';
 
-## Overview
+## 概览
 
-This guide demonstrates how to build a content writing agent from scratch using [Deep Agents](/oss/deepagents).
+本 guide 演示如何使用 [Deep Agents](/oss/deepagents) 从头构建 content writing agent。
 
-The agent you build will:
+你构建的 agent 将会：
 
-1. Load voice and workflow rules from `AGENTS.md` and skill folders
-1. Delegate web research to a specialized subagent with `web_search`
-1. Draft blog or social content following the loaded skill
-1. Generate cover or social images with Gemini and save files under the project directory
+1. 从 `AGENTS.md` 和 skill folders 加载 voice 与 workflow rules
+1. 使用 `web_search` 将 web research 委派给 specialized subagent
+1. 根据已加载 skill 草拟 blog 或 social content
+1. 使用 Gemini 生成 cover 或 social images，并将 files 保存到 project directory 下
 
-The code in this tutorial wires in image generation tools and a filesystem backend so the agent can read and write posts, research notes, and images under the project directory. For the full runnable project, see the [content-builder-agent](https://github.com/langchain-ai/deepagents/tree/main/examples/content-builder-agent) example.
+本 tutorial 中的 code 会接入 image generation tools 和 filesystem backend，让 agent 可以在 project directory 下读写 posts、research notes 和 images。完整可运行 project 请参阅 [content-builder-agent](https://github.com/langchain-ai/deepagents/tree/main/examples/content-builder-agent) example。
 
 ### Key concepts
 
-This tutorial covers:
+本 tutorial 涵盖：
 
-- [Long-term memory](/oss/deepagents/long-term-memory) for TODO
-- [Skills](/oss/deepagents/skills) for TODO
-- [Subagents](/oss/deepagents/subagents) for TODO
-- [Filesystem backends](/oss/deepagents/backends) for file read and write
-- Custom [tools](/oss/langchain/tools) for search and image generation
+- 用于 TODO 的 [Long-term memory](/oss/deepagents/long-term-memory)
+- 用于 TODO 的 [Skills](/oss/deepagents/skills)
+- 用于 TODO 的 [Subagents](/oss/deepagents/subagents)
+- 用于 file read 和 write 的 [Filesystem backends](/oss/deepagents/backends)
+- 用于 search 和 image generation 的 custom [tools](/oss/langchain/tools)
 
 ## Prerequisites
 
-API keys:
+API keys：
 
-- Anthropic (Claude) or other provider API key
-- Google (Gemini) for image generation with `gemini-2.5-flash-image`
-- [Tavily](https://www.tavily.com/) for web search (free tier)
-- [LangSmith](https://smith.langchain.com) for tracing (optional)
+- Anthropic（Claude）或其他 provider API key
+- Google（Gemini），用于通过 `gemini-2.5-flash-image` 进行 image generation
+- [Tavily](https://www.tavily.com/)，用于 web search（free tier）
+- [LangSmith](https://smith.langchain.com)，用于 tracing（可选）
 
 :::python
-Python 3.11 or later.
+Python 3.11 或更高版本。
 :::
 
 :::js
-Node.js 18 or later.
+Node.js 18 或更高版本。
 :::
 
 ## Setup
 
 :::python
 <Steps>
-<Step title="Create project directory">
+<Step title="创建 project directory">
 
 ```bash
 mkdir content-builder-agent
@@ -63,7 +63,7 @@ cd content-builder-agent
 ```
 
 </Step>
-<Step title="Install dependencies">
+<Step title="安装 dependencies">
 
 <CodeGroup>
 ```bash pip wrap
@@ -77,10 +77,10 @@ uv sync
 ```
 </CodeGroup>
 
-Pin `deepagents` to a supported range in your own project (for example `>=0.3.5,<0.4.0`) to match the upstream example.
+在自己的 project 中将 `deepagents` pin 到受支持的 range（例如 `>=0.3.5,<0.4.0`），以匹配 upstream example。
 
 </Step>
-<Step title="Set API keys">
+<Step title="设置 API keys">
 
 ```bash
 export ANTHROPIC_API_KEY="your_anthropic_api_key"
@@ -95,7 +95,7 @@ export LANGSMITH_API_KEY="your_langsmith_api_key"     # Optional
 
 :::js
 <Steps>
-<Step title="Create project directory">
+<Step title="创建 project directory">
 
 ```bash
 mkdir content-builder-agent
@@ -103,7 +103,7 @@ cd content-builder-agent
 ```
 
 </Step>
-<Step title="Install dependencies">
+<Step title="安装 dependencies">
 
 <CodeGroup>
 ```bash npm wrap
@@ -115,13 +115,13 @@ yarn add deepagents @langchain/core @langchain/anthropic @google/generative-ai t
 ```
 </CodeGroup>
 
-Add `tsx` to run `content_writer.ts`. The `--input-type=module` flag applies only to `--eval`, `--print`, or stdin, not to a script file path.
+添加 `tsx` 以运行 `content_writer.ts`。`--input-type=module` flag 只适用于 `--eval`、`--print` 或 stdin，不适用于 script file path。
 
-Install `@langchain/anthropic` so LangChain can load the default Claude model that `createDeepAgent` uses.
+安装 `@langchain/anthropic`，让 LangChain 可以加载 `createDeepAgent` 使用的 default Claude model。
 
 
 </Step>
-<Step title="Set API keys">
+<Step title="设置 API keys">
 
 ```bash
 export ANTHROPIC_API_KEY="your_anthropic_api_key"
@@ -134,15 +134,15 @@ export LANGSMITH_API_KEY="your_langsmith_api_key"     # Optional
 </Steps>
 :::
 
-## Add configuration files
+## 添加 configuration files
 
-The example keeps behavior in three kinds of files: memory, skills, and subagent definitions.
+该 example 将 behavior 保存在三类 files 中：memory、skills 和 subagent definitions。
 
 <Steps>
 <Step title="Add AGENTS.md">
 
-Create `AGENTS.md` in the project root.
-When you later create the agent and specify this file as part of the [memory](/oss/deepagents/long-term-memory) parameter, it gets loaded this into the system prompt so brand voice and research expectations apply to every run.
+在 project root 中创建 `AGENTS.md`。
+稍后创建 agent 并将此 file 指定为 [memory](/oss/deepagents/long-term-memory) parameter 的一部分时，它会加载到 system prompt 中，让 brand voice 和 research expectations 应用于每次 run。
 
 ```markdown expandable wrap
 # Content Writer Agent
@@ -189,14 +189,14 @@ Before writing on any topic:
 4. Find concrete examples or case studies to illustrate concepts
 ```
 
-To make this agent comply with your own tone, pillars, and formatting rules, update the text in `AGENTS.md`.
+若要让此 agent 遵守你自己的 tone、pillars 和 formatting rules，请更新 `AGENTS.md` 中的文本。
 
 </Step>
 :::python
 <Step title="Add subagents.yaml">
 
-Create a file called `subagents.yaml`.
-Then add the following txt which describes a `researcher` subagent with a Tavily-backed `web_search` tool, a Haiku model id, and instructions to save findings to paths you specify when delegating from the main agent:
+创建名为 `subagents.yaml` 的 file。
+然后添加以下 text，描述一个带 Tavily-backed `web_search` tool、Haiku model id 的 `researcher` subagent，并包含将 findings 保存到 main agent 委派时指定 path 的 instructions：
 
 ```yaml expandable wrap
 # Subagent definitions
@@ -230,16 +230,16 @@ researcher:
     - web_search
 ```
 
-The file gets passed as an argument later when creating the deep agent.
+稍后创建 deep agent 时，此 file 会作为 argument 传入。
 
 </Step>
 :::
 
 <Step title="Add skills">
 
-Create a `skills/` directory. Each skill is a folder containing a `SKILL.md` file with YAML frontmatter (`name`, `description`) and instructions for the skill.
+创建 `skills/` directory。每个 skill 都是一个 folder，其中包含带 YAML frontmatter（`name`、`description`）和 skill instructions 的 `SKILL.md` file。
 
-Create `skills/blog-post/SKILL.md` and copy the following text into it which contains information on crating long-form posts, optimizing content for SEO, and generating cover images.
+创建 `skills/blog-post/SKILL.md`，并将以下 text 复制进去。它包含创建 long-form posts、为 SEO 优化 content，以及生成 cover images 的信息。
 
 ````md expandable wrap
 ---
@@ -378,7 +378,7 @@ Before finishing:
 - [ ] CTA tells reader what to do next
 ````
 
-Next, create `skills/social-media/SKILL.md` and copy the following text into it which contains information on drafting social media posts and generating accompanying imagery:
+接下来，创建 `skills/social-media/SKILL.md`，并将以下 text 复制进去。它包含草拟 social media posts 和生成配套 imagery 的信息：
 
 ````md expandable wrap
 ---
@@ -568,60 +568,60 @@ Before finishing:
 - [ ] Hashtags are relevant (not generic)
 ````
 
-They instruct the agent to call the `researcher` subagent first, write markdown under `blogs/`, `linkedin/`, or `tweets/`, and call `generate_cover` or `generate_social_image` for images.
+这些 instructions 会要求 agent 先调用 `researcher` subagent，在 `blogs/`、`linkedin/` 或 `tweets/` 下写入 markdown，并调用 `generate_cover` 或 `generate_social_image` 生成 images。
 
-When you later create the agent and specify the skills folder(s), then the frontmatter of the `SKILLS.md` files from those skill folders get loaded this into the system prompt so the agent can use the skill when a task task matches a skill description.
+稍后创建 agent 并指定 skills folder(s) 时，这些 skill folders 中 `SKILLS.md` files 的 frontmatter 会加载到 system prompt 中，因此当 task 匹配 skill description 时，agent 可以使用该 skill。
 
 </Step>
 </Steps>
 
-## Build the script
+## 构建 script
 
 :::python
-Create `content_writer.py` in the project root. The following sections belong in one file, in order.
+在 project root 中创建 `content_writer.py`。以下 sections 按顺序放入同一个 file。
 :::
 
 :::js
-Create `content_writer.ts` in the project root. The following sections belong in one file, in order.
+在 project root 中创建 `content_writer.ts`。以下 sections 按顺序放入同一个 file。
 :::
 
 <Steps>
-<Step title="Add tools">
+<Step title="添加 tools">
 
 :::python
-The researcher subagent uses Tavily search.
-Blog and social workflows use Gemini image generation.
-When creating the agent later, the `load_subagents` function reads `subagents.yaml` and resolves tool names to these decorated functions.
+Researcher subagent 使用 Tavily search。
+Blog 和 social workflows 使用 Gemini image generation。
+稍后创建 agent 时，`load_subagents` function 会读取 `subagents.yaml`，并将 tool names 解析为这些 decorated functions。
 
 <ContentBuilderToolsPy />
 :::
 
 :::js
-The researcher uses Tavily search. Blog and social workflows use the Google Generative AI SDK for image generation.
+Researcher 使用 Tavily search。Blog 和 social workflows 使用 Google Generative AI SDK 进行 image generation。
 
 <ContentBuilderToolsJs />
 :::
 
 </Step>
-<Step title="Create the agent">
+<Step title="创建 agent">
 
 :::python
-When creating the deep agent with @[create_deep_agent], pass memory paths, the skills directory, image tools, subagents from YAML, and a [FilesystemBackend](/oss/deepagents/backends) rooted at the example directory so paths like `./AGENTS.md` and `./skills/` resolve correctly.
+使用 @[create_deep_agent] 创建 deep agent 时，传入 memory paths、skills directory、image tools、来自 YAML 的 subagents，以及以 example directory 为 root 的 [FilesystemBackend](/oss/deepagents/backends)，以便 `./AGENTS.md` 和 `./skills/` 等 paths 能正确解析。
 
 <ContentBuilderCreateAgentPy />
 :::
 
 :::js
-When creating the deep agent with @[createDeepAgent], pass memory paths, the skills directory, image tools, an inline subagent definition, and a [FilesystemBackend](/oss/deepagents/backends) rooted at the example directory so paths like `./AGENTS.md` and `./skills/` resolve correctly.
+使用 @[createDeepAgent] 创建 deep agent 时，传入 memory paths、skills directory、image tools、inline subagent definition，以及以 example directory 为 root 的 [FilesystemBackend](/oss/deepagents/backends)，以便 `./AGENTS.md` 和 `./skills/` 等 paths 能正确解析。
 
 <ContentBuilderCreateAgentJs />
 :::
 
 </Step>
-<Step title="Add an entry point">
+<Step title="添加 entry point">
 
 :::python
-Invoke the agent with a user message to verify the agent is working:
+用 user message 调用 agent，以验证 agent 是否正常工作：
 
 <ContentBuilderEntryPointPy />
 :::
@@ -636,11 +636,11 @@ Invoke the agent with a user message to verify the agent is working:
 ## Run the agent
 
 <Warning>
-The filesystem backend can read, write, and delete files under `root_dir`. Run only in a dedicated directory and review generated content before publishing.
+Filesystem backend 可以读取、写入和删除 `root_dir` 下的 files。请只在 dedicated directory 中运行，并在发布前 review generated content。
 </Warning>
 
 :::python
-From the project directory you can invoke the agent without passing an argument or by passing the prompt as an argument:
+在 project directory 中，你可以不传 argument 调用 agent，或将 prompt 作为 argument 传入：
 
 <CodeGroup>
 ```bash Default wrap
@@ -654,29 +654,29 @@ python content_writer.py Write a blog post about prompt engineering
 :::
 
 :::js
-From the project directory:
+从 project directory 运行：
 
 ```bash
 npx tsx content_writer.ts
 ```
 
-Pass a prompt as extra arguments:
+将 prompt 作为 extra arguments 传入：
 
 ```bash
 npx tsx content_writer.ts Write a blog post about prompt engineering
 ```
 :::
 
-With `LANGSMITH_API_KEY` set, you can inspect runs in [LangSmith](/langsmith/home).
+设置 `LANGSMITH_API_KEY` 后，你可以在 [LangSmith](/langsmith/home) 中 inspect runs。
 
 ## Output
 
 :::js
-On success, the agent writes artifacts under the project root (the example directory), for example:
+成功时，agent 会在 project root（example directory）下写入 artifacts，例如：
 :::
 
 :::python
-On success, generated artifacts are written under a system temporary directory (on macOS and Linux, typically under `/tmp/`), not next to your project files.
+成功时，generated artifacts 会写入 system temporary directory（在 macOS 和 Linux 上通常位于 `/tmp/` 下），而不是写到 project files 旁边。
 :::
 
 ```text
@@ -688,15 +688,15 @@ research/
 └── prompt-engineering.md
 ```
 
-Paths follow the skill instructions in `SKILL.md`.
+Paths 遵循 `SKILL.md` 中的 skill instructions。
 
-## Full code
+## 完整代码
 
-Browse the complete [content-builder-agent example](https://github.com/langchain-ai/deepagents/tree/main/examples/content-builder-agent) on GitHub, including the Rich-based streaming UI.
+在 GitHub 上浏览完整 [content-builder-agent example](https://github.com/langchain-ai/deepagents/tree/main/examples/content-builder-agent)，其中包括 Rich-based streaming UI。
 
-## Next steps
+## 下一步
 
-- Edit `AGENTS.md` to change brand voice and research requirements
-- Add skills under `skills/<name>/SKILL.md` for new content types
-- Add subagents in `subagents.yaml` and register tools in `load_subagents`
-- Read [Subagents](/oss/deepagents/subagents), [Skills](/oss/deepagents/skills), and [Customization](/oss/deepagents/customization) for deeper configuration
+- 编辑 `AGENTS.md` 以更改 brand voice 和 research requirements
+- 在 `skills/<name>/SKILL.md` 下为新的 content types 添加 skills
+- 在 `subagents.yaml` 中添加 subagents，并在 `load_subagents` 中注册 tools
+- 阅读 [Subagents](/oss/deepagents/subagents)、[Skills](/oss/deepagents/skills) 和 [Customization](/oss/deepagents/customization) 了解更深入配置

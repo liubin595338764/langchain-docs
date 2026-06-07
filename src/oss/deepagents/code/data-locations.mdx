@@ -1,15 +1,15 @@
 ---
-title: Data locations
-sidebarTitle: App data
-description: Where Deep Agents Code stores configuration, sessions, and customization files
+title: 数据位置
+sidebarTitle: 应用数据
+description: Deep Agents Code 存储配置、会话和自定义文件的位置
 ---
 
-Deep Agents Code stores data in two directory hierarchies:
+Deep Agents Code 将数据存储在两个目录层级中：
 
-- **`~/.deepagents/`** — Deep Agents-specific data (agent memory, skills, sessions)
-- **`~/.agents/`** — Tool-agnostic data (skills shared across AI CLI tools)
+- **`~/.deepagents/`**：Deep Agents 专用数据（agent memory、skills、sessions）
+- **`~/.agents/`**：工具无关数据（跨 AI CLI tools 共享的 skills）
 
-## Directory structure
+## 目录结构
 
 ```text
 ~/.deepagents/
@@ -47,82 +47,82 @@ Deep Agents Code stores data in two directory hierarchies:
             └── SKILL.md
 ```
 
-## What goes where
+## 各类数据的位置
 
-| Data | Location | Read/Write | Notes |
+| 数据 | 位置 | 读/写 | 说明 |
 |------|----------|------------|-------|
 | **Sessions** | `~/.deepagents/.state/sessions.db` | R/W | SQLite checkpoint database |
-| **Input history** | `~/.deepagents/.state/history.jsonl` | R/W | JSON-lines, up/down arrow recall |
-| **Base instructions** | Package `default_agent_prompt.md` | R | Immutable, updated with Deep Agents Code upgrades |
-| **User customizations** | `~/.deepagents/{agent}/AGENTS.md` | R/W | Appended to base instructions |
-| **Project instructions** | `.deepagents/AGENTS.md` or `AGENTS.md` | R | Both loaded if present |
+| **Input history** | `~/.deepagents/.state/history.jsonl` | R/W | JSON-lines，用于上/下方向键回看输入 |
+| **Base instructions** | Package `default_agent_prompt.md` | R | 不可变，随 Deep Agents Code 升级更新 |
+| **User customizations** | `~/.deepagents/{agent}/AGENTS.md` | R/W | 追加到 base instructions 后 |
+| **Project instructions** | `.deepagents/AGENTS.md` or `AGENTS.md` | R | 如果两者都存在，都会加载 |
 | **User skills** | `~/.deepagents/{agent}/skills/` | R/W | Agent-specific skills |
-| **Shared skills** | `~/.agents/skills/` | R | Tool-agnostic, cross-CLI |
+| **Shared skills** | `~/.agents/skills/` | R | 工具无关，跨 CLI 使用 |
 | **Project skills** | `.deepagents/skills/` or `.agents/skills/` | R | Project-scoped |
-| **Custom subagents** | `~/.deepagents/{agent}/agents/` | R/W | User-defined subagents |
-| **Project subagents** | `.deepagents/agents/` | R | Project-defined subagents |
+| **Custom subagents** | `~/.deepagents/{agent}/agents/` | R/W | 用户定义的 subagents |
+| **Project subagents** | `.deepagents/agents/` | R | 项目定义的 subagents |
 
-## Precedence rules
+## 优先级规则
 
-When the same item exists in multiple locations, **higher precedence wins completely** (no merging).
+当同一项存在于多个位置时，**优先级更高的位置完全胜出**（不会合并）。
 
 ### Skills
 
-Precedence order (lowest to highest):
+优先级顺序（从低到高）：
 
-1. `~/.deepagents/{agent}/skills/` — User Deep Agents Code
-2. `~/.agents/skills/` — User tool-agnostic
-3. `.deepagents/skills/` — Project Deep Agents Code
-4. `.agents/skills/` — Project tool-agnostic *(highest)*
+1. `~/.deepagents/{agent}/skills/`：用户级 Deep Agents Code
+2. `~/.agents/skills/`：用户级工具无关目录
+3. `.deepagents/skills/`：项目级 Deep Agents Code
+4. `.agents/skills/`：项目级工具无关目录（最高）
 
-When a skill is loaded, Deep Agents Code verifies that the resolved file path stays within one of these directories. Symlinks that resolve outside all skill roots are rejected. To allow symlink targets in additional directories, see [`[skills].extra_allowed_dirs`](/oss/deepagents/code/configuration#skill-directory-allowlist).
+加载 skill 时，Deep Agents Code 会验证解析后的文件路径仍位于这些目录之一中。解析到所有 skill root 之外的 symlink 会被拒绝。若要允许其他目录中的 symlink target，请参阅 [`[skills].extra_allowed_dirs`](/oss/deepagents/code/configuration#skill-directory-allowlist)。
 
 ### Subagents
 
-Precedence order (lowest to highest):
+优先级顺序（从低到高）：
 
-1. `~/.deepagents/{agent}/agents/` — User-level
-2. `.deepagents/agents/` — Project-level *(highest)*
+1. `~/.deepagents/{agent}/agents/`：用户级
+2. `.deepagents/agents/`：项目级（最高）
 
-Each subagent is an `AGENTS.md` file with YAML frontmatter (`name`, `description`, optional `model`) and a markdown body for the system prompt. See [Use subagents in Deep Agents Code](/oss/deepagents/code/subagents) for the full format reference.
+每个 subagent 都是一个 `AGENTS.md` 文件，包含 YAML frontmatter（`name`、`description`、可选的 `model`）以及作为 system prompt 的 markdown 正文。完整格式参考请参阅 [Use subagents in Deep Agents Code](/oss/deepagents/code/subagents)。
 
 ### Instructions
 
-All instruction sources are **combined** (not overridden):
+所有 instruction 来源都会**合并**（不会覆盖）：
 
-1. Package base prompt *(always loaded)*
-2. `~/.deepagents/{agent}/AGENTS.md` *(appended)*
-3. `.deepagents/AGENTS.md` *(appended)*
-4. `AGENTS.md` at project root *(appended)*
+1. Package base prompt（始终加载）
+2. `~/.deepagents/{agent}/AGENTS.md`（追加）
+3. `.deepagents/AGENTS.md`（追加）
+4. 项目根目录中的 `AGENTS.md`（追加）
 
 ## `.deepagents` vs `.agents`
 
-| Directory | Purpose | When to use |
+| 目录 | 用途 | 使用场景 |
 |-----------|---------|-------------|
-| `.deepagents/` | Deep Agents Code-specific | Skills and config that use Deep Agents Code-specific features |
-| `.agents/` | Tool-agnostic | Skills you want to share across different AI CLI tools |
+| `.deepagents/` | Deep Agents Code-specific | 使用 Deep Agents Code 专用功能的 skills 和 config |
+| `.agents/` | Tool-agnostic | 希望跨不同 AI CLI tools 共享的 skills |
 
 <Tip>
-Use `.agents/skills/` for skills that work with any AI coding assistant.
-Use `.deepagents/skills/` for skills that rely on Deep Agents-specific tools or conventions.
+对适用于任何 AI coding assistant 的 skills，使用 `.agents/skills/`。
+对依赖 Deep Agents 专用工具或约定的 skills，使用 `.deepagents/skills/`。
 </Tip>
 
-## Cleaning up
+## 清理数据
 
-| Need | Action |
+| 需求 | 操作 |
 |------|--------|
-| Reset all data | `rm -rf ~/.deepagents` |
-| Clear sessions only | `rm ~/.deepagents/.state/sessions.db*` |
-| Clear input history | `rm ~/.deepagents/.state/history.jsonl` |
-| Clear stored API keys | `rm ~/.deepagents/.state/auth.json` |
-| Clear MCP OAuth tokens | `rm -rf ~/.deepagents/.state/mcp-tokens` |
-| Clear MCP project trust | `rm ~/.deepagents/.state/mcp_trust.json` |
-| Re-run first-run onboarding | `rm ~/.deepagents/.state/onboarding_complete` |
-| Reset agent instructions | `dcode agents reset --agent {name}` |
-| Remove a skill | `rm -rf ~/.deepagents/{agent}/skills/{skill-name}` |
+| 重置所有数据 | `rm -rf ~/.deepagents` |
+| 仅清除 sessions | `rm ~/.deepagents/.state/sessions.db*` |
+| 清除输入历史 | `rm ~/.deepagents/.state/history.jsonl` |
+| 清除已存储的 API keys | `rm ~/.deepagents/.state/auth.json` |
+| 清除 MCP OAuth tokens | `rm -rf ~/.deepagents/.state/mcp-tokens` |
+| 清除 MCP project trust | `rm ~/.deepagents/.state/mcp_trust.json` |
+| 重新运行首次启动 onboarding | `rm ~/.deepagents/.state/onboarding_complete` |
+| 重置 agent instructions | `dcode agents reset --agent {name}` |
+| 移除 skill | `rm -rf ~/.deepagents/{agent}/skills/{skill-name}` |
 
 <Warning>
-    Deleting `~/.deepagents/.state/sessions.db` will remove all conversation history and checkpoints.
+    删除 `~/.deepagents/.state/sessions.db` 会移除所有 conversation history 和 checkpoints。
 
-    This cannot be undone unless you have a backup of the `sessions.db` file.
+    除非你有 `sessions.db` 文件备份，否则无法撤销此操作。
 </Warning>

@@ -1,12 +1,12 @@
 ---
 title: Human-in-the-loop
-description: Learn how to configure human approval for sensitive tool operations
+description: 了解如何为 sensitive tool operations 配置 human approval
 ---
 
 import HitlBasicConfigPy from '/snippets/code-samples/hitl-basic-config-py.mdx';
 import HitlBasicConfigJs from '/snippets/code-samples/hitl-basic-config-js.mdx';
 
-Some tool operations may be sensitive and require human approval before execution. Deep Agents support human-in-the-loop workflows through LangGraph's interrupt capabilities. You can configure which tools require approval using the `interrupt_on` parameter.
+某些 tool operations 可能比较敏感，需要在 execution 前获得 human approval。Deep Agents 通过 LangGraph 的 interrupt capabilities 支持 human-in-the-loop workflows。你可以使用 `interrupt_on` parameter 配置哪些 tools 需要 approval。
 
 ```mermaid
 graph LR
@@ -35,11 +35,11 @@ graph LR
 
 ## Basic configuration
 
-The `interrupt_on` parameter accepts a dictionary mapping tool names to interrupt configurations. Each tool can be configured with:
+`interrupt_on` parameter 接受一个 dictionary，将 tool names 映射到 interrupt configurations。每个 tool 都可配置为：
 
-- **`True`**: Enable interrupts with default behavior (approve, edit, reject, respond allowed)
-- **`False`**: Disable interrupts for this tool
-- **`{"allowed_decisions": [...]}`**: Custom configuration with specific allowed decisions
+- **`True`**：使用默认 behavior 启用 interrupts（允许 approve、edit、reject、respond）
+- **`False`**：为该 tool 禁用 interrupts
+- **`{"allowed_decisions": [...]}`**：使用指定 allowed decisions 的 custom configuration
 
 :::python
 <HitlBasicConfigPy />
@@ -51,16 +51,16 @@ The `interrupt_on` parameter accepts a dictionary mapping tool names to interrup
 
 ## Decision types
 
-The `allowed_decisions` list controls what actions a human can take when reviewing a tool call:
+`allowed_decisions` list 控制 human 在 review tool call 时可以采取哪些 actions：
 
-- **`"approve"`**: Execute the tool with the original arguments as proposed by the agent
-- **`"edit"`**: Modify the tool arguments before execution
-- **`"reject"`**: Skip executing this tool call entirely and return rejection feedback to the agent
-- **`"respond"`**: Return the human's message directly as the tool result, skipping execution, for "ask user" style tools
+- **`"approve"`**：使用 agent 提议的 original arguments 执行 tool
+- **`"edit"`**：在 execution 前修改 tool arguments
+- **`"reject"`**：完全跳过该 tool call 的 execution，并向 agent 返回 rejection feedback
+- **`"respond"`**：将 human message 直接作为 tool result 返回，跳过 execution，适用于 "ask user" 风格的 tools
 
-Use `reject` when the human denies a proposed action. Use `respond` only when the human is acting as the tool, such as answering an `ask_user` prompt. Do not use `respond` to deny side-effecting tools, because its message may be treated by the model as a successful tool result.
+当 human 拒绝 proposed action 时，请使用 `reject`。只有当 human 扮演 tool 本身时才使用 `respond`，例如回答 `ask_user` prompt。不要用 `respond` 拒绝有 side effects 的 tools，因为它的 message 可能会被 model 当作 successful tool result。
 
-You can customize which decisions are available for each tool:
+你可以自定义每个 tool 可用的 decisions：
 
 :::python
 ```python
@@ -94,7 +94,7 @@ const interruptOn = {
 
 ## Handle interrupts
 
-When an interrupt is triggered, the agent pauses execution and returns control. Check for interrupts in the result and handle them accordingly. If the user rejects an action, include a clear `message` that tells the agent the tool was not executed and what to do next.
+触发 interrupt 时，agent 会暂停 execution 并返回 control。检查 result 中是否有 interrupts，并相应处理。如果 user rejects an action，请包含清晰的 `message`，告诉 agent tool 未执行，以及下一步应该怎么做。
 
 :::python
 ```python
@@ -203,7 +203,7 @@ console.log(result.messages[result.messages.length - 1].content);
 
 ## Multiple tool calls
 
-When the agent calls multiple tools that require approval, all interrupts are batched together in a single interrupt. You must provide decisions for each one in order.
+当 agent 调用多个需要 approval 的 tools 时，所有 interrupts 都会 batch 到一个 interrupt 中。你必须按顺序为每个 action 提供 decisions。
 
 :::python
 ```python
@@ -279,9 +279,9 @@ if (result.__interrupt__) {
 
 ## Rejection messages
 
-When a reviewer returns a `reject` decision, Deep Agents skip the tool call and send rejection feedback back to the agent. If you omit `message`, the default feedback tells the model that the tool was not executed and not to retry the same tool call unless the user asks.
+当 reviewer 返回 `reject` decision 时，Deep Agents 会跳过 tool call，并将 rejection feedback 发送回 agent。如果你省略 `message`，default feedback 会告诉 model tool 未执行，且除非 user 要求，否则不要 retry 相同 tool call。
 
-For sensitive or side-effecting tools, pass a domain-specific `message` with the decision. Be explicit about whether the agent should abandon the action, ask a follow-up question, or try a safer alternative.
+对于 sensitive 或 side-effecting tools，请随 decision 传入 domain-specific `message`。明确说明 agent 应该 abandon action、ask a follow-up question，还是尝试 safer alternative。
 
 :::python
 ```python
@@ -307,7 +307,7 @@ const decisions = [
 
 ## Edit tool arguments
 
-When `"edit"` is in the allowed decisions, you can modify the tool arguments before execution:
+当 allowed decisions 中包含 `"edit"` 时，你可以在 execution 前修改 tool arguments：
 
 :::python
 ```python
@@ -363,11 +363,11 @@ if (result.__interrupt__) {
 
 ## Subagent interrupts
 
-When using subagents, you can use interrupts [on tool calls](#interrupts-on-tool-calls) and [within tool calls](#interrupts-within-tool-calls).
+使用 subagents 时，你可以在 [tool calls 上](#interrupts-on-tool-calls) 和 [tool calls 内](#interrupts-within-tool-calls) 使用 interrupts。
 
 ### Interrupts on tool calls
 
-Each subagent can have its own `interrupt_on` configuration that overrides the main agent's settings:
+每个 subagent 都可以拥有自己的 `interrupt_on` configuration，用来 override main agent 的 settings：
 
 :::python
 ```python
@@ -418,11 +418,11 @@ const agent = createDeepAgent({
 ```
 :::
 
-When a subagent triggers an interrupt, the handling is the same—check for `interrupts` on the result and resume with `Command`.
+当 subagent 触发 interrupt 时，handling 相同：检查 result 上的 `interrupts`，并使用 `Command` resume。
 
 ### Interrupts within tool calls
 
-Subagent tools can call `interrupt()` directly to pause execution and await approval:
+Subagent tools 可以直接调用 `interrupt()` 来 pause execution 并等待 approval：
 
 :::python
 
@@ -528,7 +528,7 @@ if __name__ == "__main__":
     main()
 ```
 
-When run, this produces the following output:
+运行后会产生以下 output：
 
 ```python
 Invoking agent - sub-agent will use request_approval tool...
@@ -662,7 +662,7 @@ async function main() {
 main().catch(console.error);
 ```
 
-When run, this produces the following output:
+运行后会产生以下 output：
 
 ```typescript
 Invoking agent - sub-agent will use request_approval tool...
@@ -685,10 +685,10 @@ Execution completed!
 ## Filesystem permission interrupts
 
 <Note>
-Filesystem permission interrupts require `deepagents>=0.6.8`.
+Filesystem permission interrupts 需要 `deepagents>=0.6.8`。
 </Note>
 
-Beyond `interrupt_on`, you can pause the built-in filesystem tools by marking a [permission rule](/oss/deepagents/permissions) with `mode="interrupt"`. When the agent calls `write_file` or `edit_file` on a path that matches an interrupt-mode rule, `create_deep_agent` raises the same human-in-the-loop interrupt as a configured tool, using the filesystem tool's name as the action name.
+除 `interrupt_on` 外，你还可以通过将 [permission rule](/oss/deepagents/permissions) 标记为 `mode="interrupt"` 来暂停 built-in filesystem tools。当 agent 在匹配 interrupt-mode rule 的 path 上调用 `write_file` 或 `edit_file` 时，`create_deep_agent` 会发出与 configured tool 相同的 human-in-the-loop interrupt，并使用 filesystem tool name 作为 action name。
 
 ```python
 from deepagents import FilesystemPermission, create_deep_agent
@@ -708,7 +708,7 @@ agent = create_deep_agent(
 )
 ```
 
-Handle and resume the interrupt the same way as a tool-call interrupt: run until it pauses, inspect the request, then resume with a decision.
+以与 tool-call interrupt 相同的方式 handle 和 resume interrupt：运行到 pause、inspect request，然后用 decision resume。
 
 ```python
 from langgraph.types import Command
@@ -733,7 +733,7 @@ if result.interrupts:
     )
 ```
 
-Filesystem-permission interrupts merge with any `interrupt_on` you pass, so a single review step can cover both custom tools and protected filesystem paths.
+Filesystem-permission interrupts 会与你传入的任何 `interrupt_on` 合并，因此单个 review step 可以同时覆盖 custom tools 和 protected filesystem paths。
 
 :::
 
@@ -741,7 +741,7 @@ Filesystem-permission interrupts merge with any `interrupt_on` you pass, so a si
 
 ### Always use a checkpointer
 
-Human-in-the-loop requires a checkpointer to persist agent state between the interrupt and resume:
+Human-in-the-loop 需要 checkpointer 在 interrupt 和 resume 之间持久化 agent state：
 
 :::python
 ```python
@@ -759,7 +759,7 @@ agent = create_deep_agent(
 
 ### Use the same thread ID
 
-When resuming, you must use the same config with the same `thread_id`:
+Resuming 时，必须使用相同 config 和相同 `thread_id`：
 
 :::python
 ```python
@@ -774,7 +774,7 @@ result = agent.invoke(Command(resume={...}), config=config, version="v2")
 
 ### Match decision order to actions
 
-The decisions list must match the order of `action_requests`:
+Decisions list 必须与 `action_requests` 的顺序匹配：
 
 :::python
 ```python
@@ -798,7 +798,7 @@ if result.interrupts:  # [!code highlight]
 
 ### Tailor configurations by risk
 
-Configure different tools based on their risk level:
+根据 tools 的 risk level 配置不同策略：
 
 :::python
 ```python

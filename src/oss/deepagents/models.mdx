@@ -1,21 +1,21 @@
 ---
 title: Models
-description: Configure model providers and parameters for Deep Agents
+description: 为 Deep Agents 配置 model providers 和 parameters
 ---
 
 import EvalCategoryMatrix from '/snippets/deepagents-eval-category-matrix.mdx';
 
-Deep Agents work with any [LangChain chat model](/oss/langchain/models) that supports [tool calling](/oss/langchain/models#tool-calling).
+Deep Agents 适用于任何支持 [tool calling](/oss/langchain/models#tool-calling) 的 [LangChain chat model](/oss/langchain/models)。
 
 ## Supported models
 
-Specify models in `provider:model` format (for example, `google_genai:gemini-3.5-flash`, `openai:gpt-5.4`, or `anthropic:claude-sonnet-4-6`). The provider prefix selects the LangChain integration, and everything after the colon is passed through to that provider as the model identifier. For valid provider strings, see the `model_provider` parameter of @[`init_chat_model`]. For provider-specific configuration, see [chat model integrations](/oss/integrations/chat).
+使用 `provider:model` 格式指定 models（例如 `google_genai:gemini-3.5-flash`、`openai:gpt-5.4` 或 `anthropic:claude-sonnet-4-6`）。Provider prefix 会选择 LangChain integration，colon 后的所有内容都会作为 model identifier 透传给该 provider。有效 provider strings 请参阅 @[`init_chat_model`] 的 `model_provider` parameter。Provider-specific configuration 请参阅 [chat model integrations](/oss/integrations/chat)。
 
-The model identifier must match the format expected by the provider. Some providers use simple names like `gpt-5.4`; others use namespaced IDs or deployment paths like `zai-org/GLM-5.1`, so the full Deep Agents string would be `baseten:zai-org/GLM-5.1`. Check the provider's model catalog or integration docs for the current identifiers.
+Model identifier 必须匹配 provider 预期的格式。有些 providers 使用类似 `gpt-5.4` 的 simple names；其他 providers 使用 namespaced IDs 或 deployment paths，例如 `zai-org/GLM-5.1`，因此完整的 Deep Agents string 是 `baseten:zai-org/GLM-5.1`。请查看 provider 的 model catalog 或 integration docs，确认当前 identifiers。
 
 ### Suggested models
 
-These models perform well on the [Deep Agents eval suite](https://github.com/langchain-ai/deepagents/tree/main/libs/evals#readme), which tests basic agent operations. Passing these evals is necessary but not sufficient for strong performance on longer, more complex tasks.
+这些 models 在 [Deep Agents eval suite](https://github.com/langchain-ai/deepagents/tree/main/libs/evals#readme) 中表现良好，该 suite 测试 basic agent operations。通过这些 evals 是在更长、更复杂 tasks 中获得强表现的必要条件，但并不充分。
 
 | Provider | Models |
 |----------|--------|
@@ -25,16 +25,16 @@ These models perform well on the [Deep Agents eval suite](https://github.com/lan
 | Open-weight | `GLM-5`, `Kimi-K2.5`, `MiniMax-M2.5`, `qwen3.5-397B-A17B`, `devstral-2-123B` |
 
 :::python
-Open-weight models are available through providers like [Baseten](/oss/integrations/providers/baseten), [Fireworks](/oss/integrations/chat/fireworks), [OpenRouter](/oss/integrations/providers/openrouter), and [Ollama](/oss/integrations/providers/ollama).
+Open-weight models 可通过 [Baseten](/oss/integrations/providers/baseten)、[Fireworks](/oss/integrations/chat/fireworks)、[OpenRouter](/oss/integrations/providers/openrouter) 和 [Ollama](/oss/integrations/providers/ollama) 等 providers 使用。
 :::
 
 :::js
-Open-weight models are available through providers like [OpenRouter](/oss/integrations/chat/openrouter) and [Ollama](/oss/integrations/chat/ollama).
+Open-weight models 可通过 [OpenRouter](/oss/integrations/chat/openrouter) 和 [Ollama](/oss/integrations/chat/ollama) 等 providers 使用。
 :::
 
 ### Model evaluations
 
-The [Deep Agents eval suite](https://github.com/langchain-ai/deepagents/tree/main/libs/evals#readme) tests popular models:
+[Deep Agents eval suite](https://github.com/langchain-ai/deepagents/tree/main/libs/evals#readme) 会测试 popular models：
 
 <div className="deepagents-eval-category-matrix">
 
@@ -42,19 +42,19 @@ The [Deep Agents eval suite](https://github.com/langchain-ai/deepagents/tree/mai
 
 </div>
 
-For more information, see the [Eval runs](https://github.com/langchain-ai/deepagents/actions/workflows/evals.yml).
+更多信息请参阅 [Eval runs](https://github.com/langchain-ai/deepagents/actions/workflows/evals.yml)。
 
 ## Configure model parameters
 
 :::python
-Pass a model string to @[`create_deep_agent`] in `provider:model` format, or pass a configured model instance for full control. Under the hood, model strings are resolved via @[`init_chat_model`].
+将 `provider:model` 格式的 model string 传给 @[`create_deep_agent`]，或传入 configured model instance 以获得完整控制。底层会通过 @[`init_chat_model`] 解析 model strings。
 :::
 
 :::js
-Pass a model string to @[`createDeepAgent`] in `provider:model` format, or pass a configured model instance for full control. Under the hood, model strings are resolved via @[`init_chat_model`].
+将 `provider:model` 格式的 model string 传给 @[`createDeepAgent`]，或传入 configured model instance 以获得完整控制。底层会通过 @[`init_chat_model`] 解析 model strings。
 :::
 
-To configure model-specific parameters, use @[`init_chat_model`] or instantiate a provider model class directly:
+若要配置 model-specific parameters，请使用 @[`init_chat_model`]，或直接实例化 provider model class：
 
 :::python
 <CodeGroup>
@@ -108,17 +108,17 @@ To configure model-specific parameters, use @[`init_chat_model`] or instantiate 
 :::
 
 <Note>
-    Available parameters vary by provider. See the [chat model integrations](/oss/integrations/chat) page for provider-specific configuration options.
+    Available parameters 因 provider 而异。Provider-specific configuration options 请参阅 [chat model integrations](/oss/integrations/chat) 页面。
 </Note>
 
 ### Provider profiles
 
-A [`ProviderProfile`](/oss/deepagents/profiles#provider-profiles) packages initialization parameters that apply when you provide a `provider:model` string when creating the deep agent. It does not apply when you pass a preconfigured model with @[`init_chat_model`].
+当你在创建 deep agent 时提供 `provider:model` string， [`ProviderProfile`](/oss/deepagents/profiles#provider-profiles) 会打包适用的 initialization parameters。传入通过 @[`init_chat_model`] 预先配置的 model 时，它不会生效。
 
-You can register at two levels, and both can coexist:
+你可以在两个 levels 注册，并且二者可以共存：
 
-- **Provider level** — a bare provider key like `"openai"` applies to every model from the `openai` provider.
-- **Model level** — a `provider:model` key like `"openai:gpt-5.4"` applies only to that specific model, and merges on top of any matching provider-level profile.
+- **Provider level**，像 `"openai"` 这样的 bare provider key 适用于 `openai` provider 的每个 model。
+- **Model level**，像 `"openai:gpt-5.4"` 这样的 `provider:model` key 只适用于该 specific model，并会合并到任何 matching provider-level profile 之上。
 
 ```python
 from deepagents import ProviderProfile, register_provider_profile
@@ -137,19 +137,19 @@ register_provider_profile(
 )
 ```
 
-See [Profiles](/oss/deepagents/profiles) for the full field list, merge semantics, and plugin packaging.
+完整 field list、merge semantics 和 plugin packaging 请参阅 [Profiles](/oss/deepagents/profiles)。
 
 <Tip>
-    For shaping how the *agent* behaves once the model is built, use a [harness profile](/oss/deepagents/profiles#harness-profiles).
+    若要塑造 model 构建后 *agent* 的 behavior，请使用 [harness profile](/oss/deepagents/profiles#harness-profiles)。
 </Tip>
 
 ## Select a model at runtime
 
-If your application lets users choose a model (for example using a dropdown in the UI), use [middleware](/oss/langchain/middleware) to swap the model at runtime without rebuilding the agent.
+如果你的 application 允许 users 选择 model（例如在 UI 中使用 dropdown），请使用 [middleware](/oss/langchain/middleware) 在 runtime swap model，而无需 rebuild agent。
 
 :::python
 
-Pass the user's model selection through [runtime context](/oss/langchain/models#dynamic-model-selection), then use a `wrap_model_call` middleware to override the model on each invocation using the @[`@wrap_model_call`] decorator:
+通过 [runtime context](/oss/langchain/models#dynamic-model-selection) 传入 user 的 model selection，然后使用 `wrap_model_call` middleware 通过 @[`@wrap_model_call`] decorator 覆盖每次 invocation 的 model：
 
 ```python
 from dataclasses import dataclass
@@ -220,9 +220,9 @@ const result = await agent.invoke(
 :::
 
 <Tip>
-    For more dynamic model patterns (for example routing based on conversation complexity or cost optimization), see [Dynamic model](/oss/langchain/models#dynamic-model-selection) in the LangChain agents guide.
+    更多 dynamic model patterns（例如基于 conversation complexity 或 cost optimization 路由）请参阅 LangChain agents guide 中的 [Dynamic model](/oss/langchain/models#dynamic-model-selection)。
 </Tip>
 
 ## Learn more
 
-- [Models in LangChain](/oss/langchain/models): chat model features including tool calling, structured output, and multimodality
+- [Models in LangChain](/oss/langchain/models)：Chat model features，包括 tool calling、structured output 和 multimodality

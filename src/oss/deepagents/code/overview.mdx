@@ -1,18 +1,18 @@
 ---
 title: Deep Agents Code
 sidebarTitle: Overview
-description: Terminal coding agent built on the Deep Agents SDK
+description: 基于 Deep Agents SDK 构建的 terminal coding agent
 ---
 
-Deep Agents Code (`dcode`) is an open source coding agent built on the [Deep Agents SDK](/oss/deepagents/quickstart).
-It works with any large language model and supports switching between providers or models mid-session.
-Persistent memory carries context across conversations, customizable skills shape its behavior, and approval controls gate code execution.
+Deep Agents Code（`dcode`）是基于 [Deep Agents SDK](/oss/deepagents/quickstart) 构建的 open source coding agent。
+它可与任何 large language model 配合使用，并支持在 session 中途切换 providers 或 models。
+Persistent memory 会在 conversations 之间保留 context，customizable skills 会塑造其行为，approval controls 会管控 code execution。
 
-## Quickstart
+## 快速开始
 
 <Steps>
 
-    <Step title="Install and launch" icon="terminal">
+    <Step title="安装并启动" icon="terminal">
         ```bash
         curl -LsSf https://langch.in/dcode | bash
         ```
@@ -21,26 +21,26 @@ Persistent memory carries context across conversations, customizable skills shap
 
     </Step>
 
-    <Step title="Add provider credentials" icon="key">
-        Deep Agents Code works with any tool-calling LLM. Models are accessed through providers: OpenAI, Anthropic, and Google ship by default, while others (Ollama, Groq, xAI, etc.) install on demand.
+    <Step title="添加 provider credentials" icon="key">
+        Deep Agents Code 可与任何 tool-calling LLM 配合使用。Models 通过 providers 访问：OpenAI、Anthropic 和 Google 默认随包提供，其他 providers（Ollama、Groq、xAI 等）按需安装。
 
-        Use the `/auth` command to set API keys. See [Providers](/oss/deepagents/code/providers) for the full list and credential details.
+        使用 `/auth` command 设置 API keys。完整列表和 credential details 请参阅 [Providers](/oss/deepagents/code/providers)。
 
         <Note>
-            Web search uses [Tavily](https://tavily.com) and requires `TAVILY_API_KEY`. See [Enable web search](/oss/deepagents/code/configuration#enable-web-search-with-tavily).
+            Web search 使用 [Tavily](https://tavily.com)，并需要 `TAVILY_API_KEY`。请参阅 [Enable web search](/oss/deepagents/code/configuration#enable-web-search-with-tavily)。
         </Note>
     </Step>
 
-    <Step title="Give the agent a task" icon="message">
+    <Step title="给 agent 一个 task" icon="message">
         ```txt
         Create a Python script that prints "Hello, World!"
         ```
 
-        The agent interprets the query and proposes changes with diffs for your approval before modifying files. If needed, it can run shell commands to test the code, check documentation, or search the web for up-to-date information.
+        Agent 会解释 query，并在修改 files 前用 diffs 提出 changes 供你 approval。如有需要，它可以运行 shell commands 测试 code、检查 documentation，或搜索 web 获取 up-to-date information。
     </Step>
 
-    <Step title="Enable tracing (optional)" icon="chart-dots">
-        To log agent operations, tool calls, and decisions in LangSmith, add the following to `~/.deepagents/.env` or export the variables in your shell:
+    <Step title="启用 tracing（可选）" icon="chart-dots">
+        若要在 LangSmith 中记录 agent operations、tool calls 和 decisions，请将以下内容添加到 `~/.deepagents/.env`，或在 shell 中 export variables：
 
         ```bash title="~/.deepagents/.env"
         LANGSMITH_TRACING=true
@@ -48,53 +48,53 @@ Persistent memory carries context across conversations, customizable skills shap
         LANGSMITH_PROJECT=optional-project-name  # Specify a project name or default to "deepagents-code"
         ```
 
-        For more details and usage, see [Trace with LangSmith](#trace-with-langsmith).
+        更多 details 和 usage 请参阅 [Trace with LangSmith](#trace-with-langsmith)。
     </Step>
 </Steps>
 
 <Note>
-    Deep Agents Code is not officially supported on Windows. Windows users can try running it under [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/en-us/windows/wsl/install).
+    Deep Agents Code 尚不正式支持 Windows。Windows users 可以尝试在 [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/en-us/windows/wsl/install) 下运行。
 </Note>
 
 ## Capabilities
 
-Deep Agents Code has the following built-in capabilities:
+Deep Agents Code 具有以下 built-in capabilities：
 
-* <Icon icon="file" size={16} /> **File operations** - read, write, and edit files on disk.
-* <Icon icon="terminal" size={16} /> **Shell execution** - execute commands to run tests, build projects, manage dependencies, and interact with version control.
-* <Icon icon="cloud" size={16} /> **[Remote sandboxes](/oss/deepagents/code/remote-sandboxes)** - run agent tools remotely instead of on your local machine.
-* <Icon icon="search" size={16} /> **Web search** - search the web for up-to-date information and documentation. Requires a [Tavily API key](/oss/deepagents/code/configuration#enable-web-search-with-tavily).
-* <Icon icon="list-check" size={16} /> **Task planning and tracking** - break down complex tasks into discrete steps and track progress.
-* <Icon icon="users" size={16} /> **[Subagents](/oss/deepagents/code/subagents)** - delegate work to task-specific subagents.
-* <Icon icon="brain" size={16} /> **[Memory storage and retrieval](/oss/deepagents/code/memory-and-skills#memory)** - store and retrieve information across sessions, enabling agents to remember project conventions and learned patterns.
-* <Icon icon="arrows-minimize" size={16} /> **Context compaction & offloading** - summarize older conversation messages and offload originals to storage.
-* <Icon icon="user" size={16} /> **Human-in-the-loop** - require human approval for sensitive tool operations.
-* <Icon icon="puzzle" size={16} /> **[Skills](/oss/deepagents/code/memory-and-skills#skills)** - extend agent capabilities with custom expertise and instructions.
-* <Icon icon="plug" size={16} /> **[MCP tools](/oss/deepagents/code/mcp-tools)** - load external tools from [Model Context Protocol](https://modelcontextprotocol.io/) servers.
-* <Icon icon="chart-dots" size={16} /> **[Tracing](/oss/deepagents/code/overview#trace-with-langsmith)** - trace agent operations in LangSmith for observability and debugging.
+* <Icon icon="file" size={16} /> **File operations**：读取、写入和编辑 disk 上的 files。
+* <Icon icon="terminal" size={16} /> **Shell execution**：执行 commands 以运行 tests、build projects、管理 dependencies，并与 version control 交互。
+* <Icon icon="cloud" size={16} /> **[Remote sandboxes](/oss/deepagents/code/remote-sandboxes)**：远程运行 agent tools，而不是在 local machine 上运行。
+* <Icon icon="search" size={16} /> **Web search**：搜索 web 以获取 up-to-date information 和 documentation。需要 [Tavily API key](/oss/deepagents/code/configuration#enable-web-search-with-tavily)。
+* <Icon icon="list-check" size={16} /> **Task planning and tracking**：将 complex tasks 拆分为离散 steps 并跟踪 progress。
+* <Icon icon="users" size={16} /> **[Subagents](/oss/deepagents/code/subagents)**：将 work 委派给 task-specific subagents。
+* <Icon icon="brain" size={16} /> **[Memory storage and retrieval](/oss/deepagents/code/memory-and-skills#memory)**：跨 sessions 存储和检索 information，使 agents 能记住 project conventions 和 learned patterns。
+* <Icon icon="arrows-minimize" size={16} /> **Context compaction & offloading**：summarize 较早的 conversation messages，并将 originals offload 到 storage。
+* <Icon icon="user" size={16} /> **Human-in-the-loop**：对 sensitive tool operations 要求 human approval。
+* <Icon icon="puzzle" size={16} /> **[Skills](/oss/deepagents/code/memory-and-skills#skills)**：用 custom expertise 和 instructions 扩展 agent capabilities。
+* <Icon icon="plug" size={16} /> **[MCP tools](/oss/deepagents/code/mcp-tools)**：从 [Model Context Protocol](https://modelcontextprotocol.io/) servers 加载 external tools。
+* <Icon icon="chart-dots" size={16} /> **[Tracing](/oss/deepagents/code/overview#trace-with-langsmith)**：在 LangSmith 中 trace agent operations，用于 observability 和 debugging。
 
 <Accordion title="Full list of built-in tools">
     ## Built-in tools
 
-    The agent comes with the following built-in tools which are available without configuration:
+    Agent 附带以下无需配置即可使用的 built-in tools：
 
     | Tool | Description | Human-in-the-Loop |
     |------|-------------|-------------------|
-    | `ls` | List files and directories | - |
-    | `read_file` | Read contents of a file; returns multimodal blocks for images, audio, video, and PDFs | - |
-    | `write_file` | Create or overwrite a file | Required<sup>1</sup> |
-    | `edit_file` | Make targeted edits to existing files | Required<sup>1</sup> |
-    | `glob` | Find files matching a pattern | - |
-    | `grep` | Search for text patterns across files | - |
-    | `execute` | Execute shell commands locally or in a [remote sandbox](/oss/deepagents/code/remote-sandboxes) | Required<sup>1</sup> |
-    | `web_search` | Search the web using Tavily (see [Enable web search](/oss/deepagents/code/configuration#enable-web-search-with-tavily)) | Required<sup>1</sup> |
-    | `fetch_url` | Fetch and convert web pages to markdown | Required<sup>1</sup> |
-    | `task` | Delegate work to [subagents](/oss/deepagents/code/subagents) for parallel execution<sup>3</sup> | Required<sup>1</sup> |
-    | `ask_user` | Ask the user free-form or multiple-choice questions | - |
-    | `compact_conversation` | Summarize older messages, offload originals to backend storage, and replace them in context with the summary | Mixed<sup>2</sup> |
-    | `write_todos` | Create and manage task lists for complex work | - |
+    | `ls` | 列出 files 和 directories | - |
+    | `read_file` | 读取 file 内容；为 images、audio、video 和 PDFs 返回 multimodal blocks | - |
+    | `write_file` | 创建或覆盖 file | Required<sup>1</sup> |
+    | `edit_file` | 对现有 files 进行 targeted edits | Required<sup>1</sup> |
+    | `glob` | 查找匹配 pattern 的 files | - |
+    | `grep` | 跨 files 搜索 text patterns | - |
+    | `execute` | 在本地或 [remote sandbox](/oss/deepagents/code/remote-sandboxes) 中执行 shell commands | Required<sup>1</sup> |
+    | `web_search` | 使用 Tavily 搜索 web（请参阅 [Enable web search](/oss/deepagents/code/configuration#enable-web-search-with-tavily)） | Required<sup>1</sup> |
+    | `fetch_url` | Fetch web pages 并转换为 markdown | Required<sup>1</sup> |
+    | `task` | 将 work 委派给 [subagents](/oss/deepagents/code/subagents) 并行执行<sup>3</sup> | Required<sup>1</sup> |
+    | `ask_user` | 向 user 提出 free-form 或 multiple-choice questions | - |
+    | `compact_conversation` | Summarize 较早 messages、将 originals offload 到 backend storage，并在 context 中用 summary 替换它们 | Mixed<sup>2</sup> |
+    | `write_todos` | 为 complex work 创建并管理 task lists | - |
 
-    <sup>1</sup>: Potentially destructive operations require user approval before execution. To bypass human approval, you can toggle auto-approve (shift+tab) or start with the option:
+    <sup>1</sup>：Potentially destructive operations 在执行前需要 user approval。若要绕过 human approval，可切换 auto-approve（shift+tab）或用以下 option 启动：
 
     ```bash
     dcode --auto-approve
@@ -103,12 +103,12 @@ Deep Agents Code has the following built-in capabilities:
     ```
 
     <Note>
-        Non-interactive mode disables shell by default. Allowlist commands with `-S`/`--shell-allow-list` (or `DEEPAGENTS_CODE_SHELL_ALLOW_LIST`). Use `recommended` for read-only safe defaults, or `all` to permit anything. See [Non-interactive mode and piping](#non-interactive-mode-and-piping).
+        Non-interactive mode 默认禁用 shell。用 `-S`/`--shell-allow-list`（或 `DEEPAGENTS_CODE_SHELL_ALLOW_LIST`）allowlist commands。使用 `recommended` 可启用 read-only safe defaults，或使用 `all` 允许任何 command。请参阅 [Non-interactive mode and piping](#non-interactive-mode-and-piping)。
     </Note>
 
-    <sup>2</sup>: Deep Agents Code automatically offloads the conversation in the background when token usage exceeds a model-aware threshold. Offloading summarizes older messages via the LLM, and ejects originals to storage (`/conversation_history/{thread_id}.md`), replacing them in context with the summary. The agent can still retrieve the full history from the offloaded file if needed. The `compact_conversation` tool lets the agent (or you) trigger offloading on demand. When called as a tool, it requires user approval by default.
+    <sup>2</sup>：当 token usage 超过 model-aware threshold 时，Deep Agents Code 会在后台自动 offload conversation。Offloading 会通过 LLM summarize 较早 messages，并将 originals eject 到 storage（`/conversation_history/{thread_id}.md`），在 context 中用 summary 替换它们。如有需要，agent 仍可从 offloaded file 检索完整 history。`compact_conversation` tool 允许 agent（或你）按需触发 offloading。当它作为 tool 调用时，默认需要 user approval。
 
-    <sup>3</sup>: When async subagents are configured via the `[async_subagents]` section in `config.toml` (see [Async subagents](/oss/deepagents/async-subagents)), additional tools become available: `start_async_task`, `update_async_task`, and `cancel_async_task` (all approval-gated), plus `check_async_task` and `list_async_tasks`.
+    <sup>3</sup>：当通过 `config.toml` 中的 `[async_subagents]` section 配置 async subagents（请参阅 [Async subagents](/oss/deepagents/async-subagents)）时，会提供 additional tools：`start_async_task`、`update_async_task` 和 `cancel_async_task`（都受 approval gate 控制），以及 `check_async_task` 和 `list_async_tasks`。
 </Accordion>
 
 ## Command reference
@@ -137,39 +137,39 @@ dcode --startup-cmd "git diff --stat" -n "Review these changes"
     <Accordion title="Command-line options" icon="flag">
         | Option                 | Description                                                 |
         |------------------------|-------------------------------------------------------------|
-        | `-a`, `--agent NAME`   | Use named agent with separate memory. Overrides `[agents].recent` in `config.toml`. Default: `agent` (or the most recently used agent if `[agents].recent` is set) |
-        | `-M`, `--model MODEL`  | Use a specific model (`provider:model`)                    |
-        | `--model-params JSON`  | Extra kwargs to pass to the model as a JSON string (e.g., `'{"temperature": 0.7}'`) |
-        | `--default-model [MODEL]` | Set the default model |
-        | `--clear-default-model` | Clear the default model |
-        | `-r`, `--resume [ID]`  | Resume a session: `-r` for most recent, `-r <ID>` for a specific thread |
-        | `-m`, `--message TEXT` | Initial prompt to auto-submit when the session starts (interactive mode) |
-        | `--skill NAME`         | Invoke a skill at startup |
-        | `--startup-cmd CMD`    | Shell command to run at startup, before the first prompt. Output is rendered in the transcript for your reference but is **not** added to the agent's message history. To hand command output to the agent, pipe it in via stdin instead (e.g., `git diff \| dcode -n "Review these changes"`). Non-zero exits and timeouts warn but do not abort; non-interactive mode applies a 60s timeout. |
-        | `-n`, `--non-interactive TEXT` | Run a single task non-interactively and exit. Shell is disabled unless `--shell-allow-list` is set |
-        | `--max-turns N`        | Cap agentic turns in non-interactive mode. Exits with code 124 when exceeded. Requires `-n` or piped stdin. See [Cap turn count with `--max-turns`](#non-interactive-mode-and-piping) |
-        | `--timeout SECONDS`    | Hard wall-clock timeout for non-interactive mode. Exits with code 124 when exceeded. Requires `-n` or piped stdin. See [Cap wall-clock time with `--timeout`](#non-interactive-mode-and-piping) |
-        | `-q`, `--quiet`        | Clean output for piping—only the agent's response goes to stdout. Requires `-n` or piped stdin |
-        | `--no-stream`          | Buffer the full response and write to stdout at once instead of streaming. Requires `-n` or piped stdin |
-        | `--stdin`              | Read input from stdin explicitly instead of auto-detection. Errors clearly when stdin is unavailable or is a TTY |
-        | `-y`, `--auto-approve` | Auto-approve all tool calls without prompting (disables human-in-the-loop). Toggle with `Shift+Tab` during an interactive session |
-        | `-S`, `--shell-allow-list LIST` | Comma-separated shell commands to auto-approve, `'recommended'` for safe defaults, or `'all'` to allow any command. Applies to both `-n` and interactive modes |
-        | `--json`               | Emit machine-readable JSON from management subcommands (`agents`, `threads`, `skills`, `update`). Output envelope: `{"schema_version": 1, "command": "...", "data": ...}` |
-        | `--sandbox TYPE`       | Remote sandbox for code execution: `none` (default), `langsmith`, `agentcore`, `modal`, `daytona`, `runloop`. LangSmith is included; AgentCore/Modal/Daytona/Runloop require extras |
-        | `--sandbox-id ID`      | Reuse an existing sandbox (skips creation and cleanup)      |
-        | `--sandbox-snapshot-name NAME` | Sandbox snapshot name to use or create (LangSmith only) |
-        | `--sandbox-setup PATH` | Path to setup script to run in sandbox after creation       |
-        | `--mcp-config PATH`    | Add an explicit MCP config as the highest-precedence source (merged with auto-discovered configs) |
-        | `--no-mcp`             | Disable all MCP tool loading                                |
-        | `--trust-project-mcp`  | Trust project-level MCP configs with stdio servers (skip approval prompt) |
-        | `--interpreter`        | Enable the JS interpreter (`js_eval`) middleware on the main agent. Local mode only; requires the `quickjs` optional extra |
-        | `--interpreter-tools VALUE` | PTC allowlist for `js_eval`: `safe`, `all`, or a comma-separated list of tool names. Default: no PTC (pure REPL) |
-        | `--profile-override JSON` | Override model profile fields as a JSON string (e.g., `'{"max_input_tokens": 4096}'`). Merged on top of config file profile overrides |
-        | `--acp`                | Run as an ACP server over stdio instead of launching the interactive UI |
-        | `--update`             | Check for and install updates, then exit                    |
-        | `--auto-update`        | Toggle automatic updates on or off, then exit               |
-        | `-v`, `--version`      | Display version                                             |
-        | `-h`, `--help`         | Show help                                                   |
+        | `-a`, `--agent NAME`   | 使用带独立 memory 的 named agent。覆盖 `config.toml` 中的 `[agents].recent`。Default：`agent`（如果设置了 `[agents].recent`，则使用最近使用过的 agent） |
+        | `-M`, `--model MODEL`  | 使用特定 model（`provider:model`）                    |
+        | `--model-params JSON`  | 作为 JSON string 传给 model 的 extra kwargs（例如 `'{"temperature": 0.7}'`） |
+        | `--default-model [MODEL]` | 设置 default model |
+        | `--clear-default-model` | 清除 default model |
+        | `-r`, `--resume [ID]`  | Resume session：`-r` 表示最近 session，`-r <ID>` 表示特定 thread |
+        | `-m`, `--message TEXT` | Session 启动时自动提交的 initial prompt（interactive mode） |
+        | `--skill NAME`         | 启动时调用 skill |
+        | `--startup-cmd CMD`    | 启动时、first prompt 前运行的 shell command。Output 会在 transcript 中渲染供你参考，但**不会**添加到 agent message history。若要将 command output 交给 agent，请改为通过 stdin pipe 传入（例如 `git diff \| dcode -n "Review these changes"`）。Non-zero exits 和 timeouts 会 warning 但不会 abort；non-interactive mode 应用 60s timeout。 |
+        | `-n`, `--non-interactive TEXT` | Non-interactively 运行单个 task 并退出。除非设置 `--shell-allow-list`，否则 shell 被禁用 |
+        | `--max-turns N`        | 在 non-interactive mode 中限制 agentic turns。超过时以 code 124 退出。需要 `-n` 或 piped stdin。请参阅 [Cap turn count with `--max-turns`](#non-interactive-mode-and-piping) |
+        | `--timeout SECONDS`    | Non-interactive mode 的 hard wall-clock timeout。超过时以 code 124 退出。需要 `-n` 或 piped stdin。请参阅 [Cap wall-clock time with `--timeout`](#non-interactive-mode-and-piping) |
+        | `-q`, `--quiet`        | 适合 piping 的 clean output，只有 agent response 会进入 stdout。需要 `-n` 或 piped stdin |
+        | `--no-stream`          | Buffer full response，并一次性写入 stdout，而不是 streaming。需要 `-n` 或 piped stdin |
+        | `--stdin`              | 显式从 stdin 读取 input，而不是 auto-detection。当 stdin 不可用或为 TTY 时清晰报错 |
+        | `-y`, `--auto-approve` | 无提示 auto-approve 所有 tool calls（禁用 human-in-the-loop）。Interactive session 中可用 `Shift+Tab` 切换 |
+        | `-S`, `--shell-allow-list LIST` | Comma-separated shell commands，用于 auto-approve；`'recommended'` 表示 safe defaults，`'all'` 表示允许任何 command。适用于 `-n` 和 interactive modes |
+        | `--json`               | 从 management subcommands（`agents`、`threads`、`skills`、`update`）发出 machine-readable JSON。Output envelope：`{"schema_version": 1, "command": "...", "data": ...}` |
+        | `--sandbox TYPE`       | 用于 code execution 的 remote sandbox：`none`（default）、`langsmith`、`agentcore`、`modal`、`daytona`、`runloop`。LangSmith 已包含；AgentCore/Modal/Daytona/Runloop 需要 extras |
+        | `--sandbox-id ID`      | 复用现有 sandbox（跳过 creation 和 cleanup）      |
+        | `--sandbox-snapshot-name NAME` | 要使用或创建的 sandbox snapshot name（仅 LangSmith） |
+        | `--sandbox-setup PATH` | Sandbox 创建后要在其中运行的 setup script path       |
+        | `--mcp-config PATH`    | 添加 explicit MCP config 作为 highest-precedence source（与 auto-discovered configs merge） |
+        | `--no-mcp`             | 禁用所有 MCP tool loading                                |
+        | `--trust-project-mcp`  | Trust 带 stdio servers 的 project-level MCP configs（跳过 approval prompt） |
+        | `--interpreter`        | 在 main agent 上启用 JS interpreter（`js_eval`）middleware。仅 local mode；需要 `quickjs` optional extra |
+        | `--interpreter-tools VALUE` | `js_eval` 的 PTC allowlist：`safe`、`all` 或 comma-separated tool names。Default：无 PTC（pure REPL） |
+        | `--profile-override JSON` | 将 model profile fields 作为 JSON string 覆盖（例如 `'{"max_input_tokens": 4096}'`）。Merge 到 config file profile overrides 之上 |
+        | `--acp`                | 作为 ACP server 通过 stdio 运行，而不是启动 interactive UI |
+        | `--update`             | 检查并安装 updates，然后退出                    |
+        | `--auto-update`        | Toggle automatic updates on or off，然后退出               |
+        | `-v`, `--version`      | 显示 version                                             |
+        | `-h`, `--help`         | 显示 help                                                   |
     </Accordion>
 
     <Accordion title="CLI commands" icon="terminal">
@@ -189,64 +189,64 @@ dcode --startup-cmd "git diff --stat" -n "Review these changes"
         | `dcode mcp login NAME [--mcp-config PATH]` | Run the OAuth login flow for an MCP server marked `auth: "oauth"`. See [MCP tools](/oss/deepagents/code/mcp-tools#oauth-login) |
         | `dcode mcp config`              | Show MCP config discovery paths        |
 
-        All management subcommands support `--json` for machine-readable output. See [command-line options](#command-line-options) for details.
+        所有 management subcommands 都支持 `--json` 以输出 machine-readable output。详情请参阅 [command-line options](#command-line-options)。
 
-        Destructive commands (`agents reset`, `skills delete`, `threads delete`) support `--dry-run` to preview what would happen without making changes. In JSON mode, `--dry-run` returns the same envelope with a `dry_run: true` field.
+        Destructive commands（`agents reset`、`skills delete`、`threads delete`）支持 `--dry-run`，可在不做更改的情况下 preview 将发生什么。在 JSON mode 中，`--dry-run` 会返回相同 envelope，并带有 `dry_run: true` field。
     </Accordion>
 </AccordionGroup>
 
 ## Configuration
 
-For the full reference—including `config.toml` schema, provider parameters, profile overrides, and hook configuration—see [Configuration](/oss/deepagents/code/configuration).
+完整 reference，包括 `config.toml` schema、provider parameters、profile overrides 和 hook configuration，请参阅 [Configuration](/oss/deepagents/code/configuration)。
 
-Deep Agents Code stores all configuration under `~/.deepagents/`. Within that directory, each agent gets its own subdirectory (default: `agent`):
+Deep Agents Code 将所有 configuration 存储在 `~/.deepagents/` 下。在该 directory 中，每个 agent 都有自己的 subdirectory（default：`agent`）：
 
 | Path | Purpose |
 |------|---------|
-| `~/.deepagents/config.toml` | Model and agent defaults, provider settings, constructor params, profile overrides, themes, update settings |
-| `~/.deepagents/.env` | Global API keys and secrets. See [configuration](/oss/deepagents/code/configuration#environment-variables) |
-| `~/.deepagents/hooks.json` | [Lifecycle event hooks](/oss/deepagents/code/configuration#hooks) (session start/end, task complete, etc.) |
-| `~/.deepagents/<agent_name>/` | Per-agent memory, skills, and conversation threads |
-| `.deepagents/` (project root) | Project-specific memory and skills, loaded when running inside a git repo |
+| `~/.deepagents/config.toml` | Model 和 agent defaults、provider settings、constructor params、profile overrides、themes、update settings |
+| `~/.deepagents/.env` | Global API keys 和 secrets。请参阅 [configuration](/oss/deepagents/code/configuration#environment-variables) |
+| `~/.deepagents/hooks.json` | [Lifecycle event hooks](/oss/deepagents/code/configuration#hooks)（session start/end、task complete 等） |
+| `~/.deepagents/<agent_name>/` | Per-agent memory、skills 和 conversation threads |
+| `.deepagents/`（project root） | Project-specific memory 和 skills，在 git repo 内运行时加载 |
 
 ## Interactive mode
 
-Type naturally as you would in a chat interface.
-The agent uses its built-in tools, skills, and memory to help you with tasks.
+像在 chat interface 中一样自然输入。
+Agent 会使用其 built-in tools、skills 和 memory 来帮助你完成 tasks。
 
 <AccordionGroup>
     <Accordion title="Slash commands" icon="slash">
-        Use these commands within a Deep Agents Code session:
+        在 Deep Agents Code session 中使用这些 commands：
 
-        - `/model` - Switch models or open the interactive model selector.
-        - `/agents` - Hot-swap between pre-configured agents without relaunching. See [Command reference](/oss/deepagents/code/overview#command-reference) for details
-        - `/auth` - Manage stored API keys for model providers. See [Provider credentials](/oss/deepagents/code/configuration#provider-credentials) for details
-        - `/remember [context]` - Review conversation and update memory and skills. Optionally pass additional context
-        - `/skill:<name> [args]` - Directly invoke a skill by name. The skill's `SKILL.md` instructions are injected into the prompt along with any arguments you provide
-        - `/skill-creator [task]` - Guide for creating effective agent skills
-        - `/offload` (alias `/compact`) - Free up context window space by offloading messages to storage with a summary placeholder. The agent can retrieve the full history from the offloaded file if needed
-        - `/tokens` - Display current context window token usage breakdown
-        - `/clear` - Clear conversation history and start a new thread
-        - `/copy` - Copy the latest assistant message to the clipboard
-        - `/threads` - Browse and resume previous conversation threads
-        - `/mcp [login <server> | reconnect]` - Show active MCP servers and tools. `login <server>` runs the OAuth flow for a server; `reconnect` loads deferred logins
-        - `/notifications` - Configure startup warning preferences
-        - `/reload` - Re-read `.env` files, refresh configuration, and re-discover skills without restarting. Conversation state is preserved. See [`DEEPAGENTS_CODE_` prefix](/oss/deepagents/code/configuration#deepagents_code_-prefix) for override behavior
-        - `/theme` - Open the interactive theme selector to switch color themes. Built-in themes are available plus any [user-defined themes](/oss/deepagents/code/configuration#themes)
-        - `/update` - Check for and install Deep Agents Code updates inline. Detects your install method (uv, Homebrew, pip) and runs the appropriate upgrade command
-        - `/auto-update` - Toggle automatic updates on or off
-        - `/trace` - Open the current thread in LangSmith (requires `LANGSMITH_API_KEY`)
-        - `/editor` - Open the current prompt in your external editor (`$VISUAL` / `$EDITOR`). See [External editor](/oss/deepagents/code/configuration#external-editor)
-        - `/changelog` - Open Deep Agents Code changelog in your browser
-        - `/docs` - Open the documentation in your browser
-        - `/feedback` - Open the GitHub issues page to file a bug report or feature request
-        - `/version` - Show installed `deepagents-code` and SDK versions
-        - `/help` - Show help and available commands
-        - `/quit` - Exit application
+        - `/model`：切换 models 或打开 interactive model selector。
+        - `/agents`：在不重新启动的情况下 hot-swap pre-configured agents。详情请参阅 [Command reference](/oss/deepagents/code/overview#command-reference)
+        - `/auth`：管理 model providers 已存储的 API keys。详情请参阅 [Provider credentials](/oss/deepagents/code/configuration#provider-credentials)
+        - `/remember [context]`：Review conversation 并更新 memory 和 skills。可选传入 additional context
+        - `/skill:<name> [args]`：按 name 直接调用 skill。Skill 的 `SKILL.md` instructions 会与提供的 arguments 一起注入 prompt
+        - `/skill-creator [task]`：用于创建有效 agent skills 的 guide
+        - `/offload`（alias `/compact`）：通过将 messages offload 到 storage，并用 summary placeholder 替代，释放 context window space。如有需要，agent 可从 offloaded file 检索完整 history
+        - `/tokens`：显示当前 context window token usage breakdown
+        - `/clear`：清除 conversation history 并开始新 thread
+        - `/copy`：将最新 assistant message 复制到 clipboard
+        - `/threads`：浏览并 resume 之前的 conversation threads
+        - `/mcp [login <server> | reconnect]`：显示 active MCP servers 和 tools。`login <server>` 会为 server 运行 OAuth flow；`reconnect` 加载 deferred logins
+        - `/notifications`：配置 startup warning preferences
+        - `/reload`：重新读取 `.env` files、刷新 configuration，并在不重启的情况下重新发现 skills。Conversation state 会保留。Override behavior 请参阅 [`DEEPAGENTS_CODE_` prefix](/oss/deepagents/code/configuration#deepagents_code_-prefix)
+        - `/theme`：打开 interactive theme selector 以切换 color themes。可使用 built-in themes，以及任何 [user-defined themes](/oss/deepagents/code/configuration#themes)
+        - `/update`：Inline 检查并安装 Deep Agents Code updates。检测 install method（uv、Homebrew、pip），并运行相应 upgrade command
+        - `/auto-update`：Toggle automatic updates on or off
+        - `/trace`：在 LangSmith 中打开当前 thread（需要 `LANGSMITH_API_KEY`）
+        - `/editor`：在 external editor（`$VISUAL` / `$EDITOR`）中打开当前 prompt。请参阅 [External editor](/oss/deepagents/code/configuration#external-editor)
+        - `/changelog`：在 browser 中打开 Deep Agents Code changelog
+        - `/docs`：在 browser 中打开 documentation
+        - `/feedback`：打开 GitHub issues page 以提交 bug report 或 feature request
+        - `/version`：显示已安装的 `deepagents-code` 和 SDK versions
+        - `/help`：显示 help 和 available commands
+        - `/quit`：退出 application
     </Accordion>
 
     <Accordion title="Shell commands" icon="prompt">
-        Type `!` to enter shell mode, then type your command.
+        输入 `!` 进入 shell mode，然后输入 command。
 
         ```bash
         git status
@@ -271,9 +271,9 @@ The agent uses its built-in tools, skills, and memory to help you with tasks.
         | `Ctrl+C` | Interrupt or quit |
         | `Ctrl+D` | Exit |
 
-        **Text editing in the prompt**
+        **Prompt 中的 text editing**
 
-        The chat input uses standard readline-style bindings:
+        Chat input 使用标准 readline-style bindings：
 
         | Shortcut | Action |
         |-|-|
@@ -287,31 +287,31 @@ The agent uses its built-in tools, skills, and memory to help you with tasks.
         <Note>
             **macOS `Cmd+Left` / `Cmd+Right` / `Cmd+Delete`**
 
-            Terminal emulators intercept `Cmd`-modified keys before they reach the running application, so Deep Agents Code never receives them directly. Instead, the terminal translates them into the readline shortcuts above.
+            Terminal emulators 会在 `Cmd`-modified keys 到达运行中的 application 之前拦截它们，因此 Deep Agents Code 永远不会直接收到这些按键。相反，terminal 会将它们转换为上面的 readline shortcuts。
 
-            - **Ghostty:** Works out of the box. `Cmd+Left`, `Cmd+Right`, and `Cmd+Delete` are translated to `Ctrl+A`, `Ctrl+E`, and `Ctrl+U` by default.
-            - **iTerm2:** Not bound by default. Add the following under **Settings → Profiles → Keys → Key Mappings** as `Send Text with vim special chars`:
+            - **Ghostty：** 开箱可用。`Cmd+Left`、`Cmd+Right` 和 `Cmd+Delete` 默认会转换为 `Ctrl+A`、`Ctrl+E` 和 `Ctrl+U`。
+            - **iTerm2：** 默认未绑定。请在 **Settings → Profiles → Keys → Key Mappings** 下将以下内容添加为 `Send Text with vim special chars`：
                 - `Cmd+Left` → `\x01` (Ctrl+A)
                 - `Cmd+Right` → `\x05` (Ctrl+E)
                 - `Cmd+Delete` → `\x15` (Ctrl+U)
-            - **Terminal.app:** No native UI for this remap. Use the `Ctrl`-based shortcuts directly.
+            - **Terminal.app：** 没有用于此 remap 的 native UI。请直接使用基于 `Ctrl` 的 shortcuts。
 
-            Word-wise motion (`Option+Left` / `Option+Right`) is handled the same way: terminals send `Esc+b` / `Esc+f`, which Deep Agents Code interprets as word-left/right.
+            Word-wise motion（`Option+Left` / `Option+Right`）以相同方式处理：terminals 发送 `Esc+b` / `Esc+f`，Deep Agents Code 将其解释为 word-left/right。
         </Note>
     </Accordion>
 </AccordionGroup>
 
-## Non-interactive mode and piping
+## Non-interactive mode 和 piping
 
-Use `-n` to run a single task without launching the interactive UI:
+使用 `-n` 可在不启动 interactive UI 的情况下运行单个 task：
 
 ```bash
 dcode -n "Write a Python script that prints hello world"
 ```
 
-Each non-interactive run starts a fresh thread—conversation history does not carry between invocations. File-based state (memory, skills, configuration) persists.
+每个 non-interactive run 都会启动 fresh thread，conversation history 不会在 invocations 之间延续。File-based state（memory、skills、configuration）会持久保留。
 
-You can also pipe input via stdin. When input is piped, Deep Agents Code automatically runs non-interactively:
+你也可以通过 stdin pipe input。Pipe input 时，Deep Agents Code 会自动以 non-interactively 方式运行：
 
 ```bash
 echo "Explain this code" | dcode
@@ -320,29 +320,29 @@ git diff | dcode -n "Review these changes"
 git diff | dcode --skill code-review -n 'summarize changes'
 ```
 
-When you combine piped input with `-n` or `-m`, the piped content appears first, followed by the text you pass to the flag.
+当 piped input 与 `-n` 或 `-m` 组合使用时，piped content 会先出现，然后才是你传给 flag 的 text。
 
 <Note>
-    The maximum piped input size is 10 MiB.
+    最大 piped input size 为 10 MiB。
 </Note>
 
-Shell execution is disabled by default in non-interactive mode. Use `-S`/`--shell-allow-list` to enable specific commands (e.g., `-S "pytest,git,make"`), `recommended` for safe defaults, or `all` to permit any command.
+Non-interactive mode 默认禁用 shell execution。使用 `-S`/`--shell-allow-list` 启用特定 commands（例如 `-S "pytest,git,make"`），使用 `recommended` 启用 safe defaults，或使用 `all` 允许任何 command。
 
 <AccordionGroup>
     <Accordion title="Cap turn count" icon="gauge">
-        Long-running or misbehaving agents in CI/CD pipelines can loop indefinitely. `--max-turns N` gives operators a hard upper bound without having to touch SDK internals:
+        CI/CD pipelines 中 long-running 或 misbehaving agents 可能无限 loop。`--max-turns N` 让 operators 无需接触 SDK internals 即可设置 hard upper bound：
 
         ```bash
         dcode -n "fix the failing tests" --max-turns 10
         ```
 
-        `N` must be a positive integer, and overrides the internal safety default that otherwise caps runaway loops. Exits with code 124 (matching GNU `timeout`) when the budget is exceeded, so CI can distinguish a budget hit from a generic failure. Requires `-n` or piped stdin; otherwise exits with code 2.
+        `N` 必须是 positive integer，并会覆盖用于限制 runaway loops 的 internal safety default。超过 budget 时以 code 124（与 GNU `timeout` 匹配）退出，因此 CI 可以区分 budget hit 和 generic failure。需要 `-n` 或 piped stdin；否则以 code 2 退出。
 
-        For a time-based limit instead of (or in addition to) a turn-count limit, see [Cap wall-clock time with `--timeout`](#non-interactive-mode-and-piping).
+        若要使用 time-based limit 替代（或补充）turn-count limit，请参阅 [Cap wall-clock time with `--timeout`](#non-interactive-mode-and-piping)。
     </Accordion>
 
     <Accordion title="Cap wall-clock time" icon="clock">
-        `--timeout SECONDS` enforces a hard wall-clock limit on a non-interactive run. It complements `--max-turns` (turn count) with a time-based budget—whichever limit is hit first cancels the agent.
+        `--timeout SECONDS` 会对 non-interactive run 强制执行 hard wall-clock limit。它用 time-based budget 补充 `--max-turns`（turn count），先命中的 limit 会 cancel agent。
 
         ```bash
         # Fail fast in CI if the task takes more than 2 minutes
@@ -352,18 +352,18 @@ Shell execution is disabled by default in non-interactive mode. Use `-S`/`--shel
         dcode -n "refactor auth module" --timeout 300 --max-turns 20
         ```
 
-        On expiry the agent is cancelled and the process exits with code 124, the same code used by `--max-turns`, so CI can treat both budget hits uniformly. Requires `-n` or piped stdin; otherwise exits with code 2.
+        到期时 agent 会被 cancel，process 以 code 124 退出，与 `--max-turns` 使用相同 code，因此 CI 可以统一处理两种 budget hits。需要 `-n` 或 piped stdin；否则以 code 2 退出。
     </Accordion>
 
     <Accordion title="Clean output and buffering" icon="buffer">
-        Use `-q` for clean output suitable for piping into other commands, and `--no-stream` to buffer the full response (instead of streaming) before writing to stdout:
+        使用 `-q` 获得适合 pipe 到其他 commands 的 clean output，使用 `--no-stream` 在写入 stdout 前 buffer full response（而不是 streaming）：
 
         ```bash
         dcode -n "Generate a .gitignore for Python" -q > .gitignore
         dcode -n "List dependencies" -q --no-stream | sort
         ```
 
-        In non-interactive mode, the agent is instructed to make reasonable assumptions and proceed autonomously rather than ask clarifying questions. It also favors non-interactive command variants (e.g., `npm init -y`, `apt-get install -y`).
+        在 non-interactive mode 中，agent 会被指示做出合理假设并自主推进，而不是提出 clarifying questions。它还会优先使用 non-interactive command variants（例如 `npm init -y`、`apt-get install -y`）。
     </Accordion>
 
     <Accordion title="Shell execution examples" icon="shield-check">
@@ -381,16 +381,16 @@ Shell execution is disabled by default in non-interactive mode. Use `-S`/`--shel
 </AccordionGroup>
 
 <Warning>
-    **Use with caution.**
+    **谨慎使用。**
 
-    `-S all` (or `--shell-allow-list all`) lets the agent execute arbitrary shell commands with no human confirmation.
+    `-S all`（或 `--shell-allow-list all`）允许 agent 在没有 human confirmation 的情况下执行任意 shell commands。
 </Warning>
 
-## Trace with LangSmith
+## 使用 LangSmith trace
 
-Enable [LangSmith](https://smith.langchain.com) tracing to see agent operations, tool calls, and decisions in a LangSmith project.
+启用 [LangSmith](https://smith.langchain.com) tracing，即可在 LangSmith project 中查看 agent operations、tool calls 和 decisions。
 
-Add your tracing keys to `~/.deepagents/.env` so tracing is enabled in every session without per-shell exports:
+将 tracing keys 添加到 `~/.deepagents/.env`，即可在每个 session 中启用 tracing，而无需 per-shell exports：
 
 ```bash title="~/.deepagents/.env"
 LANGSMITH_TRACING=true
@@ -398,40 +398,40 @@ LANGSMITH_API_KEY=lsv2_...
 LANGSMITH_PROJECT=optional-project-name  # Specify a project name or default to "deepagents-code"
 ```
 
-To override for a specific project, add the same keys to a `.env` in the project directory. See [environment variables](/oss/deepagents/code/configuration#environment-variables) for the full loading order.
+若要为特定 project 覆盖，请将相同 keys 添加到 project directory 中的 `.env`。完整 loading order 请参阅 [environment variables](/oss/deepagents/code/configuration#environment-variables)。
 
-You can also set these as shell environment variables if you prefer. Shell exports always take precedence over `.env` values, so this is a good option for temporary overrides or testing:
+如果你愿意，也可以将这些设置为 shell environment variables。Shell exports 始终优先于 `.env` values，因此这是 temporary overrides 或 testing 的好选择：
 
 ```bash
 export LANGSMITH_TRACING=false
 ```
 
 <Accordion title="Separate agent traces from app traces">
-    When invoking Deep Agents Code programmatically from a LangChain application (e.g., as a subprocess in [non-interactive mode](#non-interactive-mode-and-piping)), both your app and Deep Agents Code produce LangSmith traces. By default, these all land in the same project.
+    当从 LangChain application 以编程方式调用 Deep Agents Code（例如作为 [non-interactive mode](#non-interactive-mode-and-piping) 中的 subprocess）时，你的 app 和 Deep Agents Code 都会生成 LangSmith traces。默认情况下，这些 traces 都会进入同一个 project。
 
-    To send Deep Agents Code traces to a dedicated project, set `DEEPAGENTS_CODE_LANGSMITH_PROJECT`:
+    若要将 Deep Agents Code traces 发送到 dedicated project，请设置 `DEEPAGENTS_CODE_LANGSMITH_PROJECT`：
 
     ```bash title="~/.deepagents/.env"
     DEEPAGENTS_CODE_LANGSMITH_PROJECT=my-deep-agent-execution
     ```
 
-    Then configure `LANGSMITH_PROJECT` for your parent application's traces:
+    然后为 parent application traces 配置 `LANGSMITH_PROJECT`：
 
     ```bash title="~/.deepagents/.env"
     LANGSMITH_PROJECT=my-app-traces
     ```
 
-    This keeps your app-level observability clean while still capturing the agent's internal execution in a separate project.
+    这会保持 app-level observability 清爽，同时仍然在独立 project 中捕获 agent internal execution。
 
-    You can also scope LangSmith credentials to Deep Agents Code using the [`DEEPAGENTS_CODE_` prefix](/oss/deepagents/code/configuration#deepagents_code_-prefix) (e.g., `DEEPAGENTS_CODE_LANGSMITH_API_KEY`).
+    你也可以使用 [`DEEPAGENTS_CODE_` prefix](/oss/deepagents/code/configuration#deepagents_code_-prefix) 将 LangSmith credentials 的作用域限定到 Deep Agents Code（例如 `DEEPAGENTS_CODE_LANGSMITH_API_KEY`）。
 </Accordion>
 
-When configured, Deep Agents Code displays a status line with a link to the LangSmith project. In supported terminals, click the link to open it directly. You can also use `/trace` to print the URL and open it in your browser.
+配置后，Deep Agents Code 会显示带 LangSmith project link 的 status line。在支持的 terminals 中，点击 link 可直接打开。你也可以使用 `/trace` 打印 URL 并在 browser 中打开。
 
 ```sh
 ✓ LangSmith tracing: 'my-project'
 ```
 
 <Tip>
-We recommend you also set up [LangSmith Engine](/langsmith/engine), which monitors your traces, detects issues, and proposes fixes.
+建议你同时设置 [LangSmith Engine](/langsmith/engine)，它会监控 traces、检测 issues，并提出 fixes。
 </Tip>

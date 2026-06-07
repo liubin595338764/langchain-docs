@@ -1,18 +1,18 @@
 ---
 title: Agent Client Protocol (ACP)
-description: Expose Deep Agents over the Agent Client Protocol (ACP) to integrate with code editors and IDEs.
+description: 通过 Agent Client Protocol (ACP) 暴露 Deep Agents，以便与代码编辑器和 IDE 集成。
 ---
 
-[Agent Client Protocol (ACP)](https://agentclientprotocol.com/get-started/introduction) standardizes communication between coding agents and code editors or IDEs.
-With the ACP protocol, you can make use of your custom deep agents with any ACP-compatible client, allowing your code editor to provide project context and receive rich updates.
+[Agent Client Protocol (ACP)](https://agentclientprotocol.com/get-started/introduction) 标准化了 coding agents 与代码编辑器或 IDE 之间的通信。
+借助 ACP protocol，你可以在任何兼容 ACP 的 client 中使用自定义 deep agents，让代码编辑器提供项目上下文并接收丰富更新。
 
 <Note>
-    ACP is designed for agent-editor integrations. If you want your agent to call tools hosted by external servers, see [Model Context Protocol (MCP)](/oss/langchain/mcp/).
+    ACP 专为 agent-editor 集成而设计。如果你希望 agent 调用外部服务器托管的工具，请参阅 [Model Context Protocol (MCP)](/oss/langchain/mcp/)。
 </Note>
 
-## Quickstart
+## 快速开始
 
-Install the ACP integration package:
+安装 ACP 集成包：
 
 :::python
 <CodeGroup>
@@ -42,9 +42,9 @@ pnpm add deepagents-acp
 </CodeGroup>
 :::
 
-Then expose a deep agent over ACP.
+然后通过 ACP 暴露 deep agent。
 
-This starts an ACP server in stdio mode (it reads requests from stdin and writes responses to stdout). In practice, you usually run this as a command launched by an ACP client (for example, your editor), which then communicates with the server over stdio.
+这会以 stdio 模式启动 ACP server，也就是从 stdin 读取请求，并向 stdout 写入响应。实践中，你通常会把它作为 ACP client（例如编辑器）启动的命令运行，然后 client 通过 stdio 与 server 通信。
 
 :::python
 
@@ -91,7 +91,7 @@ await startServer({
 });
 ```
 
-You can also use the CLI without writing any code:
+你也可以不写任何代码，直接使用 CLI：
 
 ```bash
 npx deepagents-acp
@@ -101,32 +101,32 @@ npx deepagents-acp
 
 :::python
 <Card title="Example coding agent" icon="brand-github" href="https://github.com/langchain-ai/deepagents/blob/main/libs/acp/examples/demo_agent.py">
-  The `deepagents-acp` package includes an example coding agent with filesystem and shell that you can run out of the box.
+  `deepagents-acp` 包包含一个带 filesystem 和 shell 的示例 coding agent，可以开箱运行。
 </Card>
 :::
 
 :::js
 <Card title="Deep Agents ACP on npm" icon="brand-npm" href="https://www.npmjs.com/package/deepagents-acp">
-  The `deepagents-acp` package provides both a CLI and a programmatic API for exposing deep agents over ACP.
+  `deepagents-acp` 包同时提供 CLI 和编程式 API，用于通过 ACP 暴露 deep agents。
 </Card>
 :::
 
 ## Clients
 
-Deep agents work anywhere you can run an ACP agent server. Some notable ACP clients include:
+只要能运行 ACP agent server，就可以使用 deep agents。一些值得注意的 ACP clients 包括：
 
 - [Zed](https://zed.dev/docs/ai/external-agents)
 - [JetBrains IDEs](https://www.jetbrains.com/help/ai-assistant/acp.html)
-- Visual Studio Code (via [vscode-acp](https://github.com/formulahendry/vscode-acp))
-- Neovim (via ACP-compatible plugins)
+- Visual Studio Code（通过 [vscode-acp](https://github.com/formulahendry/vscode-acp)）
+- Neovim（通过 ACP-compatible plugins）
 
 ### Zed
 
 :::python
 
-The `deepagents` repo includes [a demo ACP entrypoint](https://github.com/langchain-ai/deepagents/blob/main/libs/acp/run_demo_agent.sh) you can register with [Zed](https://zed.dev/docs/ai/external-agents):
+`deepagents` repo 包含一个[演示 ACP entrypoint](https://github.com/langchain-ai/deepagents/blob/main/libs/acp/run_demo_agent.sh)，你可以将其注册到 [Zed](https://zed.dev/docs/ai/external-agents)：
 
-1. Clone the `deepagents` repo and install dependencies:
+1. 克隆 `deepagents` repo 并安装依赖：
 
 ```bash
 git clone https://github.com/langchain-ai/deepagents.git
@@ -135,15 +135,15 @@ uv sync --all-groups
 chmod +x run_demo_agent.sh
 ```
 
-2. Configure credentials for the demo agent:
+2. 为 demo agent 配置凭据：
 
 ```bash
 cp .env.example .env
 ```
 
-Then set `ANTHROPIC_API_KEY` in `.env`.
+然后在 `.env` 中设置 `ANTHROPIC_API_KEY`。
 
-3. Configure your ACP agent server command in Zed's `settings.json`:
+3. 在 Zed 的 `settings.json` 中配置 ACP agent server command：
 
 ```json
 {
@@ -156,15 +156,15 @@ Then set `ANTHROPIC_API_KEY` in `.env`.
 }
 ```
 
-4. Open Zed's Agents panel and start a Deep Agents thread.
+4. 打开 Zed 的 Agents panel，并启动一个 Deep Agents thread。
 
 :::
 
 :::js
 
-Register your deep agent with [Zed](https://zed.dev/docs/ai/external-agents) by adding it to your Zed settings (`~/.config/zed/settings.json` on Linux, `~/Library/Application Support/Zed/settings.json` on macOS):
+将 deep agent 添加到 Zed settings，即可注册到 [Zed](https://zed.dev/docs/ai/external-agents)。Linux 路径为 `~/.config/zed/settings.json`，macOS 路径为 `~/Library/Application Support/Zed/settings.json`：
 
-**Simple setup (no code required):**
+**简单设置（无需代码）：**
 
 ```json
 {
@@ -183,7 +183,7 @@ Register your deep agent with [Zed](https://zed.dev/docs/ai/external-agents) by 
 }
 ```
 
-**With CLI options:**
+**使用 CLI options：**
 
 ```json
 {
@@ -207,9 +207,9 @@ Register your deep agent with [Zed](https://zed.dev/docs/ai/external-agents) by 
 }
 ```
 
-**Custom server script:**
+**自定义 server script：**
 
-For more control, create a TypeScript server script:
+如需更多控制，可以创建 TypeScript server script：
 
 ```typescript
 // server.ts
@@ -224,7 +224,7 @@ await startServer({
 });
 ```
 
-Then point Zed at it:
+然后让 Zed 指向它：
 
 ```json
 {
@@ -240,14 +240,14 @@ Then point Zed at it:
 }
 ```
 
-Open Zed's Agents panel and start a Deep Agents thread.
+打开 Zed 的 Agents panel，并启动一个 Deep Agents thread。
 
 :::
 
 :::python
 ### Toad
 
-If you want to run an ACP agent server as a local dev tool, you can use [Toad](https://github.com/batrachianai/toad) to manage the process.
+如果你想把 ACP agent server 作为本地开发工具运行，可以使用 [Toad](https://github.com/batrachianai/toad) 管理该进程。
 
 ```bash
 uv tool install -U batrachian-toad
@@ -262,7 +262,7 @@ toad acp "uv run python path/to/your_server.py" .
 
 ### ACP Registry
 
-Deep Agents is available in the [ACP Agent Registry](https://agentclientprotocol.com/registry/index) for one-click installation in Zed and JetBrains IDEs. When an ACP client supports the registry, users can discover and install Deep Agents without any manual configuration.
+Deep Agents 已在 [ACP Agent Registry](https://agentclientprotocol.com/registry/index) 中提供，可在 Zed 和 JetBrains IDEs 中一键安装。当 ACP client 支持 registry 时，用户无需任何手动配置即可发现并安装 Deep Agents。
 
 :::
 
@@ -270,42 +270,42 @@ Deep Agents is available in the [ACP Agent Registry](https://agentclientprotocol
 
 ## CLI reference
 
-The CLI is the fastest way to start an ACP server. It requires no code — just run `npx deepagents-acp` and connect your editor.
+CLI 是启动 ACP server 的最快方式。它不需要代码，只需运行 `npx deepagents-acp` 并连接编辑器。
 
 ```bash
 npx deepagents-acp [options]
 ```
 
-| Option                 | Short | Description                                       |
-| ---------------------- | ----- | ------------------------------------------------- |
-| `--name <name>`        | `-n`  | Agent name (default: `"deepagents"`)              |
-| `--description <desc>` | `-d`  | Agent description                                 |
-| `--model <model>`      | `-m`  | LLM model (default: `"claude-sonnet-4-5-20250929"`) |
-| `--workspace <path>`   | `-w`  | Workspace root directory (default: cwd)           |
-| `--skills <paths>`     | `-s`  | Comma-separated skill paths                       |
-| `--memory <paths>`     |       | Comma-separated AGENTS.md paths                   |
-| `--debug`              |       | Enable debug logging to stderr                    |
-| `--help`               | `-h`  | Show help message                                 |
-| `--version`            | `-v`  | Show version                                      |
+| Option | Short | Description |
+| ------ | ----- | ----------- |
+| `--name <name>` | `-n` | Agent 名称（默认：`"deepagents"`） |
+| `--description <desc>` | `-d` | Agent 描述 |
+| `--model <model>` | `-m` | LLM 模型（默认：`"claude-sonnet-4-5-20250929"`） |
+| `--workspace <path>` | `-w` | Workspace 根目录（默认：cwd） |
+| `--skills <paths>` | `-s` | 逗号分隔的 skill 路径 |
+| `--memory <paths>` | | 逗号分隔的 AGENTS.md 路径 |
+| `--debug` | | 启用 debug logging 到 stderr |
+| `--help` | `-h` | 显示帮助消息 |
+| `--version` | `-v` | 显示版本 |
 
-### Environment variables
+### 环境变量
 
-| Variable            | Description                                    |
-| ------------------- | ---------------------------------------------- |
-| `ANTHROPIC_API_KEY` | API key for Anthropic/Claude models (required) |
-| `OPENAI_API_KEY`    | API key for OpenAI models                      |
-| `DEBUG`             | Set to `"true"` to enable debug logging        |
-| `WORKSPACE_ROOT`    | Alternative to `--workspace` flag              |
+| Variable | Description |
+| -------- | ----------- |
+| `ANTHROPIC_API_KEY` | Anthropic/Claude 模型的 API key（必需） |
+| `OPENAI_API_KEY` | OpenAI 模型的 API key |
+| `DEBUG` | 设置为 `"true"` 以启用 debug logging |
+| `WORKSPACE_ROOT` | `--workspace` flag 的替代项 |
 
 :::
 
 :::js
 
-## Programmatic API
+## 编程式 API
 
 ### `startServer`
 
-Convenience function to create and start a server in one call:
+用于一次性创建并启动 server 的便利函数：
 
 ```typescript
 import { startServer } from "deepagents-acp";
@@ -321,7 +321,7 @@ const server = await startServer({
 
 ### `DeepAgentsServer`
 
-For full control, use the `DeepAgentsServer` class directly:
+如需完整控制，请直接使用 `DeepAgentsServer` 类：
 
 ```typescript
 import { DeepAgentsServer } from "deepagents-acp";
@@ -352,39 +352,39 @@ await server.start();
 
 #### Server options
 
-| Option          | Type                                   | Default              | Description                          |
-| --------------- | -------------------------------------- | -------------------- | ------------------------------------ |
-| `agents`        | `DeepAgentConfig \| DeepAgentConfig[]` | required             | Agent configuration(s)               |
-| `serverName`    | `string`                               | `"deepagents-acp"`   | Server name for ACP                  |
-| `serverVersion` | `string`                               | `"0.0.1"`            | Server version                       |
-| `workspaceRoot` | `string`                               | `process.cwd()`      | Workspace root directory             |
-| `debug`         | `boolean`                              | `false`              | Enable debug logging                 |
+| Option | Type | Default | Description |
+| ------ | ---- | ------- | ----------- |
+| `agents` | `DeepAgentConfig \| DeepAgentConfig[]` | required | Agent 配置 |
+| `serverName` | `string` | `"deepagents-acp"` | ACP 使用的 server 名称 |
+| `serverVersion` | `string` | `"0.0.1"` | Server 版本 |
+| `workspaceRoot` | `string` | `process.cwd()` | Workspace 根目录 |
+| `debug` | `boolean` | `false` | 启用 debug logging |
 
 #### Agent configuration
 
-| Option         | Type                                           | Description                                       |
-| -------------- | ---------------------------------------------- | ------------------------------------------------- |
-| `name`         | `string`                                       | Unique agent name (required)                      |
-| `description`  | `string`                                       | Agent description                                 |
-| `model`        | `string`                                       | LLM model (default: `"claude-sonnet-4-5-20250929"`) |
-| `tools`        | `StructuredTool[]`                             | Custom LangChain tools                            |
-| `systemPrompt` | `string`                                       | Custom system prompt                              |
-| `middleware`    | `AgentMiddleware[]`                            | Custom middleware                                 |
-| `backend`      | `AnyBackendProtocol`                           | Filesystem backend                                |
-| `skills`       | `string[]`                                     | Skill source paths                                |
-| `memory`       | `string[]`                                     | Memory source paths (AGENTS.md)                   |
-| `interruptOn`  | `Record<string, boolean \| InterruptOnConfig>` | Tools requiring user approval (HITL)              |
-| `commands`     | `Array<{ name, description, input? }>`         | Custom slash commands                             |
+| Option | Type | Description |
+| ------ | ---- | ----------- |
+| `name` | `string` | 唯一 agent 名称（必需） |
+| `description` | `string` | Agent 描述 |
+| `model` | `string` | LLM 模型（默认：`"claude-sonnet-4-5-20250929"`） |
+| `tools` | `StructuredTool[]` | 自定义 LangChain tools |
+| `systemPrompt` | `string` | 自定义 system prompt |
+| `middleware` | `AgentMiddleware[]` | 自定义 middleware |
+| `backend` | `AnyBackendProtocol` | Filesystem backend |
+| `skills` | `string[]` | Skill source paths |
+| `memory` | `string[]` | Memory source paths（AGENTS.md） |
+| `interruptOn` | `Record<string, boolean \| InterruptOnConfig>` | 需要用户批准的工具（HITL） |
+| `commands` | `Array<{ name, description, input? }>` | 自定义 slash commands |
 
 :::
 
 :::js
 
-## Customization
+## 自定义
 
-### Multiple agents
+### 多个 agents
 
-You can expose multiple agents from a single server. The ACP client selects which agent to use when creating a session:
+可以从单个 server 暴露多个 agents。创建 session 时，ACP client 会选择使用哪个 agent：
 
 ```typescript
 const server = new DeepAgentsServer({
@@ -396,12 +396,12 @@ const server = new DeepAgentsServer({
 ```
 
 <Note>
-    Some ACP clients (like Zed) don't currently expose a UI for selecting between agents. In that case, consider running separate server instances with a single agent each.
+    某些 ACP clients（例如 Zed）目前没有暴露用于在 agents 之间选择的 UI。在这种情况下，可以考虑分别运行多个 server 实例，每个实例只包含一个 agent。
 </Note>
 
 ### Slash commands
 
-The server registers built-in slash commands with the IDE: `/plan`, `/agent`, `/ask`, `/clear`, and `/status`. You can also define custom commands per agent:
+Server 会向 IDE 注册内置 slash commands：`/plan`、`/agent`、`/ask`、`/clear` 和 `/status`。你也可以为每个 agent 定义自定义 commands：
 
 ```typescript
 const server = new DeepAgentsServer({
@@ -422,7 +422,7 @@ const server = new DeepAgentsServer({
 
 ### Human-in-the-loop
 
-Use `interruptOn` to require user approval in the IDE before the agent runs sensitive tools:
+使用 `interruptOn` 要求 agent 在运行敏感工具前先在 IDE 中获得用户批准：
 
 ```typescript
 const server = new DeepAgentsServer({
@@ -436,9 +436,9 @@ const server = new DeepAgentsServer({
 });
 ```
 
-When the agent calls a protected tool, the IDE prompts the user to allow or reject the operation, with options to remember the decision for the session.
+当 agent 调用受保护工具时，IDE 会提示用户允许或拒绝该操作，并提供在当前 session 中记住该决定的选项。
 
-### Custom tools
+### 自定义工具
 
 ```typescript
 import { DeepAgentsServer } from "deepagents-acp";
@@ -466,7 +466,7 @@ const server = new DeepAgentsServer({
 await server.start();
 ```
 
-### Custom backend
+### 自定义 backend
 
 ```typescript
 import { DeepAgentsServer } from "deepagents-acp";
@@ -490,7 +490,7 @@ const server = new DeepAgentsServer({
 await server.start();
 ```
 
-### Skills and memory
+### Skills 和 memory
 
 ```typescript
 import { startServer } from "deepagents-acp";
@@ -509,7 +509,7 @@ await startServer({
 :::
 
 <Info>
-    See the upstream ACP docs for protocol details and editor support:
+    协议详情和编辑器支持请参阅上游 ACP 文档：
     - Introduction: https://agentclientprotocol.com/get-started/introduction
     - Clients/editors: https://agentclientprotocol.com/get-started/clients
 </Info>

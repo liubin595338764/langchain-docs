@@ -1,36 +1,36 @@
 ---
 title: Interpreters
-description: Run lightweight code inside Deep Agents to compose tools, orchestrate subagents, and transform structured data
+description: 在 Deep Agents 中运行轻量 code，以 compose tools、orchestrate subagents，并 transform structured data
 tag: "Beta"
 ---
 
-Interpreters give agents a programmable workspace where they can explore data, coordinate tool calls, and keep intermediate work out of the model context. The agent writes code to express its intent, then an **in-memory** runtime executes that code and returns the relevant results.
+Interpreters 为 agents 提供 programmable workspace，使其可以探索 data、协调 tool calls，并将 intermediate work 保持在 model context 之外。Agent 编写 code 来表达 intent，然后 **in-memory** runtime 执行该 code 并返回 relevant results。
 
-Where [sandboxes](/oss/deepagents/sandboxes) are a code-first way for acting on an environment (such as running commands, installing dependencies, and editing files), interpreters are a code-first way for acting inside the agent loop: composing tools, preserving state, and deciding what information should return to the model.
+如果说 [sandboxes](/oss/deepagents/sandboxes) 是 code-first 地作用于 environment 的方式（例如 running commands、installing dependencies 和 editing files），那么 interpreters 就是 code-first 地作用于 agent loop 内部的方式：composing tools、preserving state，并决定哪些 information 应返回给 model。
 
 <Warning>
-    Interpreters are in [**beta**](/oss/versioning). APIs and lifecycle behavior may change between releases.
+    Interpreters 处于 [**beta**](/oss/versioning)。APIs 和 lifecycle behavior 可能会在 releases 之间变化。
 </Warning>
 
 :::python
 <Note>
-    Interpreters require `langchain-quickjs>=0.1.0` and Python `>=3.11`.
+    Interpreters 需要 `langchain-quickjs>=0.1.0` 和 Python `>=3.11`。
 </Note>
 :::
 
 ## When to use an interpreter
 
-Most agent work alternates between model reasoning and tool execution. That works for simple actions, but it becomes awkward when the agent needs to compose many steps, reason over structured data, or manage intermediate state.
+大多数 agent work 会在 model reasoning 和 tool execution 之间交替。对于简单 actions 这很有效，但当 agent 需要 compose many steps、reason over structured data 或 manage intermediate state 时，这会变得笨拙。
 
-An interpreter gives the agent a runtime for that work. Instead of asking the model to choose every next step one tool call at a time, the agent can write a small program that runs control flow, calls allowlisted tools, stores variables, and returns a compact result to the model.
+Interpreter 为 agent 提供处理这些 work 的 runtime。Agent 不必让 model 一次选择一个下一步 tool call、等待 result，再决定下一个 call；它可以编写一个 small program，用来运行 control flow、调用 allowlisted tools、存储 variables，并向 model 返回 compact result。
 
-Use interpreters when the agent needs to:
+当 agent 需要执行以下操作时，请使用 interpreters：
 
-- Compose multiple tool calls with code, including loops, branching, retries, and concurrency.
-- Coordinate subagents from code by splitting work into focused calls, storing their results, and stitching those results into a final synthesis.
-- Keep intermediate values in runtime state instead of sending every temporary result back through the model context.
-- Transform structured data deterministically, such as sorting, grouping, parsing, validating, scoring, or aggregating.
-- Explore a large variable space and return only selected evidence, summaries, or outputs to the model.
+- 使用 code compose multiple tool calls，包括 loops、branching、retries 和 concurrency。
+- 通过 code 协调 subagents：将 work 拆成 focused calls、存储其 results，并将这些 results 拼接成 final synthesis。
+- 将 intermediate values 保留在 runtime state 中，而不是把每个 temporary result 都送回 model context。
+- 确定性地 transform structured data，例如 sorting、grouping、parsing、validating、scoring 或 aggregating。
+- 探索 large variable space，并只向 model 返回 selected evidence、summaries 或 outputs。
 
 ```mermaid
 graph LR
@@ -51,23 +51,23 @@ graph LR
     class Result output
 ```
 
-This works by running code against [**QuickJS**](https://github.com/quickjs-ng/quickjs), a lightweight JavaScript runtime designed for embedded execution. The runtime gives the agent a place to evaluate code without exposing host filesystem, network, shell, package, or clock APIs by default.
+它通过在 [**QuickJS**](https://github.com/quickjs-ng/quickjs) 中运行 code 实现，QuickJS 是为 embedded execution 设计的 lightweight JavaScript runtime。默认情况下，该 runtime 为 agent 提供一个 evaluate code 的位置，但不会暴露 host filesystem、network、shell、package 或 clock APIs。
 
-QuickJS is the execution boundary for interpreter code. Explicit bridges, such as programmatic tool calling, decide what capabilities the code can access.
+QuickJS 是 interpreter code 的 execution boundary。显式 bridges，例如 programmatic tool calling，会决定 code 可以访问哪些 capabilities。
 
 ## Choose the right execution path
 
 | Need | Use |
 | --- | --- |
-| One or two simple external calls | Normal tool calling |
-| A small program that loops, branches, retries, or aggregates results | Interpreter |
-| Many selected tool calls that should run from code | Interpreter with programmatic tool calling |
-| Reusable helpers used across threads | Interpreter with [interpreter skills](/oss/deepagents/skills#interpreter-skills) |
-| Shell commands, package installs, tests, or full OS filesystem access | [Sandboxes](/oss/deepagents/sandboxes) |
+| 一两个 simple external calls | Normal tool calling |
+| 需要 loop、branch、retry 或 aggregate results 的 small program | Interpreter |
+| 许多 selected tool calls 需要从 code 运行 | 带 programmatic tool calling 的 Interpreter |
+| 跨 threads 使用的 reusable helpers | 带 [interpreter skills](/oss/deepagents/skills#interpreter-skills) 的 Interpreter |
+| Shell commands、package installs、tests 或完整 OS filesystem access | [Sandboxes](/oss/deepagents/sandboxes) |
 
 ## Add an interpreter to an agent
 
-Install the QuickJS middleware package, then add the middleware when creating the agent.
+安装 QuickJS middleware package，然后在创建 agent 时添加 middleware。
 
 :::python
 <CodeGroup>
@@ -119,9 +119,9 @@ const agent = createDeepAgent({
 
 ## Run code in the interpreter
 
-The middleware adds an `eval` tool to the agent. The tool runs TypeScript in a persistent context, captures `console.log`, and returns the result of the last expression.
+Middleware 会向 agent 添加 `eval` tool。该 tool 在 persistent context 中运行 TypeScript、捕获 `console.log`，并返回最后一个 expression 的 result。
 
-The agent can write code like this:
+Agent 可以编写如下 code：
 
 ```javascript
 const rows = [
@@ -140,26 +140,26 @@ totals;
 ```
 
 :::python
-By default, interpreter state also persists across turns in the same thread by snapshotting the working state after each agent run, and restoring it before the next run.
+默认情况下，interpreter state 也会在同一 thread 的多个 turns 之间 persist：每次 agent run 后 snapshot working state，并在下一次 run 前 restore。
 :::
 
 ## Programmatic tool calling
 
-Programmatic tool calling (PTC) exposes selected agent tools inside the interpreter under the global `tools` namespace. Instead of asking the model to issue one tool call, wait for the result, and then decide the next call, the agent can write code that calls tools in loops, branches, retries, or parallel batches.
+Programmatic tool calling（PTC）会在 interpreter 内的 global `tools` namespace 下暴露 selected agent tools。Agent 不必让 model 发起一个 tool call、等待 result，再决定下一个 call；它可以编写 code，在 loops、branches、retries 或 parallel batches 中调用 tools。
 
-This is useful when intermediate tool results are only inputs to the next step. The interpreter can process, filter, or aggregate those results before anything returns to the model context, which can make multi-tool/multi-step workflows more token efficient.
+当 intermediate tool results 只是下一步的 inputs 时，这很有用。Interpreter 可以先 process、filter 或 aggregate 这些 results，再将任何内容返回 model context，这能让 multi-tool/multi-step workflows 更节省 tokens。
 
-PTC is model-agnostic in Deep Agents. It is implemented by middleware rather than a provider-specific code-execution or tool-calling API.
+PTC 在 Deep Agents 中是 model-agnostic 的。它由 middleware 实现，而不是 provider-specific code-execution 或 tool-calling API。
 
-### How it works
+### 工作原理
 
-1. You choose which tools the interpreter can call with the `ptc` allowlist.
-2. The middleware exposes those tools as async JavaScript functions under `tools`.
-3. The agent writes interpreter code that calls those functions with `await`.
-4. The interpreter runs the tool bridge, receives the tool result, and continues executing code.
-5. The model receives the final interpreter output, not every intermediate value.
+1. 你通过 `ptc` allowlist 选择 interpreter 可以调用哪些 tools。
+2. Middleware 将这些 tools 作为 async JavaScript functions 暴露在 `tools` 下。
+3. Agent 编写 interpreter code，并使用 `await` 调用这些 functions。
+4. Interpreter 运行 tool bridge、接收 tool result，并继续执行 code。
+5. Model 接收 final interpreter output，而不是每个 intermediate value。
 
-Each allowlisted tool becomes an async function. Tool names are converted to camel case, but the input object still follows the tool's schema. For example, a tool named `web_search` becomes `tools.webSearch(...)`:
+每个 allowlisted tool 都会成为 async function。Tool names 会转换为 camel case，但 input object 仍遵循该 tool 的 schema。例如，名为 `web_search` 的 tool 会变成 `tools.webSearch(...)`：
 
 ```typescript
 const result: string = await tools.webSearch({
@@ -171,16 +171,16 @@ const result: string = await tools.webSearch({
 
 | **Pattern** | **What the interpreter can do** |
 | --- | --- |
-| Batch processing | Loop over many inputs and call a tool for each one. |
-| Parallel work | Use `Promise.all` for independent calls. |
-| Conditional logic | Choose the next tool call based on earlier results. |
-| Early termination | Stop calling tools once a success condition is met. |
-| Data filtering | Return only relevant rows, snippets, errors, or summaries to the model. |
-| Recursive orchestration | Call `task` repeatedly, then combine subagent results in code. |
+| Batch processing | 循环处理许多 inputs，并为每个 input 调用 tool。 |
+| Parallel work | 对 independent calls 使用 `Promise.all`。 |
+| Conditional logic | 根据 earlier results 选择 next tool call。 |
+| Early termination | 在满足 success condition 后停止调用 tools。 |
+| Data filtering | 只向 model 返回 relevant rows、snippets、errors 或 summaries。 |
+| Recursive orchestration | 反复调用 `task`，然后在 code 中合并 subagent results。 |
 
 ### Enable PTC
 
-Enable PTC with an explicit allowlist:
+使用 explicit allowlist 启用 PTC：
 
 :::python
 ```python
@@ -206,7 +206,7 @@ const agent = createDeepAgent({
 ```
 :::
 
-After PTC is enabled, the agent can call the allowlisted tool from interpreter code. This example launches several subagents in parallel and combines their final reports before returning to the model:
+启用 PTC 后，agent 可以从 interpreter code 调用 allowlisted tool。此 example 会并行启动多个 subagents，并在返回 model 前合并它们的 final reports：
 
 ```javascript
 const topics = ["retrieval", "memory", "evaluation"];
@@ -223,7 +223,7 @@ const reports = await Promise.all(
 reports.join("\n\n");
 ```
 
-Because this is code, the agent can also handle failures locally:
+因为这是 code，agent 也可以在本地处理 failures：
 
 ```javascript
 try {
@@ -238,14 +238,14 @@ try {
 ```
 
 <Warning>
-    PTC calls currently execute through the interpreter bridge and do not go through the normal tool calling path. As a result, `interrupt_on` approval workflows are not enforced per PTC-invoked tool call.
+    PTC calls 目前通过 interpreter bridge 执行，不经过 normal tool calling path。因此，`interrupt_on` approval workflows 不会按每个 PTC-invoked tool call 强制执行。
 </Warning>
 
 ## Recursive language models
 
-Recursive language models use an interpreter as a workspace for decomposition. The model keeps a large input or working set in runtime variables, writes code to inspect and split it, calls subagents or other model tools on smaller pieces, and then stitches the returned results together in code.
+Recursive language models 使用 interpreter 作为 decomposition workspace。Model 将 large input 或 working set 保存在 runtime variables 中，编写 code 来 inspect 和 split 它，对较小 pieces 调用 subagents 或其他 model tools，然后在 code 中拼接返回的 results。
 
-This separates the variable space from the agent's context. The variable space is information stored in the interpreter, and the agent's context is what the model actually processes in the next model call. The model can decide which snippets become subagent tasks, which results need another pass, and what final synthesis should return to the main conversation.
+这会把 variable space 与 agent 的 context 分离。Variable space 是存储在 interpreter 中的信息，而 agent 的 context 是 model 在下一次 model call 中实际处理的内容。Model 可以决定哪些 snippets 成为 subagent tasks、哪些 results 需要再处理一轮，以及 final synthesis 应该向 main conversation 返回什么。
 
 ```mermaid
 flowchart TB
@@ -281,9 +281,9 @@ flowchart TB
     class Answer output
 ```
 
-For background on this pattern, see the [Recursive Language Models paper](https://arxiv.org/abs/2512.24601).
+该 pattern 的背景请参阅 [Recursive Language Models paper](https://arxiv.org/abs/2512.24601)。
 
-In Deep Agents, the recursive call is often the `task` tool exposed through programmatic tool calling. The interpreter can call subagents over many slices, combine their answers, and return a single synthesized result:
+在 Deep Agents 中，recursive call 通常是通过 programmatic tool calling 暴露的 `task` tool。Interpreter 可以在许多 slices 上调用 subagents、合并 answers，并返回单个 synthesized result：
 
 ```javascript
 const candidates = notes
@@ -308,31 +308,31 @@ releaseSummary;
 
 ## Interpreter skills
 
-Interpreter skills are [skills](/oss/deepagents/skills) that expose code modules to an interpreter. When configured with interpreter middleware, the agent can import these modules from code and use them for deterministic helper logic.
+Interpreter skills 是向 interpreter 暴露 code modules 的 [skills](/oss/deepagents/skills)。配置 interpreter middleware 后，agent 可以从 code import 这些 modules，并将其用于 deterministic helper logic。
 
-Interpreter skills are useful when the agent needs reusable helpers for structured data workflows, such as sorting, grouping, scoring, parsing, validating, or aggregating data. For setup details, see [Interpreter skills](/oss/deepagents/skills#interpreter-skills).
+当 agent 需要 structured data workflows 的 reusable helpers 时，Interpreter skills 很有用，例如 sorting、grouping、scoring、parsing、validating 或 aggregating data。Setup details 请参阅 [Interpreter skills](/oss/deepagents/skills#interpreter-skills)。
 
 :::python
 ## Snapshots and time travel
 
-`CodeInterpreterMiddleware` snapshots interpreter state after each agent run and restores it before the next run by default. A snapshot is a serialized copy of the interpreter's in-memory JavaScript state, including globals, variables, functions, and imported modules that exist when the agent finishes running code.
+`CodeInterpreterMiddleware` 默认会在每次 agent run 后 snapshot interpreter state，并在下一次 run 前 restore。Snapshot 是 interpreter in-memory JavaScript state 的 serialized copy，包含 agent 完成运行 code 时存在的 globals、variables、functions 和 imported modules。
 
-Across conversation turns, the lifecycle is:
+跨 conversation turns 时，lifecycle 如下：
 
-1. A turn starts, and `CodeInterpreterMiddleware` restores the latest interpreter snapshot for the thread.
-2. The agent calls `eval`, and the code can read or mutate interpreter variables.
-3. The agent run finishes, and the middleware snapshots the updated interpreter state into graph state.
-4. The next turn starts from that restored interpreter state instead of an empty runtime.
+1. 一个 turn 开始，`CodeInterpreterMiddleware` 为 thread restore 最新 interpreter snapshot。
+2. Agent 调用 `eval`，code 可以 read 或 mutate interpreter variables。
+3. Agent run 完成，middleware 将更新后的 interpreter state snapshot 到 graph state。
+4. 下一个 turn 从 restore 后的 interpreter state 开始，而不是从 empty runtime 开始。
 
-Within a single agent run, repeated `eval` calls use the live interpreter context object. The middleware does not snapshot and restore between those calls; it snapshots the context when the run completes so it can be restored on a later turn or checkpoint replay.
+在单次 agent run 内，重复 `eval` calls 会使用 live interpreter context object。Middleware 不会在这些 calls 之间 snapshot 和 restore；它会在 run 完成时 snapshot context，以便稍后的 turn 或 checkpoint replay restore。
 
 <Note>
-    Between conversation turns, snapshots only retain values that can be reasonably serialized. Use them for data, not for live runtime objects. Functions, classes, and other unserializable values are restored as unaccessible artifacts. If interpreter code accesses one after restore, the eval tool will throw an error like `Value for 'fn' was not restored because it is not serializable (type: function).`
+    在 conversation turns 之间，snapshots 只保留可合理 serialized 的 values。请将其用于 data，而不是 live runtime objects。Functions、classes 和其他 unserializable values 会被 restore 为 inaccessible artifacts。如果 interpreter code 在 restore 后访问其中一个 value，eval tool 会抛出类似 `Value for 'fn' was not restored because it is not serializable (type: function).` 的错误。
 </Note>
 
-Snapshots preserve interpreter memory, not outside-world effects. If interpreter code calls a tool through PTC, restoring a prior interpreter snapshot does not undo side effects from that tool call. It only restores the interpreter variables that recorded or processed the result.
+Snapshots 会保留 interpreter memory，而不会保留 outside-world effects。如果 interpreter code 通过 PTC 调用 tool，restore 先前的 interpreter snapshot 不会撤销该 tool call 的 side effects。它只会 restore 记录或处理 result 的 interpreter variables。
 
-When the graph uses a checkpointer, this pairs with [LangGraph time travel](/oss/langgraph/use-time-travel). Restoring a graph checkpoint can restore the interpreter snapshot stored in graph state, so you can return to an earlier agent context and interpreter state while debugging or replaying.
+当 graph 使用 checkpointer 时，这会与 [LangGraph time travel](/oss/langgraph/use-time-travel) 配合使用。Restoring graph checkpoint 可以 restore graph state 中存储的 interpreter snapshot，因此你可以在 debugging 或 replaying 时返回 earlier agent context 和 interpreter state。
 
 ```python
 from deepagents import create_deep_agent
@@ -352,84 +352,84 @@ agent = create_deep_agent(
 )
 ```
 
-You can disable cross-turn snapshots with `snapshot_between_turns=False`.
+你可以使用 `snapshot_between_turns=False` 禁用 cross-turn snapshots。
 :::
 
 ## Security and limits
 
-Interpreters use QuickJS to run untrusted JavaScript with strict default isolation. Treat that as a scoped interpreter runtime, not a full production sandbox backend.
+Interpreters 使用 QuickJS 以 strict default isolation 运行 untrusted JavaScript。请将其视为 scoped interpreter runtime，而不是完整 production sandbox backend。
 
-Every tool you expose through PTC is an outside capability that interpreter code can use. Treat the PTC allowlist as a permission boundary: expose only the tools the agent needs, and avoid bridging broad tools that can access sensitive systems, spend money, mutate data, or call unrestricted networks unless that behavior is intentional.
+你通过 PTC 暴露的每个 tool 都是 interpreter code 可以使用的 outside capability。请将 PTC allowlist 视为 permission boundary：只暴露 agent 所需 tools，并避免桥接可访问 sensitive systems、spend money、mutate data 或调用 unrestricted networks 的 broad tools，除非这正是预期 behavior。
 
 :::python
 | Capability | Available by default | How to expose it |
 | --- | --- | --- |
-| JavaScript execution | Yes | Add interpreter middleware |
-| Top-level `await` | Yes | Use promises in interpreter code |
-| `console.log` capture | Yes | Disable with `capture_console=False` |
-| Agent tools | No | Add a PTC allowlist |
-| Interpreter skill modules | No | Add a `module` entry and configure `skills_backend` or `skillsBackend` |
-| Filesystem access | No | Add the [built-in filesystem tools](/oss/deepagents/harness#virtual-filesystem-access) via the PTC allowlist |
-| Network access | No | Expose a specific network tool through PTC |
-| Wall-clock or datetime access | No | Expose an explicit time tool if needed |
-| Shell commands, package installs, tests, OS-level execution | No | Use a [sandbox backend](/oss/deepagents/sandboxes) |
+| JavaScript execution | Yes | 添加 interpreter middleware |
+| Top-level `await` | Yes | 在 interpreter code 中使用 promises |
+| `console.log` capture | Yes | 使用 `capture_console=False` 禁用 |
+| Agent tools | No | 添加 PTC allowlist |
+| Interpreter skill modules | No | 添加 `module` entry，并配置 `skills_backend` 或 `skillsBackend` |
+| Filesystem access | No | 通过 PTC allowlist 添加 [built-in filesystem tools](/oss/deepagents/harness#virtual-filesystem-access) |
+| Network access | No | 通过 PTC 暴露 specific network tool |
+| Wall-clock or datetime access | No | 如有需要，暴露 explicit time tool |
+| Shell commands、package installs、tests、OS-level execution | No | 使用 [sandbox backend](/oss/deepagents/sandboxes) |
 :::
 :::js
 | Capability | Available by default | How to expose it |
 | --- | --- | --- |
-| JavaScript execution | Yes | Add interpreter middleware |
-| Top-level `await` | Yes | Use promises in interpreter code |
-| `console.log` capture | Yes | Disable with `captureConsole: false` |
-| Agent tools | No | Add a PTC allowlist |
-| Interpreter skill modules | No | Add a `module` entry and configure `skills_backend` or `skillsBackend` |
-| Filesystem access | No | Add the [built-in filesystem tools](/oss/deepagents/harness#virtual-filesystem-access) via the PTC allowlist |
-| Network access | No | Expose a specific network tool through PTC |
-| Wall-clock or datetime access | No | Expose an explicit time tool if needed |
-| Shell commands, package installs, tests, OS-level execution | No | Use a [sandbox backend](/oss/deepagents/sandboxes) |
+| JavaScript execution | Yes | 添加 interpreter middleware |
+| Top-level `await` | Yes | 在 interpreter code 中使用 promises |
+| `console.log` capture | Yes | 使用 `captureConsole: false` 禁用 |
+| Agent tools | No | 添加 PTC allowlist |
+| Interpreter skill modules | No | 添加 `module` entry，并配置 `skills_backend` 或 `skillsBackend` |
+| Filesystem access | No | 通过 PTC allowlist 添加 [built-in filesystem tools](/oss/deepagents/harness#virtual-filesystem-access) |
+| Network access | No | 通过 PTC 暴露 specific network tool |
+| Wall-clock or datetime access | No | 如有需要，暴露 explicit time tool |
+| Shell commands、package installs、tests、OS-level execution | No | 使用 [sandbox backend](/oss/deepagents/sandboxes) |
 :::
 
 :::python
 <Note>
-    **How code execution works**
+    **Code execution 的工作方式**
 
-    Interpreter code runs in an embedded QuickJS context, not a separate VM or process. In Python, this runtime is provided by [`quickjs-rs`](https://github.com/langchain-ai/quickjs-rs), which documents the same-process execution boundary in its [Security guide](https://github.com/langchain-ai/quickjs-rs#security).
+    Interpreter code 在 embedded QuickJS context 中运行，而不是在单独 VM 或 process 中运行。在 Python 中，该 runtime 由 [`quickjs-rs`](https://github.com/langchain-ai/quickjs-rs) 提供；其 [Security guide](https://github.com/langchain-ai/quickjs-rs#security) 记录了 same-process execution boundary。
 
-    Treat interpreters as a capability-scoped execution layer, not a host-memory isolation boundary. For untrusted or semi-trusted code, run agents in isolated worker processes or containers and keep the PTC allowlist narrow.
+    请将 interpreters 视为 capability-scoped execution layer，而不是 host-memory isolation boundary。对于 untrusted 或 semi-trusted code，请在 isolated worker processes 或 containers 中运行 agents，并保持 PTC allowlist 狭窄。
 </Note>
 :::
 
 ## Middleware options
 
 :::python
-`CodeInterpreterMiddleware` accepts the following options:
+`CodeInterpreterMiddleware` 接受以下 options：
 
 | Kwarg | Default | Purpose |
 | --- | --- | --- |
-| `memory_limit` | `64 * 1024 * 1024` <br/>(64 MB) | QuickJS heap memory limit in bytes. |
-| `timeout` | `5.0` | Per-eval timeout in seconds. |
-| `max_ptc_calls` | `256` | Maximum `tools.*` calls per eval. Use `None` only in trusted environments. |
-| `tool_name` | `"eval"` | Name of the interpreter tool exposed to the model. |
-| `max_result_chars` | `4000` | Maximum characters returned from result and stdout blocks. |
-| `capture_console` | `True` | Whether `console.log`, `console.warn`, and `console.error` output is captured. |
-| `ptc` | `None` | PTC allowlist: list of tool names or `BaseTool` instances. |
-| `skills_backend` | `None` | Backend used to resolve interpreter skill modules. |
-| `snapshot_between_turns` | `True` | Whether interpreter state snapshots persist across agent turns. |
-| `max_snapshot_bytes` | `None` | Maximum serialized snapshot size. Defaults to `memory_limit`. |
+| `memory_limit` | `64 * 1024 * 1024` <br/>(64 MB) | QuickJS heap memory limit，以 bytes 为单位。 |
+| `timeout` | `5.0` | Per-eval timeout，以 seconds 为单位。 |
+| `max_ptc_calls` | `256` | 每次 eval 的最大 `tools.*` calls 数。仅在 trusted environments 中使用 `None`。 |
+| `tool_name` | `"eval"` | 暴露给 model 的 interpreter tool name。 |
+| `max_result_chars` | `4000` | 从 result 和 stdout blocks 返回的最大 characters。 |
+| `capture_console` | `True` | 是否捕获 `console.log`、`console.warn` 和 `console.error` output。 |
+| `ptc` | `None` | PTC allowlist：tool names 或 `BaseTool` instances list。 |
+| `skills_backend` | `None` | 用于 resolve interpreter skill modules 的 Backend。 |
+| `snapshot_between_turns` | `True` | Interpreter state snapshots 是否跨 agent turns persist。 |
+| `max_snapshot_bytes` | `None` | 最大 serialized snapshot size。默认值为 `memory_limit`。 |
 :::
 
 :::js
-`createCodeInterpreterMiddleware` accepts the following options:
+`createCodeInterpreterMiddleware` 接受以下 options：
 
 | Option | Default | Purpose |
 | --- | --- | --- |
-| `ptc` | omitted | PTC allowlist: array of tool names or `StructuredToolInterface` instances. |
-| `memoryLimitBytes` | `64 * 1024 * 1024` <br/>(64 MB) | QuickJS memory limit in bytes. |
-| `maxStackSizeBytes` | `320 * 1024` | QuickJS stack size limit in bytes. |
-| `executionTimeoutMs` | `5000` | Per-eval timeout in milliseconds. Negative values disable the timeout. |
-| `systemPrompt` | `null` | Override the built-in interpreter system prompt. |
-| `skillsBackend` | omitted | Backend used to resolve interpreter skill modules. |
-| `maxPtcCalls` | `256` | Maximum `tools.*` calls per eval. Use `null` only in trusted environments. |
-| `maxResultChars` | `4000` | Maximum characters retained from console output, result, and error strings. |
-| `toolName` | `"eval"` | Name of the interpreter tool exposed to the model. |
-| `captureConsole` | `true` | Whether `console.log`, `console.warn`, and `console.error` output is captured. |
+| `ptc` | omitted | PTC allowlist：tool names 或 `StructuredToolInterface` instances array。 |
+| `memoryLimitBytes` | `64 * 1024 * 1024` <br/>(64 MB) | QuickJS memory limit，以 bytes 为单位。 |
+| `maxStackSizeBytes` | `320 * 1024` | QuickJS stack size limit，以 bytes 为单位。 |
+| `executionTimeoutMs` | `5000` | Per-eval timeout，以 milliseconds 为单位。Negative values 会禁用 timeout。 |
+| `systemPrompt` | `null` | 覆盖 built-in interpreter system prompt。 |
+| `skillsBackend` | omitted | 用于 resolve interpreter skill modules 的 Backend。 |
+| `maxPtcCalls` | `256` | 每次 eval 的最大 `tools.*` calls 数。仅在 trusted environments 中使用 `null`。 |
+| `maxResultChars` | `4000` | 从 console output、result 和 error strings 保留的最大 characters。 |
+| `toolName` | `"eval"` | 暴露给 model 的 interpreter tool name。 |
+| `captureConsole` | `true` | 是否捕获 `console.log`、`console.warn` 和 `console.error` output。 |
 :::

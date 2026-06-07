@@ -1,18 +1,18 @@
 ---
-title: Use remote sandboxes
+title: 使用 remote sandboxes
 sidebarTitle: Remote sandboxes
-description: Run Deep Agents Code tool execution in LangSmith, Daytona, Modal, Runloop, or AgentCore sandboxes. Install provider extras, set credentials, and use flags and setup scripts.
+description: 在 LangSmith、Daytona、Modal、Runloop 或 AgentCore sandboxes 中运行 Deep Agents Code tool execution。安装 provider extras、设置 credentials，并使用 flags 和 setup scripts。
 ---
 
-Deep Agents Code uses the [sandbox as tool](/oss/deepagents/sandboxes#sandbox-as-tool-pattern) pattern: the `dcode` process (LLM loop, memory, tool dispatch) runs on your machine, but agent tool calls (`read_file`, `write_file`, `execute`, etc.) target the remote sandbox, not your local filesystem. To get files into the sandbox, use a [setup script](#setup-scripts) or the provider's file transfer APIs (see [Working with files](/oss/deepagents/sandboxes#working-with-files)).
+Deep Agents Code 使用 [sandbox as tool](/oss/deepagents/sandboxes#sandbox-as-tool-pattern) pattern：`dcode` process（LLM loop、memory、tool dispatch）在你的机器上运行，但 agent tool calls（`read_file`、`write_file`、`execute` 等）会面向 remote sandbox，而不是你的 local filesystem。若要将 files 放入 sandbox，请使用 [setup script](#setup-scripts) 或 provider 的 file transfer APIs（请参阅 [Working with files](/oss/deepagents/sandboxes#working-with-files)）。
 
-For a deeper look at sandbox architecture, integration patterns, and security best practices, see [Sandboxes](/oss/deepagents/sandboxes).
+若要深入了解 sandbox architecture、integration patterns 和 security best practices，请参阅 [Sandboxes](/oss/deepagents/sandboxes)。
 
 <Steps>
-    <Step title="Install provider dependency" icon="download">
+    <Step title="安装 provider dependency" icon="download">
         <Tabs>
             <Tab title="LangSmith">
-                Included by default when installing `deepagents-code`. No extra installation needed.
+                安装 `deepagents-code` 时默认包含。无需额外安装。
             </Tab>
             <Tab title="Daytona">
                 ```bash
@@ -36,10 +36,10 @@ For a deeper look at sandbox architecture, integration patterns, and security be
             </Tab>
         </Tabs>
 
-        To install support for every sandbox provider at once, use the `all-sandboxes` extra: `uv tool install 'deepagents-code[all-sandboxes]'`.
+        若要一次性安装对所有 sandbox providers 的支持，请使用 `all-sandboxes` extra：`uv tool install 'deepagents-code[all-sandboxes]'`。
     </Step>
 
-    <Step title="Set provider credentials" icon="key">
+    <Step title="设置 provider credentials" icon="key">
         <Tabs>
             <Tab title="LangSmith">
                 ```bash
@@ -74,7 +74,7 @@ For a deeper look at sandbox architecture, integration patterns, and security be
         </Tabs>
     </Step>
 
-    <Step title="Run Deep Agents Code with a sandbox" icon="player-play">
+    <Step title="使用 sandbox 运行 Deep Agents Code" icon="player-play">
         <Tabs>
             <Tab title="LangSmith">
                 ```bash
@@ -105,16 +105,16 @@ For a deeper look at sandbox architecture, integration patterns, and security be
     </Step>
 </Steps>
 
-## Sandbox flags and examples
+## Sandbox flags 和 examples
 
 | Flag | Description |
 |------|-------------|
-| `--sandbox TYPE` | Sandbox provider to use: `langsmith`, `agentcore`, `modal`, `daytona`, or `runloop` (default: `none`) |
-| `--sandbox-id ID` | Reuse an existing sandbox by ID instead of creating a new one. Skips creation and cleanup. Refer to your sandbox documentation for more |
-| `--sandbox-snapshot-name NAME` | Use or create a sandbox snapshot (LangSmith only). Cannot be combined with `--sandbox-id` |
-| `--sandbox-setup PATH` | Path to a setup script to run inside the sandbox upon creation |
+| `--sandbox TYPE` | 要使用的 sandbox provider：`langsmith`、`agentcore`、`modal`、`daytona` 或 `runloop`（default：`none`） |
+| `--sandbox-id ID` | 通过 ID 复用现有 sandbox，而不是创建新 sandbox。跳过 creation 和 cleanup。更多信息请参阅你的 sandbox documentation |
+| `--sandbox-snapshot-name NAME` | 使用或创建 sandbox snapshot（仅 LangSmith）。不能与 `--sandbox-id` 组合使用 |
+| `--sandbox-setup PATH` | Sandbox 创建后要在其中运行的 setup script path |
 
-Each provider exposes a default working directory inside the sandbox. Setup scripts and `execute` commands run from this directory unless overridden:
+每个 provider 都会在 sandbox 内暴露 default working directory。除非覆盖，否则 setup scripts 和 `execute` commands 会从此 directory 运行：
 
 | Provider | Working directory |
 |----------|-------------------|
@@ -124,7 +124,7 @@ Each provider exposes a default working directory inside the sandbox. Setup scri
 | Runloop | `/home/user` |
 | AgentCore | `/tmp` |
 
-Examples:
+Examples：
 
 ```bash
 # Create a new Daytona sandbox
@@ -139,7 +139,7 @@ dcode --sandbox modal --sandbox-setup ./setup.sh
 
 ## Setup scripts
 
-Use `--sandbox-setup` to run a shell script inside the sandbox after creation. This is useful for cloning repos, installing dependencies, and configuring environment variables.
+使用 `--sandbox-setup` 在 sandbox 创建后在其中运行 shell script。这适用于 clone repos、安装 dependencies 和配置 environment variables。
 
 ```bash title="setup.sh"
 #!/bin/bash
@@ -158,8 +158,8 @@ EOF
 source ~/.bashrc
 ```
 
-Deep Agents Code expands `${VAR}` references in setup scripts using your local environment variables. Store secrets in a local `.env` file for the setup script to access.
+Deep Agents Code 会使用你的 local environment variables 展开 setup scripts 中的 `${VAR}` references。将 secrets 存储在 local `.env` file 中，供 setup script 访问。
 
 <Warning>
-    Sandboxes isolate code execution, but agents remain vulnerable to prompt injection with untrusted inputs. Use human-in-the-loop approval, short-lived secrets, and trusted setup scripts only. See [Security considerations](/oss/deepagents/sandboxes#security-considerations) for details.
+    Sandboxes 会隔离 code execution，但 agents 仍然容易受到 untrusted inputs 中 prompt injection 的影响。仅使用 human-in-the-loop approval、short-lived secrets 和可信 setup scripts。详情请参阅 [Security considerations](/oss/deepagents/sandboxes#security-considerations)。
 </Warning>

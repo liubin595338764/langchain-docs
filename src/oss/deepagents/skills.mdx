@@ -1,6 +1,6 @@
 ---
 title: Skills
-description: Learn how to extend your deep agent's capabilities with skills
+description: 了解如何用 skills 扩展 deep agent capabilities
 ---
 
 import SkillsUsageTabsPy from '/snippets/skills-usage-tabs-py.mdx';
@@ -10,25 +10,25 @@ import SkillsSandboxJs from '/snippets/code-samples/skills-sandbox-js.mdx';
 import BackendReadonlySkillsPy from '/snippets/code-samples/backend-readonly-skills-py.mdx';
 import BackendReadonlySkillsJs from '/snippets/code-samples/backend-readonly-skills-js.mdx';
 
-As agents take on more complex tasks, the context they need grows with them. Loading all instructions into the system prompt wastes tokens on information irrelevant to the current task, and providing the same guidance manually across sessions does not scale.
+随着 agents 承担更复杂的 tasks，它们需要的 context 也会增长。将所有 instructions 加载到 system prompt 会把 tokens 浪费在与当前 task 无关的信息上，而跨 sessions 手动提供相同 guidance 也无法扩展。
 
-Skills solve this by packaging domain expertise, such as workflows, best practices, scripts, reference docs, and templates, into reusable directories. The agent gets a summary of the contents on startup and discovers and reads the contained files only when relevant.
+Skills 通过将 domain expertise（例如 workflows、best practices、scripts、reference docs 和 templates）打包到 reusable directories 来解决此问题。Agent 在 startup 时获得 contents summary，并且只在相关时 discover 和 read 其中包含的 files。
 
 :::js
 <Note>
-Skills require `deepagents>=1.7.0`.
+Skills 需要 `deepagents>=1.7.0`。
 </Note>
 :::
 
-Deep agent skills follow the [Agent Skills specification](https://agentskills.io/specification).
+Deep agent skills 遵循 [Agent Skills specification](https://agentskills.io/specification)。
 
 <Tip>
-For ready-to-use skills that improve your agent's performance on LangChain ecosystem tasks, see the [LangChain Skills](https://github.com/langchain-ai/langchain-skills) repository.
+有关可提升 agent 在 LangChain ecosystem tasks 上表现的 ready-to-use skills，请参阅 [LangChain Skills](https://github.com/langchain-ai/langchain-skills) repository。
 </Tip>
 
 ## What are skills
 
-Each skill is a directory containing a `SKILL.md` file: a markdown file with YAML frontmatter (`name` and `description`) followed by instructions the agent follows when the skill is activated. A skill directory can also include supporting files such as scripts, reference docs, and templates.
+每个 skill 都是一个包含 `SKILL.md` file 的 directory：一个带 YAML frontmatter（`name` 和 `description`）的 markdown file，后面是 agent 在 skill activated 时遵循的 instructions。Skill directory 还可以包含 supporting files，例如 scripts、reference docs 和 templates。
 
 ```plaintext
 skills/
@@ -36,7 +36,7 @@ skills/
     └── SKILL.md
 ```
 
-The `SKILL.md` starts with YAML frontmatter followed by markdown instructions:
+`SKILL.md` 以 YAML frontmatter 开头，后面是 markdown instructions：
 
 ````md
 ---
@@ -74,10 +74,10 @@ Use the fetch_url tool to read the selected documentation URLs, then answer the 
 ````
 
 <Note>
-    Reference any supporting files in your `SKILL.md` with a description of what each file contains and when to use it. The agent discovers these files through the references in the skill instructions.
+    在 `SKILL.md` 中 reference 任何 supporting files，并说明每个 file 包含什么以及何时使用。Agent 会通过 skill instructions 中的 references 发现这些 files。
 </Note>
 
-Skills use *progressive disclosure*: the agent loads skill information in layers, pulling in more detail only when the task calls for it.
+Skills 使用 *progressive disclosure*：agent 分层加载 skill information，只在 task 需要时拉取更多 detail。
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': {'lineColor': '#40668D', 'primaryColor': '#E5F4FF', 'primaryTextColor': '#030710', 'primaryBorderColor': '#006DDD'}}}%%
@@ -107,21 +107,21 @@ flowchart TB
     class L3 neutral
 ```
 
-In Deep Agents, `SkillsMiddleware` handles this in three stages:
+在 Deep Agents 中，`SkillsMiddleware` 分三个 stages 处理此流程：
 
-1. **Discovery**: At agent start, the middleware scans the configured skill paths, parses each `SKILL.md` frontmatter, and injects skill names and descriptions into the system prompt.
-2. **Read**: When the agent determines a skill matches the current task, it reads the full `SKILL.md` content via `read_file`. There is no dedicated activation mechanism.
-3. **Execute**: The agent follows the skill's instructions and reads any supporting files (scripts, references, assets) as needed.
+1. **Discovery**：Agent start 时，middleware 扫描 configured skill paths，解析每个 `SKILL.md` frontmatter，并将 skill names 和 descriptions 注入 system prompt。
+2. **Read**：当 agent 判断某个 skill 匹配当前 task 时，它会通过 `read_file` 读取完整 `SKILL.md` content。没有专门的 activation mechanism。
+3. **Execute**：Agent 遵循 skill 的 instructions，并按需读取 supporting files（scripts、references、assets）。
 
-The [Agent Skills specification](https://agentskills.io/specification) recommends keeping frontmatter concise and the `SKILL.md` body under 5,000 tokens. Following these guidelines matters because every skill's frontmatter is added to the system prompt at discovery, while the full body is only read when activated. Keeping both layers small means you can load many skills without crowding the context window.
+[Agent Skills specification](https://agentskills.io/specification) 建议保持 frontmatter 简洁，并将 `SKILL.md` body 控制在 5,000 tokens 以下。遵循这些 guidelines 很重要，因为每个 skill 的 frontmatter 都会在 discovery 时添加到 system prompt，而 full body 只在 activated 时读取。保持两层都较小，意味着可以加载许多 skills 而不会挤占 context window。
 
 <Tip>
-    Write clear, specific descriptions in your `SKILL.md` frontmatter. The agent decides whether to activate a skill based on the description alone. Include specific keywords and use cases so the agent can match accurately.
+    在 `SKILL.md` frontmatter 中编写清晰、具体的 descriptions。Agent 只根据 description 决定是否 activate skill。包含 specific keywords 和 use cases，让 agent 能准确匹配。
 </Tip>
 
 ## Usage
 
-Create a top level skills directory. Then create a directory inside that with a `SKILL.md` file for your first skill. Finally, pass the path to the top level skills directory when creating your agent:
+创建 top level skills directory。然后在其中创建一个 directory，并为第一个 skill 添加 `SKILL.md` file。最后，在创建 agent 时传入 top level skills directory 的 path：
 
 :::python
 ```python
@@ -162,29 +162,29 @@ const result = await agent.invoke(
 ```
 :::
 
-This example uses `FilesystemBackend` to load skills from disk. For other storage options, including loading skills from remote sources, see [Backends and remote skill loading](#backends-and-remote-skill-loading).
+此 example 使用 `FilesystemBackend` 从 disk 加载 skills。有关其他 storage options，包括从 remote sources 加载 skills，请参阅 [Backends and remote skill loading](#backends-and-remote-skill-loading)。
 
 <ParamField body="skills" type="list[str]" optional>
-    List of skill source paths.
+    Skill source paths list。
 
-    Paths must be specified using forward slashes and are relative to the backend's root.
+    Paths 必须使用 forward slashes 指定，并且相对于 backend 的 root。
 
-    - If omitted, no skills are loaded.
-    - When using `StateBackend` (default), provide skill files with `invoke(files={...})`. Use `create_file_data()` from `deepagents.backends.utils` to format file contents; raw strings are not supported.
-    - With `FilesystemBackend`, skills are loaded from disk relative to the backend's `root_dir`.
+    - 如果省略，则不加载 skills。
+    - 使用 `StateBackend`（default）时，请通过 `invoke(files={...})` 提供 skill files。使用 `deepagents.backends.utils` 中的 `create_file_data()` 格式化 file contents；不支持 raw strings。
+    - 使用 `FilesystemBackend` 时，skills 会从相对于 backend `root_dir` 的 disk 加载。
 
-    Later sources override earlier ones for skills with the same name (last one wins).
+    对于同名 skills，后面的 sources 会覆盖前面的 sources（last one wins）。
 </ParamField>
 
 <Note>
-    When multiple skill sources contain a skill with the same name, the skill from the source listed later in the `skills` array takes precedence (last one wins). This lets you layer skills from different origins, such as base skills overridden by project-specific versions.
+    当多个 skill sources 包含同名 skill 时，`skills` array 中靠后 source 的 skill 优先（last one wins）。这让你可以叠加来自不同 origins 的 skills，例如用 project-specific versions 覆盖 base skills。
 </Note>
 
 ## Write effective skills
 
 The [Agent Skills specification](https://agentskills.io/specification) includes guidance on structuring skills for reliable discovery and activation. The following recommendations build on that foundation with practical patterns for Deep Agents.
 
-**Write specific descriptions.** During [discovery](#what-are-skills), the `description` field is the only information the agent sees for each skill. A good description tells the agent both what the skill does and when to activate it, with specific keywords the agent can match against:
+**编写具体 descriptions。** 在 [discovery](#what-are-skills) 期间，`description` field 是 agent 对每个 skill 唯一能看到的信息。好的 description 会告诉 agent skill 做什么以及何时 activate，并包含 agent 可匹配的 specific keywords：
 
 ```yaml
 # Good: specific about what and when
@@ -197,9 +197,9 @@ description: >-
 description: Helps with PDFs.
 ```
 
-When you have multiple skills in related domains, differentiate their descriptions clearly. Overlapping descriptions cause the agent to activate the wrong skill or hesitate between options. If two skills serve similar purposes, consolidate them into one.
+当你在相关 domains 中有多个 skills 时，请清晰区分它们的 descriptions。Overlapping descriptions 会导致 agent activate 错误 skill，或在选项之间犹豫。如果两个 skills 用途相似，请 consolidate them into one。
 
-**Keep instructions focused.** The Agent Skills specification recommends keeping your `SKILL.md` under 500 lines. When instructions grow longer, move detailed reference material into separate files and reference them from the main `SKILL.md`:
+**保持 instructions 聚焦。** Agent Skills specification 建议将 `SKILL.md` 控制在 500 lines 以下。当 instructions 变长时，请将 detailed reference material 移到 separate files，并从 main `SKILL.md` reference 它们：
 
 ```plaintext
 skills/
@@ -210,31 +210,31 @@ skills/
         └── error-codes.md
 ```
 
-The agent loads reference files only when the instructions call for them, keeping each layer of progressive disclosure appropriately sized. Keep file references one level deep from `SKILL.md` and avoid deeply nested reference chains, which force the agent through multiple reads to reach the information it needs.
+Agent 只在 instructions 需要时加载 reference files，从而保持 progressive disclosure 每一层大小适当。让 file references 距离 `SKILL.md` 保持一层深度，并避免 deeply nested reference chains，因为这会迫使 agent 多次读取才能到达所需信息。
 
-**Structure instructions for the agent.** Write your `SKILL.md` body as clear instructions the agent can follow:
+**为 agent 结构化 instructions。** 将 `SKILL.md` body 写成 agent 可遵循的清晰 instructions：
 
-- **Step-by-step procedures** for multi-step workflows
-- **Decision criteria** for choosing between approaches
-- **Examples of expected inputs and outputs** so the agent knows what success looks like
-- **Edge cases** the agent should handle or flag to the user
+- 面向 multi-step workflows 的 **step-by-step procedures**
+- 用于选择 approaches 的 **decision criteria**
+- **Expected inputs and outputs examples**，让 agent 知道成功是什么样
+- Agent 应 handle 或 flag to the user 的 **edge cases**
 
-**Manage skill count.** Fewer well-scoped skills outperform many overlapping ones. As the number of skills with similar descriptions grows, the agent's ability to select the right one degrades. If you find yourself with many related skills, consider:
+**管理 skill count。** 少量 well-scoped skills 的效果好于许多 overlapping skills。随着具有相似 descriptions 的 skills 数量增加，agent 选择正确 skill 的能力会下降。如果你有许多 related skills，请考虑：
 
-- Consolidating related capabilities into a single skill with sections for each sub-task
-- Using reference files to keep the main `SKILL.md` concise while covering multiple sub-tasks
+- 将 related capabilities 合并为一个 skill，并为每个 sub-task 设置 sections
+- 使用 reference files 让 main `SKILL.md` 保持简洁，同时覆盖多个 sub-tasks
 
 <Tip>
-    Use the [`skills-ref` validation tool](https://github.com/agentskills/agentskills/tree/main/skills-ref) to check that your `SKILL.md` frontmatter follows the Agent Skills specification naming and format conventions.
+    使用 [`skills-ref` validation tool](https://github.com/agentskills/agentskills/tree/main/skills-ref) 检查你的 `SKILL.md` frontmatter 是否遵循 Agent Skills specification 的 naming 和 format conventions。
 </Tip>
 
 ## Backends and remote skill loading
 
-Deep Agents supports different backends depending on how you want to store and manage skill files:
+Deep Agents 根据你希望如何 store 和 manage skill files，支持不同 backends：
 
-- `StateBackend`: Stores files in LangGraph agent state for the current thread.
-- `StoreBackend`: Stores files in a LangGraph store for durable, cross-thread storage.
-- `FilesystemBackend`: Reads and writes skill files from disk under a configurable `root_dir`.
+- `StateBackend`：将 files 存储在 current thread 的 LangGraph agent state 中。
+- `StoreBackend`：将 files 存储在 LangGraph store 中，用于 durable、cross-thread storage。
+- `FilesystemBackend`：从 configurable `root_dir` 下的 disk 读写 skill files。
 
 :::python
 <SkillsUsageTabsPy />
@@ -246,11 +246,11 @@ Deep Agents supports different backends depending on how you want to store and m
 
 ## Load skills at runtime
 
-When you have a large collection of skills but only a subset is relevant for a given run, select which skills to load based on runtime context such as user role, tenant, or request type. There are two main approaches:
+当你有大量 skills，但某次 run 只需要其中一个 subset 时，请根据 runtime context（例如 user role、tenant 或 request type）选择要加载的 skills。主要有两种 approaches：
 
 ### Dynamic skill lists
 
-The simplest approach is to construct the `skills` array before creating the agent. Choose which skill paths to include based on whatever runtime context you have:
+最简单的方法是在创建 agent 前构造 `skills` array。根据你拥有的 runtime context 选择要包含的 skill paths：
 
 :::python
 ```python
@@ -289,11 +289,11 @@ function createAgentForUser(userRole: string) {
 ```
 :::
 
-This works well when skills live on disk or in a shared backend and you just need to control which ones the agent sees. The skills themselves are not duplicated — you maintain one copy and vary the paths passed to each run.
+当 skills 位于 disk 或 shared backend 中，并且你只需要控制 agent 看到哪些 skills 时，此方法很有效。Skills 本身不会 duplicate，你维护一份 copy，并改变传给每次 run 的 paths。
 
 ### Namespaced skills
 
-For multi-tenant applications where each user's skill set is managed independently, route `/skills/` to a @[StoreBackend] with a namespace factory. Populate each namespace with only the skills that user should have access to, and the middleware resolves to the correct set at runtime:
+对于每个 user 的 skill set 都独立管理的 multi-tenant applications，请使用 namespace factory 将 `/skills/` route 到 @[StoreBackend]。只用该 user 应有 access 的 skills 填充每个 namespace，middleware 会在 runtime resolve 到正确集合：
 
 :::python
 ```python
@@ -345,16 +345,16 @@ const agent = await createDeepAgent({
 ```
 :::
 
-This pattern is useful when different users or tenants need fully independent skill libraries that can be updated separately. For a managed solution that handles skill access, sharing, and workspace-level visibility out of the box, see [Fleet skills](/langsmith/fleet/skills).
+当不同 users 或 tenants 需要 fully independent skill libraries，并且这些 libraries 可单独 updated 时，此 pattern 很有用。有关 out of the box 处理 skill access、sharing 和 workspace-level visibility 的 managed solution，请参阅 [Fleet skills](/langsmith/fleet/skills)。
 
 ## Skills for subagents
 
-When you use [subagents](/oss/deepagents/subagents), you can configure which skills each type has access to:
+使用 [subagents](/oss/deepagents/subagents) 时，你可以配置每种 subagent 可以 access 哪些 skills：
 
-- **General-purpose subagent**: Automatically inherits skills from the main agent when you pass `skills` to `create_deep_agent`. No additional configuration is needed.
-- **Custom subagents**: Do not inherit the main agent's skills. Add a `skills` parameter to each subagent definition with that subagent's skill source paths.
+- **General-purpose subagent**：当你向 `create_deep_agent` 传入 `skills` 时，会自动继承 main agent 的 skills。不需要额外配置。
+- **Custom subagents**：不会继承 main agent 的 skills。向每个 subagent definition 添加 `skills` parameter，并传入该 subagent 的 skill source paths。
 
-Skill state is fully isolated: the main agent's skills are not visible to subagents, and subagent skills are not visible to the main agent.
+Skill state 是 fully isolated：main agent 的 skills 对 subagents 不可见，subagent skills 对 main agent 不可见。
 
 :::python
 ```python
@@ -394,19 +394,19 @@ const agent = await createDeepAgent({
 ```
 :::
 
-For more information on subagent configuration and skills inheritance, see [Subagents](/oss/deepagents/subagents).
+有关 subagent configuration 和 skills inheritance 的更多信息，请参阅 [Subagents](/oss/deepagents/subagents)。
 
 ## Skill permissions
 
-By default, agents can write to skill files if the backend permits it. Use these mechanisms to control that behavior:
+默认情况下，如果 backend 允许，agents 可以 write skill files。使用以下 mechanisms 控制该行为：
 
-- **Read-only skills**: Use [filesystem permissions](/oss/deepagents/permissions) to deny write operations under skill paths.
-- **Scoped permissions**: Allow writes to user-scoped skill paths while keeping workspace or shared skills read-only, so agents can personalize their own skills without modifying shared ones.
-- **Human-in-the-loop**: Use [`interrupt_on`](/oss/deepagents/human-in-the-loop) to require approval before the agent executes write operations, adding a review step without fully blocking writes.
+- **Read-only skills**：使用 [filesystem permissions](/oss/deepagents/permissions) deny skill paths 下的 write operations。
+- **Scoped permissions**：允许 writes 到 user-scoped skill paths，同时保持 workspace 或 shared skills read-only，让 agents 可以 personalize 自己的 skills，而不修改 shared skills。
+- **Human-in-the-loop**：使用 [`interrupt_on`](/oss/deepagents/human-in-the-loop) 要求 agent 执行 write operations 前获得 approval，在不完全 blocking writes 的情况下添加 review step。
 
 ### Read-only skills
 
-A common production pattern is to give agents access to a curated skills library without allowing them to change it. Route `/skills/` to a shared `StoreBackend`, pass that route in `skills`, and deny write operations under `/skills/**` with [filesystem permissions](/oss/deepagents/permissions). The agent can discover and read skills, while only your application code or an admin workflow updates the store.
+常见 production pattern 是让 agents access curated skills library，但不允许它们修改。将 `/skills/` route 到 shared `StoreBackend`，在 `skills` 中传入该 route，并使用 [filesystem permissions](/oss/deepagents/permissions) deny `/skills/**` 下的 write operations。Agent 可以 discover 和 read skills，而只有你的 application code 或 admin workflow 可以 update store。
 
 :::python
 
@@ -420,22 +420,22 @@ A common production pattern is to give agents access to a curated skills library
 
 :::
 
-Seed the store under the same namespace with keys like `/company-policies/SKILL.md` and values that include `content` and `encoding` fields. The `/skills/` route prefix is stripped before records are read from the store.
+在同一 namespace 下使用 `/company-policies/SKILL.md` 这样的 keys seed store，values 需要包含 `content` 和 `encoding` fields。从 store 读取 records 前，会 strip `/skills/` route prefix。
 
-Use this for enterprise knowledge bases, approved tool instructions, or shared skill packs where the agent should benefit from centrally managed context but should not rewrite the source of truth. If you want agents to save their own learnings, route a separate path such as `/memories/` to another backend with write permissions enabled. See [Backends](/oss/deepagents/backends) for routing and store setup.
+将此模式用于 enterprise knowledge bases、approved tool instructions 或 shared skill packs，在这些场景中 agent 应受益于 centrally managed context，但不应 rewrite source of truth。如果希望 agents 保存自己的 learnings，请将 `/memories/` 等 separate path route 到另一个启用 write permissions 的 backend。有关 routing 和 store setup，请参阅 [Backends](/oss/deepagents/backends)。
 
 ## Execute code with skills
 
-Without code execution, skills are passive: the agent reads instructions and follows them using its available tools. Code execution turns skills into active capabilities. A skill can ship a tested script that calls an API, transforms data, validates output, or runs a pipeline — and the agent executes it deterministically rather than regenerating the logic from instructions each time. This is especially valuable for workflows that require exact behavior (data transformations, API integrations, compliance checks) or that depend on libraries the agent cannot use through tool calls alone.
+没有 code execution 时，skills 是 passive：agent 读取 instructions，并使用 available tools 遵循它们。Code execution 会将 skills 转变为 active capabilities。Skill 可以携带 tested script，用于调用 API、transform data、validate output 或运行 pipeline，agent 会 deterministically 执行它，而不是每次都从 instructions 重新生成 logic。这对需要 exact behavior（data transformations、API integrations、compliance checks）或依赖 agent 无法仅通过 tool calls 使用的 libraries 的 workflows 尤其有价值。
 
-Skills support code execution in two ways:
+Skills 通过两种方式支持 code execution：
 
-- [Sandbox scripts](#sandbox-scripts) when the agent needs to install dependencies, run tests, call CLIs, or work with an operating-system filesystem.
-- [Interpreter skills](#interpreter-skills) when the agent needs reusable, importable helpers available from interpreter code.
+- 当 agent 需要 install dependencies、run tests、call CLIs 或处理 operating-system filesystem 时，使用 [Sandbox scripts](#sandbox-scripts)。
+- 当 agent 需要可从 interpreter code 使用的 reusable、importable helpers 时，使用 [Interpreter skills](#interpreter-skills)。
 
 ### Sandbox scripts
 
-Skills can include scripts alongside the `SKILL.md` file. Reference scripts in your `SKILL.md` so the agent knows they exist and when to run them:
+Skills 可以在 `SKILL.md` file 旁包含 scripts。在 `SKILL.md` 中 reference scripts，让 agent 知道它们存在以及何时运行：
 
 :::python
 ```plaintext
@@ -495,12 +495,12 @@ Search arXiv for papers matching the user's query.
 ````
 :::
 
-The agent can _read_ scripts from any backend, but to _execute_ them, the agent needs access to a shell, which only [sandbox backends](/oss/deepagents/sandboxes) provide.
+Agent 可以从任何 backend _read_ scripts，但若要 _execute_ 它们，agent 需要 access shell，而这只有 [sandbox backends](/oss/deepagents/sandboxes) 提供。
 
-[Sandbox backends](/oss/deepagents/sandboxes) run in isolated containers. Skill files stored outside the sandbox are not available inside it, which means the agent cannot execute skill scripts or access skill resources unless they are transferred in first. Use [custom middleware](/oss/langchain/middleware/custom) to handle this transfer:
+[Sandbox backends](/oss/deepagents/sandboxes) 在 isolated containers 中运行。存储在 sandbox 外部的 skill files 在 sandbox 内不可用，这意味着除非先 transfer in，否则 agent 无法 execute skill scripts 或 access skill resources。使用 [custom middleware](/oss/langchain/middleware/custom) 处理此 transfer：
 
-- **`before_agent`**: Read skill files from the backend and upload them into the sandbox so the agent can execute scripts from the start.
-- **`after_agent`**: Download any updated or newly created skill files from the sandbox and write them back to the backend so changes persist across runs.
+- **`before_agent`**：从 backend 读取 skill files 并 upload 到 sandbox，让 agent 从一开始就可以 execute scripts。
+- **`after_agent`**：从 sandbox download 任何 updated 或 newly created skill files，并 write back 到 backend，让 changes 跨 runs 持续存在。
 
 :::python
 
@@ -512,38 +512,38 @@ The agent can _read_ scripts from any backend, but to _execute_ them, the agent 
 <SkillsSandboxJs />
 :::
 
-For a complete example that seeds both skills and memories before execution and syncs both back afterward, see [syncing skills and memories with custom middleware](/oss/deepagents/going-to-production#example-syncing-skills-and-memories-with-custom-middleware).
+有关在 execution 前同时 seed skills 和 memories，并在之后同步回去的完整 example，请参阅 [syncing skills and memories with custom middleware](/oss/deepagents/going-to-production#example-syncing-skills-and-memories-with-custom-middleware)。
 
 ### Interpreter skills
 
-Interpreter skills expose code modules to an [interpreter](/oss/deepagents/interpreters). Regular skills give the agent instructions and context. Interpreter skills also give the agent importable functions it can call from interpreter code.
+Interpreter skills 会向 [interpreter](/oss/deepagents/interpreters) 暴露 code modules。Regular skills 给 agent instructions 和 context。Interpreter skills 还会给 agent 可从 interpreter code 调用的 importable functions。
 
-This lets you package domain-specific logic once and make it available as a deterministic building block. Instead of asking the model to re-create a parser, validator, or aggregation routine from scratch, the agent can import a tested helper and compose it with tools, subagents, and runtime state.
+这让你可以一次性打包 domain-specific logic，并将其作为 deterministic building block 提供。无需要求 model 从头 re-create parser、validator 或 aggregation routine，agent 可以 import tested helper，并将它与 tools、subagents 和 runtime state 组合。
 
-Use interpreter skills for code that should be:
+将 interpreter skills 用于应具备以下特征的 code：
 
-- **Reusable** across prompts, agents, or projects
-- **Deterministic** enough that you want the same behavior every time
-- **Too detailed** to keep in the model context as instructions
+- 可跨 prompts、agents 或 projects **Reusable**
+- 足够 **Deterministic**，需要每次获得相同行为
+- **Too detailed**，不适合作为 instructions 保留在 model context 中
 
 To make a skill importable:
 
 <Steps titleSize="h4">
     <Step title="Add an entrypoint">
-        Add a `metadata.entrypoint` key to the skill's `SKILL.md` frontmatter. The value is a JavaScript or TypeScript file path relative to the skill directory.
+        在 skill 的 `SKILL.md` frontmatter 中添加 `metadata.entrypoint` key。该 value 是相对于 skill directory 的 JavaScript 或 TypeScript file path。
     </Step>
     <Step title="Configure skills normally">
-        Pass the skill source path with the `skills` argument when creating the agent.
+        创建 agent 时，通过 `skills` argument 传入 skill source path。
     </Step>
     <Step title="Use the same backend">
-        Configure the interpreter middleware with the same backend that `SkillsMiddleware` uses to load skill files.
+        使用 `SkillsMiddleware` 用于加载 skill files 的同一个 backend 配置 interpreter middleware。
     </Step>
     <Step title="Import from interpreter code">
-        The agent imports the helper module with `await import("@/skills/<name>")`.
+        Agent 使用 `await import("@/skills/<name>")` import helper module。
     </Step>
 </Steps>
 
-Minimal skill layout:
+Minimal skill layout：
 
 ```text
 skills/
@@ -589,7 +589,7 @@ export function groupByStatus(orders: Order[]) {
 }
 ```
 
-Then configure the agent:
+然后配置 agent：
 
 :::python
 ```python
@@ -624,7 +624,7 @@ const agent = createDeepAgent({
 ```
 :::
 
-The agent can now import the module from interpreter code:
+Agent 现在可以从 interpreter code import 该 module：
 
 ```javascript
 const { groupByStatus } = await import("@/skills/order-helpers");
@@ -637,30 +637,30 @@ grouped;
 
 ### Skills, memory, and tools
 
-Skills, [memory](/oss/deepagents/memory) (`AGENTS.md` files), and tools all provide context or capabilities to the agent. The following table summarizes when to reach for each:
+Skills、[memory](/oss/deepagents/memory)（`AGENTS.md` files）和 tools 都为 agent 提供 context 或 capabilities。下表总结了何时使用各项：
 
 | | Skills | Memory | Tools |
 |---|--------|--------|-------|
-| **Purpose** | On-demand capabilities discovered through progressive disclosure | Persistent context loaded at startup | Programmatic actions the agent can call |
-| **Loading** | Read only when the agent determines relevance | Loaded at agent start | Available every turn |
-| **Format** | `SKILL.md` in named directories | `AGENTS.md` files | Functions bound to the agent |
-| **Layering** | User, then project (last wins) | User, then project (combined) | Defined at agent creation |
-| **Use when** | Instructions are task-specific and potentially large | Context is always relevant (project conventions, preferences) | The agent needs a programmatic action, or does not have access to the file system |
+| **Purpose** | 通过 progressive disclosure 发现的 on-demand capabilities | Startup 时加载的 persistent context | Agent 可调用的 programmatic actions |
+| **Loading** | 仅在 agent 判断相关时读取 | Agent start 时加载 | 每一 turn 都可用 |
+| **Format** | Named directories 中的 `SKILL.md` | `AGENTS.md` files | Bound to the agent 的 functions |
+| **Layering** | User，然后 project（last wins） | User，然后 project（combined） | Agent creation 时定义 |
+| **Use when** | Instructions 是 task-specific 且可能较大 | Context 始终相关（project conventions、preferences） | Agent 需要 programmatic action，或没有 file system access |
 
-These are guidelines, not hard boundaries. In practice, skills and memory sit on a spectrum. An agent can update its own skills as it works, capturing new procedures and refining instructions over time. In this way, skills can function as a form of progressive-disclosure memory: context the agent builds up and retrieves on demand rather than loading on every prompt.
+这些是 guidelines，不是 hard boundaries。实践中，skills 和 memory 位于同一 spectrum 上。Agent 可以在工作时 update 自己的 skills，捕获 new procedures，并随时间 refine instructions。通过这种方式，skills 可以作为 progressive-disclosure memory 的一种形式：agent 构建并按需 retrieve 的 context，而不是每个 prompt 都加载。
 
 ### Frontmatter fields
 
-The [Agent Skills specification](https://agentskills.io/specification) defines the following frontmatter fields:
+[Agent Skills specification](https://agentskills.io/specification) 定义以下 frontmatter fields：
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `name` | Yes | Lowercase alphanumeric with hyphens, 1-64 characters. Must match the parent directory name. |
-| `description` | Yes | What the skill does and when to use it. Max 1,024 characters. |
-| `license` | No | License name or reference to a bundled license file. |
-| `compatibility` | No | Environment requirements (system packages, network access). Max 500 characters. |
-| `metadata` | No | Arbitrary key-value pairs for additional properties. |
-| `allowed-tools` | No | Space-separated list of pre-approved tools the skill can use. Experimental. |
+| `name` | Yes | Lowercase alphanumeric with hyphens，1-64 characters。必须匹配 parent directory name。 |
+| `description` | Yes | Skill 做什么以及何时使用。最多 1,024 characters。 |
+| `license` | No | License name，或对 bundled license file 的 reference。 |
+| `compatibility` | No | Environment requirements（system packages、network access）。最多 500 characters。 |
+| `metadata` | No | 用于 additional properties 的 arbitrary key-value pairs。 |
+| `allowed-tools` | No | Skill 可使用的 pre-approved tools 的 space-separated list。Experimental。 |
 
 ````md expandable
 ---
@@ -680,19 +680,19 @@ Instructions for the agent go here. See the [langgraph-docs example](#what-are-s
 ````
 
 <Warning>
-    Refer to the full [Agent Skills specification](https://agentskills.io/specification) for detailed constraints and validation rules. In Deep Agents, `SKILL.md` files must be under 10 MB. Files exceeding this limit are skipped during skill loading.
+    有关 detailed constraints 和 validation rules，请参阅完整 [Agent Skills specification](https://agentskills.io/specification)。在 Deep Agents 中，`SKILL.md` files 必须小于 10 MB。超过此限制的 files 会在 skill loading 期间被跳过。
 </Warning>
 
 :::python
-For more example skills, see [Deep Agents example skills](https://github.com/langchain-ai/deepagents/tree/main/libs/cli/examples/skills).
+有关更多 example skills，请参阅 [Deep Agents example skills](https://github.com/langchain-ai/deepagents/tree/main/libs/cli/examples/skills)。
 :::
 
 :::js
-For more example skills, see [Deep Agents example skills](https://github.com/langchain-ai/deepagentsjs/tree/main/examples/skills).
+有关更多 example skills，请参阅 [Deep Agents example skills](https://github.com/langchain-ai/deepagentsjs/tree/main/examples/skills)。
 :::
 
 <Tip>
-Trace how your agent discovers and executes skills with [LangSmith](https://smith.langchain.com). Follow the [observability quickstart](/langsmith/observability-quickstart) to get set up.
+使用 [LangSmith](https://smith.langchain.com) trace agent 如何 discover 和 execute skills。按照 [observability quickstart](/langsmith/observability-quickstart) 完成设置。
 
-We recommend you also set up [LangSmith Engine](/langsmith/engine), which monitors your traces, detects issues, and proposes fixes.
+建议你同时设置 [LangSmith Engine](/langsmith/engine)，它会监控 traces、检测问题，并提出修复建议。
 </Tip>

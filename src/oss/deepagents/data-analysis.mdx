@@ -1,35 +1,35 @@
 ---
-title: Build a data analysis agent
+title: 构建 data analysis agent
 sidebarTitle: Data Analysis
-description: Build an agent that analyzes data files, generates visualizations, and shares results
+description: 构建能够分析 data files、生成 visualizations 并分享 results 的 agent
 ---
 
-## Overview
+## 概览
 
-This guide demonstrates how to build a data analysis agent using a [deep agent](/oss/deepagents). Data analysis tasks typically require planning, code execution, and working with artifacts such as scripts, reports, and plots—capabilities that deep agents are designed to handle.
+本 guide 演示如何使用 [deep agent](/oss/deepagents) 构建 data analysis agent。Data analysis tasks 通常需要 planning、code execution，以及处理 scripts、reports 和 plots 等 artifacts，这些正是 deep agents 设计用于处理的 capabilities。
 
-The agent we'll build will:
+你将构建的 agent 会：
 
-1. Accept a CSV file for analysis
-2. Perform exploratory data analysis and generate visualizations
-3. Share results to a Slack channel
+1. 接收用于 analysis 的 CSV file
+2. 执行 exploratory data analysis 并生成 visualizations
+3. 将 results 分享到 Slack channel
 
 <Tip>
-The Slack integration is optional. The agent can be modified to save artifacts locally or share results through other channels.
+Slack integration 是可选的。你可以修改 agent，让它在本地保存 artifacts，或通过其他 channels 分享 results。
 </Tip>
 
 ### Key concepts
 
-This tutorial covers:
+本 tutorial 涵盖：
 
-- [Backends](/oss/deepagents/backends) for sandboxed code execution
-- Custom [tools](/oss/langchain/tools) for external integrations
+- 用于 sandboxed code execution 的 [Backends](/oss/deepagents/backends)
+- 用于 external integrations 的 custom [tools](/oss/langchain/tools)
 
 ## Setup
 
 ### Installation
 
-Install the core dependencies:
+安装 core dependencies：
 
 :::python
 ```bash pip
@@ -39,9 +39,9 @@ pip install deepagents
 
 ### Optional dependencies
 
-For this tutorial, we'll use:
-- [Slack Python SDK](https://docs.slack.dev/tools/python-slack-sdk/) for sharing results ([token setup](https://docs.slack.dev/authentication/tokens/))
-- A [sandbox](/oss/deepagents/sandboxes) environment for code execution. See [available providers](/oss/deepagents/sandboxes#available-providers) for setup details
+本 tutorial 将使用：
+- [Slack Python SDK](https://docs.slack.dev/tools/python-slack-sdk/) 分享 results（[token setup](https://docs.slack.dev/authentication/tokens/)）
+- 用于 code execution 的 [sandbox](/oss/deepagents/sandboxes) environment。Setup details 请参阅 [available providers](/oss/deepagents/sandboxes#available-providers)
 
 :::python
 ```bash pip
@@ -50,14 +50,14 @@ pip install slack-sdk
 :::
 
 <Note>
-These services are optional, though a sandboxed environment is highly recommended for any production use. You can alternatively use the local shell backend (with important [security considerations](/oss/deepagents/backends#localshellbackend-local-shell)) or download artifacts directly from the backend.
+这些 services 是可选的，但对于任何 production use，都强烈建议使用 sandboxed environment。你也可以改用 local shell backend（需注意重要 [security considerations](/oss/deepagents/backends#localshellbackend-local-shell)），或直接从 backend 下载 artifacts。
 </Note>
 
 ### LangSmith
 
-Many of the applications you build with LangChain will contain multiple steps with multiple invocations of LLM calls. As these applications get more complex, it becomes crucial to be able to inspect what exactly is going on inside your chain or agent. The best way to do this is with [LangSmith](https://smith.langchain.com).
+你使用 LangChain 构建的许多 applications 都会包含多个 steps，并多次调用 LLM。随着这些 applications 变得更复杂，能够 inspect chain 或 agent 内部到底发生了什么会变得很关键。最好的方式是使用 [LangSmith](https://smith.langchain.com)。
 
-After you sign up at the link above, make sure to set your environment variables to start logging traces:
+在上方链接注册后，请设置 environment variables 以开始记录 traces：
 
 ```shell
 export LANGSMITH_TRACING="true"
@@ -65,7 +65,7 @@ export LANGSMITH_API_KEY="..."
 ```
 
 :::python
-Or, set them in Python:
+或者，在 Python 中设置：
 
 ```python
 import getpass
@@ -76,11 +76,11 @@ os.environ["LANGSMITH_API_KEY"] = getpass.getpass()
 ```
 :::
 
-## Set up the backend
+## 设置 backend
 
-Deep Agents use [backends](/oss/deepagents/backends) to execute code in sandboxed environments.
+Deep Agents 使用 [backends](/oss/deepagents/backends) 在 sandboxed environments 中执行 code。
 
-See [available providers](/oss/deepagents/sandboxes#available-providers) for setup details.
+Setup details 请参阅 [available providers](/oss/deepagents/sandboxes#available-providers)。
 
 <Tabs>
   <Tab title="Daytona">
@@ -103,7 +103,7 @@ from langchain_daytona import DaytonaSandbox
 sandbox = Daytona().create()
 backend = DaytonaSandbox(sandbox=sandbox)
 ```
-Verify the sandbox is ready:
+验证 sandbox 已准备就绪：
 ```python
 result = backend.execute("echo ready")
 print(result)
@@ -172,7 +172,7 @@ backend = RunloopSandbox(devbox=devbox)
   </Tab>
 <Tab title="Local shell">
 <Warning>
-This backend provides unrestricted filesystem and shell access. Use only in controlled environments for development and testing. See the [security considerations](/oss/deepagents/backends#localshellbackend-local-shell) for more details.
+此 backend 提供 unrestricted filesystem 和 shell access。请仅在受控 environments 中用于 development 和 testing。更多 details 请参阅 [security considerations](/oss/deepagents/backends#localshellbackend-local-shell)。
 </Warning>
 
 ```python
@@ -183,9 +183,9 @@ backend = LocalShellBackend(root_dir=".", env={"PATH": "/usr/bin:/bin"})
 </Tab>
 </Tabs>
 
-### Upload sample data
+### 上传 sample data
 
-Create and upload sample sales data to the backend:
+创建 sample sales data 并上传到 backend：
 ```python
 import csv
 import io
@@ -211,11 +211,11 @@ text_buf.close()
 backend.upload_files([("/home/daytona/data/sales_data.csv", csv_bytes)])
 ```
 
-## Implement custom tools
+## 实现 custom tools
 
-Data analysis tasks might produce artifacts, like reports or plots.
-The following simple [tool](/oss/langchain/tools) downloads them with `backend.download_files` and then uploads them using the Slack SDK.
-We could also ask our agent to list the relevant file paths instead of uploading them, so interested parties can obtain them separately as needed.
+Data analysis tasks 可能会生成 reports 或 plots 等 artifacts。
+下面这个简单 [tool](/oss/langchain/tools) 使用 `backend.download_files` 下载 artifacts，然后使用 Slack SDK 上传。
+你也可以要求 agent 列出相关 file paths，而不是上传它们，这样感兴趣的各方可以按需单独获取。
 
 ```python
 from langchain.tools import tool
@@ -247,12 +247,12 @@ def slack_send_message(text: str, file_path: str | None = None) -> str:
     return "Message sent."
 ```
 <Note>
-It is generally good practice to avoid adding credentials and other secrets to the sandbox. Here we manage the Slack token outside the sandbox in a tool.
+通常建议避免将 credentials 和其他 secrets 添加到 sandbox 中。这里在 sandbox 外部的 tool 中管理 Slack token。
 </Note>
 
-## Run the agent
+## 运行 agent
 
-Let's instantiate an agent:
+实例化 agent：
 
 ```python
 from langchain_core.utils.uuid import uuid7
@@ -274,13 +274,13 @@ thread_id = str(uuid7())
 config={"configurable": {"thread_id": thread_id}}
 ```
 
-We include:
-- A choice of [model](/oss/deepagents/customization#model)
-- Our custom [tool](/oss/deepagents/customization#tools)
-- The [backend](/oss/deepagents/backends)
-- A [checkpointer](/oss/langchain/short-term-memory) to support multi-turn conversations
+其中包含：
+- 一个 [model](/oss/deepagents/customization#model) 选择
+- 自定义 [tool](/oss/deepagents/customization#tools)
+- [backend](/oss/deepagents/backends)
+- 用于支持 multi-turn conversations 的 [checkpointer](/oss/langchain/short-term-memory)
 
-Let's now invoke our agent.
+现在调用 agent。
 ```python
 input_message = {
     "role": "user",
@@ -650,34 +650,34 @@ A beautiful 6-panel dashboard featuring:
 The analysis reveals that Widget A is the top performer, while Widget C shows room for improvement. All results have been sent to your Slack workspace!
 ```
 
-View the full [LangSmith trace](https://smith.langchain.com/public/ac2443a8-16ad-4e00-8f02-afde6a737534/r) for this execution.
+查看此次 execution 的完整 [LangSmith trace](https://smith.langchain.com/public/ac2443a8-16ad-4e00-8f02-afde6a737534/r)。
 
 ## Results
 
-The agent successfully analyzes the data and shares a comprehensive report with visualizations to Slack:
+Agent 成功分析数据，并将带 visualizations 的 comprehensive report 分享到 Slack：
 
 <Frame caption="Agent-generated analysis report and visualization dashboard delivered to Slack">
   ![Sales analysis results in Slack](/images/data_analysis_slack_response.png)
 </Frame>
 
 <Tip>
-You can download artifacts directly from the backend without using external tools:
+你可以直接从 backend 下载 artifacts，而无需使用 external tools：
 ```python
 backend.download_files(list_of_filepaths)
 ```
 </Tip>
 
 <Note>
-See [provider guides](/oss/deepagents/sandboxes#available-providers) for how to clean up the sandbox once finished.
+完成后如何清理 sandbox，请参阅 [provider guides](/oss/deepagents/sandboxes#available-providers)。
 </Note>
 
-## Next steps
+## 下一步
 
-Now that you've built a data analysis agent, explore these resources to extend its capabilities:
+现在你已经构建了 data analysis agent，可以探索以下 resources 来扩展其 capabilities：
 
-- [Backends](/oss/deepagents/backends): Learn about the Deep Agents backend system
-- [Sandboxes](/oss/deepagents/sandboxes): Review backends for sandboxed code execution, including security considerations and advanced configurations
-- [Customization](/oss/deepagents/customization): Discover how to customize your agent with different models, tools, prompts, and planning strategies
-- [Code](/oss/deepagents/code/overview): Try Deep Agents Code as a terminal coding agent to assist with data analysis and other agentic tasks locally
-- [Skills](/oss/deepagents/skills): Equip your agent with reusable skills for common workflows
-- [Human-in-the-loop](/oss/deepagents/human-in-the-loop): Add interactive approval steps for critical operations in your data analysis workflow
+- [Backends](/oss/deepagents/backends)：了解 Deep Agents backend system
+- [Sandboxes](/oss/deepagents/sandboxes)：Review sandboxed code execution 的 backends，包括 security considerations 和 advanced configurations
+- [Customization](/oss/deepagents/customization)：了解如何用不同 models、tools、prompts 和 planning strategies 自定义 agent
+- [Code](/oss/deepagents/code/overview)：尝试将 Deep Agents Code 作为 terminal coding agent，在本地辅助 data analysis 和其他 agentic tasks
+- [Skills](/oss/deepagents/skills)：为 agent 配备 common workflows 的 reusable skills
+- [Human-in-the-loop](/oss/deepagents/human-in-the-loop)：为 data analysis workflow 中的 critical operations 添加 interactive approval steps

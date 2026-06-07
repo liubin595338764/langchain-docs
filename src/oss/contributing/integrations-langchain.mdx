@@ -1,86 +1,87 @@
 ---
-title: Contributing integrations
-sidebarTitle: Guide
+title: 贡献集成
+sidebarTitle: 指南
+description: 了解如何构建、测试、发布和记录 LangChain 集成包。
 ---
 
-**Integrations are a core component of LangChain.**
+**集成是 LangChain 的核心组件。**
 
-LangChain provides standard interfaces for several different components (language models, vector stores, etc) that are crucial when building LLM applications. Implementing a new integration helps expand LangChain's ecosystem and makes your service discoverable to millions of developers.
+LangChain 为多种不同组件提供标准接口，例如语言模型、向量存储等，这些组件对构建 LLM 应用至关重要。实现一个新集成有助于扩展 LangChain 生态系统，并让数百万开发者发现你的服务。
 
 <Warning>
-    New integrations are **not accepted as PRs** to any `langchain-ai` repository. All new integrations must be published as independent packages to PyPI (e.g., `langchain-yourprovider`). The only PR you should open to a `langchain-ai` repo is to add documentation for your published package.
+    新集成**不接受以 PR 形式**提交到任何 `langchain-ai` 仓库。所有新集成都必须作为独立包发布到 PyPI，例如 `langchain-yourprovider`。你唯一应该向 `langchain-ai` 仓库打开的 PR，是为已发布的包添加文档。
 </Warning>
 
-## Why implement a LangChain integration?
+## 为什么实现 LangChain 集成？
 
-<Card title="Discoverability" icon="search">
-    LangChain is the most used framework for building LLM applications, with over 200 million monthly downloads.
+<Card title="可发现性" icon="search">
+    LangChain 是构建 LLM 应用最常用的框架，每月下载量超过 2 亿。
 </Card>
 
-<Card title="Interoperability" icon="refresh">
-    LangChain components expose a standard interface, allowing developers to easily swap them for each other. If you implement a LangChain integration, any developer using a different component will easily be able to swap yours in.
+<Card title="互操作性" icon="refresh">
+    LangChain 组件暴露标准接口，允许开发者轻松相互替换。如果你实现 LangChain 集成，任何使用其他组件的开发者都可以轻松替换成你的组件。
 </Card>
 
-<Card title="Best Practices" icon="star">
-    Through their standard interface, LangChain components encourage and facilitate best practices (streaming, async, etc.) that improve developer experience and application performance.
+<Card title="最佳实践" icon="star">
+    通过标准接口，LangChain 组件会鼓励并促进最佳实践，例如 streaming、async 等，从而改进开发者体验和应用性能。
 </Card>
 
-## Components to integrate
+## 可集成组件
 
-While any component can be integrated into LangChain, there are specific types of integrations we encourage more:
+虽然任何组件都可以集成到 LangChain，但有一些特定类型的集成更受鼓励：
 
-**Integrate these ✅**:
+**请集成这些 ✅**：
 
-- [**Chat Models**](/oss/integrations/chat): Most actively used component type
-- [**Tools/Toolkits**](/oss/integrations/tools): Enable agent capabilities
-- [**Retrievers**](/oss/integrations/retrievers): Core to RAG applications
-- [**Embedding Models**](/oss/integrations/embeddings): Foundation for vector operations
-- [**Vector Stores**](/oss/integrations/vectorstores): Essential for semantic search
-- [**Middleware**](/oss/integrations/middleware): Extend agent behavior with hooks
-- [**Sandboxes**](/oss/deepagents/sandboxes): Run code safely with Deep Agents
+- [**Chat Models**](/oss/integrations/chat)：最活跃使用的组件类型
+- [**Tools/Toolkits**](/oss/integrations/tools)：启用 agent 能力
+- [**Retrievers**](/oss/integrations/retrievers)：RAG 应用的核心
+- [**Embedding Models**](/oss/integrations/embeddings)：向量操作的基础
+- [**Vector Stores**](/oss/integrations/vectorstores)：semantic search 的关键
+- [**Middleware**](/oss/integrations/middleware)：通过 hooks 扩展 agent 行为
+- [**Sandboxes**](/oss/deepagents/sandboxes)：用 Deep Agents 安全运行代码
 
-<Accordion title="Additional third-party sandbox integration criteria">
-Be aware that we feature third-party sandbox integrations only when:
+<Accordion title="额外第三方 sandbox 集成标准">
+请注意，只有在满足以下条件时，LangChain 才会展示第三方 sandbox 集成：
 
-- The integration is authored and maintained by the company that provides the sandbox.
-- **Or** the integration is widely used, meaning the integration must have a minimum of 10,000 daily downloads on PyPI or npm to be considered for featuring.
+- 该集成由提供 sandbox 的公司编写和维护。
+- **或者**该集成被广泛使用，即该集成必须在 PyPI 或 npm 上达到至少每日 10,000 次下载，才会被考虑展示。
 </Accordion>
 
-**Not these ❌**:
+**不要集成这些 ❌**：
 
-- **LLMs (Text-Completion Models)**: Deprecated in favor of [Chat Models](/oss/integrations/chat)
-- [**Document Loaders**](/oss/integrations/document_loaders): High maintenance burden
-- [**Key-Value Stores**](/oss/integrations/stores): Limited usage
-- **Document Transformers**: Niche use cases
-- **Model Caches**: Infrastructure concerns
-- **Graphs**: Complex abstractions
-- **Message Histories**: Storage abstractions
-- **Callbacks**: System-level components
-- **Chat Loaders**: Limited demand
-- **Adapters**: Edge case utilities
+- **LLMs（Text-Completion Models）**：已弃用，推荐使用 [Chat Models](/oss/integrations/chat)
+- [**Document Loaders**](/oss/integrations/document_loaders)：维护负担较高
+- [**Key-Value Stores**](/oss/integrations/stores)：使用有限
+- **Document Transformers**：偏小众用例
+- **Model Caches**：基础设施问题
+- **Graphs**：复杂抽象
+- **Message Histories**：存储抽象
+- **Callbacks**：系统级组件
+- **Chat Loaders**：需求有限
+- **Adapters**：边缘场景工具
 
-## How to contribute an integration
+## 如何贡献集成
 
 <Steps>
-    <Step title="Implement your package">
-        <Card title="How to implement a LangChain integration" icon="link" href="/oss/contributing/implement-langchain" arrow />
+    <Step title="实现你的包">
+        <Card title="如何实现 LangChain 集成" icon="link" href="/oss/contributing/implement-langchain" arrow />
     </Step>
 
-    <Step title="Pass standard tests">
-        If applicable, implement support for LangChain's [standard test](/oss/contributing/standard-tests-langchain) suite for your integration and successfully run them.
+    <Step title="通过标准测试">
+        如果适用，请为你的集成实现对 LangChain [标准测试](/oss/contributing/standard-tests-langchain)套件的支持，并成功运行这些测试。
     </Step>
 
-    <Step title="Publish integration">
-        <Card title="How to publish an integration" icon="upload" href="/oss/contributing/publish-langchain" arrow />
+    <Step title="发布集成">
+        <Card title="如何发布集成" icon="upload" href="/oss/contributing/publish-langchain" arrow />
     </Step>
 
-    <Step title="Add documentation">
-        Open a PR to add documentation for your integration to the official LangChain docs.
+    <Step title="添加文档">
+        打开 PR，为你的集成添加到官方 LangChain 文档中。
 
-        <Accordion title="Integration documentation guide" icon="book">
-            An integration is only as useful as its documentation. To ensure a consistent experience for users, docs are required for all new integrations. We have a standard starting-point template for each type of integration for you to copy and modify.
+        <Accordion title="集成文档指南" icon="book">
+            集成的价值取决于其文档质量。为了确保用户体验一致，所有新集成都需要文档。每种集成类型都有标准起始模板，你可以复制并修改。
 
-            In a new PR to the LangChain [docs repo](https://github.com/langchain-ai/docs), create a new file in the relevant directory under `src/oss/python/integrations/<component_type>/integration_name.mdx` using the appropriate template file:
+            在向 LangChain [docs repo](https://github.com/langchain-ai/docs) 提交的新 PR 中，使用适当模板文件，在 `src/oss/python/integrations/<component_type>/integration_name.mdx` 下的相关目录创建新文件：
 
             - [Chat models](https://github.com/langchain-ai/docs/blob/main/src/oss/python/integrations/chat/TEMPLATE.mdx)
             - [Tools and toolkits](https://github.com/langchain-ai/docs/blob/main/src/oss/python/integrations/tools/TEMPLATE.mdx)
@@ -94,8 +95,7 @@ Be aware that we feature third-party sandbox integrations only when:
         </Accordion>
     </Step>
 
-    <Step title="Co-marketing" icon="speakerphone">
-        (Optional) Engage with the LangChain team for joint [co-marketing](/oss/contributing/comarketing).
+    <Step title="联合营销" icon="speakerphone">
+        （可选）与 LangChain 团队合作进行联合[营销](/oss/contributing/comarketing)。
     </Step>
 </Steps>
-

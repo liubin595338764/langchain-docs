@@ -1,6 +1,6 @@
 ---
 title: Permissions
-description: Control filesystem access with declarative permission rules for Deep Agents
+description: 使用 declarative permission rules 控制 Deep Agents 的 filesystem access
 ---
 
 import PermissionsBasicPy from '/snippets/code-samples/permissions-basic-py.mdx';
@@ -22,31 +22,31 @@ import PermissionsCompositeBackendJs from '/snippets/code-samples/permissions-co
 import PermissionsCompositeBackendInvalidPy from '/snippets/code-samples/permissions-composite-backend-invalid-py.mdx';
 import PermissionsCompositeBackendInvalidJs from '/snippets/code-samples/permissions-composite-backend-invalid-js.mdx';
 
-Control which files and directories an agent can read or write to using declarative permission rules. Pass a list of rules to `permissions=` and the agent's built-in filesystem tools respect them.
+使用 declarative permission rules 控制 agent 可以 read 或 write 哪些 files 和 directories。将 rules list 传给 `permissions=` 后，agent 的 built-in filesystem tools 会遵守这些规则。
 
 :::python
 <Note>
-    Permissions require `deepagents>=0.5.2`.
+    Permissions 需要 `deepagents>=0.5.2`。
 </Note>
 :::
 
 :::js
 <Note>
-    Permissions require `deepagents>=1.9.1`.
+    Permissions 需要 `deepagents>=1.9.1`。
 </Note>
 :::
 
-Permissions only apply to the built-in filesystem tools (`ls`, `read_file`, `glob`, `grep`, `write_file`, `edit_file`). Custom tools and MCP tools that access the filesystem are not covered. Permissions also do not apply to [sandbox backends](/oss/deepagents/sandboxes), which support arbitrary command execution via the `execute` tool.
+Permissions 只适用于 built-in filesystem tools（`ls`、`read_file`、`glob`、`grep`、`write_file`、`edit_file`）。访问 filesystem 的 custom tools 和 MCP tools 不在覆盖范围内。Permissions 也不适用于 [sandbox backends](/oss/deepagents/sandboxes)，后者通过 `execute` tool 支持任意 command execution。
 
 <Tip>
-Use `permissions` when you need **path-based allow/deny rules** on the built-in filesystem tools. Use [backend policy hooks](/oss/deepagents/backends#add-policy-hooks) when you need custom validation logic (rate limiting, audit logging, content inspection) or need to control custom tools.
+当你需要对 built-in filesystem tools 设置 **path-based allow/deny rules** 时，请使用 `permissions`。当你需要 custom validation logic（rate limiting、audit logging、content inspection），或需要控制 custom tools 时，请使用 [backend policy hooks](/oss/deepagents/backends#add-policy-hooks)。
 </Tip>
 
 ## Basic usage
 
 :::python
 
-Pass a list of @[`FilesystemPermission`] rules to @[`create_deep_agent`]. Rules are evaluated in declaration order. The first matching rule wins. If no rule matches, the operation is allowed.
+将 @[`FilesystemPermission`] rules list 传给 @[`create_deep_agent`]。Rules 按 declaration order 求值。第一条匹配的 rule 生效。如果没有 rule 匹配，则允许 operation。
 
 <PermissionsBasicPy />
 
@@ -54,7 +54,7 @@ Pass a list of @[`FilesystemPermission`] rules to @[`create_deep_agent`]. Rules 
 
 :::js
 
-Pass a list of `FilesystemPermission` rules to `createDeepAgent`. Rules are evaluated in declaration order. The first matching rule wins. If no rule matches, the operation is allowed.
+将 `FilesystemPermission` rules list 传给 `createDeepAgent`。Rules 按 declaration order 求值。第一条匹配的 rule 生效。如果没有 rule 匹配，则允许 operation。
 
 <PermissionsBasicJs />
 
@@ -64,31 +64,31 @@ Pass a list of `FilesystemPermission` rules to `createDeepAgent`. Rules are eval
 
 :::python
 
-Each `FilesystemPermission` has three fields:
+每个 `FilesystemPermission` 都有三个 fields：
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `operations` | `list["read" \| "write"]` | Operations this rule applies to. `"read"` covers `ls`, `read_file`, `glob`, `grep`. `"write"` covers `write_file`, `edit_file`. |
-| `paths` | `list[str]` | Glob patterns for matching file paths (e.g., `["/workspace/**"]`). Supports `**` for recursive matching and `{a,b}` for alternation. |
-| `mode` | `"allow" \| "deny" \| "interrupt"` | Whether to allow, deny, or pause for human approval on matching operations. Defaults to `"allow"`. See [Pause for human approval](#pause-for-human-approval). |
+| `operations` | `list["read" \| "write"]` | 该 rule 适用的 operations。`"read"` 覆盖 `ls`、`read_file`、`glob`、`grep`。`"write"` 覆盖 `write_file`、`edit_file`。 |
+| `paths` | `list[str]` | 用于匹配 file paths 的 glob patterns（例如 `["/workspace/**"]`）。支持 `**` recursive matching 和 `{a,b}` alternation。 |
+| `mode` | `"allow" \| "deny" \| "interrupt"` | 匹配 operations 时是允许、拒绝，还是暂停等待 human approval。默认值为 `"allow"`。请参阅 [Pause for human approval](#pause-for-human-approval)。 |
 
-Rules use first-match-wins evaluation: the first rule whose `operations` and `paths` match the current call determines the outcome. If no rule matches, the call is **allowed** (permissive default).
+Rules 使用 first-match-wins evaluation：第一条 `operations` 和 `paths` 与当前 call 匹配的 rule 会决定结果。如果没有 rule 匹配，则 call 会被 **allowed**（permissive default）。
 
 :::
 
 :::js
 
-Each `FilesystemPermission` has three fields:
+每个 `FilesystemPermission` 都有三个 fields：
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `operations` | `("read" \| "write")[]` | Operations this rule applies to. `"read"` covers `ls`, `read_file`, `glob`, `grep`. `"write"` covers `write_file`, `edit_file`. |
-| `paths` | `string[]` | Glob patterns for matching file paths (e.g., `["/workspace/**"]`). Supports `**` for recursive matching and `{a,b}` for alternation. |
-| `mode` | `"allow" \| "deny"` | Whether to allow or deny matching operations. Defaults to `"allow"`. |
+| `operations` | `("read" \| "write")[]` | 该 rule 适用的 operations。`"read"` 覆盖 `ls`、`read_file`、`glob`、`grep`。`"write"` 覆盖 `write_file`、`edit_file`。 |
+| `paths` | `string[]` | 用于匹配 file paths 的 glob patterns（例如 `["/workspace/**"]`）。支持 `**` recursive matching 和 `{a,b}` alternation。 |
+| `mode` | `"allow" \| "deny"` | 匹配 operations 时是允许还是拒绝。默认值为 `"allow"`。 |
 
-Rules use first-match-wins evaluation: the first rule whose `operations` and `paths` match the current call determines the outcome. If no rule matches, the call is **allowed** (permissive default).
+Rules 使用 first-match-wins evaluation：第一条 `operations` 和 `paths` 与当前 call 匹配的 rule 会决定结果。如果没有 rule 匹配，则 call 会被 **allowed**（permissive default）。
 
-Paths must be absolute (start with `/`) and cannot contain `..` or `~`. Invalid paths throw at agent construction time.
+Paths 必须是 absolute（以 `/` 开头），且不能包含 `..` 或 `~`。Invalid paths 会在 agent construction time 抛出错误。
 
 :::
 
@@ -97,10 +97,10 @@ Paths must be absolute (start with `/`) and cannot contain `..` or `~`. Invalid 
 ## Pause for human approval
 
 <Note>
-The `"interrupt"` mode requires `deepagents>=0.6.8`.
+`"interrupt"` mode 需要 `deepagents>=0.6.8`。
 </Note>
 
-Set `mode="interrupt"` to pause for human approval instead of allowing or denying a matching operation outright. When the agent calls a built-in write tool (`write_file`, `edit_file`) on a path that matches an interrupt-mode rule, `create_deep_agent` raises a human-in-the-loop interrupt rather than running the tool, and a reviewer can approve, edit, or reject the call.
+设置 `mode="interrupt"`，即可在匹配 operation 时暂停等待 human approval，而不是直接允许或拒绝。当 agent 在匹配 interrupt-mode rule 的 path 上调用 built-in write tool（`write_file`、`edit_file`）时，`create_deep_agent` 会发出 human-in-the-loop interrupt，而不是运行 tool，reviewer 可以 approve、edit 或 reject 该 call。
 
 ```python
 from deepagents import FilesystemPermission, create_deep_agent
@@ -122,10 +122,10 @@ agent = create_deep_agent(
 )
 ```
 
-Interrupt-mode rules are wired into the agent's human-in-the-loop middleware automatically and merge with any `interrupt_on` you pass, so you handle and resume them the same way as tool-call interrupts. See [Human-in-the-loop](/oss/deepagents/human-in-the-loop) for the resume flow.
+Interrupt-mode rules 会自动连接到 agent 的 human-in-the-loop middleware，并与你传入的任何 `interrupt_on` 合并，因此你可以用与 tool-call interrupts 相同的方式处理和 resume。Resume flow 请参阅 [Human-in-the-loop](/oss/deepagents/human-in-the-loop)。
 
 <Tip>
-Anchor interrupt patterns with a literal leading segment (for example, `/secrets/**` or `/projects/*/secrets/**`). Bulk tools (`ls`, `glob`, `grep`) fire the interrupt when their search subtree could overlap the rule's anchored prefix, so a fully unanchored pattern like `/**/secrets` conservatively over-fires.
+使用 literal leading segment 锚定 interrupt patterns（例如 `/secrets/**` 或 `/projects/*/secrets/**`）。Bulk tools（`ls`、`glob`、`grep`）会在其 search subtree 可能与 rule 的 anchored prefix 重叠时触发 interrupt，因此像 `/**/secrets` 这样完全 unanchored 的 pattern 会保守地过度触发。
 </Tip>
 
 :::
@@ -136,7 +136,7 @@ Anchor interrupt patterns with a literal leading segment (for example, `/secrets
 
 ### Isolate to a workspace directory
 
-Allow reads and writes only under `/workspace/` and deny everything else:
+只允许在 `/workspace/` 下 read 和 write，并拒绝其他所有内容：
 
 <PermissionsIsolateWorkspacePy />
 
@@ -146,19 +146,19 @@ Allow reads and writes only under `/workspace/` and deny everything else:
 
 ### Read-only memory
 
-Allow the agent to read memory files but prevent it from modifying them. This is useful for organization-wide policies or shared knowledge bases that should only be updated by application code. See [read-only vs writable memory](/oss/deepagents/memory#read-only-vs-writable-memory) for more context.
+允许 agent read memory files，但阻止其修改这些 files。这适用于 organization-wide policies 或只应由 application code 更新的 shared knowledge bases。更多 context 请参阅 [read-only vs writable memory](/oss/deepagents/memory#read-only-vs-writable-memory)。
 
 <PermissionsReadOnlyMemoryPy />
 
 ### Deny all access
 
-Block all reads and writes. This is a restrictive baseline you can layer more specific allow rules on top of:
+阻止所有 reads 和 writes。这是一个 restrictive baseline，你可以在其上叠加更具体的 allow rules：
 
 <PermissionsDenyAllPy />
 
 ### Rule ordering
 
-Because of first-match-wins, rule order matters. Place more specific rules before broader ones:
+由于 first-match-wins，rule order 很重要。请将更 specific 的 rules 放在更 broad 的 rules 前：
 
 <PermissionsRuleOrderingPy />
 
@@ -168,7 +168,7 @@ Because of first-match-wins, rule order matters. Place more specific rules befor
 
 ### Isolate to a workspace directory
 
-Allow reads and writes only under `/workspace/` and deny everything else:
+只允许在 `/workspace/` 下 read 和 write，并拒绝其他所有内容：
 
 <PermissionsIsolateWorkspaceJs />
 
@@ -178,19 +178,19 @@ Allow reads and writes only under `/workspace/` and deny everything else:
 
 ### Read-only memory
 
-Allow the agent to read memory files but prevent it from modifying them. This is useful for organization-wide policies or shared knowledge bases that should only be updated by application code. See [read-only vs writable memory](/oss/deepagents/memory#read-only-vs-writable-memory) for more context.
+允许 agent read memory files，但阻止其修改这些 files。这适用于 organization-wide policies 或只应由 application code 更新的 shared knowledge bases。更多 context 请参阅 [read-only vs writable memory](/oss/deepagents/memory#read-only-vs-writable-memory)。
 
 <PermissionsReadOnlyMemoryJs />
 
 ### Deny all access
 
-Block all reads and writes. This is a restrictive baseline you can layer more specific allow rules on top of:
+阻止所有 reads 和 writes。这是一个 restrictive baseline，你可以在其上叠加更具体的 allow rules：
 
 <PermissionsDenyAllJs />
 
 ### Rule ordering
 
-Because of first-match-wins, rule order matters. Place more specific rules before broader ones:
+由于 first-match-wins，rule order 很重要。请将更 specific 的 rules 放在更 broad 的 rules 前：
 
 <PermissionsRuleOrderingJs />
 
@@ -200,7 +200,7 @@ Because of first-match-wins, rule order matters. Place more specific rules befor
 
 :::python
 
-[Subagents](/oss/deepagents/subagents) inherit the parent agent's permissions by default. To give a subagent different permissions, set the `permissions` field in its spec. This **replaces** the parent's rules entirely.
+[Subagents](/oss/deepagents/subagents) 默认继承 parent agent 的 permissions。若要为 subagent 提供不同 permissions，请在其 spec 中设置 `permissions` field。这会完全 **replace** parent 的 rules。
 
 <PermissionsSubagentPy />
 
@@ -208,11 +208,11 @@ Because of first-match-wins, rule order matters. Place more specific rules befor
 
 :::js
 
-[Subagents](/oss/deepagents/subagents) inherit the parent agent's permissions by default. To give a subagent different permissions, set the `permissions` field in its spec. This **replaces** the parent's rules entirely.
+[Subagents](/oss/deepagents/subagents) 默认继承 parent agent 的 permissions。若要为 subagent 提供不同 permissions，请在其 spec 中设置 `permissions` field。这会完全 **replace** parent 的 rules。
 
 <PermissionsSubagentJs />
 
-To explicitly grant a subagent unrestricted access, set `permissions: []`. An empty array overrides the parent rules with no restrictions. Omitting `permissions` inherits from the parent.
+若要显式授予 subagent unrestricted access，请设置 `permissions: []`。空 array 会用无 restrictions 覆盖 parent rules。省略 `permissions` 则从 parent 继承。
 
 :::
 
@@ -220,11 +220,11 @@ To explicitly grant a subagent unrestricted access, set `permissions: []`. An em
 
 :::python
 
-When using a @[`CompositeBackend`] with a sandbox default, every permission path must be scoped under a known route prefix. Sandboxes support arbitrary command execution, so path-based restrictions alone cannot prevent filesystem access through shell commands. Scoping permissions to route-specific [backends](/oss/deepagents/backends) avoids this conflict.
+使用带 sandbox default 的 @[`CompositeBackend`] 时，每个 permission path 都必须限定在已知 route prefix 下。Sandboxes 支持任意 command execution，因此仅靠 path-based restrictions 无法阻止通过 shell commands 访问 filesystem。将 permissions 限定到 route-specific [backends](/oss/deepagents/backends) 可以避免这一冲突。
 
 <PermissionsCompositeBackendPy />
 
-Permissions that include paths outside any route raise `NotImplementedError`:
+包含任何 route 外 paths 的 permissions 会抛出 `NotImplementedError`：
 
 <PermissionsCompositeBackendInvalidPy />
 
@@ -232,13 +232,12 @@ Permissions that include paths outside any route raise `NotImplementedError`:
 
 :::js
 
-When using a `CompositeBackend` with a sandbox default, every permission path must be scoped under a known route prefix. Sandboxes support arbitrary command execution, so path-based restrictions alone cannot prevent filesystem access through shell commands. Scoping permissions to route-specific [backends](/oss/deepagents/backends) avoids this conflict.
+使用带 sandbox default 的 `CompositeBackend` 时，每个 permission path 都必须限定在已知 route prefix 下。Sandboxes 支持任意 command execution，因此仅靠 path-based restrictions 无法阻止通过 shell commands 访问 filesystem。将 permissions 限定到 route-specific [backends](/oss/deepagents/backends) 可以避免这一冲突。
 
 <PermissionsCompositeBackendJs />
 
-Permissions that include paths outside any route throw at construction time:
+包含任何 route 外 paths 的 permissions 会在 construction time 抛出错误：
 
 <PermissionsCompositeBackendInvalidJs />
 
 :::
-

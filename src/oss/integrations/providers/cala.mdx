@@ -1,9 +1,9 @@
 # Cala
 
->[Cala](https://cala.ai) is a verified knowledge graph for AI agents.
->It returns structured, source-cited, traceable facts — not raw web scrapes.
->Every answer includes citations, confidence scores, and entity-level provenance,
->making it suitable for production agents that require auditable, hallucination-resistant retrieval.
+>[Cala](https://cala.ai) 是面向 AI agents 的 verified knowledge graph。
+>它返回 structured、source-cited、traceable facts，而不是 raw web scrapes。
+>每个 answer 都包含 citations、confidence scores 和 entity-level provenance，
+>因此适合需要 auditable、hallucination-resistant retrieval 的 production agents。
 
 ## Installation
 
@@ -11,7 +11,7 @@
 pip install langchain-cala
 ```
 
-Get your API key at [console.cala.ai](https://console.cala.ai).
+在 [console.cala.ai](https://console.cala.ai) 获取你的 API key。
 
 ## Configuration
 
@@ -20,7 +20,7 @@ import os
 os.environ["CALA_API_KEY"] = "your-api-key"
 ```
 
-Or pass the key directly:
+或者直接传入 key：
 
 ```python
 from langchain_cala import CalaRetriever
@@ -30,14 +30,13 @@ retriever = CalaRetriever(api_key="your-api-key")
 
 ## Retriever
 
-`CalaRetriever` implements LangChain's `BaseRetriever` interface and supports
-three modes:
+`CalaRetriever` 实现 LangChain 的 `BaseRetriever` interface，并支持三种 modes：
 
 | Mode | Endpoint | Use when |
 |------|----------|----------|
-| `"search"` *(default)* | `POST /v1/knowledge/search` | Open-ended NL questions — returns a synthesised answer with citations |
-| `"query"` | `POST /v1/knowledge/query` | Structured dot-notation lookups — e.g. `"OpenAI.founded.year"` |
-| `"entities"` | `GET /v1/entities` | Discovering entities by name before deeper queries |
+| `"search"` *(default)* | `POST /v1/knowledge/search` | Open-ended NL questions，返回带 citations 的 synthesised answer |
+| `"query"` | `POST /v1/knowledge/query` | Structured dot-notation lookups，例如 `"OpenAI.founded.year"` |
+| `"entities"` | `GET /v1/entities` | 在 deeper queries 前按 name 发现 entities |
 
 ### Basic search
 
@@ -95,14 +94,12 @@ chain.invoke("Who are the key players in European AI infrastructure?")
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `api_key` | `SecretStr` | `$CALA_API_KEY` | Your Cala API key |
-| `mode` | `str` | `"search"` | One of `"search"`, `"query"`, `"entities"` |
-| `k` | `int` | `5` | Maximum number of documents to return |
-| `timeout` | `int` | `30` | HTTP request timeout in seconds |
+| `api_key` | `SecretStr` | `$CALA_API_KEY` | 你的 Cala API key |
+| `mode` | `str` | `"search"` | `"search"`、`"query"`、`"entities"` 之一 |
+| `k` | `int` | `5` | 要返回的 maximum number of documents |
+| `timeout` | `int` | `30` | HTTP request timeout，单位为 seconds |
 
 ## Why Cala
 
-Unlike web-search retrievers, Cala returns **verified entity data** with
-full source traceability. Every document in the response includes a `verified`
-metadata field and a citation chain — making it compatible with EU AI Act
-Article 13 explainability requirements for high-risk AI deployments.
+不同于 web-search retrievers，Cala 返回具有 full source traceability 的 **verified entity data**。Response 中的每个 document 都包含 `verified`
+metadata field 和 citation chain，因此兼容 EU AI Act Article 13 对 high-risk AI deployments 的 explainability requirements。

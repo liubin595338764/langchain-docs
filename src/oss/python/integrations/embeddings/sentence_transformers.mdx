@@ -1,19 +1,19 @@
 ---
-title: "Sentence Transformers on Hugging Face integration"
-description: "Integrate with Sentence Transformers embedding models using LangChain Python."
+title: "Hugging Face 上的 Sentence Transformers 集成"
+description: "使用 LangChain Python 集成 Sentence Transformers 嵌入模型。"
 ---
 
->[Sentence Transformers](https://sbert.net) is the most widely used Python framework for state-of-the-art text and image embeddings. The Hugging Face Hub hosts thousands of pretrained [embedding](https://huggingface.co/models?library=sentence-transformers&pipeline_tag=feature-extraction) and [reranker](https://huggingface.co/models?pipeline_tag=text-ranking) models that run locally with no API key required, accessible via the `HuggingFaceEmbeddings` class.
+>[Sentence Transformers](https://sbert.net) 是使用最广泛的 Python framework，用于 state-of-the-art 文本和图像 embeddings。Hugging Face Hub 托管了数千个 pretrained [embedding](https://huggingface.co/models?library=sentence-transformers&pipeline_tag=feature-extraction) 和 [reranker](https://huggingface.co/models?pipeline_tag=text-ranking) models，可在本地运行且不需要 API key，并可通过 `HuggingFaceEmbeddings` class 访问。
 
-## Setup
+## 设置
 
 ```shell
 pip install -qU langchain-huggingface
 ```
 
-`langchain-huggingface` pulls in `sentence-transformers` as a dependency, which in turn installs `transformers` and `torch`.
+`langchain-huggingface` 会引入 `sentence-transformers` 作为 dependency，后者会安装 `transformers` 和 `torch`。
 
-## Basic usage
+## 基本用法
 
 ```python
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -29,24 +29,24 @@ doc_embeddings = embeddings.embed_documents(
 )
 ```
 
-## Choosing a model
+## 选择模型
 
-Start from the [MTEB leaderboard](https://huggingface.co/spaces/mteb/leaderboard). Strong starting points across different tradeoffs:
+可以从 [MTEB leaderboard](https://huggingface.co/spaces/mteb/leaderboard) 开始。以下 models 在不同取舍下都是可靠的起点：
 
 | Model | Size | Notes |
 |---|---|---|
-| `sentence-transformers/all-mpnet-base-v2` | 110M | Classic, small, CPU-friendly, no prompt required |
-| `BAAI/bge-m3` | 570M | Multilingual; produces dense, sparse, and multi-vector embeddings in one pass |
-| `mixedbread-ai/mxbai-embed-large-v1` | 335M | Strong English performance, supports Matryoshka truncation |
-| `nomic-ai/modernbert-embed-base` | 149M | 8192-token context, modern architecture |
-| `lightonai/DenseOn` | 149M | modern architecture, strong performance for its size |
-| `Qwen/Qwen3-Embedding-0.6B` | 595M | Multilingual, instruction-aware, top MTEB performance |
+| `sentence-transformers/all-mpnet-base-v2` | 110M | 经典、小型、CPU 友好，不需要 prompt |
+| `BAAI/bge-m3` | 570M | 多语言；一次传递可生成 dense、sparse 和 multi-vector embeddings |
+| `mixedbread-ai/mxbai-embed-large-v1` | 335M | 英语性能强，支持 Matryoshka truncation |
+| `nomic-ai/modernbert-embed-base` | 149M | 8192-token context，现代架构 |
+| `lightonai/DenseOn` | 149M | 现代架构，相对于其规模性能强 |
+| `Qwen/Qwen3-Embedding-0.6B` | 595M | 多语言、instruction-aware，MTEB 性能领先 |
 
-See also [Factors to weigh](/oss/integrations/embeddings#factors-to-weigh) for a deeper walkthrough of the tradeoffs.
+如需更深入了解这些取舍，请参阅 [Factors to weigh](/oss/integrations/embeddings#factors-to-weigh)。
 
-## Normalize embeddings
+## 规范化 embeddings
 
-Models trained with cosine similarity benefit from normalized output vectors. If your vector store uses cosine similarity, normalize at the source:
+使用 cosine similarity 训练的 models 会从 normalized output vectors 中受益。如果你的 vector store 使用 cosine similarity，请在源头进行 normalize：
 
 ```python
 embeddings = HuggingFaceEmbeddings(
@@ -55,9 +55,9 @@ embeddings = HuggingFaceEmbeddings(
 )
 ```
 
-## Device and throughput
+## 设备和吞吐量
 
-Sentence Transformers auto-selects the best available device (CUDA > MPS > CPU), so you don't need to set `device=` explicitly in most cases. On a GPU, raise `batch_size` to keep it fed:
+Sentence Transformers 会自动选择最佳可用设备（CUDA > MPS > CPU），因此大多数情况下不需要显式设置 `device=`。在 GPU 上，提高 `batch_size` 可让 GPU 保持高利用率：
 
 ```python
 embeddings = HuggingFaceEmbeddings(
@@ -66,11 +66,11 @@ embeddings = HuggingFaceEmbeddings(
 )
 ```
 
-To pin to a specific device, pass `model_kwargs={"device": "cpu"}` (or `"cuda:1"`, etc.). For multiple GPUs, set `multi_process=True`. For Intel CPUs, use `model_kwargs={"backend": "ipex"}` after installing `optimum[ipex]`.
+要固定使用特定设备，请传入 `model_kwargs={"device": "cpu"}`（或 `"cuda:1"` 等）。对于多 GPU，请设置 `multi_process=True`。对于 Intel CPU，请先安装 `optimum[ipex]`，再使用 `model_kwargs={"backend": "ipex"}`。
 
-## Query and document prompts
+## 查询和文档 prompts
 
-Some models (`intfloat/e5-*`, `Qwen/Qwen3-Embedding-*`, many `BAAI/bge-*`) are trained with distinct prompts for queries and documents. Pass these via `encode_kwargs` and `query_encode_kwargs`:
+一些 models（`intfloat/e5-*`、`Qwen/Qwen3-Embedding-*`、许多 `BAAI/bge-*`）使用不同的 prompts 分别训练 queries 和 documents。通过 `encode_kwargs` 和 `query_encode_kwargs` 传入这些 prompts：
 
 ```python
 embeddings = HuggingFaceEmbeddings(
@@ -80,19 +80,19 @@ embeddings = HuggingFaceEmbeddings(
 )
 ```
 
-Using the right prompts at indexing and query time typically gives a meaningful retrieval quality boost. Check each model's card on Hugging Face for the recommended prompt strings.
+在索引和查询时使用正确的 prompts，通常可以显著提升检索质量。请查看 Hugging Face 上每个 model card，了解推荐的 prompt strings。
 
-## Deploy for production
+## 部署到生产环境
 
-For serving Sentence Transformers models at scale, use [Text Embeddings Inference (TEI)](/oss/integrations/embeddings/text_embeddings_inference), a dedicated inference server from Hugging Face with batching, GPU support, and OpenAI-compatible APIs. Point LangChain at a TEI deployment via `HuggingFaceEndpointEmbeddings`: see the [main Hugging Face embeddings guide](/oss/integrations/embeddings/huggingfacehub).
+要大规模服务 Sentence Transformers models，请使用 [Text Embeddings Inference (TEI)](/oss/integrations/embeddings/text_embeddings_inference)，这是 Hugging Face 提供的专用 inference server，支持 batching、GPU 和 OpenAI-compatible APIs。通过 `HuggingFaceEndpointEmbeddings` 将 LangChain 指向 TEI deployment：请参阅 [main Hugging Face embeddings guide](/oss/integrations/embeddings/huggingfacehub)。
 
 ## Reranking
 
-The same ecosystem hosts [cross-encoder reranker models](https://huggingface.co/models?pipeline_tag=text-ranking). For a local reranker on top of a vector store, see the [Cross Encoder Reranker guide](/oss/integrations/document_transformers/cross_encoder_reranker).
+同一生态系统也托管了 [cross-encoder reranker models](https://huggingface.co/models?pipeline_tag=text-ranking)。如需在 vector store 之上使用本地 reranker，请参阅 [Cross Encoder Reranker guide](/oss/integrations/document_transformers/cross_encoder_reranker)。
 
-## Troubleshooting
+## 故障排查
 
-If the `accelerate` package is missing or fails to import:
+如果缺少 `accelerate` package 或 import 失败：
 
 ```shell
 pip install -qU accelerate

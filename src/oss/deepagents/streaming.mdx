@@ -1,24 +1,24 @@
 ---
 title: Streaming
-description: Stream real-time updates from deep agent runs and subagent execution
+description: 从 deep agent runs 和 subagent execution stream real-time updates
 ---
 
 <Tip>
-For new applications, we recommend [event streaming](/oss/deepagents/event-streaming)—the typed-projection API introduced in Deep Agents v0.6. Event streaming gives you separate iterators per projection (subagents, messages, tool calls, values) so you can consume them independently instead of branching on `stream_mode` chunks.
+对于 new applications，建议使用 [event streaming](/oss/deepagents/event-streaming)，这是 Deep Agents v0.6 引入的 typed-projection API。Event streaming 为每个 projection（subagents、messages、tool calls、values）提供 separate iterators，因此你可以独立消费它们，而不是基于 `stream_mode` chunks 分支处理。
 </Tip>
 
-Deep Agents build on LangGraph's streaming infrastructure with first-class support for subagent streams. When a deep agent delegates work to subagents, you can stream updates from each subagent independently—tracking progress, LLM tokens, and tool calls in real time.
+Deep Agents 构建在 LangGraph streaming infrastructure 之上，并对 subagent streams 提供 first-class support。当 deep agent 将工作委派给 subagents 时，你可以独立 stream 每个 subagent 的 updates，实时 tracking progress、LLM tokens 和 tool calls。
 
-What's possible with deep agent streaming:
+Deep agent streaming 可以实现：
 
-* <Icon icon="diagram-subtask" size={16} /> [**Stream subagent progress**](#subagent-progress)—track each subagent's execution as it runs in parallel.
-* <Icon icon="square-binary" size={16} /> [**Stream LLM tokens**](#llm-tokens)—stream tokens from the main agent and each subagent.
-* <Icon icon="screwdriver-wrench" size={16} /> [**Stream tool calls**](#tool-calls)—see tool calls and results from within subagent execution.
-* <Icon icon="table" size={16} /> [**Stream custom updates**](#custom-updates)—emit user-defined signals from inside subagent nodes.
+* <Icon icon="diagram-subtask" size={16} /> [**Stream subagent progress**](#subagent-progress)：在每个 subagent parallel 运行时 tracking execution。
+* <Icon icon="square-binary" size={16} /> [**Stream LLM tokens**](#llm-tokens)：stream main agent 和每个 subagent 的 tokens。
+* <Icon icon="screwdriver-wrench" size={16} /> [**Stream tool calls**](#tool-calls)：查看 subagent execution 内的 tool calls 和 results。
+* <Icon icon="table" size={16} /> [**Stream custom updates**](#custom-updates)：从 subagent nodes 内 emit user-defined signals。
 
 ## Enable subgraph streaming
 
-Deep Agents use LangGraph's subgraph streaming to surface events from subagent execution. To receive subagent events, enable `stream_subgraphs` when streaming.
+Deep Agents 使用 LangGraph subgraph streaming 暴露来自 subagent execution 的 events。若要接收 subagent events，请在 streaming 时启用 `stream_subgraphs`。
 
 :::python
 ```python
@@ -89,15 +89,15 @@ for await (const [namespace, chunk] of await agent.stream(
 
 ## Namespaces
 
-When `subgraphs` is enabled, each streaming event includes a **namespace** that identifies which agent produced it. The namespace is a path of node names and task IDs that represents the agent hierarchy.
+启用 `subgraphs` 后，每个 streaming event 都会包含一个 **namespace**，用于标识是哪个 agent 生成了它。Namespace 是 node names 和 task IDs 组成的 path，表示 agent hierarchy。
 
 | Namespace | Source |
 | --------- | ------ |
 | `()` (empty) | Main agent |
-| `("tools:abc123",)` | A subagent spawned by the main agent's `task` tool call `abc123` |
-| `("tools:abc123", "model_request:def456")` | The model request node inside a subagent |
+| `("tools:abc123",)` | Main agent 的 `task` tool call `abc123` 生成的 subagent |
+| `("tools:abc123", "model_request:def456")` | Subagent 内部的 model request node |
 
-Use namespaces to route events to the correct UI component:
+使用 namespaces 将 events route 到正确的 UI component：
 
 :::python
 ```python
@@ -150,7 +150,7 @@ for await (const [namespace, chunk] of await agent.stream(
 
 ## Subagent progress
 
-Use `stream_mode="updates"` to track subagent progress as each step completes. This is useful for showing which subagents are active and what work they've completed.
+使用 `stream_mode="updates"` 在每个 step 完成时 tracking subagent progress。这适合展示哪些 subagents 处于 active 状态，以及它们已完成哪些工作。
 
 :::python
 ```python
@@ -281,7 +281,7 @@ Main agent step: model_request
 
 ## LLM tokens
 
-Use `stream_mode="messages"` to stream individual tokens from both the main agent and subagents. Each message event includes metadata that identifies the source agent.
+使用 `stream_mode="messages"` stream main agent 和 subagents 的 individual tokens。每个 message event 都包含标识 source agent 的 metadata。
 
 :::python
 ```python
@@ -367,7 +367,7 @@ process.stdout.write("\n");
 
 ## Tool calls
 
-When subagents use tools, you can stream tool call events to display what each subagent is doing. Tool call chunks appear in the `messages` stream mode.
+当 subagents 使用 tools 时，你可以 stream tool call events 来显示每个 subagent 正在做什么。Tool call chunks 会出现在 `messages` stream mode 中。
 
 :::python
 ```python
@@ -465,11 +465,11 @@ process.stdout.write("\n");
 ## Custom updates
 
 :::python
-Use @[`get_stream_writer`] inside your subagent tools to emit custom progress events:
+在 subagent tools 内使用 @[`get_stream_writer`] emit custom progress events：
 :::
 
 :::js
-Use `config.writer` inside your subagent tools to emit custom progress events:
+在 subagent tools 内使用 `config.writer` emit custom progress events：
 :::
 
 :::python
@@ -628,7 +628,7 @@ for await (const [namespace, chunk] of await agent.stream(
 
 ## Stream multiple modes
 
-Combine multiple stream modes to get a complete picture of agent execution:
+组合多个 stream modes，以获得 agent execution 的完整 picture：
 
 :::python
 ```python
@@ -742,7 +742,7 @@ process.stdout.write("\n");
 
 ### Track subagent lifecycle
 
-Monitor when subagents start, run, and complete:
+监控 subagents 何时 start、run 和 complete：
 
 :::python
 ```python
@@ -896,12 +896,12 @@ for (const [id, sub] of activeSubagents) {
 ## v2 streaming format
 
 <Note>
-Requires LangGraph >= 1.1.
+需要 LangGraph >= 1.1。
 </Note>
 
-All examples on this page use the v2 streaming format (`version="v2"`), which is the recommended approach. Every chunk is a `StreamPart` dict with `type`, `ns`, and `data` keys — the same shape regardless of stream mode, number of modes, or subgraph settings.
+本页所有 examples 都使用 v2 streaming format（`version="v2"`），这是推荐方法。每个 chunk 都是包含 `type`、`ns` 和 `data` keys 的 `StreamPart` dict，无论 stream mode、mode 数量或 subgraph settings 如何，shape 都相同。
 
-The v2 format eliminates nested tuple unpacking, making it straightforward to handle subgraph streaming in Deep Agents. Compare the two formats:
+V2 format 消除了 nested tuple unpacking，让在 Deep Agents 中处理 subgraph streaming 更直接。比较两种 formats：
 
 <CodeGroup>
 ```python v2 (recommended)
@@ -930,11 +930,11 @@ for namespace, chunk in agent.stream(
 ```
 </CodeGroup>
 
-See the [LangGraph streaming docs](/oss/langgraph/streaming#stream-output-format-v2) for more details on the v2 format, including type narrowing and Pydantic/dataclass coercion.
+有关 v2 format 的更多 details，包括 type narrowing 和 Pydantic/dataclass coercion，请参阅 [LangGraph streaming docs](/oss/langgraph/streaming#stream-output-format-v2)。
 :::
 
 ## Related
 
-- [Subagents](/oss/deepagents/subagents)—Configure and use subagents with Deep Agents
-- [Frontend streaming](/oss/deepagents/streaming/frontend)—Build React UIs with @[`useStream`] for Deep Agents
-- [LangChain Event Streaming](/oss/langchain/event-streaming)—General streaming concepts with LangChain agents
+- [Subagents](/oss/deepagents/subagents)：在 Deep Agents 中 configure 和 use subagents
+- [Frontend streaming](/oss/deepagents/streaming/frontend)：使用 @[`useStream`] 为 Deep Agents 构建 React UIs
+- [LangChain Event Streaming](/oss/langchain/event-streaming)：LangChain agents 的 general streaming concepts

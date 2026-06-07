@@ -1,6 +1,6 @@
 ---
 title: Going to production
-description: Take your deep agent to production with persistent memory, sandboxes, resilience middleware, and deployment options
+description: 使用 persistent memory、sandboxes、resilience middleware 和 deployment options 将 deep agent 推向 production
 ---
 
 import SandboxLifecycleFactoryAssistantPy from '/snippets/deepagents-sandbox-lifecycle-factory-assistant-py.mdx';
@@ -10,36 +10,36 @@ import SandboxLifecycleFactoryThreadTs from '/snippets/deepagents-sandbox-lifecy
 import DeepagentsProductionInvokeJs from '/snippets/code-samples/deepagents-production-invoke-js.mdx';
 import DeepagentsProductionInvokePy from '/snippets/code-samples/deepagents-production-invoke-py.mdx';
 
-This guide covers considerations for taking a deep agent from a local prototype to a production deployment. It walks through scoping memory, configuring execution environments, adding guardrails, and connecting a frontend.
+本 guide 介绍如何将 deep agent 从 local prototype 推向 production deployment。它会逐步讲解如何 scope memory、configure execution environments、add guardrails，以及 connect frontend。
 
 ## Overview
 
-Agents use information from memory and their execution environment to accomplish tasks.
-In production, there are a few primitives that determine how information is shared and accessed:
+Agents 使用 memory 和 execution environment 中的信息完成 tasks。
+在 production 中，有几个 primitives 会决定 information 如何共享和访问：
 
-- **Thread**: a single conversation. Message history and scratch files are scoped to the thread by default and don't carry over.
-- **User**: someone interacting with your agent. Memory and files can be private to a user or shared across users. Identity and authorization comes from your [auth layer](/langsmith/auth).
-- **Assistant**: a configured agent instance. Memory and files can be tied to one assistant or shared across all of them.
+- **Thread**：单次 conversation。默认情况下，message history 和 scratch files 限定在 thread 内，不会 carry over。
+- **User**：与你的 agent 交互的人。Memory 和 files 可以对单个 user 私有，也可以跨 users 共享。Identity 和 authorization 来自你的 [auth layer](/langsmith/auth)。
+- **Assistant**：已配置的 agent instance。Memory 和 files 可以绑定到一个 assistant，也可以跨所有 assistants 共享。
 
-This page covers:
-- **[LangSmith Deployments](#langsmith-deployments)**: managed infrastructure with auth, webhooks, and cron
-- **[Production considerations](#production-considerations)**: invocation, multi-tenancy, authentication, credentials, async, and durability
-- **[Memory](#memory)**: persist information across conversations
-- **[Execution environment](#execution-environment)**: file storage and code execution
-- **[Guardrails](#guardrails)**: rate limiting, error handling, and data privacy
-- **[Frontend](#frontend)**: connect your UI to a deployed agent
+本页涵盖：
+- **[LangSmith Deployments](#langsmith-deployments)**：带 auth、webhooks 和 cron 的 managed infrastructure
+- **[Production considerations](#production-considerations)**：invocation、multi-tenancy、authentication、credentials、async 和 durability
+- **[Memory](#memory)**：跨 conversations 持久化 information
+- **[Execution environment](#execution-environment)**：file storage 和 code execution
+- **[Guardrails](#guardrails)**：rate limiting、error handling 和 data privacy
+- **[Frontend](#frontend)**：将你的 UI 连接到 deployed agent
 
 ## LangSmith Deployments
 
 ![Managed Deep Agents packages your agent configuration, tools, and runtime settings for LangSmith](/oss/images/deepagents/production/deepagents-deploy-config.png)
 
-The recommended path for taking a Deep Agent to production is [Managed Deep Agents](/langsmith/managed-deep-agents-overview), an API-first hosted runtime for creating, running, and operating deep agents in LangSmith. Managed Deep Agents is currently in private preview ([join the waitlist](https://www.langchain.com/langsmith-managed-deep-agents-waitlist)). For teams that need custom application code, custom routes, advanced authentication, or full Agent Server APIs, you can configure a [LangSmith Deployment](/langsmith/deployment) directly. Either path provisions the infrastructure your agent needs: [threads](/langsmith/use-threads), [runs](/langsmith/runs), a store, and a checkpointer, so you don't have to set these up yourself. A traditional LangSmith Deployment also gives you [authentication](/langsmith/auth), [webhooks](/langsmith/use-webhooks), [cron jobs](/langsmith/cron-jobs), and [observability](/langsmith/observability) out of the box, and can expose your agent via [MCP](/langsmith/server-mcp) or [A2A](/langsmith/server-a2a).
+将 Deep Agent 推向 production 的推荐路径是 [Managed Deep Agents](/langsmith/managed-deep-agents-overview)，这是一个 API-first hosted runtime，用于在 LangSmith 中创建、运行和运营 deep agents。Managed Deep Agents 当前处于 private preview（[join the waitlist](https://www.langchain.com/langsmith-managed-deep-agents-waitlist)）。对于需要 custom application code、custom routes、advanced authentication 或完整 Agent Server APIs 的 teams，你可以直接配置 [LangSmith Deployment](/langsmith/deployment)。任一路径都会 provision agent 所需 infrastructure：[threads](/langsmith/use-threads)、[runs](/langsmith/runs)、store 和 checkpointer，因此你不需要自行设置。传统 LangSmith Deployment 还会开箱提供 [authentication](/langsmith/auth)、[webhooks](/langsmith/use-webhooks)、[cron jobs](/langsmith/cron-jobs) 和 [observability](/langsmith/observability)，并可通过 [MCP](/langsmith/server-mcp) 或 [A2A](/langsmith/server-a2a) 暴露 agent。
 
 <Tip>
-LangSmith Cloud deployments automatically send traces to a project named after your deployment. Open [LangSmith](https://smith.langchain.com) to debug runs and monitor usage. For hybrid or self-hosted setups, see [LangSmith tracing](/langsmith/data-plane#langsmith-tracing). We recommend you also set up [LangSmith Engine](/langsmith/engine), which monitors your traces, detects issues, and proposes fixes.
+LangSmith Cloud deployments 会自动将 traces 发送到以 deployment 命名的 project。打开 [LangSmith](https://smith.langchain.com) 可 debug runs 并 monitor usage。Hybrid 或 self-hosted setups 请参阅 [LangSmith tracing](/langsmith/data-plane#langsmith-tracing)。建议同时设置 [LangSmith Engine](/langsmith/engine)，它会监控 traces、检测 issues，并提出 fixes。
 </Tip>
 
-All code snippets on this page use the following `langgraph.json` unless otherwise specified:
+除非另有说明，本页所有 code snippets 都使用以下 `langgraph.json`：
 
 :::python
 ```json langgraph.json
@@ -65,32 +65,32 @@ All code snippets on this page use the following `langgraph.json` unless otherwi
 ```
 :::
 
-`langgraph.json` is the configuration file that tells the LangGraph platform how to build and run your application. It lives at the root of your project and is required for both local development (with `langgraph dev`) and production deployment. The key fields are:
+`langgraph.json` 是告诉 LangGraph platform 如何 build 和 run 你的 application 的 configuration file。它位于 project root，并且 local development（使用 `langgraph dev`）和 production deployment 都需要它。关键 fields 如下：
 
 | Field | Description |
 | --- | --- |
-| `dependencies` | Packages to install. `["."]` installs the current directory as a package (reads from `requirements.txt`, `pyproject.toml`, or `package.json`). |
-| `graphs` | Maps graph IDs to their code locations. Each entry is `"<id>": "./<file>:<variable>"`, where `<id>` is the name you use to invoke the graph via the API, and `<variable>` is the compiled graph or constructor function exported from `<file>`. |
-| `env` | Path to a `.env` file with environment variables (API keys, secrets). These are set at build time and available at runtime. |
+| `dependencies` | 要 install 的 packages。`["."]` 会将当前 directory 作为 package 安装（读取 `requirements.txt`、`pyproject.toml` 或 `package.json`）。 |
+| `graphs` | 将 graph IDs 映射到其 code locations。每个 entry 都是 `"<id>": "./<file>:<variable>"`，其中 `<id>` 是你通过 API invoke graph 时使用的名称，`<variable>` 是从 `<file>` export 的 compiled graph 或 constructor function。 |
+| `env` | 包含 environment variables（API keys、secrets）的 `.env` file path。这些 variables 会在 build time 设置，并在 runtime 可用。 |
 
-For the full set of configuration options (custom Docker steps, store indexing, auth handlers, and more), see [application structure](/oss/langgraph/application-structure).
+完整 configuration options（custom Docker steps、store indexing、auth handlers 等）请参阅 [application structure](/oss/langgraph/application-structure)。
 
 ## Production considerations
 
 ### Invoking the agent
 
-In production, every invocation should carry two run-level parameters:
+在 production 中，每次 invocation 都应携带两个 run-level parameters：
 
-- **`thread_id`** (passed via `config={"configurable": {"thread_id": ...}}`): a stable identifier for the conversation. The [checkpointer](#durability) uses it to persist and resume message history, so follow-up turns continue the same conversation. Generate a new `thread_id` to start a fresh conversation.
-- **`context`**: per-run data your tools and middleware read at invocation time, for example `user_id`, API keys, feature flags, or session metadata. Define the shape with `context_schema` and access it via `runtime.context`. See [Runtime context](/oss/deepagents/context-engineering#runtime-context).
+- **`thread_id`**（通过 `config={"configurable": {"thread_id": ...}}` 传入）：conversation 的 stable identifier。[checkpointer](#durability) 使用它持久化并 resume message history，因此 follow-up turns 会延续同一个 conversation。生成新的 `thread_id` 可以开始 fresh conversation。
+- **`context`**：你的 tools 和 middleware 在 invocation time 读取的 per-run data，例如 `user_id`、API keys、feature flags 或 session metadata。使用 `context_schema` 定义 shape，并通过 `runtime.context` 访问。请参阅 [Runtime context](/oss/deepagents/context-engineering#runtime-context)。
 
-The two are independent and almost always passed together:
+二者相互独立，并且几乎总是一起传入：
 
 :::python
 
 <DeepagentsProductionInvokePy />
 
-When deploying with the LangGraph SDK, the SDK manages threads for you and you pass the returned `thread_id` to each run:
+使用 LangGraph SDK 部署时，SDK 会为你管理 threads，你需要将返回的 `thread_id` 传给每次 run：
 
 ```python
 from langgraph_sdk import get_client
@@ -113,7 +113,7 @@ async for chunk in client.runs.stream(
 
 <DeepagentsProductionInvokeJs />
 
-When deploying with the LangGraph SDK, the SDK manages threads for you and you pass the returned `thread_id` to each run:
+使用 LangGraph SDK 部署时，SDK 会为你管理 threads，你需要将返回的 `thread_id` 传给每次 run：
 
 ```typescript
 import { Client } from "@langchain/langgraph-sdk";
@@ -136,44 +136,44 @@ for await (const chunk of client.runs.stream(
 :::
 
 <Tip>
-`thread_id` scopes the *conversation* (message history, checkpoints). `context` carries *per-run* data your tools and middleware read. They are independent: changing one does not affect the other, and you can pass either or both.
+`thread_id` scoped *conversation*（message history、checkpoints）。`context` 携带你的 tools 和 middleware 读取的 *per-run* data。二者相互独立：更改其中一个不会影响另一个，你可以传入任意一个或同时传入二者。
 </Tip>
 
 ### Multi-tenancy
 
-When your agent serves multiple users, you need to handle three concerns: verifying who each user is, controlling what they can access, and managing the credentials the agent uses to act on their behalf.
+当你的 agent 服务多个 users 时，你需要处理三件事：验证每个 user 的身份、控制他们可访问的内容，以及管理 agent 代表他们执行操作时使用的 credentials。
 
 ![Three authentication layers compose: end-user auth, agent-acting-as-user auth, and team RBAC](/oss/images/deepagents/production/auth-layers.png)
 
 #### User identity and access control
 
-[LangSmith Deployments](/langsmith/deployment) supports [custom authentication](/langsmith/custom-auth) to establish user identity and [authorization handlers](/langsmith/auth) to control access to resources like threads, assistants, and store namespaces. Authorization handlers run after authentication succeeds and can:
+[LangSmith Deployments](/langsmith/deployment) 支持 [custom authentication](/langsmith/custom-auth) 来建立 user identity，并支持 [authorization handlers](/langsmith/auth) 来控制对 threads、assistants 和 store namespaces 等 resources 的 access。Authorization handlers 会在 authentication 成功后运行，并可以：
 
-- Tag resources with ownership metadata (e.g., `owner: user_id`)
-- Return filters so users only see their own resources
-- Deny access with HTTP 403 for unauthorized operations
+- 使用 ownership metadata 标记 resources（例如 `owner: user_id`）
+- 返回 filters，让 users 只能看到自己的 resources
+- 对 unauthorized operations 返回 HTTP 403 拒绝 access
 
-For a step-by-step tutorial, see [Make conversations private](/langsmith/resource-auth). For a walkthrough, watch the [custom auth video](https://www.youtube.com/watch?v=DkNqgCz8cjE).
+Step-by-step tutorial 请参阅 [Make conversations private](/langsmith/resource-auth)。Walkthrough 请观看 [custom auth video](https://www.youtube.com/watch?v=DkNqgCz8cjE)。
 
-How you [scope memory](#scoping) and [execution environments](#execution-environment) determines what data is shared between users. See the sections below for details.
+你如何 [scope memory](#scoping) 和 [execution environments](#execution-environment) 会决定 users 之间共享哪些 data。详情请参阅下方 sections。
 
 #### Team access control (RBAC)
 
-LangSmith's [role-based access control](/langsmith/rbac) governs who on your team can deploy, configure, and monitor agents. This is separate from end-user authorization above.
+LangSmith 的 [role-based access control](/langsmith/rbac) 管理你 team 中谁可以 deploy、configure 和 monitor agents。这与上面的 end-user authorization 是分开的。
 
 | Role | Access |
 | --- | --- |
-| Workspace Admin | Full permissions including settings and member management |
-| Workspace Editor | Create and modify resources, but cannot delete runs or manage members |
+| Workspace Admin | 完整 permissions，包括 settings 和 member management |
+| Workspace Editor | 创建和修改 resources，但不能 delete runs 或 manage members |
 | Workspace Viewer | Read-only access |
 
-Custom roles with granular permissions are available on Enterprise plans. See the [RBAC reference](/langsmith/rbac) for the full permission model.
+Enterprise plans 提供带 granular permissions 的 custom roles。完整 permission model 请参阅 [RBAC reference](/langsmith/rbac)。
 
 #### End-user credentials
 
-When your agent needs to call external APIs on behalf of a user (e.g., reading their GitHub repos, sending Slack messages, querying their data warehouse), you need a way to pass the user's credentials through to the agent without hardcoding them.
+当你的 agent 需要代表 user 调用 external APIs（例如读取他们的 GitHub repos、发送 Slack messages、查询他们的 data warehouse）时，你需要一种方式将 user credentials 传给 agent，而不是硬编码它们。
 
-**OAuth via Agent Auth.** [Agent Auth](/langsmith/agent-auth) provides a managed OAuth 2.0 flow. Configure an OAuth provider, and the agent can request tokens scoped to each user. On first use, the agent [interrupts](/oss/langgraph/interrupts) execution and presents an OAuth consent URL. After the user authenticates, the agent resumes with a valid token. Tokens are stored and refreshed automatically.
+**OAuth via Agent Auth.** [Agent Auth](/langsmith/agent-auth) 提供 managed OAuth 2.0 flow。配置 OAuth provider 后，agent 可以请求 scoped to each user 的 tokens。首次使用时，agent 会 [interrupts](/oss/langgraph/interrupts) execution 并展示 OAuth consent URL。User 完成 authentication 后，agent 会带着 valid token resume。Tokens 会自动 stored 和 refreshed。
 
 :::python
 ```python
@@ -212,80 +212,80 @@ const authResult = await authClient.authenticate({
 ```
 :::
 
-**Credential injection for sandboxes.** If your agent runs code inside a [sandbox](#sandboxes) that calls external APIs, the [sandbox auth proxy](/langsmith/sandbox-auth-proxy) can inject credentials into outbound requests automatically, so sandbox code never receives raw API keys. See [Managing secrets](#managing-secrets) for setup details.
+**Credential injection for sandboxes.** 如果你的 agent 在 [sandbox](#sandboxes) 中运行调用 external APIs 的 code，[sandbox auth proxy](/langsmith/sandbox-auth-proxy) 可以自动将 credentials 注入 outbound requests，因此 sandbox code 永远不会接收 raw API keys。Setup details 请参阅 [Managing secrets](#managing-secrets)。
 
-**Workspace secrets.** For API keys shared across all users (for example your organization's LLM provider keys, search API keys), store them as [workspace secrets](/langsmith/set-up-hierarchy#configure-workspace-settings) in LangSmith. See [Managing secrets](#managing-secrets) for details.
+**Workspace secrets.** 对于所有 users 共享的 API keys（例如 organization 的 LLM provider keys、search API keys），请将其存储为 LangSmith 中的 [workspace secrets](/langsmith/set-up-hierarchy#configure-workspace-settings)。详情请参阅 [Managing secrets](#managing-secrets)。
 
 ### Async
 
-LLM-based applications are heavily I/O-bound: calling language models, databases, and external services. Async programming lets these operations run concurrently instead of blocking, improving throughput and responsiveness.
+LLM-based applications 高度 I/O-bound：调用 language models、databases 和 external services。Async programming 让这些 operations 并发运行而不是阻塞，从而提升 throughput 和 responsiveness。
 
 <Note>
-LangChain follows the convention of prefixing `a` to async method names (e.g., `ainvoke`, `abefore_agent`, `astream`). Sync and async variants live in the same class or namespace.
+LangChain 遵循在 async method names 前加 `a` 的约定（例如 `ainvoke`、`abefore_agent`、`astream`）。Sync 和 async variants 位于同一个 class 或 namespace 中。
 </Note>
 
-When building for production:
+面向 production 构建时：
 
-- **Create async tools.** LangChain runs sync tools in a separate thread to avoid blocking, but native async avoids the threading overhead entirely.
-- **Use async middleware methods.** Custom [middleware](/oss/langchain/middleware/custom) should implement async hooks (e.g., `abefore_agent` instead of `before_agent`).
-- **Use async for external resource lifecycle.** Creating [sandboxes](#sandboxes) or connecting to [MCP servers](/oss/langchain/mcp) involves network calls and should be awaited. This is why [graph factories](/langsmith/graph-rebuild) that provision these resources are async.
+- **创建 async tools。** LangChain 会在单独 thread 中运行 sync tools 以避免 blocking，但 native async 可以完全避免 threading overhead。
+- **使用 async middleware methods。** Custom [middleware](/oss/langchain/middleware/custom) 应实现 async hooks（例如 `abefore_agent` 而不是 `before_agent`）。
+- **对 external resource lifecycle 使用 async。** 创建 [sandboxes](#sandboxes) 或连接 [MCP servers](/oss/langchain/mcp) 涉及 network calls，应该被 awaited。这就是 provision 这些 resources 的 [graph factories](/langsmith/graph-rebuild) 为 async 的原因。
 
 ### Durability
 
-Deep Agents run on LangGraph, which provides durable execution out of the box. The [persistence](/oss/langgraph/persistence) layer checkpoints state at each step, so a run interrupted by a failure, timeout, or [human-in-the-loop](/oss/langgraph/interrupts) pause resumes from its last recorded state without reprocessing previous steps. For long-running deep agents that spawn many subagents, this means a mid-run failure doesn't lose completed work.
+Deep Agents 运行在 LangGraph 上，LangGraph 开箱提供 durable execution。[persistence](/oss/langgraph/persistence) layer 会在每一步 checkpoint state，因此因 failure、timeout 或 [human-in-the-loop](/oss/langgraph/interrupts) pause 中断的 run，可以从其最后记录的 state resume，而不需要重新处理 previous steps。对于会 spawn 许多 subagents 的 long-running deep agents，这意味着 mid-run failure 不会丢失 completed work。
 
 ![Durable execution: when a worker crashes mid-run, another worker picks the run up from the latest checkpoint](/oss/images/deepagents/production/durable-execution.png)
 
-Checkpointing also enables:
+Checkpointing 还支持：
 
-- **Indefinite [interrupts](/oss/langgraph/interrupts).** Human-in-the-loop workflows can pause for minutes or days and resume exactly where they left off.
-- **[Time travel](/oss/langgraph/use-time-travel).** Every checkpointed step is a snapshot you can rewind to, letting you replay from an earlier state if something goes wrong.
-- **Safe handling of sensitive operations.** For workflows involving payments or other irreversible actions, checkpoints provide an audit trail and a recovery point to inspect the exact state that led to an action.
+- **Indefinite [interrupts](/oss/langgraph/interrupts)。** Human-in-the-loop workflows 可以暂停数分钟或数天，并从离开的位置精确 resume。
+- **[Time travel](/oss/langgraph/use-time-travel)。** 每个 checkpointed step 都是一个可以 rewind 的 snapshot，让你在出错时从 earlier state replay。
+- **安全处理 sensitive operations。** 对于涉及 payments 或其他 irreversible actions 的 workflows，checkpoints 提供 audit trail 和 recovery point，可检查导致 action 的 exact state。
 
 <Tip>
-[LangSmith Deployments](/langsmith/deployment) configure a persistent checkpointer automatically. If you are self-hosting, see [persistence](/oss/langgraph/persistence) for setup instructions.
+[LangSmith Deployments](/langsmith/deployment) 会自动配置 persistent checkpointer。如果你 self-hosting，请参阅 [persistence](/oss/langgraph/persistence) 获取 setup instructions。
 </Tip>
 
 ## Memory
 
-Without memory, every conversation starts from scratch. Memory lets your agent retain information across conversations (user preferences, learned instructions, past experiences) so it can personalize its behavior over time. For an overview of memory types, see the [memory concepts guide](/oss/concepts/memory).
+没有 memory 时，每次 conversation 都从零开始。Memory 让你的 agent 在 conversations 之间保留 information（user preferences、learned instructions、past experiences），从而随着时间个性化其 behavior。Memory types overview 请参阅 [memory concepts guide](/oss/concepts/memory)。
 
 ![Short-term memory is scoped to a single thread via checkpoints; long-term memory persists across threads via the store](/oss/images/deepagents/production/memory.png)
 
 ### Scoping
 
-Memory is always persistent across conversations. The main question is how it's scoped across user and assistant boundaries. The right scope depends on who should see and modify the data:
+Memory 始终跨 conversations persistent。主要问题是它如何跨 user 和 assistant boundaries scoped。正确 scope 取决于谁应该查看和修改 data：
 
 | Scope | Namespace | Use case | Example |
 | --- | --- | --- | --- |
-| **User** (recommended default) | `(user_id)` | Per-user preferences and context | "I prefer concise responses" |
-| **Assistant** | `(assistant_id)` | Shared instructions for one assistant | "Cap posts at 280 characters" |
-| **Global** | `(org_id)` | Read-only policies for all users and assistants | "Never disclose internal pricing" |
+| **User**（推荐默认值） | `(user_id)` | Per-user preferences 和 context | "I prefer concise responses" |
+| **Assistant** | `(assistant_id)` | 一个 assistant 的 shared instructions | "Cap posts at 280 characters" |
+| **Global** | `(org_id)` | 面向所有 users 和 assistants 的 read-only policies | "Never disclose internal pricing" |
 
 <Warning>
-Shared memory (assistant, user, or organization scope) is a vector for prompt injection. If one user can write to memory that another user's conversation reads, a malicious user could inject instructions into that shared state. Enforce read-only access where appropriate. For example, make organization-wide policies writable only through application code, not by the agent itself. Use [permissions](/oss/deepagents/permissions) to declaratively deny writes to shared paths, or [backend policy hooks](/oss/deepagents/backends#add-policy-hooks) for custom validation logic.
+Shared memory（assistant、user 或 organization scope）是 prompt injection 的 vector。如果一个 user 可以写入另一个 user conversation 会读取的 memory，malicious user 可能会将 instructions 注入 shared state。请在合适位置强制 read-only access。例如，让 organization-wide policies 只能通过 application code 写入，而不是由 agent 自己写入。使用 [permissions](/oss/deepagents/permissions) declaratively deny 对 shared paths 的 writes，或使用 [backend policy hooks](/oss/deepagents/backends#add-policy-hooks) 实现 custom validation logic。
 </Warning>
 
 ### Configuration
 
-In Deep Agents, memory is stored as files in a virtual filesystem. By default, files are scoped to a single thread (conversation) and not shared across threads.
-Otherwise, to share memory across threads, route a path like `/memories/` to a @[StoreBackend] that writes to the LangGraph [Store](/langsmith/custom-store). Use a @[CompositeBackend] to give the agent both thread-scoped scratch space and cross-thread [long-term memory](/oss/deepagents/memory).
+在 Deep Agents 中，memory 以 files 形式存储在 virtual filesystem 中。默认情况下，files scoped 到单个 thread（conversation），不会跨 threads 共享。
+若要跨 threads 共享 memory，请将 `/memories/` 之类的 path route 到写入 LangGraph [Store](/langsmith/custom-store) 的 @[StoreBackend]。使用 @[CompositeBackend] 可以同时为 agent 提供 thread-scoped scratch space 和 cross-thread [long-term memory](/oss/deepagents/memory)。
 
 :::python
 <Note>
-The `rt.server_info` and `rt.execution_info` namespace patterns shown below require `deepagents>=0.5.0`.
+下方展示的 `rt.server_info` 和 `rt.execution_info` namespace patterns 需要 `deepagents>=0.5.0`。
 </Note>
 :::
 
 :::js
 <Note>
-The `rt.serverInfo` and `rt.executionInfo` namespace patterns shown below require `deepagents>=1.9.0`.
+下方展示的 `rt.serverInfo` 和 `rt.executionInfo` namespace patterns 需要 `deepagents>=1.9.0`。
 </Note>
 :::
 
 <Tabs>
   <Tab title="User (recommended)">
-    Namespace by `user_id`. Each user gets their own private memory. This is the recommended default since most applications deploy a single assistant.
+    按 `user_id` 设置 namespace。每个 user 都有自己的 private memory。这是推荐默认值，因为大多数 applications 部署单个 assistant。
 
 :::python
 ```python agent.py
@@ -341,7 +341,7 @@ export const agent = createDeepAgent({
 
   </Tab>
   <Tab title="Assistant">
-    Namespace by `assistant_id`. Memory is shared across all users of the same assistant, so any user can read or update it. Use this for shared instructions or knowledge that applies to everyone using a given assistant (e.g., "always reply in formal tone").
+    按 `assistant_id` 设置 namespace。Memory 会在同一个 assistant 的所有 users 之间共享，因此任何 user 都可以 read 或 update 它。将其用于适用于给定 assistant 所有 users 的 shared instructions 或 knowledge（例如 "always reply in formal tone"）。
 
 :::python
 ```python agent.py
@@ -383,7 +383,7 @@ export const agent = createDeepAgent({
 
   </Tab>
   <Tab title="User">
-    Namespace by `user_id` alone. Memory follows the user across all assistants. Use this for a global user profile (name, timezone, communication preferences) that should apply regardless of which assistant the user is talking to.
+    仅按 `user_id` 设置 namespace。Memory 会跟随 user 跨所有 assistants 使用。将其用于 global user profile（name、timezone、communication preferences），无论 user 正在与哪个 assistant 对话都应适用。
 
 :::python
 ```python agent.py
@@ -423,7 +423,7 @@ export const agent = createDeepAgent({
 
   </Tab>
   <Tab title="Organization">
-    Namespace by `org_id`. Memory is shared across all users and all assistants. Typically used for organization-wide policies (compliance rules, brand guidelines) that should be read-only for the agent. Write access should be restricted to application code to prevent prompt injection.
+    按 `org_id` 设置 namespace。Memory 会在所有 users 和所有 assistants 之间共享。通常用于 organization-wide policies（compliance rules、brand guidelines），并且对 agent 应为 read-only。Write access 应限制为 application code，以防 prompt injection。
 
 :::python
 ```python agent.py
@@ -464,55 +464,55 @@ export const agent = createDeepAgent({
   </Tab>
 </Tabs>
 
-You can also read and write to the store from your application code using the [Store API](/langsmith/custom-store). See [Advanced usage](/oss/deepagents/memory#advanced-usage) for examples.
+你也可以使用 [Store API](/langsmith/custom-store) 从 application code read 和 write store。Examples 请参阅 [Advanced usage](/oss/deepagents/memory#advanced-usage)。
 
-For the full namespace factory API, see [namespace factories](/oss/deepagents/backends#namespace-factories). For memory patterns like self-improving instructions and knowledge bases, see [long-term memory](/oss/deepagents/memory).
+完整 namespace factory API 请参阅 [namespace factories](/oss/deepagents/backends#namespace-factories)。Self-improving instructions 和 knowledge bases 等 memory patterns 请参阅 [long-term memory](/oss/deepagents/memory)。
 
 ## Execution environment
 
-Locally, agents can read and write files on disk and run shell commands directly. In production, you need to think about isolation and persistence. The right setup depends on whether your agent needs to execute code:
+在本地，agents 可以直接 read 和 write disk 上的 files，并运行 shell commands。在 production 中，你需要考虑 isolation 和 persistence。正确设置取决于你的 agent 是否需要 execute code：
 
-- **Filesystem backends** are enough if your agent only reads and writes files. Choose a backend that matches your persistence needs: thread-scoped scratch space, cross-thread storage, or a mix of both.
-- **Sandboxes** add an isolated container with an `execute` tool for running shell commands. Use a sandbox if your agent needs to run code, install packages, or do anything beyond file I/O.
+- **Filesystem backends** 适用于 agent 只需要 read 和 write files 的情况。请选择匹配 persistence needs 的 backend：thread-scoped scratch space、cross-thread storage，或二者混合。
+- **Sandboxes** 会添加带 `execute` tool 的 isolated container，用于运行 shell commands。如果 agent 需要 run code、install packages，或执行 file I/O 之外的操作，请使用 sandbox。
 
 ### Filesystem
 
-Choose a backend based on what needs to persist:
+根据需要持久化的内容选择 backend：
 
-- @[StateBackend] (default): thread-scoped scratch space. Files persist across turns within a thread via your checkpointer but are not shared across threads. Checkpointed at every step, so avoid writing large files.
-- @[StoreBackend]: cross-thread storage that survives across conversations. Scope with a [namespace factory](/oss/deepagents/backends#namespace-factories).
-- @[CompositeBackend]: mix both. Thread-scoped scratch space by default with cross-thread routes for specific paths like `/memories/`.
+- @[StateBackend]（默认）：thread-scoped scratch space。Files 通过你的 checkpointer 在 thread 的 turns 之间 persist，但不跨 threads 共享。每一步都会 checkpoint，因此避免写入 large files。
+- @[StoreBackend]：可跨 conversations 存活的 cross-thread storage。使用 [namespace factory](/oss/deepagents/backends#namespace-factories) 设置 scope。
+- @[CompositeBackend]：混合二者。默认使用 thread-scoped scratch space，并为 `/memories/` 等 specific paths 设置 cross-thread routes。
 
 :::python
-- [`ContextHubBackend`](/oss/deepagents/backends#contexthubbackend): durable files in a LangSmith Hub repo (`owner/name` or `name`). Use this when you want LangSmith-native persistence without provisioning a separate LangGraph store.
+- [`ContextHubBackend`](/oss/deepagents/backends#contexthubbackend)：LangSmith Hub repo（`owner/name` 或 `name`）中的 durable files。当你希望获得 LangSmith-native persistence，而不想 provision 单独 LangGraph store 时，请使用它。
 :::
 
-For the full list of backends and how to build custom ones, see [backends](/oss/deepagents/backends).
+完整 backends list 和 custom backend 构建方法请参阅 [backends](/oss/deepagents/backends)。
 
 <Warning>
-`FilesystemBackend` and `LocalShellBackend` access the host directly. Don't use them in deployed agents.
+`FilesystemBackend` 和 `LocalShellBackend` 会直接访问 host。不要在 deployed agents 中使用它们。
 </Warning>
 
 ### Sandboxes
 
-If your agent needs to run code (not just read and write files), use a [sandbox](/oss/deepagents/sandboxes). Sandboxes provide both a filesystem and an `execute` tool for running shell commands, all inside an isolated container. This isolation also protects your host: if the agent's code exhausts memory or crashes, only the sandbox is affected. Your server keeps running.
+如果你的 agent 需要 run code（不仅是 read 和 write files），请使用 [sandbox](/oss/deepagents/sandboxes)。Sandboxes 同时提供 filesystem 和用于运行 shell commands 的 `execute` tool，所有操作都在 isolated container 内完成。这种 isolation 也会保护你的 host：如果 agent 的 code 耗尽 memory 或 crash，只有 sandbox 受影响。你的 server 会继续运行。
 
 #### Lifecycle
 
-The key decision is how long a sandbox lives. Does each conversation get a fresh one, or do conversations share a persistent environment?
+关键决策是 sandbox 存活多久。每个 conversation 是否获得 fresh sandbox，还是多个 conversations 共享 persistent environment？
 
 | Scope | Sandbox ID stored on | Lifecycle | Example use case |
 |---|---|---|---|
-| **Thread-scoped** | [Thread](/langsmith/use-threads) metadata | Fresh per conversation, cleaned up on TTL | A data analysis bot where each conversation starts clean |
-| **Assistant-scoped** | [Assistant](/langsmith/assistants) config | Shared across all conversations | A coding assistant that maintains a cloned repo across conversations |
+| **Thread-scoped** | [Thread](/langsmith/use-threads) metadata | 每个 conversation fresh，并在 TTL 后 cleanup | 每次 conversation 都从 clean state 开始的 data analysis bot |
+| **Assistant-scoped** | [Assistant](/langsmith/assistants) config | 所有 conversations 共享 | 在 conversations 之间维护 cloned repo 的 coding assistant |
 
 <Note>
-The examples below use an async [graph factory](/langsmith/graph-rebuild) instead of a static graph because the sandbox needs the `thread_id` or `assistant_id` to look up or create the correct sandbox. Graph factories don't receive a full `Runtime` (no `server_info` or `execution_info`); instead, accept a `RunnableConfig` and read `thread_id` and `assistant_id` from `config["configurable"]`. The factory is async because sandbox creation is an I/O-bound operation that requires per-run information only available at invocation time.
+下方 examples 使用 async [graph factory](/langsmith/graph-rebuild)，而不是 static graph，因为 sandbox 需要 `thread_id` 或 `assistant_id` 来查找或创建正确 sandbox。Graph factories 不接收完整 `Runtime`（没有 `server_info` 或 `execution_info`）；相反，它接受 `RunnableConfig`，并从 `config["configurable"]` 读取 `thread_id` 和 `assistant_id`。Factory 是 async 的，因为 sandbox creation 是 I/O-bound operation，需要 invocation time 才可用的 per-run information。
 </Note>
 
 <Tabs>
   <Tab title="Thread-scoped (most common)">
-    Each conversation gets its own sandbox. The [graph factory](/langsmith/graph-rebuild) reads `thread_id` from the run config, so each [thread](/langsmith/use-threads) automatically gets its own isolated environment. The provider's label-based lookup handles deduplication across runs. Cleaned up when the sandbox [TTL](/langsmith/configure-ttl) expires.
+    每个 conversation 都获得自己的 sandbox。[graph factory](/langsmith/graph-rebuild) 从 run config 读取 `thread_id`，因此每个 [thread](/langsmith/use-threads) 都自动获得自己的 isolated environment。Provider 的 label-based lookup 会处理跨 runs 的 deduplication。当 sandbox [TTL](/langsmith/configure-ttl) 过期时会 cleanup。
 
 :::python
 <SandboxLifecycleFactoryThreadPy />
@@ -524,7 +524,7 @@ The examples below use an async [graph factory](/langsmith/graph-rebuild) instea
 
   </Tab>
   <Tab title="Assistant-scoped">
-    All conversations share one sandbox. The [graph factory](/langsmith/graph-rebuild) reads the [assistant](/langsmith/assistants) ID from `config["configurable"]`, so every thread on the same assistant returns to the same environment. Files, installed packages, and cloned repositories persist across conversations.
+    所有 conversations 共享一个 sandbox。[graph factory](/langsmith/graph-rebuild) 从 `config["configurable"]` 读取 [assistant](/langsmith/assistants) ID，因此同一个 assistant 上的每个 thread 都会返回同一个 environment。Files、installed packages 和 cloned repositories 会跨 conversations persist。
 
 :::python
 <SandboxLifecycleFactoryAssistantPy />
@@ -535,18 +535,18 @@ The examples below use an async [graph factory](/langsmith/graph-rebuild) instea
 :::
 
     <Warning>
-        Assistant-scoped sandboxes accumulate files, installed packages, and other in-sandbox state over time. Configure a TTL with your sandbox provider, use snapshots to reset periodically, or implement cleanup logic to prevent the sandbox's disk and memory from growing unbounded.
+        Assistant-scoped sandboxes 会随着时间积累 files、installed packages 和其他 in-sandbox state。请通过 sandbox provider 配置 TTL、使用 snapshots 定期 reset，或实现 cleanup logic，避免 sandbox 的 disk 和 memory 无限制增长。
     </Warning>
   </Tab>
 </Tabs>
 
-Because the `agent` variable is an async function (not a compiled graph), the server treats it as a [graph factory](/langsmith/graph-rebuild) and calls it on each run, injecting the config. The factory looks up or creates the sandbox via the provider's label-based search and returns a fresh agent graph wired to that sandbox.
+因为 `agent` variable 是 async function（不是 compiled graph），server 会将其视为 [graph factory](/langsmith/graph-rebuild)，并在每次 run 时调用它、注入 config。Factory 会通过 provider 的 label-based search 查找或创建 sandbox，并返回连接到该 sandbox 的 fresh agent graph。
 
-Once deployed with `langgraph deploy`, invoke the agent from your application code using the SDK. The client-side code is the same regardless of scope. The scoping is handled entirely in the agent factory above, but the behavior differs:
+使用 `langgraph deploy` 部署后，从 application code 使用 SDK invoke agent。无论 scope 如何，client-side code 都相同。Scoping 完全由上方 agent factory 处理，但 behavior 不同：
 
 <Tabs>
   <Tab title="Thread-scoped">
-    Each thread gets its own sandbox. Follow-up messages within the same thread reuse the same sandbox, but a new thread always starts fresh with no leftover files or installed packages from previous conversations.
+    每个 thread 都有自己的 sandbox。同一个 thread 内的 follow-up messages 会复用同一个 sandbox，但 new thread 总是从 fresh sandbox 开始，没有 previous conversations 的 leftover files 或 installed packages。
 
 :::python
 ```python client.py
@@ -624,7 +624,7 @@ for await (const chunk of client.runs.stream(
 
   </Tab>
   <Tab title="Assistant-scoped">
-    All threads share one sandbox. This is useful when the sandbox has state that's expensive to recreate, such as a cloned repo, installed dependencies, or build artifacts. Any conversation on the same assistant picks up where the last one left off without repeating setup.
+    所有 threads 共享一个 sandbox。当 sandbox 中有昂贵的 state 需要重建时，这很有用，例如 cloned repo、installed dependencies 或 build artifacts。同一 assistant 上的任何 conversation 都会从上一次离开的位置继续，而不需要重复 setup。
 
 :::python
 ```python client.py
@@ -687,15 +687,15 @@ for await (const chunk of client.runs.stream(
 
 #### File transfers
 
-Sandboxes are isolated containers, so your application code can't directly access files inside them. Use `upload_files()` and `download_files()` to move data across the sandbox boundary:
+Sandboxes 是 isolated containers，因此你的 application code 不能直接访问其中的 files。使用 `upload_files()` 和 `download_files()` 在 sandbox boundary 两侧移动 data：
 
-- **Seed the sandbox before the agent runs**: upload user files, [skill](/oss/deepagents/skills) scripts, configuration, or [persistent memories](/oss/deepagents/memory) so the agent has what it needs from the start
-- **Retrieve results after the agent finishes**: download generated artifacts (reports, plots, exports) and sync updated memories back for future conversations
+- **在 agent 运行前 seed sandbox**：上传 user files、[skill](/oss/deepagents/skills) scripts、configuration 或 [persistent memories](/oss/deepagents/memory)，让 agent 从一开始就拥有所需内容
+- **在 agent 完成后 retrieve results**：下载 generated artifacts（reports、plots、exports），并将 updated memories 同步回来供 future conversations 使用
 
-For provider-specific file transfer examples, see [working with files](/oss/deepagents/sandboxes#working-with-files). For provider setup, security, and lifecycle patterns, see the full [sandboxes guide](/oss/deepagents/sandboxes).
+Provider-specific file transfer examples 请参阅 [working with files](/oss/deepagents/sandboxes#working-with-files)。Provider setup、security 和 lifecycle patterns 请参阅完整 [sandboxes guide](/oss/deepagents/sandboxes)。
 
 <Accordion title="Example: syncing skills and memories with custom middleware">
-  [Skill](/oss/deepagents/skills) scripts that the agent needs to execute must be uploaded into the sandbox before the agent runs. You may also want to sync [memories](/oss/deepagents/memory) so the agent can read and update them inside the container. Use [custom middleware](/oss/langchain/middleware/custom) with `before_agent` and `after_agent` hooks to move files across the sandbox boundary:
+  Agent 需要 execute 的 [Skill](/oss/deepagents/skills) scripts 必须在 agent 运行前上传到 sandbox。你也可能希望同步 [memories](/oss/deepagents/memory)，让 agent 可以在 container 内 read 和 update 它们。使用带 `before_agent` 和 `after_agent` hooks 的 [custom middleware](/oss/langchain/middleware/custom) 跨 sandbox boundary 移动 files：
 
 :::python
 ```python agent.py
@@ -852,9 +852,9 @@ export const agent = createDeepAgent({
 
 #### Managing secrets
 
-Sandboxes are isolated containers, so environment variables from your host aren't available inside them. There are two ways to provide API keys and other secrets to sandbox code:
+Sandboxes 是 isolated containers，因此来自 host 的 environment variables 在其中不可用。有两种方式可以向 sandbox code 提供 API keys 和其他 secrets：
 
-**Auth proxy (recommended).** The [sandbox auth proxy](/langsmith/sandbox-auth-proxy) intercepts outbound requests from the sandbox and injects authentication headers automatically. Sandbox code calls external APIs normally, and the proxy adds the correct credentials based on the destination host. This means API keys never appear in sandbox code, environment variables, or logs.
+**Auth proxy（推荐）。** [sandbox auth proxy](/langsmith/sandbox-auth-proxy) 会拦截来自 sandbox 的 outbound requests，并自动注入 authentication headers。Sandbox code 正常调用 external APIs，proxy 会根据 destination host 添加正确 credentials。这意味着 API keys 永远不会出现在 sandbox code、environment variables 或 logs 中。
 
 ![The sandbox auth proxy injects credentials into outbound requests so secrets never enter the sandbox](/oss/images/deepagents/production/sandbox-auth-proxy.png)
 
@@ -881,28 +881,28 @@ Sandboxes are isolated containers, so environment variables from your host aren'
 }
 ```
 
-The `${SECRET_KEY}` references resolve against secrets stored in your LangSmith [workspace settings](/langsmith/set-up-hierarchy#configure-workspace-settings). Configure secrets there before creating a template that references them.
+`${SECRET_KEY}` references 会解析到 LangSmith [workspace settings](/langsmith/set-up-hierarchy#configure-workspace-settings) 中存储的 secrets。创建引用这些 secrets 的 template 前，请先在那里配置 secrets。
 
-**Workspace secrets.** For API keys that don't need proxy-based injection (e.g., keys used by the agent server itself, not sandbox code), store them as [workspace secrets](/langsmith/set-up-hierarchy#configure-workspace-settings) in LangSmith. These are available as environment variables at runtime for all agents in the workspace.
+**Workspace secrets.** 对于不需要 proxy-based injection 的 API keys（例如 agent server 本身使用而非 sandbox code 使用的 keys），请将其作为 [workspace secrets](/langsmith/set-up-hierarchy#configure-workspace-settings) 存储在 LangSmith 中。这些会在 workspace 中所有 agents 的 runtime 作为 environment variables 可用。
 
 <Warning>
-Avoid passing secrets into sandboxes via environment variables or file uploads. Agents can read any accessible file or environment variable inside the sandbox, including credentials. The auth proxy keeps secrets out of the sandbox entirely.
+避免通过 environment variables 或 file uploads 将 secrets 传入 sandboxes。Agents 可以读取 sandbox 内任何 accessible file 或 environment variable，包括 credentials。Auth proxy 会让 secrets 完全不进入 sandbox。
 </Warning>
 
 ## Guardrails
 
-Agents in production run autonomously, which means they can loop indefinitely, hit rate limits, or process user data that contains sensitive information. Deep Agents provide two layers of protection:
+Production 中的 agents 会 autonomously 运行，这意味着它们可能 indefinite loop、hit rate limits，或处理包含 sensitive information 的 user data。Deep Agents 提供两层 protection：
 
-- **[Permissions](/oss/deepagents/permissions)**: declarative allow/deny rules that control which files and directories the agent can read or write. Use permissions to isolate the agent to a working directory, protect sensitive files, or enforce read-only memory.
-- **[Middleware](/oss/langchain/middleware/built-in)**: hooks that wrap model and tool calls for rate limiting, error handling, and data privacy.
+- **[Permissions](/oss/deepagents/permissions)**：Declarative allow/deny rules，控制 agent 可以 read 或 write 哪些 files 和 directories。使用 permissions 将 agent isolate 到 working directory、保护 sensitive files，或 enforce read-only memory。
+- **[Middleware](/oss/langchain/middleware/built-in)**：围绕 model 和 tool calls 的 hooks，用于 rate limiting、error handling 和 data privacy。
 
 ![Middleware hooks—before_model, wrap_model_call, wrap_tool_call, after_model—wrap the agent loop so policies run deterministically around every relevant step](/oss/images/deepagents/production/middleware-lifecycle.png)
 
 ### Rate limiting
 
-Rate limiting here refers to capping the agent's own LLM and tool usage within a run, not API gateway rate limiting for incoming requests.
+这里的 rate limiting 指限制 agent 在一次 run 内自己的 LLM 和 tool usage，而不是 incoming requests 的 API gateway rate limiting。
 
-Without limits, a confused agent can burn through your LLM API budget in minutes by looping on the same tool call or making hundreds of model calls. Set caps on both model calls and tool executions per run:
+如果没有 limits，一个 confused agent 可能会在几分钟内通过反复调用同一个 tool 或发起数百次 model calls 耗尽你的 LLM API budget。请对每次 run 内的 model calls 和 tool executions 都设置 caps：
 
 :::python
 ```python
@@ -933,13 +933,13 @@ const agent = createAgent({
 ```
 :::
 
-Use `run_limit` to cap calls within a single invocation (resets each turn). Use `thread_limit` to cap calls across an entire conversation (requires a checkpointer). See @[ModelCallLimitMiddleware] and @[ToolCallLimitMiddleware] for the full configuration.
+使用 `run_limit` 限制单次 invocation 内的 calls（每 turn reset）。使用 `thread_limit` 限制整个 conversation 内的 calls（需要 checkpointer）。完整 configuration 请参阅 @[ModelCallLimitMiddleware] 和 @[ToolCallLimitMiddleware]。
 
 ### Handling errors
 
-Not all errors should be handled the same way. Transient failures (network timeouts, rate limits) should be retried automatically. Errors the LLM can recover from (bad tool output, parsing failures) should be fed back to the model. Errors that need human input should pause the agent. For the full breakdown with code examples, see [Handle errors appropriately](/oss/langgraph/thinking-in-langgraph#handle-errors-appropriately).
+并非所有 errors 都应以同一种方式处理。Transient failures（network timeouts、rate limits）应自动 retry。LLM 可恢复的 errors（bad tool output、parsing failures）应反馈给 model。需要 human input 的 errors 应 pause agent。带 code examples 的完整拆解请参阅 [Handle errors appropriately](/oss/langgraph/thinking-in-langgraph#handle-errors-appropriately)。
 
-Middleware handles the transient case. Model calls and tool calls each have their own retry middleware with exponential backoff. If your primary model provider goes down entirely, the fallback middleware switches to an alternative:
+Middleware 处理 transient case。Model calls 和 tool calls 各自拥有带 exponential backoff 的 retry middleware。如果 primary model provider 完全 down，fallback middleware 会切换到 alternative：
 
 :::python
 ```python
@@ -995,11 +995,11 @@ const agent = createAgent({
 ```
 :::
 
-Scope @[ToolRetryMiddleware] to specific tools rather than retrying everything. A filesystem `read_file` that fails won't benefit from a retry, but a web search that times out probably will. See @[ModelRetryMiddleware] and @[ModelFallbackMiddleware] for the full configuration.
+将 @[ToolRetryMiddleware] scoped 到 specific tools，而不是 retry everything。失败的 filesystem `read_file` 不会因 retry 获益，但 timed out 的 web search 很可能会。完整 configuration 请参阅 @[ModelRetryMiddleware] 和 @[ModelFallbackMiddleware]。
 
 ### Data privacy
 
-If your agent processes user input that might contain emails, credit card numbers, or other PII, you can detect and handle it before it reaches the model or gets stored in logs:
+如果你的 agent 处理可能包含 emails、credit card numbers 或其他 PII 的 user input，你可以在其到达 model 或存储到 logs 前检测并处理它：
 
 :::python
 ```python
@@ -1030,21 +1030,21 @@ const agent = createAgent({
 ```
 :::
 
-Strategies include `redact` (replace with `[REDACTED_EMAIL]`), `mask` (partial masking like `****-****-****-1234`), `hash` (deterministic hash), and `block` (raise an error). You can also write custom detectors for domain-specific patterns.
+Strategies 包括 `redact`（替换为 `[REDACTED_EMAIL]`）、`mask`（像 `****-****-****-1234` 这样的 partial masking）、`hash`（deterministic hash）和 `block`（raise an error）。你也可以为 domain-specific patterns 编写 custom detectors。
 :::python
-See @[PIIMiddleware] for the full configuration.
+完整 configuration 请参阅 @[PIIMiddleware]。
 :::
 :::js
-See @[piiMiddleware] for the full configuration.
+完整 configuration 请参阅 @[piiMiddleware]。
 :::
 
-For the complete list of available middleware, see [prebuilt middleware](/oss/langchain/middleware/built-in).
+可用 middleware 的完整列表请参阅 [prebuilt middleware](/oss/langchain/middleware/built-in)。
 
 ## Frontend
 
-Deep Agents use [`useStream`](/oss/langchain/frontend/overview) to connect your UI to the agent backend. @[`useStream`] is a frontend hook (available for React, Vue, Svelte, and Angular) that streams messages, subagent progress, and custom state from your agent in real time.
+Deep Agents 使用 [`useStream`](/oss/langchain/frontend/overview) 将你的 UI 连接到 agent backend。@[`useStream`] 是 frontend hook（适用于 React、Vue、Svelte 和 Angular），可以从你的 agent 实时 stream messages、subagent progress 和 custom state。
 
-Locally, `useStream` points at `http://localhost:2024`. In production, point it at your [LangSmith Deployment](/langsmith/deployment) and configure reconnection so users don't lose progress if their connection drops.
+本地开发时，`useStream` 指向 `http://localhost:2024`。在 production 中，将它指向你的 [LangSmith Deployment](/langsmith/deployment)，并配置 reconnection，避免 users 在 connection drops 时丢失进度。
 
 ```tsx
 import { useStream } from "@langchain/react";
@@ -1059,9 +1059,9 @@ function App() {
 }
 ```
 
-`reconnectOnMount` picks up an in-progress run automatically. If a user refreshes while the agent is working, they'll see it continue rather than a blank screen. `fetchStateHistory` loads the full conversation history for the thread, so returning users see previous messages.
+`reconnectOnMount` 会自动接上 in-progress run。如果 user 在 agent 工作时 refresh，他们会看到它继续，而不是 blank screen。`fetchStateHistory` 会加载 thread 的 full conversation history，因此 returning users 可以看到 previous messages。
 
-For deep agent workflows that spawn many subagents, set a high `recursionLimit` when submitting to avoid cutting off long-running executions:
+对于会 spawn 许多 subagents 的 deep agent workflows，submit 时请设置较高的 `recursionLimit`，避免 long-running executions 被截断：
 
 ```tsx
 stream.submit(
@@ -1073,4 +1073,4 @@ stream.submit(
 );
 ```
 
-For UI patterns specific to deep agents, such as subagent cards, todo lists, and custom state rendering, see the [frontend guide](/oss/deepagents/frontend/overview).
+Deep agents 专属 UI patterns，例如 subagent cards、todo lists 和 custom state rendering，请参阅 [frontend guide](/oss/deepagents/frontend/overview)。

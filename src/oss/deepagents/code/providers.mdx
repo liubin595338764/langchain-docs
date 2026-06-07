@@ -1,17 +1,17 @@
 ---
 title: Model providers
-description: Configure any LangChain-compatible model provider for Deep Agents Code
+description: 为 Deep Agents Code 配置任何 LangChain-compatible model provider
 ---
 
-Deep Agents Code supports any [chat model provider compatible with LangChain](/oss/integrations/chat), unlocking use for virtually any LLM that supports tool calling. Any service that exposes an OpenAI-compatible or Anthropic-compatible API also works out of the box—see [Compatible APIs](/oss/deepagents/code/configuration#compatible-apis).
+Deep Agents Code 支持任何 [与 LangChain 兼容的 chat model provider](/oss/integrations/chat)，因此几乎可以使用任何支持 tool calling 的 LLM。任何暴露 OpenAI-compatible 或 Anthropic-compatible API 的服务也可开箱使用，请参阅 [Compatible APIs](/oss/deepagents/code/configuration#compatible-apis)。
 
-## Quickstart
+## 快速开始
 
-Deep Agents Code integrates automatically with the [following model providers](#provider-reference): no extra configuration needed beyond installing the relevant provider package.
+Deep Agents Code 会自动集成[以下 model providers](#provider-reference)：除安装相关 provider package 外，无需额外配置。
 
-1. **Install provider packages**
+1. **安装 provider packages**
 
-    Each model provider requires its corresponding LangChain integration package. These ship as optional extras to keep the application lightweight. OpenAI, Anthropic, and Gemini are included by default. Install any other extra from within a session with `/install`, or from the shell with `dcode --install`:
+    每个 model provider 都需要对应的 LangChain integration package。这些 packages 以 optional extras 形式提供，以保持应用轻量。OpenAI、Anthropic 和 Gemini 默认包含。可以在 session 中用 `/install` 安装任何其他 extra，或在 shell 中用 `dcode --install` 安装：
 
     <CodeGroup>
         ```txt In session
@@ -23,33 +23,33 @@ Deep Agents Code integrates automatically with the [following model providers](#
         ```
     </CodeGroup>
 
-    Run `/install` with no argument to list the valid extras. To preinstall extras during the initial CLI install, set `DEEPAGENTS_CODE_EXTRAS`:
+    不带 argument 运行 `/install` 可列出有效 extras。若要在初始 CLI install 期间预安装 extras，请设置 `DEEPAGENTS_CODE_EXTRAS`：
 
     ```bash
     DEEPAGENTS_CODE_EXTRAS="baseten,groq" curl -LsSf https://langch.in/dcode | bash
     ```
 
-2. **Set credentials**
+2. **设置 credentials**
 
-    Add an API key for your provider with the [`/auth`](/oss/deepagents/code/configuration#use-%2Fauth-recommended) credential manager:
+    使用 [`/auth`](/oss/deepagents/code/configuration#use-%2Fauth-recommended) credential manager 为 provider 添加 API key：
 
     ```txt
     /auth
     ```
 
-    For non-interactive runs, CI/CD, or anywhere a TUI isn't available, set the provider's environment variable instead. See [Provider credentials](/oss/deepagents/code/configuration#provider-credentials) for the full key resolution order, the [`DEEPAGENTS_CODE_` prefix](/oss/deepagents/code/configuration#deepagents_code_-prefix) for scoping a key to Deep Agents Code, and the [Provider reference](#provider-reference) for each provider's environment variable.
+    对于 non-interactive runs、CI/CD，或任何无法使用 TUI 的环境，请改为设置 provider 的 environment variable。完整 key resolution order 请参阅 [Provider credentials](/oss/deepagents/code/configuration#provider-credentials)；将 key 作用域限定到 Deep Agents Code 的方法请参阅 [`DEEPAGENTS_CODE_` prefix](/oss/deepagents/code/configuration#deepagents_code_-prefix)；每个 provider 的 environment variable 请参阅 [Provider reference](#provider-reference)。
 
-    To configure model parameters, see [Model parameters](#model-parameters).
+    若要配置 model parameters，请参阅 [Model parameters](#model-parameters)。
 
 ## Provider reference
 
 :::js
-Deep Agents Code is built in Python, please use the [Python provider reference docs](https://docs.langchain.com/oss/python/deepagents/code/providers#provider-reference).
+Deep Agents Code 使用 Python 构建，请使用 [Python provider reference docs](https://docs.langchain.com/oss/python/deepagents/code/providers#provider-reference)。
 :::
 
 :::python
 
-Using a provider not listed here? See [Arbitrary providers](/oss/deepagents/code/configuration#arbitrary-providers): any LangChain-compatible provider can be used in Deep Agents Code with additional setup.
+使用此处未列出的 provider？请参阅 [Arbitrary providers](/oss/deepagents/code/configuration#arbitrary-providers)：通过额外 setup，任何 LangChain-compatible provider 都可用于 Deep Agents Code。
 
 | Provider | Package | Credential env var | Model profiles |
 | --- | --- | --- | --- |
@@ -77,22 +77,22 @@ Using a provider not listed here? See [Arbitrary providers](/oss/deepagents/code
 | LiteLLM | [`langchain-litellm`](/oss/integrations/chat/litellm) | Per-provider (see [docs](https://docs.litellm.ai/)) | ❌ |
 
 <Tip>
-    You can scope any credential to Deep Agents Code by adding a `DEEPAGENTS_CODE_` prefix. For example, `DEEPAGENTS_CODE_OPENAI_API_KEY` takes priority over `OPENAI_API_KEY` within Deep Agents Code without affecting other tools. See [`DEEPAGENTS_CODE_` prefix](/oss/deepagents/code/configuration#deepagents_code_-prefix) for details.
+    你可以通过添加 `DEEPAGENTS_CODE_` prefix，将任何 credential 的作用域限定到 Deep Agents Code。例如，`DEEPAGENTS_CODE_OPENAI_API_KEY` 在 Deep Agents Code 内优先于 `OPENAI_API_KEY`，且不影响其他 tools。详情请参阅 [`DEEPAGENTS_CODE_` prefix](/oss/deepagents/code/configuration#deepagents_code_-prefix)。
 </Tip>
 
 <Tip>
-    A **[model profile](/oss/langchain/models#model-profiles)** is a bundle of metadata (model name, default parameters, capabilities, etc.) that ships with a provider package, largely powered by the [models.dev](https://models.dev/) project.
+    **[Model profile](/oss/langchain/models#model-profiles)** 是随 provider package 提供的一组 metadata（model name、default parameters、capabilities 等），主要由 [models.dev](https://models.dev/) project 提供支持。
 
-    Providers that include model profiles have their models listed automatically in the interactive `/model` switcher, subject to the [filtering criteria](#which-models-appear-in-the-switcher) (notably, `tool_calling` must be enabled). Providers without model profiles require you to specify the model name directly or add models via `config.toml`.
+    包含 model profiles 的 providers 会自动在 interactive `/model` switcher 中列出其 models，但会受 [filtering criteria](#which-models-appear-in-the-switcher) 约束（尤其是必须启用 `tool_calling`）。不包含 model profiles 的 providers 需要你直接指定 model name，或通过 `config.toml` 添加 models。
 </Tip>
 
 :::
 
-### Model routers and proxies
+### Model routers 和 proxies
 
-Model routers like [OpenRouter](https://openrouter.ai/) and [LiteLLM](https://docs.litellm.ai/) provide access to models from multiple providers through a single endpoint.
+[OpenRouter](https://openrouter.ai/) 和 [LiteLLM](https://docs.litellm.ai/) 等 model routers 通过单一 endpoint 提供对多个 providers 的 models 的访问。
 
-Use the dedicated integration packages for these services:
+请使用这些服务的专用 integration packages：
 
 :::python
 | Router | Package | Config |
@@ -107,7 +107,7 @@ Use the dedicated integration packages for these services:
 | OpenRouter | [`langchain-openrouter`](/oss/integrations/chat/openrouter) |
 :::
 
-**OpenRouter** is a built-in provider—install the extra and use it directly:
+**OpenRouter** 是 built-in provider，安装 extra 后即可直接使用：
 
 <CodeGroup>
     ```txt In session
@@ -119,7 +119,7 @@ Use the dedicated integration packages for these services:
     ```
 </CodeGroup>
 
-**LiteLLM** is also a built-in provider:
+**LiteLLM** 也是 built-in provider：
 
 <CodeGroup>
     ```txt In session
@@ -131,42 +131,42 @@ Use the dedicated integration packages for these services:
     ```
 </CodeGroup>
 
-## Switch models
+## 切换 models
 
-To switch models in Deep Agents Code, either:
+若要在 Deep Agents Code 中切换 models，可以：
 
-1. **Use the interactive model switcher** with the `/model` command. This displays available models sourced from each installed LangChain provider package's [model profiles](/oss/langchain/models#model-profiles).
+1. 使用 `/model` command 打开 **interactive model switcher**。这会显示来自每个已安装 LangChain provider package 的 [model profiles](/oss/langchain/models#model-profiles) 的 available models。
 
     <Note>
-        Not all models appear here. If yours is missing, pass the model name directly (e.g. `/model gpt-5.5`). See [Which models appear in the switcher](#which-models-appear-in-the-switcher) for details.
+        并非所有 models 都会出现在这里。如果你的 model 缺失，请直接传入 model name（例如 `/model gpt-5.5`）。详情请参阅 [Which models appear in the switcher](#which-models-appear-in-the-switcher)。
     </Note>
-2. **Specify a model name directly** as an argument, e.g. `/model gpt-5.5`. You can use any model supported by the chosen provider, regardless of whether it appears in the list from option 1. The model name will be passed to the API request.
-3. **Specify the model at launch** via `--model`, e.g.
+2. 将 **model name 直接指定**为 argument，例如 `/model gpt-5.5`。无论该 model 是否出现在选项 1 的列表中，你都可以使用所选 provider 支持的任何 model。Model name 会传递给 API request。
+3. 通过 `--model` **在启动时指定 model**，例如：
 
     ```txt
     dcode --model openai:gpt-5.5
     ```
 
 <Accordion title="Model resolution order" icon="list-numbers">
-    When Deep Agents Code launches, it resolves which model to use in the following order:
+    Deep Agents Code 启动时会按以下顺序解析要使用的 model：
 
-    1. **`--model` flag** always wins when provided.
-    2. **`[models].default`** in `~/.deepagents/config.toml`—the user's intentional long-term preference.
-    3. **`[models].recent`** in `~/.deepagents/config.toml`—the last model switched to via `/model`. Written automatically; never overwrites `[models].default`.
-    4. **Environment auto-detection**: falls back to the first available startup credential, checked in order: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, `GOOGLE_CLOUD_PROJECT` (Vertex AI).
+    1. 如果提供，**`--model` flag** 始终胜出。
+    2. `~/.deepagents/config.toml` 中的 **`[models].default`**，即 user 有意设置的 long-term preference。
+    3. `~/.deepagents/config.toml` 中的 **`[models].recent`**，即上次通过 `/model` 切换到的 model。它会自动写入，但绝不会覆盖 `[models].default`。
+    4. **Environment auto-detection**：回退到第一个可用 startup credential，检查顺序为：`OPENAI_API_KEY`、`ANTHROPIC_API_KEY`、`GOOGLE_API_KEY`、`GOOGLE_CLOUD_PROJECT`（Vertex AI）。
 
-    This startup fallback intentionally checks only those four credentials. Other supported providers (for example, Groq) are still available via `--model`, `/model`, and saved defaults (`[models].default` / `[models].recent`).
+    此 startup fallback 有意只检查这四个 credentials。其他 supported providers（例如 Groq）仍可通过 `--model`、`/model` 和 saved defaults（`[models].default` / `[models].recent`）使用。
 </Accordion>
 
-### Which models appear in the switcher
+### 哪些 models 会出现在 switcher 中
 
-The `/model` selector dynamically builds its list from installed provider packages. Expand below for the full criteria and troubleshooting.
+`/model` selector 会从已安装 provider packages 动态构建列表。展开下方内容可查看完整 criteria 和 troubleshooting。
 
 <Accordion title="How the switcher builds its model list" icon="list-search">
-    The interactive `/model` selector builds its list dynamically—it is not a hardcoded list baked into Deep Agents Code. A model appears in the switcher when **all** of the following are true:
+    Interactive `/model` selector 会动态构建列表，它不是写死在 Deep Agents Code 中的 hardcoded list。当以下条件**全部**为真时，model 会出现在 switcher 中：
 
-    1. **The provider package is installed.** Each provider (e.g. `langchain-anthropic`, `langchain-openai`) must be installed alongside `deepagents-code`—either preinstalled as an [install extra](#quickstart) or added later with `/install <extra>` (e.g. `/install ollama`). If a package is missing, its entire provider section is absent from the switcher.
-    2. **The model has a profile with `tool_calling` enabled.** Deep Agents Code requires tool-calling support, so models without `tool_calling: true` in their profile are excluded. This is the most common reason a model is missing from the list. For providers that don't bundle profiles (see the [Provider reference](#provider-reference) table), you can define one in `config.toml`:
+    1. **Provider package 已安装。** 每个 provider（例如 `langchain-anthropic`、`langchain-openai`）都必须与 `deepagents-code` 一起安装，可以作为 [install extra](#quickstart) 预安装，也可以稍后用 `/install <extra>` 添加（例如 `/install ollama`）。如果 package 缺失，switcher 中会缺少整个 provider section。
+    2. **Model 有启用 `tool_calling` 的 profile。** Deep Agents Code 需要 tool-calling support，因此 profile 中没有 `tool_calling: true` 的 models 会被排除。这是 model 缺失于列表的最常见原因。对于不内置 profiles 的 providers（请参阅 [Provider reference](#provider-reference) table），你可以在 `config.toml` 中定义一个：
 
         ```toml
         [models.providers.ollama.profile."qwen3:4b"]
@@ -175,62 +175,62 @@ The `/model` selector dynamically builds its list from installed provider packag
         max_output_tokens = 8192
         ```
 
-        This is not strictly required for the model to appear in the switcher — adding it to the [`models` list](/oss/deepagents/code/configuration#adding-models-to-the-interactive-switcher) also works and is simpler. A profile is useful when you want Deep Agents Code to know the model's context window and capabilities for features like auto-summarization. See [Profile overrides](/oss/deepagents/code/configuration#profile-overrides-advanced) for all overridable fields.
-    3. **The model accepts and produces text.** Models whose profile explicitly sets `text_inputs` or `text_outputs` to `false` (e.g. embedding or image-generation models) are excluded.
+        严格来说，这不是让 model 出现在 switcher 中的必要条件，将它添加到 [`models` list](/oss/deepagents/code/configuration#adding-models-to-the-interactive-switcher) 也可以，而且更简单。当你希望 Deep Agents Code 知道 model context window 和 capabilities，以支持 auto-summarization 等 features 时，profile 很有用。所有可覆盖 fields 请参阅 [Profile overrides](/oss/deepagents/code/configuration#profile-overrides-advanced)。
+    3. **Model 接受并生成文本。** Profile 中显式将 `text_inputs` 或 `text_outputs` 设置为 `false` 的 models（例如 embedding 或 image-generation models）会被排除。
 
-    Models defined in `config.toml` under [`[models.providers.<name>].models`](/oss/deepagents/code/configuration#adding-models-to-the-interactive-switcher) bypass the profile filter—they always appear in the switcher regardless of profile metadata. This is the recommended way to add models that are missing from the list.
+    在 `config.toml` 的 [`[models.providers.<name>].models`](/oss/deepagents/code/configuration#adding-models-to-the-interactive-switcher) 下定义的 models 会绕过 profile filter，无论 profile metadata 如何，它们始终出现在 switcher 中。这是添加列表中缺失 models 的推荐方式。
 
     <Tip>
-        Credential status does **not** affect whether a model is listed. The switcher shows all qualifying models and displays a credential indicator next to each provider header: a checkmark for confirmed credentials, a warning for missing credentials, or a question mark when credential status is unknown. You can still select a model with missing credentials—the provider will report an authentication error at request time.
+        Credential status **不**影响 model 是否列出。Switcher 会显示所有符合条件的 models，并在每个 provider header 旁显示 credential indicator：确认 credentials 时显示 checkmark，缺少 credentials 时显示 warning，credential status unknown 时显示 question mark。即使 credentials 缺失，你仍然可以选择 model，provider 会在 request time 报告 authentication error。
     </Tip>
 
     #### Troubleshooting missing models
 
-    | Symptom | Likely cause | Fix |
+    | 症状 | 可能原因 | 修复方式 |
     | --- | --- | --- |
-    | Entire provider missing from switcher | Provider package not installed | Install the extra (e.g. `/install groq`) |
-    | Provider shown but specific model missing | Model profile has `tool_calling: false` or no profile exists | Add the model to `[models.providers.<name>].models` in `config.toml`, or use `/model <provider>:<model>` directly |
-| Provider shows ⚠ "missing credentials" | API key env var not set | Set the credential env var from the [Provider reference](#provider-reference) table |
-    | Provider shows ? "credentials unknown" | Provider uses non-standard auth that Deep Agents Code can't verify | Credentials may still work—try switching to the model. If auth fails, check the provider's docs |
+    | Switcher 中缺少整个 provider | Provider package 未安装 | 安装 extra（例如 `/install groq`） |
+    | 显示 provider 但缺少特定 model | Model profile 中 `tool_calling: false`，或不存在 profile | 在 `config.toml` 中将 model 添加到 `[models.providers.<name>].models`，或直接使用 `/model <provider>:<model>` |
+    | Provider 显示 ⚠ "missing credentials" | API key env var 未设置 | 按 [Provider reference](#provider-reference) table 设置 credential env var |
+    | Provider 显示 ? "credentials unknown" | Provider 使用 Deep Agents Code 无法验证的 non-standard auth | Credentials 可能仍然可用，请尝试切换到该 model。如果 auth 失败，请检查 provider docs |
 </Accordion>
 
-### Set a default model
+### 设置 default model
 
-You can set a persistent default model that will be used for all future CLI launches:
+你可以设置一个 persistent default model，供后续所有 CLI launches 使用：
 
-* **Via model selector:** Open `/model`, navigate to the desired model, and press `Ctrl+S` to pin it as the default. Pressing `Ctrl+S` again on the current default clears it.
-* **Via command:** `/model --default provider:model` (e.g., `/model --default anthropic:claude-opus-4-7`)
-* **Via config file:** Set `[models].default` in `~/.deepagents/config.toml` (see [Configuration](/oss/deepagents/code/configuration)).
-* **From the shell:**
+* **通过 model selector：** 打开 `/model`，导航到想要的 model，并按 `Ctrl+S` 将其 pin 为 default。在当前 default 上再次按 `Ctrl+S` 会清除它。
+* **通过 command：** `/model --default provider:model`（例如 `/model --default anthropic:claude-opus-4-7`）
+* **通过 config file：** 在 `~/.deepagents/config.toml` 中设置 `[models].default`（请参阅 [Configuration](/oss/deepagents/code/configuration)）。
+* **从 shell：**
 
     ```bash
     dcode --default-model anthropic:claude-opus-4-7
     ```
 
-To view the current default:
+查看当前 default：
 
 ```bash
 dcode --default-model
 ```
 
-To clear the default:
+清除 default：
 
-* **From the shell:**
+* **从 shell：**
 
     ```bash
     dcode --clear-default-model
     ```
 
-* **Via command:** `/model --default --clear`
-* **Via model selector:** Press `Ctrl+S` on the currently pinned default model.
+* **通过 command：** `/model --default --clear`
+* **通过 model selector：** 在当前 pinned default model 上按 `Ctrl+S`。
 
-Without a default, Deep Agents Code will default to the most recently used model.
+没有 default 时，Deep Agents Code 会默认使用最近使用过的 model。
 
 ### Model parameters
 
-Pass extra constructor kwargs to the model—sampling controls, reasoning/thinking budgets, context window sizes, request timeouts, and anything else the underlying chat-model class accepts. Three places to set them, in priority order (highest first):
+向 model 传递额外 constructor kwargs，包括 sampling controls、reasoning/thinking budgets、context window sizes、request timeouts，以及底层 chat-model class 接受的任何其他参数。可在三个位置设置，按优先级从高到低：
 
-1. **One-off at launch with `--model-params`.** JSON string, session-only:
+1. **启动时用 `--model-params` 一次性设置。** JSON string，仅限 session：
 
     ```bash
     # OpenAI reasoning effort
@@ -240,14 +240,14 @@ Pass extra constructor kwargs to the model—sampling controls, reasoning/thinki
     dcode --model anthropic:claude-opus-4-7 --model-params '{"thinking": {"type": "enabled", "budget_tokens": 10000}, "max_tokens": 16000}'
     ```
 
-2. **Mid-session via `/model --model-params`.** Same JSON syntax—swaps params (and optionally the model) without restarting:
+2. **Session 中通过 `/model --model-params` 设置。** 使用相同 JSON syntax，无需重启即可替换 params（并可选择替换 model）：
 
     ```txt
     /model --model-params '{"temperature": 0.7}' anthropic:claude-opus-4-7
     /model --model-params '{"num_ctx": 16384}'           # opens selector, applies params to choice
     ```
 
-3. **Persistent in `config.toml`.** Provider-level defaults (with optional per-model sub-tables) that apply on every launch:
+3. **持久保存在 `config.toml` 中。** 每次启动都应用的 provider-level defaults（可带 optional per-model sub-tables）：
 
     ```toml
     [models.providers.anthropic.params]
@@ -267,18 +267,18 @@ Pass extra constructor kwargs to the model—sampling controls, reasoning/thinki
     temperature = 0.5
     ```
 
-CLI flags override config-file `params` and are session-only (mid-session changes are not persisted). Per-model sub-tables in `config.toml` override provider-level keys (shallow merge—see [Model constructor params](/oss/deepagents/code/configuration#model-constructor-params) for full semantics). `--model-params` cannot be combined with `--default`.
+CLI flags 会覆盖 config-file `params`，且仅限当前 session（session 中途的更改不会持久化）。`config.toml` 中的 per-model sub-tables 会覆盖 provider-level keys（浅层 merge，完整语义请参阅 [Model constructor params](/oss/deepagents/code/configuration#model-constructor-params)）。`--model-params` 不能与 `--default` 组合使用。
 
 <Tip>
-    Any kwarg accepted by the underlying chat-model constructor is valid. Refer to the provider's reference docs for the full list—e.g. [`ChatAnthropic`](https://reference.langchain.com/python/langchain-anthropic/langchain_anthropic/chat_models/ChatAnthropic), [`ChatOpenAI`](https://reference.langchain.com/python/langchain-openai/langchain_openai/chat_models/base/ChatOpenAI), [`ChatOllama`](https://reference.langchain.com/python/langchain-ollama/langchain_ollama/chat_models/ChatOllama). Unknown kwargs are forwarded to the upstream API request, so newly released parameters work without a CLI update.
+    底层 chat-model constructor 接受的任何 kwarg 都有效。完整列表请参阅 provider reference docs，例如 [`ChatAnthropic`](https://reference.langchain.com/python/langchain-anthropic/langchain_anthropic/chat_models/ChatAnthropic)、[`ChatOpenAI`](https://reference.langchain.com/python/langchain-openai/langchain_openai/chat_models/base/ChatOpenAI)、[`ChatOllama`](https://reference.langchain.com/python/langchain-ollama/langchain_ollama/chat_models/ChatOllama)。Unknown kwargs 会转发给 upstream API request，因此新发布的 parameters 无需 CLI update 即可使用。
 </Tip>
 
 <Note>
-    Don't put credentials (`api_key`) in `params`—use [`api_key_env`](/oss/deepagents/code/configuration#provider-configuration) to point at an environment variable instead.
+    不要将 credentials（`api_key`）放入 `params`，请改用 [`api_key_env`](/oss/deepagents/code/configuration#provider-configuration) 指向 environment variable。
 </Note>
 
-To override fields on the model's runtime *profile* (`max_input_tokens`, `tool_calling`, capability flags)—distinct from constructor params—see [Profile overrides](/oss/deepagents/code/configuration#profile-overrides-advanced).
+若要覆盖 model runtime *profile* 上的 fields（`max_input_tokens`、`tool_calling`、capability flags），这不同于 constructor params，请参阅 [Profile overrides](/oss/deepagents/code/configuration#profile-overrides-advanced)。
 
 ## Advanced configuration
 
-For detailed configuration of provider params, profile overrides, custom base URLs, compatible APIs, arbitrary providers, and lifecycle hooks, see [Configuration](/oss/deepagents/code/configuration).
+有关 provider params、profile overrides、custom base URLs、compatible APIs、arbitrary providers 和 lifecycle hooks 的详细配置，请参阅 [Configuration](/oss/deepagents/code/configuration)。

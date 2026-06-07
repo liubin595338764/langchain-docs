@@ -1,7 +1,7 @@
 ---
 title: Sandboxes
 sidebarTitle: Sandboxes
-description: Execute code in isolated environments with sandbox backends
+description: 使用 sandbox backends 在 isolated environments 中执行 code
 ---
 
 import SandboxBasicJs from '/snippets/deepagents-sandbox-basic-js.mdx';
@@ -11,13 +11,13 @@ import SandboxLifecycleFactoryAssistantTs from '/snippets/deepagents-sandbox-lif
 import SandboxLifecycleFactoryThreadPy from '/snippets/deepagents-sandbox-lifecycle-factory-thread-py.mdx';
 import SandboxLifecycleFactoryThreadTs from '/snippets/deepagents-sandbox-lifecycle-factory-thread-ts.mdx';
 
-Agents generate code, interact with filesystems, and run shell commands. Because we can't predict what an agent might do, it's important that its environment is isolated so it can't access credentials, files, or the network. Sandboxes provide this isolation by creating a boundary between the agent's execution environment and your host system.
+Agents 会生成 code、与 filesystems 交互，并运行 shell commands。因为无法预测 agent 可能执行什么操作，所以隔离其环境很重要，避免它访问 credentials、files 或 network。Sandboxes 通过在 agent execution environment 和你的 host system 之间创建边界来提供这种隔离。
 
-In Deep Agents, **sandboxes are [backends](/oss/deepagents/backends)** that define the environment where the agent operates. Unlike other backends (State, Filesystem, Store) which only expose file operations, sandbox backends also give the agent an `execute` tool for running shell commands. When you configure a sandbox backend, the agent gets:
+在 Deep Agents 中，**sandboxes 是 [backends](/oss/deepagents/backends)**，用于定义 agent 运行的 environment。不同于只暴露 file operations 的其他 backends（State、Filesystem、Store），sandbox backends 还会给 agent 一个用于运行 shell commands 的 `execute` tool。配置 sandbox backend 后，agent 会获得：
 
-- All standard filesystem tools (`ls`, `read_file`, `write_file`, `edit_file`, `glob`, `grep`)
-- The `execute` tool for running arbitrary shell commands in the sandbox
-- A secure boundary that protects your host system
+- 所有 standard filesystem tools（`ls`、`read_file`、`write_file`、`edit_file`、`glob`、`grep`）
+- 用于在 sandbox 中运行 arbitrary shell commands 的 `execute` tool
+- 保护 host system 的 secure boundary
 
 ```mermaid
 graph LR
@@ -43,22 +43,22 @@ graph LR
 
 ## Why use sandboxes?
 
-Sandboxes are used for security.
-They let agents execute arbitrary code, access files, and use the network without compromising your credentials, local files, or host system.
-This isolation is essential when agents run autonomously.
+Sandboxes 用于 security。
+它们让 agents 可以 execute arbitrary code、access files，并使用 network，而不会危及你的 credentials、local files 或 host system。
+当 agents autonomously 运行时，这种 isolation 至关重要。
 
-Sandboxes are especially useful for:
+Sandboxes 尤其适用于：
 
-- Coding agents: Agents that run autonomously can use shell, git, clone repositories (many providers offer native git APIs, e.g., [Daytona's git operations](https://www.daytona.io/docs/en/git-operations/)), and run Docker-in-Docker for build and test pipelines
-- Data analysis agents—Load files, install data analysis libraries (pandas, numpy, etc.), run statistical calculations, and create outputs like PowerPoint presentations in a safe, isolated environment
+- Coding agents：Autonomously 运行的 agents 可以使用 shell、git、clone repositories（许多 providers 提供 native git APIs，例如 [Daytona's git operations](https://www.daytona.io/docs/en/git-operations/)），并为 build 和 test pipelines 运行 Docker-in-Docker
+- Data analysis agents：在 safe、isolated environment 中 load files、install data analysis libraries（pandas、numpy 等）、运行 statistical calculations，并创建 PowerPoint presentations 等 outputs
 
 <Tip>
-    **Using Deep Agents Code?** Deep Agents Code has built-in sandbox support via the `--sandbox` flag. See [Use remote sandboxes](/oss/deepagents/code/remote-sandboxes) for Deep Agents Code-specific setup, flags (`--sandbox-id`, `--sandbox-setup`), and examples.
+    **正在使用 Deep Agents Code？** Deep Agents Code 通过 `--sandbox` flag 提供 built-in sandbox support。请参阅 [Use remote sandboxes](/oss/deepagents/code/remote-sandboxes) 获取 Deep Agents Code-specific setup、flags（`--sandbox-id`、`--sandbox-setup`）和 examples。
 </Tip>
 
 ## Basic usage
 
-These examples assume you have already created a sandbox/devbox using the provider's SDK and have credentials set up. For signup, authentication, and provider-specific lifecycle details, see [Available providers](#available-providers).
+这些 examples 假设你已使用 provider 的 SDK 创建 sandbox/devbox，并已设置 credentials。有关 signup、authentication 和 provider-specific lifecycle details，请参阅 [Available providers](#available-providers)。
 
 :::js
 <SandboxBasicJs />
@@ -69,20 +69,20 @@ These examples assume you have already created a sandbox/devbox using the provid
 :::
 
 <Tip>
-[LangSmith](https://smith.langchain.com) traces show which shell commands ran inside a sandbox and how the agent used filesystem tools. Follow the [observability quickstart](/langsmith/observability-quickstart) to get set up. For managed sandbox hosting, see [LangSmith Sandboxes](/langsmith/sandboxes).
+[LangSmith](https://smith.langchain.com) traces 会显示在 sandbox 内运行了哪些 shell commands，以及 agent 如何使用 filesystem tools。按照 [observability quickstart](/langsmith/observability-quickstart) 完成设置。有关 managed sandbox hosting，请参阅 [LangSmith Sandboxes](/langsmith/sandboxes)。
 
-We recommend you also set up [LangSmith Engine](/langsmith/engine), which monitors your traces, detects issues, and proposes fixes.
+建议你同时设置 [LangSmith Engine](/langsmith/engine)，它会监控 traces、检测问题，并提出修复建议。
 </Tip>
 
 ## Available providers
 
 :::python
-For provider-specific setup, authentication, and lifecycle details, see [sandbox integrations](/oss/integrations/sandboxes).
+有关 provider-specific setup、authentication 和 lifecycle details，请参阅 [sandbox integrations](/oss/integrations/sandboxes)。
 :::
 
 :::js
 <Note>
-Skills require `deepagents>=1.7.0`.
+Skills 需要 `deepagents>=1.7.0`。
 </Note>
 
 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -117,22 +117,22 @@ Skills require `deepagents>=1.7.0`.
 </div>
 :::
 
-Don't see your provider? You can implement your own sandbox backend. See [Contributing a sandbox integration](/oss/contributing/integrations-langchain).
+没有看到你的 provider？你可以实现自己的 sandbox backend。请参阅 [Contributing a sandbox integration](/oss/contributing/integrations-langchain)。
 
 ## Lifecycle and scoping
 
-Most applications choose either one sandbox per [thread](/langsmith/use-threads) (thread-scoped) or one shared sandbox for every thread on the same [assistant](/langsmith/assistants) (assistant-scoped).
+多数 applications 会选择每个 [thread](/langsmith/use-threads) 一个 sandbox（thread-scoped），或同一个 [assistant](/langsmith/assistants) 上的所有 threads 共享一个 sandbox（assistant-scoped）。
 
-Sandboxes consume resources and cost money until they are shut down. Make sure you shut sandboxes down once they are no longer in use.
+Sandboxes 在 shut down 前会消耗 resources 并产生费用。请确保在不再使用时关闭 sandboxes。
 
-For the full lifecycle table, async [graph factory](/langsmith/graph-rebuild) notes, TTL behavior, LangGraph Deployment wiring, and client-side examples, see [Sandbox lifecycle](/oss/deepagents/going-to-production#lifecycle) in Going to production.
+有关完整 lifecycle table、async [graph factory](/langsmith/graph-rebuild) notes、TTL behavior、LangGraph Deployment wiring 和 client-side examples，请参阅 Going to production 中的 [Sandbox lifecycle](/oss/deepagents/going-to-production#lifecycle)。
 
 ### Thread-scoped (default)
 
-Each conversation gets its own sandbox. The first run creates it; follow-up turns on the same thread reuse it. When the thread ends or the sandbox TTL expires, the environment goes away. Store the mapping with provider labels or metadata as in the following example so each run resolves to the same sandbox.
+每个 conversation 都有自己的 sandbox。第一次 run 会创建它；同一 thread 上的 follow-up turns 会复用它。当 thread 结束或 sandbox TTL 过期时，environment 会消失。请像下面示例一样使用 provider labels 或 metadata 存储 mapping，使每次 run 都 resolve 到同一个 sandbox。
 
 <Tip>
-When users can return after idle time, configure a TTL on the sandbox so the provider deletes or archives idle environments automatically.
+当 users 可能在 idle time 后返回时，请在 sandbox 上配置 TTL，让 provider 自动删除或归档 idle environments。
 </Tip>
 
 <Tabs>
@@ -150,10 +150,10 @@ When users can return after idle time, configure a TTL on the sandbox so the pro
 
 ### Assistant-scoped
 
-Every thread on the same assistant reuses one sandbox. Files, installed packages, and cloned repositories persist across conversations.
+同一 assistant 上的每个 thread 都复用同一个 sandbox。Files、installed packages 和 cloned repositories 会跨 conversations 持续存在。
 
 <Warning>
-Assistant-scoped sandboxes accumulate in-sandbox state over time. Configure a TTL with your sandbox provider, use snapshots to reset periodically, or implement cleanup logic so disk and memory do not grow without bound.
+Assistant-scoped sandboxes 会随时间累积 in-sandbox state。请通过 sandbox provider 配置 TTL，使用 snapshots 定期 reset，或实现 cleanup logic，避免 disk 和 memory 无限制增长。
 </Warning>
 
 <Tabs>
@@ -169,53 +169,53 @@ Assistant-scoped sandboxes accumulate in-sandbox state over time. Configure a TT
     </Tab>
 </Tabs>
 
-For manual create, execute, and teardown outside a graph factory, see [Basic usage](#basic-usage) and [sandbox integrations](/oss/integrations/sandboxes) for provider-specific APIs.
+有关 graph factory 外部的 manual create、execute 和 teardown，请参阅 [Basic usage](#basic-usage) 和 [sandbox integrations](/oss/integrations/sandboxes) 了解 provider-specific APIs。
 
 ## Integration patterns
 
-There are two architecture patterns for integrating agents with sandboxes, based on where the agent runs.
+根据 agent 运行位置，integrating agents with sandboxes 有两种 architecture patterns。
 
 ### Agent in sandbox pattern
 
-The agent runs inside the sandbox and you communicate with it over the network. You build a Docker or VM image with your agent framework pre-installed, run it inside the sandbox, and connect from outside to send messages.
+Agent 在 sandbox 内运行，你通过 network 与它通信。你构建一个预装 agent framework 的 Docker 或 VM image，在 sandbox 内运行它，并从外部连接以发送 messages。
 
-Benefits:
+Benefits：
 
-- ✅ Mirrors local development closely.
-- ✅ Tight coupling between agent and environment.
+- ✅ 与 local development 高度一致。
+- ✅ Agent 与 environment 紧密耦合。
 
-Trade-offs:
+Trade-offs：
 
-- 🔴 API keys must live inside the sandbox (security risk).
-- 🔴 Updates require rebuilding images.
-- 🔴 Requires infrastructure for communication (WebSocket or HTTP layer).
+- 🔴 API keys 必须存在于 sandbox 内（security risk）。
+- 🔴 Updates 需要 rebuild images。
+- 🔴 需要 communication infrastructure（WebSocket 或 HTTP layer）。
 
-To run an agent in a sandbox, build an image and install deepagents on it.
+若要在 sandbox 中运行 agent，请构建 image 并在其中 install deepagents。
 
 ```dockerfile
 FROM python:3.11
 RUN pip install deepagents-code
 ```
 
-Then run the agent inside the sandbox.
-To use the agent inside the sandbox you have to add additional infrastructure to handle communication between your application and the agent inside the sandbox.
+然后在 sandbox 内运行 agent。
+若要使用 sandbox 内的 agent，你必须添加 additional infrastructure，用于处理 application 和 sandbox 内 agent 之间的 communication。
 
 ### Sandbox as tool pattern
 
-The agent runs on your machine or server. When it needs to execute code, it calls sandbox tools (such as `execute`, `read_file`, or `write_file`) which invoke the provider's APIs to run operations in a remote sandbox.
+Agent 在你的 machine 或 server 上运行。当它需要 execute code 时，会调用 sandbox tools（例如 `execute`、`read_file` 或 `write_file`），这些 tools 会调用 provider APIs，在 remote sandbox 中运行 operations。
 
-Benefits:
+Benefits：
 
-- ✅ Update agent code instantly without rebuilding images.
-- ✅ Cleaner separation between agent state and execution.
-    - API keys stay outside the sandbox.
-    - Sandbox failures don't lose agent state.
-    - Option to run tasks in multiple sandboxes in parallel.
-- ✅ Pay only for execution time.
+- ✅ 无需 rebuilding images 即可即时 update agent code。
+- ✅ Agent state 和 execution 之间有更清晰的 separation。
+    - API keys 保留在 sandbox 外。
+    - Sandbox failures 不会丢失 agent state。
+    - 可以选择在多个 sandboxes 中 parallel 运行 tasks。
+- ✅ 只为 execution time 付费。
 
-Trade-offs:
+Trade-offs：
 
-- 🔴 Network latency on each execution call.
+- 🔴 每次 execution call 都有 network latency。
 
 :::python
 
@@ -298,24 +298,24 @@ try {
 
 :::
 
-The examples in this doc use the sandbox as a tool pattern.
-Choose the agent in sandbox pattern when your provider's SDK handles the communication layer and you want production to mirror local development.
-Choose the sandbox as tool pattern when you need to iterate quickly on agent logic, keep API keys outside the sandbox, or prefer cleaner separation of concerns.
+本文档中的 examples 使用 sandbox as tool pattern。
+当 provider 的 SDK 处理 communication layer，并且你希望 production mirror local development 时，选择 agent in sandbox pattern。
+当你需要快速迭代 agent logic、将 API keys 保留在 sandbox 外，或偏好 cleaner separation of concerns 时，选择 sandbox as tool pattern。
 
 ## How sandboxes work
 
 ### Isolation boundaries
 
-All sandbox providers protect your host system from the agent's filesystem and shell operations. The agent cannot read your local files, access environment variables on your machine, or interfere with other processes. However, sandboxes alone do **not** protect against:
+所有 sandbox providers 都会保护 host system，避免受到 agent filesystem 和 shell operations 影响。Agent 无法读取你的 local files、访问 machine 上的 environment variables，或干扰其他 processes。但是，仅靠 sandboxes **不能** 防范：
 
-- **Context injection**: An attacker who controls part of the agent's input can instruct it to run arbitrary commands inside the sandbox. The sandbox is isolated, but the agent has full control within it.
-- **Network exfiltration**: Unless network access is blocked, a context-injected agent can send data out of the sandbox over HTTP or DNS. Some providers support blocking network access (e.g., `blockNetwork: true` on Modal).
+- **Context injection**：控制 agent input 一部分的 attacker 可以指示它在 sandbox 内运行 arbitrary commands。Sandbox 是 isolated，但 agent 在其中拥有 full control。
+- **Network exfiltration**：除非 block network access，否则被 context-injected 的 agent 可以通过 HTTP 或 DNS 将 data 发送到 sandbox 外。某些 providers 支持 blocking network access（例如 Modal 上的 `blockNetwork: true`）。
 
-See [security considerations](#security-considerations) for how to handle secrets and mitigate these risks.
+有关如何 handle secrets 并 mitigate these risks，请参阅 [security considerations](#security-considerations)。
 
 ### The `execute` method
 
-Sandbox backends have a simple architecture: the only method a provider must implement is `execute()`, which runs a shell command and returns its output. Every other filesystem operation (`read`, `write`, `edit`, `ls`, `glob`, `grep`) is built on top of `execute()` by the @[`BaseSandbox`] base class, which constructs scripts and runs them inside the sandbox via `execute()`.
+Sandbox backends 的 architecture 很简单：provider 必须实现的唯一 method 是 `execute()`，它运行 shell command 并返回 output。其他每个 filesystem operation（`read`、`write`、`edit`、`ls`、`glob`、`grep`）都由 @[`BaseSandbox`] base class 构建在 `execute()` 之上，该 base class 会构造 scripts，并通过 `execute()` 在 sandbox 内运行它们。
 
 ```mermaid
 graph TB
@@ -337,13 +337,13 @@ graph TB
     class Provider trigger
 ```
 
-This design means:
-- **Adding a new provider is straightforward.** Implement `execute()`—the base class handles everything else.
-- **The `execute` tool is conditionally available.** On every model call, the harness checks whether the backend implements @[`SandboxBackendProtocol`]. If not, the tool is filtered out and the agent never sees it.
+此设计意味着：
+- **添加 new provider 很直接。** 实现 `execute()`，base class 会处理其他所有内容。
+- **`execute` tool 是 conditionally available。** 每次 model call 时，harness 都会检查 backend 是否实现 @[`SandboxBackendProtocol`]。如果没有，该 tool 会被 filter out，agent 永远不会看到它。
 
-When the agent calls the `execute` tool, it provides a `command` string and gets back the combined stdout/stderr, exit code, and a truncation notice if the output was too large.
+当 agent 调用 `execute` tool 时，它提供 `command` string，并获取 combined stdout/stderr、exit code，以及 output 过大时的 truncation notice。
 
-You can also call the backend `execute()` method directly in your application code.
+你也可以在 application code 中直接调用 backend `execute()` method。
 
 :::python
 <Tabs>
@@ -458,7 +458,7 @@ You can also call the backend `execute()` method directly in your application co
 </Tabs>
 :::
 
-For example:
+例如：
 
 ```
 4
@@ -470,18 +470,18 @@ bash: foobar: command not found
 [Command failed with exit code 127]
 ```
 
-If a command produces very large output, the result is automatically saved to a file and the agent is instructed to use `read_file` to access it incrementally. This prevents context window overflow.
+如果 command 产生很大的 output，result 会自动保存到 file，并指示 agent 使用 `read_file` 增量访问它。这可以防止 context window overflow。
 
 ### Two planes of file access
 
-There are two distinct ways files move in and out of a sandbox, and it's important to understand when to use each:
+Files 进出 sandbox 有两种不同方式，理解何时使用各自方式很重要：
 
-**Agent filesystem tools**: `read_file`, `write_file`, `edit_file`, `ls`, `glob`, `grep`, and `execute` are the tools the LLM calls during its execution. These go through `execute()` inside the sandbox. The agent uses them to read code, write files, and run commands as part of its task.
+**Agent filesystem tools**：`read_file`、`write_file`、`edit_file`、`ls`、`glob`、`grep` 和 `execute` 是 LLM 在 execution 期间调用的 tools。它们通过 sandbox 内的 `execute()` 执行。Agent 使用它们 read code、write files，并将 run commands 作为 task 的一部分。
 
-**File transfer APIs**: the `uploadFiles()` and `downloadFiles()` methods that your application code calls. These use the provider's native file transfer APIs (not shell commands) and are designed for moving files between your host environment and the sandbox. Use these to:
-- **Seed the sandbox** with source code, configuration, or data before the agent runs
-- **Retrieve artifacts** (generated code, build outputs, reports) after the agent finishes
-- **Pre-populate dependencies** that the agent will need
+**File transfer APIs**：你的 application code 调用的 `uploadFiles()` 和 `downloadFiles()` methods。它们使用 provider 的 native file transfer APIs（不是 shell commands），用于在 host environment 和 sandbox 之间移动 files。使用它们来：
+- **Seed the sandbox**：在 agent 运行前放入 source code、configuration 或 data
+- **Retrieve artifacts**：在 agent 完成后取回 generated code、build outputs、reports
+- **Pre-populate dependencies**：预先放入 agent 将需要的 dependencies
 
 ```mermaid
 graph LR
@@ -515,7 +515,7 @@ graph LR
 
 ### Seeding the sandbox
 
-Use `uploadFiles()` to populate the sandbox before the agent runs. File contents are provided as `Uint8Array`:
+在 agent 运行前使用 `uploadFiles()` 填充 sandbox。File contents 以 `Uint8Array` 形式提供：
 
 ```typescript
 const encoder = new TextEncoder();
@@ -550,18 +550,18 @@ for (const result of results) {
 ```
 
 <Note>
-Inside the sandbox, the agent uses its own filesystem tools (`read_file`, `write_file`): not `uploadFiles` or `downloadFiles`. Those methods are for your application code to move files across the boundary between your host and the sandbox.
+在 sandbox 内部，agent 使用自己的 filesystem tools（`read_file`、`write_file`），而不是 `uploadFiles` 或 `downloadFiles`。这些 methods 用于让你的 application code 跨 host 和 sandbox 的边界移动 files。
 </Note>
 :::
 
 :::python
 ## Working with files
 
-The deepagents sandbox backends support file transfer APIs for moving files between your application and the sandbox.
+Deepagents sandbox backends 支持 file transfer APIs，用于在 application 和 sandbox 之间移动 files。
 
 ### Seeding the sandbox
 
-Use `upload_files()` to populate the sandbox before the agent runs. Paths must be absolute and contents are `bytes`:
+在 agent 运行前使用 `upload_files()` 填充 sandbox。Paths 必须是 absolute，contents 是 `bytes`：
 
 <Tabs>
     <Tab title="Daytona">
@@ -691,7 +691,7 @@ Use `upload_files()` to populate the sandbox before the agent runs. Paths must b
 
 ### Retrieving artifacts
 
-Use `download_files()` to retrieve files from the sandbox after the agent finishes:
+Agent 完成后，使用 `download_files()` 从 sandbox 取回 files：
 
 <Tabs>
     <Tab title="Daytona">
@@ -821,40 +821,40 @@ Use `download_files()` to retrieve files from the sandbox after the agent finish
 </Tabs>
 
 <Note>
-Inside the sandbox, the agent uses filesystem tools (`read_file`, `write_file`). The `upload_files` and `download_files` methods are for your application code to move files across the boundary between your host and the sandbox.
+在 sandbox 内部，agent 使用 filesystem tools（`read_file`、`write_file`）。`upload_files` 和 `download_files` methods 用于让你的 application code 跨 host 和 sandbox 的边界移动 files。
 </Note>
 :::
 
 ## Security considerations
 
-Sandboxes isolate code execution from your host system, but they don't protect against **context injection**. An attacker who controls part of the agent's input can instruct it to read files, run commands, or exfiltrate data from within the sandbox. This makes credentials inside the sandbox especially dangerous.
+Sandboxes 会将 code execution 与 host system 隔离，但它们不能防范 **context injection**。控制 agent input 一部分的 attacker 可以指示它在 sandbox 内 read files、run commands 或 exfiltrate data。这让 sandbox 内的 credentials 尤其危险。
 
 <Warning>
-**Never put secrets inside a sandbox.** API keys, tokens, database credentials, and other secrets injected into a sandbox (via environment variables, mounted files, or the `secrets` option) can be read and exfiltrated by a context-injected agent. This applies even to short-lived or scoped credentials—if an agent can access them, so can an attacker.
+**永远不要把 secrets 放进 sandbox。** 注入 sandbox 的 API keys、tokens、database credentials 和其他 secrets（通过 environment variables、mounted files 或 `secrets` option）可以被 context-injected agent 读取并 exfiltrate。即使是 short-lived 或 scoped credentials 也是如此：如果 agent 可以访问，attacker 也可以访问。
 </Warning>
 
 ### Handling secrets safely
 
-If your agent needs to call authenticated APIs or access protected resources, you have two options:
+如果你的 agent 需要调用 authenticated APIs 或访问 protected resources，有两个选项：
 
-1. **Keep secrets in tools outside the sandbox.** Define tools that run in your host environment (not inside the sandbox) and handle authentication there. The agent calls these tools by name, but never sees the credentials. This is the recommended approach.
+1. **将 secrets 保留在 sandbox 外部的 tools 中。** 定义在 host environment（不是 sandbox 内）运行的 tools，并在那里处理 authentication。Agent 按 name 调用这些 tools，但永远看不到 credentials。这是推荐方法。
 
-2. **Use a network proxy that injects credentials.** Some sandbox providers support proxies that intercept outgoing HTTP requests from the sandbox and attach credentials (e.g., `Authorization` headers) before forwarding them. The agent never sees the secret—it just makes plain requests to a URL. This approach is not yet widely available across providers.
+2. **使用注入 credentials 的 network proxy。** 某些 sandbox providers 支持 proxies，它们会拦截 sandbox 发出的 outgoing HTTP requests，并在转发前附加 credentials（例如 `Authorization` headers）。Agent 永远看不到 secret，它只向 URL 发出 plain requests。此方法尚未在 providers 间广泛可用。
 
 <Warning>
-If you must inject secrets into a sandbox (not recommended), take these precautions:
+如果必须将 secrets 注入 sandbox（不推荐），请采取以下 precautions：
 
-- Enable [human-in-the-loop](/oss/deepagents/human-in-the-loop) approval for **all** tool calls, not just sensitive ones
-- Block or restrict network access from the sandbox to limit exfiltration paths
-- Use the narrowest possible credential scope and shortest possible lifetime
-- Monitor sandbox network traffic for unexpected outbound requests
+- 对 **all** tool calls 启用 [human-in-the-loop](/oss/deepagents/human-in-the-loop) approval，而不仅是 sensitive calls
+- Block 或 restrict sandbox 的 network access，以限制 exfiltration paths
+- 使用尽可能窄的 credential scope 和尽可能短的 lifetime
+- 监控 sandbox network traffic，查找 unexpected outbound requests
 
-Even with these safeguards, this remains an unsafe workaround. A sufficiently creative enough context injection attack can bypass output filtering and HITL review.
+即使有这些 safeguards，这仍然是不安全的 workaround。足够有创意的 context injection attack 可以绕过 output filtering 和 HITL review。
 </Warning>
 
 ### General best practices
 
-- Review sandbox outputs before acting on them in your application
-- Block sandbox network access when not needed
-- Use [middleware](/oss/langchain/middleware) to filter or redact sensitive patterns in tool outputs
-- Treat everything produced inside the sandbox as untrusted input
+- 在 application 中使用 sandbox outputs 前先 review
+- 不需要 network access 时 block sandbox network access
+- 使用 [middleware](/oss/langchain/middleware) filter 或 redact tool outputs 中的 sensitive patterns
+- 将 sandbox 内生成的一切视为 untrusted input

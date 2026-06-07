@@ -1,65 +1,65 @@
 ---
-title: Configuration
-sidebarTitle: Configuration
-description: Configure Deep Agents Code with config.toml, hooks, and MCP servers
+title: 配置
+sidebarTitle: 配置
+description: 使用 config.toml、hooks 和 MCP servers 配置 Deep Agents Code
 ---
 
-Deep Agents Code stores its configuration in the `~/.deepagents/` directory. The main config files are:
+Deep Agents Code 将配置存储在 `~/.deepagents/` 目录中。主要配置文件包括：
 
-| File | Format | Purpose |
+| 文件 | 格式 | 用途 |
 |------|--------|---------|
-| `config.toml` | TOML | Model defaults, provider settings, constructor params, profile overrides, themes, update settings |
-| `.env` | Dotenv | Global API keys, secrets, and other environment variables |
-| `hooks.json` | JSON | External tool subscriptions to Deep Agents Code lifecycle events |
+| `config.toml` | TOML | Model defaults、provider settings、constructor params、profile overrides、themes、update settings |
+| `.env` | Dotenv | Global API keys、secrets 和其他 environment variables |
+| `hooks.json` | JSON | External tool 订阅 Deep Agents Code lifecycle events |
 | `.mcp.json` | JSON | Global MCP server definitions |
 
 <Note>
-    Files under `~/.deepagents/.state/` hold per-machine Deep Agents Code state and are managed automatically.
+    `~/.deepagents/.state/` 下的文件保存每台机器的 Deep Agents Code state，并自动管理。
 </Note>
 
 ---
 
 ## Provider credentials
 
-Deep Agents Code needs an API key for each model provider you use. The recommended way to add one is the [`/auth`](#use-%2Fauth-recommended) credential manager. For non-interactive runs, set [environment variables](#environment-variables-ci-and-headless) instead.
+Deep Agents Code 需要为你使用的每个 model provider 配置 API key。推荐通过 [`/auth`](#use-%2Fauth-recommended) credential manager 添加。对于 non-interactive runs，请改为设置 [environment variables](#environment-variables-ci-and-headless)。
 
-If the same key is set in more than one place, see [Key resolution order](#key-resolution-order) for which one wins.
+如果同一个 key 在多个位置设置，请参阅 [Key resolution order](#key-resolution-order) 了解哪个值生效。
 
-### Use `/auth` (recommended)
+### 使用 `/auth`（推荐）
 
-Open the credential manager from any session:
+从任意 session 打开 credential manager：
 
 ```txt
 /auth
 ```
 
-The manager lists the LLM providers available in your installation and marks the ones that already have a key set. Select a provider to add or replace its key, or remove one you have already stored. Keys you save here persist across sessions.
+该 manager 会列出当前安装中可用的 LLM providers，并标记已设置 key 的 providers。选择 provider 以添加或替换 key，也可以移除已存储的 key。你在此保存的 keys 会跨 sessions 保留。
 
 <Accordion title="Provider row labels" icon="list-check">
-    Each row shows the provider name followed by where its key comes from:
+    每一行都会显示 provider name，并附带其 key 的来源：
 
-    | Label | Meaning |
+    | Label | 含义 |
     |-------|---------|
-    | `[stored]` | A key saved in this manager via `/auth` |
-    | `[env: VARNAME]` | The key comes from environment variable `VARNAME` (the resolved name, such as `DEEPAGENTS_CODE_OPENAI_API_KEY` or `OPENAI_API_KEY`) |
-    | `[missing]` | No key is stored and the env var is unset; select the row to paste one |
+    | `[stored]` | 通过 `/auth` 保存在此 manager 中的 key |
+    | `[env: VARNAME]` | Key 来自 environment variable `VARNAME`（解析后的名称，例如 `DEEPAGENTS_CODE_OPENAI_API_KEY` 或 `OPENAI_API_KEY`） |
+    | `[missing]` | 未存储 key，且 env var 未设置；选择该行即可粘贴 key |
 </Accordion>
 
-The `/auth` prompt also has an optional **base URL** field. Leave it blank to use the provider's default endpoint, or set a custom one to use with this key. The base URL is saved alongside the key. See [Endpoints, keys, and gateways](#endpoints-keys-and-gateways) for how endpoints resolve, including with gateways.
+`/auth` prompt 还包含可选的 **base URL** field。留空则使用 provider 的默认 endpoint；也可以设置与此 key 一起使用的自定义 endpoint。Base URL 会随 key 一起保存。关于 endpoints 如何解析，包括 gateways 场景，请参阅 [Endpoints, keys, and gateways](#endpoints-keys-and-gateways)。
 
 <Warning>
-    A stored base URL is not a secret and may be logged; the key paired with it is never logged.
+    已存储的 base URL 不是 secret，可能会被记录到日志中；与其配对的 key 永远不会被记录。
 </Warning>
 
 <Note>
-    Keys are scoped to your user account on this machine — Deep Agents Code never transmits them anywhere except to the configured provider's API.
+    Keys 的作用域限定于此机器上的你的用户账号，Deep Agents Code 不会将它们发送到配置的 provider API 之外的任何位置。
 </Note>
 
-`/auth` only manages **LLM provider** credentials. Tool credentials such as `TAVILY_API_KEY` (web search) and `LANGSMITH_API_KEY` (tracing) are read from the environment instead — [set them in `~/.deepagents/.env` or your shell](#environment-variables).
+`/auth` 只管理 **LLM provider** credentials。`TAVILY_API_KEY`（web search）和 `LANGSMITH_API_KEY`（tracing）等 tool credentials 会改为从 environment 读取，请[在 `~/.deepagents/.env` 或 shell 中设置它们](#environment-variables)。
 
-### Environment variables (CI and headless)
+### Environment variables（CI 和 headless）
 
-For non-interactive runs, CI/CD pipelines, or anywhere a TUI isn't available, export the provider's env var in your shell:
+对于 non-interactive runs、CI/CD pipelines，或任何无法使用 TUI 的环境，请在 shell 中 export provider 的 env var：
 
 ```bash
 export ANTHROPIC_API_KEY="sk-ant-..."
@@ -70,17 +70,17 @@ export OPENAI_API_KEY="sk-..."
 export DEEPAGENTS_CODE_OPENAI_API_KEY="sk-..."
 ```
 
-To keep keys in a file instead, define them in a [`.env` file](#environment-variables).
+若要改为将 keys 保存在文件中，请在 [`.env` file](#environment-variables) 中定义它们。
 
 ### Key resolution order
 
-When a provider's key is set in more than one place, Deep Agents Code uses the first of these that is set:
+当某个 provider 的 key 在多个位置设置时，Deep Agents Code 使用以下列表中第一个已设置的值：
 
-1. **`DEEPAGENTS_CODE_`-prefixed env var** — for example `DEEPAGENTS_CODE_OPENAI_API_KEY` as an inline shell export. The [`DEEPAGENTS_CODE_` prefix](#deepagents_code_-prefix) is the explicit "use this key in Deep Agents Code" override.
-2. **App-stored key** — entered in the `/auth` credential manager.
-3. **Plain provider env var** — for example `OPENAI_API_KEY`, from your shell or `.env` files.
+1. **带 `DEEPAGENTS_CODE_` 前缀的 env var**：例如以内联 shell export 形式设置的 `DEEPAGENTS_CODE_OPENAI_API_KEY`。[`DEEPAGENTS_CODE_` prefix](#deepagents_code_-prefix) 是显式的“在 Deep Agents Code 中使用此 key” override。
+2. **App-stored key**：在 `/auth` credential manager 中输入的 key。
+3. **普通 provider env var**：例如来自 shell 或 `.env` files 的 `OPENAI_API_KEY`。
 
-An app-stored key wins over a plain env-var key for the same provider, but a `DEEPAGENTS_CODE_`-prefixed key wins over an app-stored key. The prefix is the way to override an already-stored key for a single run, without clearing it:
+对于同一 provider，app-stored key 优先于普通 env-var key，但带 `DEEPAGENTS_CODE_` 前缀的 key 优先于 app-stored key。该 prefix 可在不清除已存储 key 的情况下，为单次 run 覆盖它：
 
 ```bash
 # With a key already stored via /auth, a plain env var does not override it.
@@ -91,37 +91,37 @@ OPENAI_API_KEY=sk-xxxx dcode -n "..."
 DEEPAGENTS_CODE_OPENAI_API_KEY=sk-xxxx dcode -n "..."
 ```
 
-This layering exists for the common case where your machine already exports a plain provider variable for some other purpose — a shared `OPENAI_API_KEY` used by other tools, scripts, or CI — that you do not want Deep Agents Code to reuse. An app-stored key or a `DEEPAGENTS_CODE_`-prefixed variable gives Deep Agents Code its own value while leaving the unprefixed one untouched for everything else, so the two never mix.
+这种分层适用于一种常见场景：你的机器已经为其他用途 export 了普通 provider variable，例如供其他 tools、scripts 或 CI 使用的共享 `OPENAI_API_KEY`，但你不希望 Deep Agents Code 复用它。App-stored key 或带 `DEEPAGENTS_CODE_` 前缀的 variable 可以让 Deep Agents Code 使用自己的值，同时保留未加前缀的值供其他场景使用，二者不会混用。
 
-Each provider's API key and its endpoint (`base_url`) resolve as a pair from the same source. See [Endpoints, keys, and gateways](#endpoints-keys-and-gateways).
+每个 provider 的 API key 及其 endpoint（`base_url`）会作为一对从同一来源解析。请参阅 [Endpoints, keys, and gateways](#endpoints-keys-and-gateways)。
 
-### Enable web search with Tavily
+### 使用 Tavily 启用 web search
 
-The built-in `web_search` tool uses [Tavily](https://tavily.com). Deep Agents Code shows a "Web search disabled — `TAVILY_API_KEY` is not set" notification on startup until you provide a key. Unlike model provider keys, Tavily is **not** managed by `/auth`; it is read directly from the environment.
+内置 `web_search` tool 使用 [Tavily](https://tavily.com)。在你提供 key 之前，Deep Agents Code 启动时会显示 “Web search disabled — `TAVILY_API_KEY` is not set” 通知。与 model provider keys 不同，Tavily **不**由 `/auth` 管理，而是直接从 environment 读取。
 
 <Steps>
-    <Step title="Get a key">
-        Sign up at [tavily.com](https://tavily.com) and copy the key (it starts with `tvly-`). The free tier is sufficient for most Deep Agents Code usage.
+    <Step title="获取 key">
+        在 [tavily.com](https://tavily.com) 注册并复制 key（以 `tvly-` 开头）。Free tier 足以满足大多数 Deep Agents Code 使用场景。
     </Step>
 
-    <Step title="Add it to your environment">
-        Add the key to `~/.deepagents/.env` so every session picks it up:
+    <Step title="添加到 environment">
+        将 key 添加到 `~/.deepagents/.env`，让每个 session 都能读取：
 
         ```bash title="~/.deepagents/.env"
         TAVILY_API_KEY=tvly-...
         ```
 
-        Or export it in your shell for a one-off session:
+        或者在 shell 中 export，用于一次性 session：
 
         ```bash
         export TAVILY_API_KEY=tvly-...
         ```
 
-        Shell exports take precedence over `.env` values (see [Loading order and precedence](#loading-order-and-precedence)). To scope a key to Deep Agents Code only without affecting other tools that read `TAVILY_API_KEY`, use the [`DEEPAGENTS_CODE_` prefix](#deepagents_code_-prefix): `DEEPAGENTS_CODE_TAVILY_API_KEY=tvly-...`.
+        Shell exports 优先于 `.env` values（请参阅 [Loading order and precedence](#loading-order-and-precedence)）。若要将 key 的作用域限定到 Deep Agents Code，而不影响其他读取 `TAVILY_API_KEY` 的 tools，请使用 [`DEEPAGENTS_CODE_` prefix](#deepagents_code_-prefix)：`DEEPAGENTS_CODE_TAVILY_API_KEY=tvly-...`。
     </Step>
 
-    <Step title="Reload or restart">
-        In an existing session, run `/reload` to re-read `.env` files. On the next launch, the "Web search disabled" notification goes away and the agent can call `web_search`.
+    <Step title="Reload 或 restart">
+        在现有 session 中运行 `/reload` 以重新读取 `.env` files。下次启动时，“Web search disabled” 通知会消失，agent 可以调用 `web_search`。
     </Step>
 </Steps>
 
@@ -129,7 +129,7 @@ The built-in `web_search` tool uses [Tavily](https://tavily.com). Deep Agents Co
 
 ## Environment variables
 
-In addition to shell exports, Deep Agents Code reads environment variables from dotenv files, so you can keep API keys out of your shell profile and avoid duplicating `.env` files across projects.
+除 shell exports 外，Deep Agents Code 还会从 dotenv files 读取 environment variables，因此你可以不把 API keys 放入 shell profile，并避免在多个项目中重复 `.env` files。
 
 ```bash title="~/.deepagents/.env"
 ANTHROPIC_API_KEY=sk-ant-...
@@ -138,13 +138,13 @@ OPENAI_API_KEY=sk-...
 
 ### Loading order and precedence
 
-At startup, Deep Agents Code reads the nearest project `.env`, found by searching the directory you launch from and walking up through its parents (the first `.env` found wins), then `~/.deepagents/.env` as a global fallback for all projects. A project `.env` wins over the global one, and neither overrides a value already set in your shell. Running `/reload` re-reads both `.env` files so you can change keys without restarting, with shell values still taking precedence. This applies to every variable Deep Agents Code reads (for example, `TAVILY_API_KEY` or the `DEEPAGENTS_CODE_*` settings). Provider API keys have additional resolution rules; see [Provider credentials](#provider-credentials).
+启动时，Deep Agents Code 会先读取最近的 project `.env`：它从启动目录开始搜索，并向上遍历父目录（找到的第一个 `.env` 生效），然后读取 `~/.deepagents/.env` 作为所有项目的 global fallback。Project `.env` 优先于 global `.env`，但二者都不会覆盖 shell 中已设置的值。运行 `/reload` 会重新读取这两个 `.env` files，因此你可以在不重启的情况下更改 keys，同时 shell values 仍然优先。此规则适用于 Deep Agents Code 读取的每个 variable（例如 `TAVILY_API_KEY` 或 `DEEPAGENTS_CODE_*` settings）。Provider API keys 还有额外解析规则，请参阅 [Provider credentials](#provider-credentials)。
 
 ### `DEEPAGENTS_CODE_` prefix
 
-All Deep Agents Code-specific environment variables use a `DEEPAGENTS_CODE_` prefix (e.g., `DEEPAGENTS_CODE_AUTO_UPDATE`, `DEEPAGENTS_CODE_DEBUG`). See the [environment variable reference](#environment-variable-reference) for the full list.
+所有 Deep Agents Code-specific environment variables 都使用 `DEEPAGENTS_CODE_` prefix（例如 `DEEPAGENTS_CODE_AUTO_UPDATE`、`DEEPAGENTS_CODE_DEBUG`）。完整列表请参阅 [environment variable reference](#environment-variable-reference)。
 
-The prefix also works as an override mechanism for any environment variable Deep Agents Code reads, including third-party credentials. Deep Agents Code checks `DEEPAGENTS_CODE_{NAME}` first, then falls back to `{NAME}`:
+对于 Deep Agents Code 读取的任何 environment variable（包括 third-party credentials），该 prefix 也可以作为 override 机制。Deep Agents Code 会先检查 `DEEPAGENTS_CODE_{NAME}`，再回退到 `{NAME}`：
 
 ```bash title="~/.deepagents/.env"
 # Give Deep Agents Code its own value, without affecting other tools
@@ -158,14 +158,14 @@ DEEPAGENTS_CODE_ANTHROPIC_API_KEY=
 
 ## Config file
 
-`~/.deepagents/config.toml` lets you customize model providers, set defaults, and pass extra parameters to model constructors. This section covers:
+`~/.deepagents/config.toml` 允许你自定义 model providers、设置 defaults，并向 model constructors 传递额外 parameters。本节涵盖：
 
-- **Defaults**: pin a [default model](#default-and-recent-model) or [agent](#default-and-recent-agent).
-- **Provider setup**: the [`[models.providers.<name>]` table](#provider-configuration), [constructor params](#model-constructor-params), [profile overrides](#profile-overrides-advanced), and [adding models to the `/model` switcher](#adding-models-to-the-interactive-switcher).
-- **Custom endpoints and providers**: [custom base URLs](#custom-base-url), [OpenAI- or Anthropic-compatible APIs](#compatible-apis), and [arbitrary providers](#arbitrary-providers).
-- **Endpoints and gateways**: how [API keys and base URLs resolve together](#endpoints-keys-and-gateways), including through a managed gateway.
+- **Defaults**：固定 [default model](#default-and-recent-model) 或 [agent](#default-and-recent-agent)。
+- **Provider setup**：[`[models.providers.<name>]` table](#provider-configuration)、[constructor params](#model-constructor-params)、[profile overrides](#profile-overrides-advanced)，以及[向 `/model` switcher 添加 models](#adding-models-to-the-interactive-switcher)。
+- **Custom endpoints and providers**：[custom base URLs](#custom-base-url)、[OpenAI- or Anthropic-compatible APIs](#compatible-apis)，以及 [arbitrary providers](#arbitrary-providers)。
+- **Endpoints and gateways**：[API keys 和 base URLs 如何一起解析](#endpoints-keys-and-gateways)，包括通过 managed gateway 的场景。
 
-### Default and recent model
+### Default 和 recent model
 
 ```toml
 [models]
@@ -173,9 +173,9 @@ default = "ollama:qwen3:4b"             # your intentional long-term preference
 recent = "google_genai:gemini-3.5-flash"   # last /model switch (written automatically)
 ```
 
-`[models].default` always takes priority over `[models].recent`. The `/model` command only writes to `[models].recent`, so your configured default is never overwritten by mid-session switches. To remove the default, use `/model --default --clear` or delete the `default` key from the config file.
+`[models].default` 始终优先于 `[models].recent`。`/model` command 只写入 `[models].recent`，因此你配置的 default 不会被 session 中途的 switches 覆盖。若要移除 default，请使用 `/model --default --clear`，或从 config file 中删除 `default` key。
 
-### Default and recent agent
+### Default 和 recent agent
 
 ```toml
 [agents]
@@ -183,13 +183,13 @@ default = "backend-dev"  # your intentional long-term preference (Ctrl+S in /age
 recent = "frontend-dev"  # last /agents switch (written automatically)
 ```
 
-`[agents].default` always takes priority over `[agents].recent`. Selecting an agent in the `/agents` picker with `Enter` writes to `recent`; pressing `Ctrl+S` on the highlighted row pins it as `default`. Pressing `Ctrl+S` again on the same row clears the default.
+`[agents].default` 始终优先于 `[agents].recent`。在 `/agents` picker 中用 `Enter` 选择 agent 会写入 `recent`；在高亮行上按 `Ctrl+S` 会将其固定为 `default`。在同一行再次按 `Ctrl+S` 会清除 default。
 
-Explicit `-a`/`--agent` always overrides both, and `-r`/`--resume` bypasses both so the thread's original agent is restored. See [Command reference](/oss/deepagents/code/overview#command-reference) for related flags.
+显式传入的 `-a`/`--agent` 始终覆盖二者，而 `-r`/`--resume` 会绕过二者，以恢复 thread 的原始 agent。相关 flags 请参阅 [Command reference](/oss/deepagents/code/overview#command-reference)。
 
 ### Provider configuration
 
-Each provider is a TOML table under `[models.providers]`:
+每个 provider 都是 `[models.providers]` 下的一个 TOML table：
 
 ```toml
 [models.providers.<name>]
@@ -207,32 +207,32 @@ max_tokens = 4096
 temperature = 0.7
 ```
 
-Providers have the following configuration options:
+Providers 支持以下配置选项：
 
 <ResponseField name="models" type="string[]" post={["optional"]}>
-    A list of model names to show in the interactive `/model` switcher for the provider defined as `<name>`. For providers that already ship with model profiles, any names you add here appear in addition to bundled ones (useful for newly released models that haven't been added to the package yet). For [arbitrary providers](#arbitrary-providers), this list is the only source of models in the switcher.
+    在 interactive `/model` switcher 中为 `<name>` 定义的 provider 显示的 model names 列表。对于已随包提供 model profiles 的 providers，你在这里添加的任何 names 都会额外显示在 bundled ones 之外（适用于尚未添加到 package 的新发布 models）。对于 [arbitrary providers](#arbitrary-providers)，此列表是 switcher 中 models 的唯一来源。
 
-    Models listed here **bypass** any applied profile-based [filtering criteria](/oss/deepagents/code/providers#which-models-appear-in-the-switcher), always appearing in the switcher. This makes it the recommended way to surface models that are excluded because their profile lacks `tool_calling` support or doesn't exist yet.
+    此处列出的 models 会**绕过**任何基于 profile 的 [filtering criteria](/oss/deepagents/code/providers#which-models-appear-in-the-switcher)，始终出现在 switcher 中。因此，对于因 profile 缺少 `tool_calling` 支持或尚不存在而被排除的 models，推荐用这种方式显示。
 
-    This key is optional. You can always pass any model name directly to `/model` or `--model` regardless of whether it appears in the switcher; the provider validates the name at request time.
+    此 key 是可选的。无论 model name 是否出现在 switcher 中，你都可以直接传给 `/model` 或 `--model`；provider 会在 request time 验证该 name。
 </ResponseField>
 
 <ResponseField name="api_key_env" type="string" post={["optional"]}>
-    The **name** of the environment variable that holds the API key (e.g., `"OPENAI_API_KEY"`). Deep Agents Code reads the credential from this env var at startup to verify access before creating the model.
+    保存 API key 的 environment variable **名称**（例如 `"OPENAI_API_KEY"`）。Deep Agents Code 会在启动时从该 env var 读取 credential，在创建 model 前验证访问权限。
 
-    Most chat model packages read from a default env var automatically. See the [Provider reference](/oss/deepagents/code/providers#provider-reference) table for which variable name each built-in provider checks. For a provider not in that table, set `api_key_env` to its variable name (see [Arbitrary providers](#arbitrary-providers)).
+    大多数 chat model packages 会自动从默认 env var 读取。每个 built-in provider 会检查哪个 variable name，请参阅 [Provider reference](/oss/deepagents/code/providers#provider-reference) table。对于不在该表中的 provider，请将 `api_key_env` 设置为其 variable name（请参阅 [Arbitrary providers](#arbitrary-providers)）。
 </ResponseField>
 
 <ResponseField name="base_url" type="string" post={["optional"]}>
-    Override the base URL used by the provider, if supported. Refer to your provider packages' [reference docs](https://reference.langchain.com/python/integrations/) for more info.
+    如果 provider 支持，则覆盖其使用的 base URL。更多信息请参阅 provider packages 的 [reference docs](https://reference.langchain.com/python/integrations/)。
 
-    See [Compatible APIs](#compatible-apis) for pointing a built-in provider at a wire-compatible endpoint, or [Arbitrary providers](#arbitrary-providers) for one configured via `class_path`.
+    若要将 built-in provider 指向 wire-compatible endpoint，请参阅 [Compatible APIs](#compatible-apis)；若要配置通过 `class_path` 使用的 provider，请参阅 [Arbitrary providers](#arbitrary-providers)。
 </ResponseField>
 
 <ResponseField name="base_url_env" type="string" post={["optional"]}>
-    Name of the environment variable that holds this provider's base URL, parallel to `api_key_env`. Reach for this instead of `base_url` when the endpoint comes from the environment rather than a fixed value — for example a gateway URL that differs by machine or CI job — so it can change without editing `config.toml` and can take part in endpoint resolution and key/endpoint pairing (see [Endpoints, keys, and gateways](#endpoints-keys-and-gateways)). It also extends those to providers outside the [built-in set](/oss/deepagents/code/providers#provider-reference); see [Arbitrary providers](#arbitrary-providers).
+    保存此 provider base URL 的 environment variable 名称，与 `api_key_env` 对应。当 endpoint 来自 environment 而非固定值时，请使用此项而不是 `base_url`，例如因机器或 CI job 不同而变化的 gateway URL。这样无需编辑 `config.toml` 即可更改 endpoint，并且它可以参与 endpoint resolution 和 key/endpoint pairing（请参阅 [Endpoints, keys, and gateways](#endpoints-keys-and-gateways)）。它也将这些机制扩展到 [built-in set](/oss/deepagents/code/providers#provider-reference) 之外的 providers；请参阅 [Arbitrary providers](#arbitrary-providers)。
 
-    If both are set, the static `base_url` wins:
+    如果二者都设置，静态 `base_url` 优先：
 
     ```toml
     [models.providers.example]
@@ -242,26 +242,26 @@ Providers have the following configuration options:
 </ResponseField>
 
 <ResponseField name="params" type="object" post={["optional"]}>
-    Extra keyword arguments forwarded to the model constructor. Flat keys (e.g., `temperature = 0`) apply to every model from this provider. Model-keyed sub-tables (e.g., `[params."gpt-4o"]`) override individual values for that model only; the merge is shallow (model wins on conflict).
+    转发给 model constructor 的额外 keyword arguments。Flat keys（例如 `temperature = 0`）适用于此 provider 的每个 model。Model-keyed sub-tables（例如 `[params."gpt-4o"]`）只覆盖该 model 的单个值；merge 是浅层的（冲突时 model 胜出）。
 
-    Do not put credentials (e.g., `api_key`) in `params`. Use [`api_key_env`](#provider-configuration) to point at an environment variable instead.
+    不要将 credentials（例如 `api_key`）放入 `params`。请改用 [`api_key_env`](#provider-configuration) 指向 environment variable。
 </ResponseField>
 
 <ResponseField name="profile" type="object" post={["optional"]}>
-    (Advanced) Override fields in the model's runtime [profile](/oss/langchain/models#model-profiles) (e.g., `max_input_tokens`). Flat keys apply to every model from this provider. Model-keyed sub-tables (e.g., `[profile."claude-sonnet-4-5"]`) override individual values for that model only; the merge is shallow (model wins on conflict). These overrides are applied after the model is created, so they take effect for context-limit display, auto-summarization, and any other feature that reads the profile. See [Profile overrides](#profile-overrides-advanced) for examples and the `--profile-override` flag.
+    （高级）覆盖 model runtime [profile](/oss/langchain/models#model-profiles) 中的 fields（例如 `max_input_tokens`）。Flat keys 适用于此 provider 的每个 model。Model-keyed sub-tables（例如 `[profile."claude-sonnet-4-5"]`）只覆盖该 model 的单个值；merge 是浅层的（冲突时 model 胜出）。这些 overrides 会在 model 创建后应用，因此会影响 context-limit display、auto-summarization，以及读取 profile 的任何其他 feature。示例和 `--profile-override` flag 请参阅 [Profile overrides](#profile-overrides-advanced)。
 </ResponseField>
 
 <ResponseField name="class_path" type="string" post={["optional"]}>
-    Used for [arbitrary model](#arbitrary-providers) providers. Fully-qualified Python class in `module.path:ClassName` format. When set, Deep Agents Code imports and instantiates this class directly for provider `<name>`. The class must be a `BaseChatModel` subclass.
+    用于 [arbitrary model](#arbitrary-providers) providers。格式为 `module.path:ClassName` 的 fully-qualified Python class。设置后，Deep Agents Code 会为 provider `<name>` 直接 import 并实例化此 class。该 class 必须是 `BaseChatModel` subclass。
 </ResponseField>
 
 <ResponseField name="enabled" type="boolean" default="true" post={["optional"]}>
-    Whether this provider appears in the `/model` selector. Set to `false` to hide a provider that was auto-discovered from an installed package (e.g., a transitive dependency you don't want cluttering the model switcher). You can still use a disabled provider directly via `/model provider:model` or `--model`.
+    此 provider 是否出现在 `/model` selector 中。设置为 `false` 可隐藏从已安装 package 自动发现的 provider（例如你不希望占据 model switcher 的 transitive dependency）。你仍然可以通过 `/model provider:model` 或 `--model` 直接使用 disabled provider。
 </ResponseField>
 
 ### Model constructor params
 
-The [`params` field](#provider-configuration) forwards extra arguments to the model constructor. To give one model different values, add a model-keyed sub-table so you do not have to duplicate the whole provider config:
+[`params` field](#provider-configuration) 会将额外 arguments 转发给 model constructor。若要为某个 model 提供不同的值，请添加 model-keyed sub-table，这样无需复制整个 provider config：
 
 ```toml
 [models.providers.ollama]
@@ -276,20 +276,20 @@ temperature = 0.5
 num_ctx = 4000
 ```
 
-With this configuration:
+使用此配置时：
 
-* `ollama:qwen3:4b` gets `{temperature: 0.5, num_ctx: 4000}` — model overrides win.
-* `ollama:llama3` gets `{temperature: 0, num_ctx: 8192}` — no override, provider-level params only.
+* `ollama:qwen3:4b` 获得 `{temperature: 0.5, num_ctx: 4000}`，model overrides 胜出。
+* `ollama:llama3` 获得 `{temperature: 0, num_ctx: 8192}`，没有 override，只使用 provider-level params。
 
-The merge is shallow: any key present in the model sub-table replaces the same key from the provider-level params, while keys only at the provider level are preserved.
+Merge 是浅层的：model sub-table 中存在的任何 key 都会替换 provider-level params 中的同名 key，而仅存在于 provider level 的 keys 会保留。
 
 <Tip>
-    For one-off adjustments without editing `config.toml`, pass a JSON object via `--model-params` at launch or mid-session with `/model`. CLI flags take highest priority over the config file. See [Model parameters](/oss/deepagents/code/providers#model-parameters) on the providers page for syntax and provider-specific examples.
+    若要进行一次性调整而不编辑 `config.toml`，请在启动时通过 `--model-params` 传入 JSON object，或在 session 中通过 `/model` 传入。CLI flags 优先级高于 config file。语法和 provider-specific examples 请参阅 providers 页面上的 [Model parameters](/oss/deepagents/code/providers#model-parameters)。
 </Tip>
 
-### Profile overrides (Advanced)
+### Profile overrides（高级）
 
-Override fields in the model's runtime profile to change how Deep Agents Code interprets model capabilities. See @[`ModelProfile`] for the full list of overridable fields. The most common use case is lowering `max_input_tokens` to trigger auto-summarization earlier — useful for testing or for constraining context usage:
+覆盖 model runtime profile 中的 fields，以更改 Deep Agents Code 解读 model capabilities 的方式。可覆盖 fields 的完整列表请参阅 @[`ModelProfile`]。最常见的用例是降低 `max_input_tokens`，以便更早触发 auto-summarization。这对测试或限制 context usage 很有用：
 
 ```toml
 # Apply to all models from this provider
@@ -297,7 +297,7 @@ Override fields in the model's runtime profile to change how Deep Agents Code in
 max_input_tokens = 4096
 ```
 
-Per-model sub-tables work the same way as `params` — the model-level value wins on conflict:
+Per-model sub-tables 的工作方式与 `params` 相同，冲突时 model-level value 胜出：
 
 ```toml
 [models.providers.anthropic.profile]
@@ -308,10 +308,10 @@ max_input_tokens = 4096
 max_input_tokens = 8192
 ```
 
-Profile overrides are merged into the model's profile after creation. Any feature that reads the profile — context-limit display in the status bar, auto-summarization thresholds, capability checks — will see the overridden values.
+Profile overrides 会在创建后 merge 到 model profile 中。任何读取 profile 的 feature，例如 status bar 中的 context-limit display、auto-summarization thresholds、capability checks，都会看到覆盖后的 values。
 
 <Accordion title="CLI profile overrides with --profile-override" icon="terminal">
-    To override model profile fields at runtime without editing the config file, pass a JSON object via `--profile-override`:
+    若要在 runtime 覆盖 model profile fields 而不编辑 config file，请通过 `--profile-override` 传入 JSON object：
 
     ```bash
     dcode --profile-override '{"max_input_tokens": 4096}'
@@ -323,46 +323,46 @@ Profile overrides are merged into the model's profile after creation. Any featur
     dcode -n "Summarize this repo" --profile-override '{"max_input_tokens": 4096}'
     ```
 
-    These are merged on top of config file profile overrides (CLI wins). The priority chain is: model default &lt; config.toml profile &lt; CLI `--profile-override`.
+    这些值会 merge 到 config file profile overrides 之上（CLI 胜出）。优先级链为：model default &lt; config.toml profile &lt; CLI `--profile-override`。
 
-    `--profile-override` values persist across mid-session `/model` hot-swaps — switching models re-applies the override to the new model.
+    `--profile-override` values 会在 session 中途 `/model` hot-swaps 后继续保留，切换 models 会将 override 重新应用到新 model。
 </Accordion>
 
-### Adding models to the interactive switcher
+### 向 interactive switcher 添加 models
 
-Some providers (e.g. `langchain-ollama`) don't bundle model profile data (see [Provider reference](/oss/deepagents/code/providers#provider-reference) for full listing). When this is the case, the interactive `/model` switcher won't list models for that provider. You can fill in the gap by defining a `models` list in your config file for the provider:
+某些 providers（例如 `langchain-ollama`）不内置 model profile data（完整列表请参阅 [Provider reference](/oss/deepagents/code/providers#provider-reference)）。出现这种情况时，interactive `/model` switcher 不会列出该 provider 的 models。你可以在 config file 中为该 provider 定义 `models` list 来补齐：
 
 ```toml
 [models.providers.ollama]
 models = ["gemma4", "qwen3.6", "granite4.1:3b"]
 ```
 
-The `/model` switcher will now include an Ollama section with these models listed.
+`/model` switcher 现在会包含 Ollama section，并列出这些 models。
 
-This is entirely optional. You can always switch to any model by specifying its full name directly:
+这完全是可选的。你始终可以直接指定完整名称来切换到任意 model：
 
 ```txt
 /model ollama:qwen3.6:27b
 ```
 
 <Note>
-    When `langchain-ollama` is installed and the daemon is reachable, Deep Agents Code auto-discovers locally pulled models and merges them into the switcher—no `models` list required. Run `/reload` to refresh after pulling new models, or set `DEEPAGENTS_CODE_OLLAMA_DISCOVERY=0` to opt out.
+    安装 `langchain-ollama` 且 daemon 可访问时，Deep Agents Code 会自动发现本地 pulled models，并将其 merge 到 switcher 中，无需 `models` list。Pull 新 models 后运行 `/reload` 刷新，或设置 `DEEPAGENTS_CODE_OLLAMA_DISCOVERY=0` 退出此行为。
 </Note>
 
 ### Custom base URL
 
-Some provider packages accept a `base_url` to override the default endpoint. For example, `langchain-ollama` defaults to `http://localhost:11434` via the underlying `ollama` client. To point it elsewhere, set `base_url` in your configuration:
+某些 provider packages 接受 `base_url` 来覆盖默认 endpoint。例如，`langchain-ollama` 通过底层 `ollama` client 默认使用 `http://localhost:11434`。若要指向其他位置，请在配置中设置 `base_url`：
 
 ```toml
 [models.providers.ollama]
 base_url = "http://your-host-here:port"
 ```
 
-Refer to your provider's reference documentation for compatibility information and additional considerations.
+兼容性信息和其他注意事项请参阅 provider 的 reference documentation。
 
 ### Compatible APIs
 
-For providers that expose APIs that are wire-compatible with OpenAI or Anthropic, you can use the existing `langchain-openai` or `langchain-anthropic` packages by pointing `base_url` at the provider's endpoint:
+对于暴露 OpenAI 或 Anthropic wire-compatible APIs 的 providers，你可以将 `base_url` 指向 provider endpoint，从而使用现有 `langchain-openai` 或 `langchain-anthropic` packages：
 
 ```toml
 [models.providers.openai]
@@ -379,11 +379,11 @@ models = ["my-model"]
 ```
 
 <Note>
-    Any features added on top of the official spec by the provider will not be captured. If the provider offers a dedicated LangChain integration package, prefer that instead.
+    Provider 在 official spec 之上添加的任何 features 都不会被捕获。如果 provider 提供专用 LangChain integration package，请优先使用。
 </Note>
 
 <Warning>
-    The OpenAI provider defaults to the [Responses API](https://platform.openai.com/docs/api-reference/responses), which most OpenAI-compatible gateways do not implement. If your provider only supports the Chat Completions API, invocation will likely fail. Disable the Responses API explicitly:
+    OpenAI provider 默认使用 [Responses API](https://platform.openai.com/docs/api-reference/responses)，而大多数 OpenAI-compatible gateways 未实现该 API。如果你的 provider 仅支持 Chat Completions API，调用很可能失败。请显式禁用 Responses API：
 
     ```toml
     [models.providers.openai.params]
@@ -393,7 +393,7 @@ models = ["my-model"]
 
 ### Arbitrary providers
 
-Deep Agents Code works with any tool calling LLM available as a [LangChain `BaseChatModel`](https://reference.langchain.com/python/langchain_core/language_models/#langchain_core.language_models.BaseChatModel). The [built-in providers](/oss/deepagents/code/providers#provider-reference) work out of the box; a less common or in-house model takes a little more setup. Point `class_path` at its `BaseChatModel` subclass and Deep Agents Code imports and instantiates the class directly.
+Deep Agents Code 可与任何作为 [LangChain `BaseChatModel`](https://reference.langchain.com/python/langchain_core/language_models/#langchain_core.language_models.BaseChatModel) 提供的 tool calling LLM 配合使用。[Built-in providers](/oss/deepagents/code/providers#provider-reference) 开箱可用；不常见或内部 model 需要稍作配置。将 `class_path` 指向它的 `BaseChatModel` subclass，Deep Agents Code 会直接 import 并实例化该 class。
 
 ```toml
 [models.providers.my_custom]
@@ -406,9 +406,9 @@ temperature = 0
 max_tokens = 4096
 ```
 
-`api_key_env` and `base_url` are optional. To read the endpoint from an environment variable instead of hardcoding `base_url`, use [`base_url_env`](#provider-configuration); it then resolves and pairs with the key the same way as for the built-in providers (see [Endpoints, keys, and gateways](#endpoints-keys-and-gateways)).
+`api_key_env` 和 `base_url` 是可选的。若要从 environment variable 读取 endpoint，而不是硬编码 `base_url`，请使用 [`base_url_env`](#provider-configuration)；之后它会像 built-in providers 一样解析并与 key 配对（请参阅 [Endpoints, keys, and gateways](#endpoints-keys-and-gateways)）。
 
-`class_path` providers are expected to handle their own authentication internally — useful when your model uses custom auth (JWT tokens, proprietary headers, mTLS, etc.) rather than a standard API key:
+`class_path` providers 应在内部处理自己的 authentication。当你的 model 使用 custom auth（JWT tokens、proprietary headers、mTLS 等）而非标准 API key 时，这很有用：
 
 ```toml
 [models.providers.xyz]
@@ -420,10 +420,10 @@ bypass_auth = true
 temperature = 0
 ```
 
-With this config, switch to the model with `/model xyz:abc-xyz-1` or `--model xyz:abc-xyz-1`.
+使用此 config 后，通过 `/model xyz:abc-xyz-1` 或 `--model xyz:abc-xyz-1` 切换到该 model。
 
 <Note>
-    Deep Agents Code requires **tool calling** support. If your custom model supports tool calling but Deep Agents Code doesn't know about it, declare it in the provider profile:
+    Deep Agents Code 需要 **tool calling** 支持。如果你的 custom model 支持 tool calling，但 Deep Agents Code 不知道，请在 provider profile 中声明：
 
     ```toml
     [models.providers.xyz.profile]
@@ -431,48 +431,48 @@ With this config, switch to the model with `/model xyz:abc-xyz-1` or `--model xy
     max_input_tokens = 128000
     ```
 
-    Although optional, setting `max_input_tokens` to your model's context window is strongly encouraged. Without it, Deep Agents Code cannot show how full the context is, and auto-summarization falls back to a fixed trigger (around 170,000 tokens) instead of a fraction of your model's window. For a model with a smaller window, summarization may not run before you reach the model's hard limit, so requests start failing once the conversation grows.
+    虽然可选，但强烈建议将 `max_input_tokens` 设置为 model 的 context window。没有它，Deep Agents Code 无法显示 context 已使用多少，auto-summarization 也会回退到固定触发点（约 170,000 tokens），而不是基于 model window 的比例。对于 window 较小的 model，summarization 可能在达到 model hard limit 前不会运行，因此 conversation 变长后 requests 会开始失败。
 </Note>
 
-Because Deep Agents Code imports the `class_path` class at startup, the package that defines it must be importable from the same environment that runs `dcode`. Built-in providers ship as [install extras](/oss/deepagents/code/providers#quickstart), but a custom or in-house package is not one. Install it into the `dcode` environment with the `--package` flag:
+由于 Deep Agents Code 会在启动时 import `class_path` class，定义该 class 的 package 必须能从运行 `dcode` 的同一 environment 中 import。Built-in providers 作为 [install extras](/oss/deepagents/code/providers#quickstart) 提供，但 custom 或 in-house package 并不是。请使用 `--package` flag 将其安装到 `dcode` environment 中：
 
 ```bash
 dcode --install my_package --package
 ```
 
-In a session, run `/install my_package --package --force`. Both install the package alongside `dcode`. If the package is missing or cannot be imported, Deep Agents Code skips the provider and its models do not appear in `/model`.
+在 session 中，运行 `/install my_package --package --force`。两种方式都会将 package 与 `dcode` 一起安装。如果 package 缺失或无法 import，Deep Agents Code 会跳过该 provider，其 models 不会出现在 `/model` 中。
 
-When you switch to `my_custom:my-model-v1` (via `/model` or `--model`), the model name (`my-model-v1`) is passed as the `model` kwarg:
+当你切换到 `my_custom:my-model-v1`（通过 `/model` 或 `--model`）时，model name（`my-model-v1`）会作为 `model` kwarg 传入：
 
 ```python
 MyChatModel(model="my-model-v1", base_url="...", api_key="...", temperature=0, max_tokens=4096)
 ```
 
 <Warning>
-    `class_path` executes arbitrary Python code from your config file. This has the same trust model as `pyproject.toml` build scripts — you control your own machine.
+    `class_path` 会执行 config file 中的任意 Python code。它的 trust model 与 `pyproject.toml` build scripts 相同，你需要自行控制自己的机器。
 </Warning>
 
-Your provider package may optionally provide model profiles at a `_PROFILES` dict in `<package>.data._profiles` in lieu of defining them under the `models` key. See LangChain [model profiles](https://github.com/langchain-ai/langchain/tree/master/libs/model-profiles) for more info.
+你的 provider package 可以选择在 `<package>.data._profiles` 中提供 `_PROFILES` dict，以替代在 `models` key 下定义它们。更多信息请参阅 LangChain [model profiles](https://github.com/langchain-ai/langchain/tree/master/libs/model-profiles)。
 
-### Endpoints, keys, and gateways
+### Endpoints、keys 和 gateways
 
-An API key and the endpoint it is sent to have to match: the endpoint has to accept that key, or the request will likely fail. Deep Agents Code resolves the key and endpoint together, so overriding one updates the other to match. For example, if you replace a gateway-provisioned key with your own, Deep Agents Code also drops the gateway endpoint, so your key goes to the provider directly instead of to a gateway that would reject it.
+API key 与其发送到的 endpoint 必须匹配：endpoint 必须接受该 key，否则 request 很可能失败。Deep Agents Code 会一起解析 key 和 endpoint，因此覆盖其中一个会同步更新另一个以保持匹配。例如，如果你用自己的 key 替换 gateway-provisioned key，Deep Agents Code 也会丢弃 gateway endpoint，因此你的 key 会直接发送到 provider，而不是发送到会拒绝它的 gateway。
 
-#### How `base_url` resolves
+#### `base_url` 如何解析
 
-Deep Agents Code resolves a provider's endpoint in this order (first match wins):
+Deep Agents Code 按以下顺序解析 provider endpoint（第一个匹配项胜出）：
 
-1. **`base_url` in `config.toml`** for the provider.
-2. **The `DEEPAGENTS_CODE_`-prefixed endpoint variable.**
-3. **The plain endpoint variable** in the environment (for example, `OPENAI_BASE_URL`).
-4. **The endpoint saved with a `/auth` credential.** This step applies the saved endpoint for a provider that has no endpoint variable—such as a provider you add without declaring [`base_url_env`](#provider-configuration). Steps 2-3 have no variable to read for these, so the saved endpoint is used directly here. For a provider that does have an endpoint variable, the saved endpoint already took effect at step 2 or 3 (it is written to that variable), so this step changes nothing. Either way, an endpoint entered in `/auth` applies.
-5. **The provider SDK's own default endpoint**, when none of the above is set.
+1. Provider 在 **`config.toml` 中的 `base_url`**。
+2. **带 `DEEPAGENTS_CODE_` 前缀的 endpoint variable。**
+3. Environment 中的**普通 endpoint variable**（例如 `OPENAI_BASE_URL`）。
+4. **随 `/auth` credential 保存的 endpoint。** 此步骤会为没有 endpoint variable 的 provider 应用已保存 endpoint，例如你添加 provider 时没有声明 [`base_url_env`](#provider-configuration)。对于这些 provider，步骤 2-3 没有 variable 可读，因此会在此处直接使用已保存 endpoint。对于确实有 endpoint variable 的 provider，已保存 endpoint 已在步骤 2 或 3 生效（它会写入该 variable），因此此步骤不会更改任何内容。无论哪种情况，在 `/auth` 中输入的 endpoint 都会生效。
+5. 以上都未设置时，使用 **provider SDK 自身的 default endpoint**。
 
 <Note>
-    Resolved endpoints are delivered to the model as the `base_url` constructor argument.
+    解析后的 endpoints 会作为 `base_url` constructor argument 传递给 model。
 </Note>
 
-As with API keys, the [`DEEPAGENTS_CODE_` prefix](#deepagents_code_-prefix) scopes the endpoint to Deep Agents Code without affecting other tools. For any other provider, declare the name with [`base_url_env`](#provider-configuration) and the endpoint resolves and pairs the same way:
+与 API keys 一样，[`DEEPAGENTS_CODE_` prefix](#deepagents_code_-prefix) 会将 endpoint 的作用域限定到 Deep Agents Code，而不影响其他 tools。对于任何其他 provider，请使用 [`base_url_env`](#provider-configuration) 声明名称，endpoint 会以相同方式解析并配对：
 
 ```toml
 [models.providers.myprovider]
@@ -481,7 +481,7 @@ base_url_env = "MYPROVIDER_BASE_URL"
 models = ["my-model"]
 ```
 
-A literal `base_url` wins over `base_url_env`, so set only the one you need:
+Literal `base_url` 优先于 `base_url_env`，因此只设置你需要的那个：
 
 ```toml
 [models.providers.myprovider]
@@ -489,9 +489,9 @@ base_url = "https://fixed.example/v1"   # used
 base_url_env = "MYPROVIDER_BASE_URL"    # ignored while base_url is set
 ```
 
-#### Overrides keep the pair together
+#### Overrides 会保持 key 和 endpoint 配对
 
-When you store a key with `/auth`, the endpoint you enter (or the provider's default, if left blank) is applied together with the key. Storing a key with a blank base URL also clears any endpoint already set in your environment (for example, a gateway `OPENAI_BASE_URL` your shell exports), so your key goes to the provider's default endpoint instead of to that gateway.
+当你使用 `/auth` 存储 key 时，输入的 endpoint（或留空时使用的 provider default）会与 key 一起应用。使用空白 base URL 存储 key 还会清除 environment 中已设置的任何 endpoint（例如 shell export 的 gateway `OPENAI_BASE_URL`），因此你的 key 会发送到 provider 的 default endpoint，而不是该 gateway。
 
 ```bash title="Scope both the key and the endpoint to Deep Agents Code"
 DEEPAGENTS_CODE_OPENAI_API_KEY=sk-cli-only
@@ -500,20 +500,20 @@ DEEPAGENTS_CODE_OPENAI_BASE_URL=https://api.openai.com/v1
 
 #### Managed gateways
 
-On a machine provisioned with a model gateway (for example, the LangSmith gateway), the gateway typically exports a gateway key and the matching endpoint variable (`OPENAI_BASE_URL`, `ANTHROPIC_BASE_URL`, or `GOOGLE_GEMINI_BASE_URL`) together. Deep Agents Code uses that pair by default, so no configuration is needed.
+在配置了 model gateway 的机器上（例如 LangSmith gateway），gateway 通常会同时 export gateway key 和匹配的 endpoint variable（`OPENAI_BASE_URL`、`ANTHROPIC_BASE_URL` 或 `GOOGLE_GEMINI_BASE_URL`）。Deep Agents Code 默认使用这对值，因此无需配置。
 
-To use your own key instead, store it with `/auth` (leave the base URL blank for the provider default, or set it explicitly), or set the `DEEPAGENTS_CODE_` prefixed key and endpoint. Both override the gateway pair without leaving a mismatched endpoint behind.
+若要改用自己的 key，请通过 `/auth` 存储它（将 base URL 留空以使用 provider default，或显式设置），或者设置带 `DEEPAGENTS_CODE_` 前缀的 key 和 endpoint。两种方式都会覆盖 gateway pair，并且不会留下不匹配的 endpoint。
 
 ---
 
 ## Skill directory allowlist
 
-By default, when Deep Agents Code loads skills it validates that a resolved skill file path stays inside one of the standard [skill directories](/oss/deepagents/code/data-locations#skills). This prevents symlinks inside skill directories from reading arbitrary files outside those roots.
+默认情况下，Deep Agents Code 加载 skills 时会验证解析后的 skill file path 仍位于标准 [skill directories](/oss/deepagents/code/data-locations#skills) 之一中。这可以防止 skill directories 内的 symlinks 读取这些 roots 之外的任意 files。
 
-If you store shared skill assets in a non-standard location and use symlinks from a standard skill directory to reference them, you can add that location to the containment allowlist. This does **not** add a new skill discovery location: skills are still only discovered from the standard directories.
+如果你将 shared skill assets 存储在非标准位置，并使用来自标准 skill directory 的 symlinks 引用它们，可以将该位置添加到 containment allowlist。这**不会**添加新的 skill discovery location：skills 仍然只会从标准 directories 中发现。
 
 <ResponseField name="extra_allowed_dirs" type="string[]" post={["optional"]}>
-    Paths added to the skill containment allowlist. Supports `~` expansion.
+    添加到 skill containment allowlist 的 paths。支持 `~` expansion。
 
     ```toml
     [skills]
@@ -524,21 +524,21 @@ If you store shared skill assets in a non-standard location and use symlinks fro
     ```
 </ResponseField>
 
-Alternatively, set the `DEEPAGENTS_CODE_EXTRA_SKILLS_DIRS` environment variable as a colon-separated list:
+或者，将 `DEEPAGENTS_CODE_EXTRA_SKILLS_DIRS` environment variable 设置为 colon-separated list：
 
 ```bash
 export DEEPAGENTS_CODE_EXTRA_SKILLS_DIRS="~/shared-skills:/opt/team-skills"
 ```
 
-When the environment variable is set, it takes precedence over the config file value. Changes take effect on `/reload`.
+设置 environment variable 后，它优先于 config file value。更改会在 `/reload` 时生效。
 
 ---
 
 ## Themes
 
-Use `/theme` to open an interactive theme selector. Navigate the list to preview themes in real-time, press `Enter` to persist your choice to `config.toml`.
+使用 `/theme` 打开 interactive theme selector。浏览列表可实时 preview themes，按 `Enter` 将选择保存到 `config.toml`。
 
-Deep Agents Code ships with many built-in themes. The default theme is `langchain`, a dark theme with LangChain-branded colors. The selected theme is persisted under `[ui]`:
+Deep Agents Code 内置许多 themes。Default theme 是 `langchain`，这是带有 LangChain brand colors 的 dark theme。选中的 theme 会保存到 `[ui]` 下：
 
 ```toml
 [ui]
@@ -547,7 +547,7 @@ theme = "langchain-dark"
 
 ### User-defined themes
 
-Define custom themes under `[themes.<name>]` sections in `config.toml`. Each section requires `label` (str). `dark` (bool) defaults to `false` if omitted — set to `true` for dark themes. All color fields are optional — omitted fields fall back to the built-in dark or light palette based on the `dark` flag.
+在 `config.toml` 的 `[themes.<name>]` sections 下定义 custom themes。每个 section 都需要 `label`（str）。如果省略，`dark`（bool）默认为 `false`，对于 dark themes 请设置为 `true`。所有 color fields 都是可选的，省略的 fields 会根据 `dark` flag 回退到内置 dark 或 light palette。
 
 ```toml
 [themes.my-solarized]
@@ -563,24 +563,24 @@ primary = "#0077B6"
 background = "#CAF0F8"
 ```
 
-User-defined themes appear alongside built-in themes in the `/theme` selector.
+User-defined themes 会与 built-in themes 一起出现在 `/theme` selector 中。
 
-### Override built-in theme colors
+### 覆盖 built-in theme colors
 
-To tweak a built-in theme's colors without creating a new theme, use a `[themes.<builtin-name>]` section. Only color fields are read — `label` and `dark` are inherited from the built-in:
+若要调整 built-in theme 的 colors 而不创建新 theme，请使用 `[themes.<builtin-name>]` section。只会读取 color fields，`label` 和 `dark` 会从 built-in theme 继承：
 
 ```toml
 [themes.langchain]
 primary = "#FF5500"
 ```
 
-Omitted color fields retain the existing built-in values.
+省略的 color fields 会保留现有 built-in values。
 
-Changes to `[themes.*]` sections take effect on `/reload`.
+对 `[themes.*]` sections 的更改会在 `/reload` 时生效。
 
-### Map themes to terminals
+### 将 themes 映射到 terminals
 
-If you switch between terminals with different color schemes (for example, a dark iTerm and a light Apple Terminal), map each one to a theme under `[ui.terminal_themes]`. Deep Agents Code matches the shell's `TERM_PROGRAM` and applies the mapped theme automatically:
+如果你会在不同 color schemes 的 terminals 之间切换（例如 dark iTerm 和 light Apple Terminal），请在 `[ui.terminal_themes]` 下将每个 terminal 映射到一个 theme。Deep Agents Code 会匹配 shell 的 `TERM_PROGRAM` 并自动应用映射的 theme：
 
 ```toml
 [ui.terminal_themes]
@@ -588,19 +588,19 @@ If you switch between terminals with different color schemes (for example, a dar
 "iTerm.app" = "langchain"
 ```
 
-Press `T` in the `/theme` picker to save the highlighted theme for the current terminal, or run `echo $TERM_PROGRAM` to find your terminal's identifier and add it by hand.
+在 `/theme` picker 中按 `T`，即可为当前 terminal 保存高亮 theme；也可以运行 `echo $TERM_PROGRAM` 找到 terminal identifier 并手动添加。
 
 <Accordion title="Advanced: picker shortcuts, resolution order, terminal identifiers">
     #### Picker shortcuts
 
-    In the `/theme` selector:
+    在 `/theme` selector 中：
 
-    - `N` toggles between display labels and canonical registry keys—the keys are what `[ui] theme` and `[ui.terminal_themes]` accept.
-    - `T` saves the highlighted theme into `[ui.terminal_themes]` for the current `TERM_PROGRAM`. The mapped theme is badged `(default)` in the picker.
+    - `N` 在 display labels 和 canonical registry keys 之间切换，后者是 `[ui] theme` 和 `[ui.terminal_themes]` 接受的 keys。
+    - `T` 将高亮 theme 保存到当前 `TERM_PROGRAM` 的 `[ui.terminal_themes]` 中。映射的 theme 会在 picker 中带有 `(default)` badge。
 
     #### Common `TERM_PROGRAM` values
 
-    Keys are matched verbatim against the environment variable—quote them in TOML when they contain dots or special characters.
+    Keys 会与 environment variable 按原样匹配。如果包含 dots 或 special characters，请在 TOML 中加引号。
 
     | Terminal | `TERM_PROGRAM` |
     | --- | --- |
@@ -612,19 +612,19 @@ Press `T` in the `/theme` picker to save the highlighted theme for the current t
 
     #### Resolution order
 
-    Deep Agents Code resolves a theme on every launch using this precedence:
+    Deep Agents Code 每次启动时按以下优先级解析 theme：
 
-    1. `DEEPAGENTS_CODE_THEME` environment variable (explicit override).
-    2. `[ui.terminal_themes]` mapping for the current `TERM_PROGRAM`.
-    3. `[ui] theme` saved preference (set by `/theme`).
-    4. The built-in default (`langchain`).
+    1. `DEEPAGENTS_CODE_THEME` environment variable（显式 override）。
+    2. 当前 `TERM_PROGRAM` 的 `[ui.terminal_themes]` mapping。
+    3. `[ui] theme` saved preference（由 `/theme` 设置）。
+    4. Built-in default（`langchain`）。
 </Accordion>
 
 ---
 
 ## Auto-update
 
-Deep Agents Code can automatically check for and install updates.
+Deep Agents Code 可以自动检查并安装 updates。
 
 <Tabs>
     <Tab title="Config file">
@@ -640,27 +640,27 @@ Deep Agents Code can automatically check for and install updates.
     </Tab>
 </Tabs>
 
-The environment variable takes precedence over the config file.
+Environment variable 优先于 config file。
 
-When enabled, Deep Agents Code checks PyPI for a newer version at session start and automatically upgrades using the detected install method (uv, Homebrew, or pip). When disabled (default), Deep Agents Code shows an update hint with the appropriate install command instead.
+启用后，Deep Agents Code 会在 session 开始时检查 PyPI 是否有新版本，并使用检测到的 install method（uv、Homebrew 或 pip）自动升级。禁用时（默认），Deep Agents Code 会显示带有适当 install command 的 update hint。
 
-You can also check for and install updates manually at any time with the `/update` slash command, which bypasses the cache and reports success or failure inline.
+你也可以随时使用 `/update` slash command 手动检查并安装 updates。该 command 会绕过 cache，并以内联方式报告成功或失败。
 
-After an upgrade, Deep Agents Code shows a "what's new" banner on the next launch with a link to the changelog.
+升级后，Deep Agents Code 会在下次启动时显示 “what's new” banner，并附带 changelog 链接。
 
-At session exit, if a newer version was detected during the session, an update banner is displayed as a reminder.
+Session 退出时，如果在 session 中检测到新版本，会显示 update banner 作为提醒。
 
 ---
 
 ## Uninstall
 
-To remove the `dcode` and `deepagents-code` binaries and the isolated tool environment, run:
+若要移除 `dcode` 和 `deepagents-code` binaries 以及 isolated tool environment，请运行：
 
 ```bash
 uv tool uninstall deepagents-code
 ```
 
-The uninstall command does not remove user configuration or session data. Deep Agents Code stores those files under `~/.deepagents/`, including `config.toml`, `hooks.json`, the global `.env`, and `.state/` contents such as saved sessions and credentials. To delete that data as well, run:
+Uninstall command 不会移除 user configuration 或 session data。Deep Agents Code 会将这些 files 存储在 `~/.deepagents/` 下，包括 `config.toml`、`hooks.json`、global `.env`，以及 `.state/` 中保存的 sessions 和 credentials 等内容。若也要删除这些数据，请运行：
 
 ```bash
 rm -rf ~/.deepagents
@@ -670,62 +670,62 @@ rm -rf ~/.deepagents
 
 ## Managed deployments
 
-The [install script](https://github.com/langchain-ai/deepagents/blob/main/libs/code/scripts/install.sh) supports running as root, targeting macOS MDM tools (Kandji, Jamf, etc.) that execute scripts in a minimal root environment.
+[Install script](https://github.com/langchain-ai/deepagents/blob/main/libs/code/scripts/install.sh) 支持以 root 身份运行，面向在 minimal root environment 中执行 scripts 的 macOS MDM tools（Kandji、Jamf 等）。
 
-When `id -u` is `0`, the script:
+当 `id -u` 为 `0` 时，script 会：
 
-1. Resolves the real console user's `HOME` (via `/dev/console` or a `/Users` directory scan)
-2. `chown`s all created files back to the target user after each install step
+1. 解析真实 console user 的 `HOME`（通过 `/dev/console` 或扫描 `/Users` directory）
+2. 在每个 install step 后，将所有创建的 files `chown` 回 target user
 
-Non-root installs are unaffected: all root-specific code paths short-circuit when not running as root.
+Non-root installs 不受影响：未以 root 运行时，所有 root-specific code paths 都会短路。
 
-To pre-configure auto-update for managed installs, set `DEEPAGENTS_CODE_AUTO_UPDATE=1` in the user's shell profile or deploy a `config.toml` with `[update] auto_update = true` to `~/.deepagents/config.toml`. To suppress automatic updates and update checks entirely, set `DEEPAGENTS_CODE_NO_UPDATE_CHECK=1`.
+若要为 managed installs 预配置 auto-update，请在 user 的 shell profile 中设置 `DEEPAGENTS_CODE_AUTO_UPDATE=1`，或将包含 `[update] auto_update = true` 的 `config.toml` 部署到 `~/.deepagents/config.toml`。若要完全抑制 automatic updates 和 update checks，请设置 `DEEPAGENTS_CODE_NO_UPDATE_CHECK=1`。
 
-To route every user's model traffic through a managed gateway (provisioning a gateway key and base URL fleet-wide), see [Managed gateways](#managed-gateways).
+若要通过 managed gateway 路由每个 user 的 model traffic（fleet-wide 配置 gateway key 和 base URL），请参阅 [Managed gateways](#managed-gateways)。
 
 ---
 
 ## Environment variable reference
 
-All Deep Agents Code-specific environment variables use the `DEEPAGENTS_CODE_` prefix. See [`DEEPAGENTS_CODE_` prefix](#deepagents_code_-prefix) for how the prefix also works as an override for third-party credentials.
+所有 Deep Agents Code-specific environment variables 都使用 `DEEPAGENTS_CODE_` prefix。关于该 prefix 如何作为 third-party credentials 的 override 使用，请参阅 [`DEEPAGENTS_CODE_` prefix](#deepagents_code_-prefix)。
 
 <ResponseField name="DEEPAGENTS_CODE_AUTO_UPDATE" type="string" post={["optional"]}>
-    Enable automatic Deep Agents Code updates (`1`, `true`, or `yes`).
+    启用 automatic Deep Agents Code updates（`1`、`true` 或 `yes`）。
 </ResponseField>
 
 <ResponseField name="DEEPAGENTS_CODE_DEBUG" type="string" post={["optional"]}>
-    Enable verbose debug logging to a file. Accepts `1`, `true`, `yes`, `on` (case-insensitive) as enabled; `0`, `false`, `no`, `off`, empty string, or unset disables it. When enabled, the per-session server log file is preserved on shutdown and its path is printed to stderr for triage.
+    启用 verbose debug logging 到文件。接受 `1`、`true`、`yes`、`on`（不区分大小写）作为启用；`0`、`false`、`no`、`off`、空字符串或未设置表示禁用。启用后，per-session server log file 会在 shutdown 时保留，其 path 会打印到 stderr 以便 triage。
 </ResponseField>
 
 <ResponseField name="DEEPAGENTS_CODE_DEBUG_FILE" type="string" default="/tmp/deepagents_debug.log" post={["optional"]}>
-    Path for the debug log file.
+    Debug log file 的 path。
 </ResponseField>
 
 <ResponseField name="DEEPAGENTS_CODE_EXTRA_SKILLS_DIRS" type="string" post={["optional"]}>
-    Colon-separated paths added to the [skill containment allowlist](#skill-directory-allowlist).
+    添加到 [skill containment allowlist](#skill-directory-allowlist) 的 colon-separated paths。
 </ResponseField>
 
 <ResponseField name="DEEPAGENTS_CODE_LANGSMITH_PROJECT" type="string" post={["optional"]}>
-    Override the LangSmith project name for agent traces. See [Trace with LangSmith](/oss/deepagents/code/overview#trace-with-langsmith).
+    覆盖 agent traces 的 LangSmith project name。请参阅 [Trace with LangSmith](/oss/deepagents/code/overview#trace-with-langsmith)。
 </ResponseField>
 
 <ResponseField name="DEEPAGENTS_CODE_NO_UPDATE_CHECK" type="string" post={["optional"]}>
-    Disable automatic update checking when set.
+    设置后禁用 automatic update checking。
 </ResponseField>
 
 <ResponseField name="DEEPAGENTS_CODE_SHELL_ALLOW_LIST" type="string" post={["optional"]}>
-    Comma-separated shell commands to allow (or `recommended` / `all`).
+    允许的 comma-separated shell commands（或 `recommended` / `all`）。
 </ResponseField>
 
 <ResponseField name="DEEPAGENTS_CODE_USER_ID" type="string" post={["optional"]}>
-    Attach a user identifier to LangSmith trace metadata.
+    将 user identifier 附加到 LangSmith trace metadata。
 </ResponseField>
 
 ---
 
 ## External editor
 
-Press `Ctrl+X` or type `/editor` to compose prompts in an external editor. Deep Agents Code checks `$VISUAL`, then `$EDITOR`, then falls back to `vi` (macOS/Linux) or `notepad` (Windows). GUI editors (VS Code, Cursor, Zed, Sublime Text, Windsurf) automatically receive a `--wait` flag so Deep Agents Code blocks until you close the file.
+按 `Ctrl+X` 或输入 `/editor`，即可在 external editor 中编写 prompts。Deep Agents Code 会先检查 `$VISUAL`，再检查 `$EDITOR`，最后回退到 `vi`（macOS/Linux）或 `notepad`（Windows）。GUI editors（VS Code、Cursor、Zed、Sublime Text、Windsurf）会自动接收 `--wait` flag，因此 Deep Agents Code 会阻塞，直到你关闭文件。
 
 ```bash
 # Set in your shell profile (~/.zshrc, ~/.bashrc, etc.)
@@ -737,13 +737,13 @@ export EDITOR="nvim"    # Terminal fallback
 
 ## Hooks
 
-Hooks let external programs react to Deep Agents Code lifecycle events. Configure commands in `~/.deepagents/hooks.json` and it pipes a JSON payload to each matching command's stdin whenever an event fires.
+Hooks 允许 external programs 响应 Deep Agents Code lifecycle events。在 `~/.deepagents/hooks.json` 中配置 commands 后，每当 event 触发，Deep Agents Code 都会将 JSON payload pipe 到每个匹配 command 的 stdin。
 
-Hooks run fire-and-forget in a background thread — they never block Deep Agents Code and failures are logged without interrupting your session.
+Hooks 会在 background thread 中以 fire-and-forget 方式运行。它们不会阻塞 Deep Agents Code，失败会被记录到日志中，且不会中断你的 session。
 
-### Setup
+### 设置
 
-Create `~/.deepagents/hooks.json`:
+创建 `~/.deepagents/hooks.json`：
 
 ```json
 {
@@ -756,18 +756,18 @@ Create `~/.deepagents/hooks.json`:
 }
 ```
 
-Now every time a session starts or ends, Deep Agents Code appends the event payload to `~/deepagents-events.log`.
+现在每当 session 开始或结束，Deep Agents Code 都会将 event payload 追加到 `~/deepagents-events.log`。
 
 ### Hook configuration
 
-The config file contains a single `hooks` array. Each entry has:
+Config file 包含单个 `hooks` array。每个 entry 包含：
 
 <ResponseField name="command" type="list[str]" required>
-    Command and arguments to run. No shell expansion: use `["bash", "-c", "..."]` if needed.
+    要运行的 command 和 arguments。不进行 shell expansion；如有需要，请使用 `["bash", "-c", "..."]`。
 </ResponseField>
 
 <ResponseField name="events" type="list[str]" post={["optional"]}>
-    Event names to subscribe to. Omit or leave empty to receive **all** events.
+    要订阅的 event names。省略或留空即可接收**所有** events。
 </ResponseField>
 
 ```json
@@ -784,11 +784,11 @@ The config file contains a single `hooks` array. Each entry has:
 }
 ```
 
-The second hook above has no `events` filter, so it receives every event Deep Agents Code emits.
+上面的第二个 hook 没有 `events` filter，因此会接收 Deep Agents Code 发出的每个 event。
 
 ### Payload format
 
-Each hook command receives a JSON object on stdin with an `"event"` key plus event-specific fields:
+每个 hook command 都会在 stdin 上接收一个 JSON object，其中包含 `"event"` key 以及 event-specific fields：
 
 ```json
 {
@@ -801,70 +801,70 @@ Each hook command receives a JSON object on stdin with an `"event"` key plus eve
 
 #### `session.start`
 
-Fired when an agent session begins (both interactive and non-interactive modes).
+Agent session 开始时触发（interactive 和 non-interactive modes 都会触发）。
 
 <ResponseField name="thread_id" type="string" required>
-    The session thread identifier.
+    Session thread identifier。
 </ResponseField>
 
 #### `session.end`
 
-Fired when a session exits.
+Session 退出时触发。
 
 <ResponseField name="thread_id" type="string" required>
-    The session thread identifier.
+    Session thread identifier。
 </ResponseField>
 
 #### `user.prompt`
 
-Fired in interactive mode when the user submits a chat message.
+Interactive mode 中 user 提交 chat message 时触发。
 
-No additional fields.
+无 additional fields。
 
 #### `input.required`
 
-Fired when the agent requires human input (human-in-the-loop interrupt).
+Agent 需要 human input（human-in-the-loop interrupt）时触发。
 
-No additional fields.
+无 additional fields。
 
 #### `permission.request`
 
-Fired before the approval dialog when one or more tool calls need user permission.
+一个或多个 tool calls 需要 user permission 时，在 approval dialog 之前触发。
 
 <ResponseField name="tool_names" type="list[str]" required>
-    Names of the tools requesting approval.
+    请求 approval 的 tools 名称。
 </ResponseField>
 
 #### `tool.error`
 
-Fired when a tool call returns an error.
+Tool call 返回 error 时触发。
 
 <ResponseField name="tool_names" type="list[str]" required>
-    Names of the tool(s) that errored.
+    出错 tool(s) 的名称。
 </ResponseField>
 
 #### `task.complete`
 
-Fired when the agent finishes its current task (the streaming loop ends without further interrupts).
+Agent 完成当前 task 时触发（streaming loop 结束，且没有进一步 interrupts）。
 
 <ResponseField name="thread_id" type="string" required>
-    The session thread identifier.
+    Session thread identifier。
 </ResponseField>
 
 #### `context.compact`
 
-Fired before Deep Agents Code compacts (summarizes) the conversation context.
+Deep Agents Code compact（summarize）conversation context 之前触发。
 
-No additional fields.
+无 additional fields。
 
 ### Execution model
 
-- **Background thread**: Hook subprocesses run in a thread via `asyncio.to_thread` so the main event loop is never blocked.
-- **Concurrent dispatch**: When multiple hooks match an event, they run concurrently in a thread pool.
-- **5-second timeout**: Each command has a 5-second timeout. Commands that exceed this are killed.
-- **Fire-and-forget**: Errors are caught per-hook and logged at debug/warning level. A failing hook never crashes or stalls Deep Agents Code.
-- **Lazy loading**: The config file is read once on the first event dispatch and cached for the rest of the session.
-- **No shell expansion**: Commands are executed directly (not through a shell). Wrap in `["bash", "-c", "..."]` if you need shell features like pipes or variable expansion.
+- **Background thread**：Hook subprocesses 通过 `asyncio.to_thread` 在线程中运行，因此 main event loop 不会被阻塞。
+- **Concurrent dispatch**：当多个 hooks 匹配同一 event 时，它们会在线程池中并发运行。
+- **5-second timeout**：每个 command 都有 5 秒 timeout。超过此时间的 commands 会被 kill。
+- **Fire-and-forget**：Errors 会按 hook 捕获，并以 debug/warning level 记录。失败的 hook 永远不会让 Deep Agents Code 崩溃或停顿。
+- **Lazy loading**：Config file 会在首次 event dispatch 时读取一次，并在 session 剩余时间中缓存。
+- **No shell expansion**：Commands 会直接执行（不通过 shell）。如果需要 pipes 或 variable expansion 等 shell features，请包装在 `["bash", "-c", "..."]` 中。
 
 ### Hook examples
 
@@ -898,7 +898,7 @@ No additional fields.
 </Accordion>
 
 <Accordion title="Python handler">
-Write a handler script that reads the JSON payload from stdin:
+编写一个 handler script，从 stdin 读取 JSON payload：
 
 ```python title="my_handler.py"
 import json
@@ -927,12 +927,12 @@ elif event == "permission.request":
 
 ### Security considerations
 
-Hooks follow the same trust model as Git hooks or shell aliases — any user who can write to `~/.deepagents/hooks.json` can execute arbitrary commands. This is by design:
+Hooks 遵循与 Git hooks 或 shell aliases 相同的 trust model。任何能够写入 `~/.deepagents/hooks.json` 的 user 都可以执行任意 commands。这是设计使然：
 
-- **No command injection**: Payload data flows only to stdin as JSON, never to command-line arguments. `json.dumps` handles escaping.
-- **No shell by default**: Commands run with `shell=False`, preventing shell injection.
-- **Malformed config**: Invalid JSON or unexpected types produce logged warnings, not security issues.
+- **No command injection**：Payload data 只会以 JSON 形式流向 stdin，绝不会进入 command-line arguments。`json.dumps` 会处理 escaping。
+- **No shell by default**：Commands 以 `shell=False` 运行，防止 shell injection。
+- **Malformed config**：Invalid JSON 或 unexpected types 会生成 logged warnings，而不是 security issues。
 
 <Warning>
-    Only add hooks from sources you trust. A hook has the same permissions as your user account.
+    只添加来自可信来源的 hooks。Hook 拥有与你的用户账号相同的权限。
 </Warning>

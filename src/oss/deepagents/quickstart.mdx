@@ -1,6 +1,6 @@
 ---
 title: Quickstart
-description: Build your first deep agent in minutes
+description: 在几分钟内构建你的第一个 deep agent
 ---
 
 import QuickstartSearchToolPy from '/snippets/code-samples/quickstart-search-tool-py.mdx';
@@ -10,21 +10,21 @@ import QuickstartCreateAgentJs from '/snippets/code-samples/quickstart-create-ag
 import QuickstartRunAgentPy from '/snippets/code-samples/quickstart-run-agent-py.mdx';
 import QuickstartRunAgentJs from '/snippets/code-samples/quickstart-run-agent-js.mdx';
 
-This guide walks you through creating your first deep agent with planning, file system tools, and subagent capabilities. You'll build a research agent that can conduct research and write reports.
+本指南会引导你创建第一个具备 planning、file system tools 和 subagent capabilities 的 deep agent。你将构建一个可以开展研究并撰写报告的 research agent。
 
 <Tip>
-    **Using an AI coding assistant?**
+    **正在使用 AI coding assistant？**
 
-    - Install the [LangChain Docs MCP server](/use-these-docs) to give your agent access to up-to-date LangChain documentation and examples.
-    - Install [LangChain Skills](https://github.com/langchain-ai/langchain-skills) to improve your agent's performance on LangChain ecosystem tasks.
+    - 安装 [LangChain Docs MCP server](/use-these-docs)，让你的 agent 能访问最新的 LangChain documentation 和 examples。
+    - 安装 [LangChain Skills](https://github.com/langchain-ai/langchain-skills)，提升你的 agent 在 LangChain ecosystem tasks 上的表现。
 </Tip>
 
 ## Prerequisites
 
-Before you begin, make sure you have an API key from a model provider (e.g., Gemini, Anthropic, OpenAI).
+开始前，请确保你已有 model provider（例如 Gemini、Anthropic、OpenAI）的 API key。
 
 <Note>
-    Deep Agents require a model that supports [tool calling](/oss/langchain/models#tool-calling). See [customization](/oss/deepagents/customization#model) for how to configure your model.
+    Deep Agents 需要支持 [tool calling](/oss/langchain/models#tool-calling) 的 model。请参阅 [customization](/oss/deepagents/customization#model) 了解如何配置 model。
 </Note>
 
 ## Step 1: Install dependencies
@@ -60,7 +60,7 @@ Before you begin, make sure you have an API key from a model provider (e.g., Gem
 :::
 
 <Note>
-    This guide uses [Tavily](https://tavily.com/) as an example search provider, but you can substitute any search API (e.g., DuckDuckGo, SerpAPI, Brave Search).
+    本指南使用 [Tavily](https://tavily.com/) 作为示例 search provider，但你可以替换为任何 search API（例如 DuckDuckGo、SerpAPI、Brave Search）。
 </Note>
 
 ## Step 2: Set up your API keys
@@ -117,7 +117,7 @@ Before you begin, make sure you have an API key from a model provider (e.g., Gem
         export TAVILY_API_KEY="your-tavily-api-key"
         ```
 
-        Deep Agents work with any [LangChain chat model](/oss/deepagents/models#supported-models). Set the API key for your provider.
+        Deep Agents 可与任何 [LangChain chat model](/oss/deepagents/models#supported-models) 配合使用。请设置你的 provider 的 API key。
     </Tab>
 </Tabs>
 
@@ -133,7 +133,7 @@ Before you begin, make sure you have an API key from a model provider (e.g., Gem
 
 ## Step 4: Create a deep agent
 
-Pass a `model` string in `provider:model` format, or an [initialized model instance](/oss/deepagents/models#configure-model-parameters). See [supported models](/oss/deepagents/models#supported-models) for all providers and [suggested models](/oss/deepagents/models#suggested-models) for tested recommendations.
+传入 `provider:model` 格式的 `model` string，或传入 [initialized model instance](/oss/deepagents/models#configure-model-parameters)。请参阅 [supported models](/oss/deepagents/models#supported-models) 查看所有 providers，并参阅 [suggested models](/oss/deepagents/models#suggested-models) 查看经过测试的推荐 models。
 
 :::python
 <QuickstartCreateAgentPy />
@@ -154,35 +154,34 @@ Pass a `model` string in `provider:model` format, or an [initialized model insta
 :::
 
 <Tip>
-Trace your agent's planning steps, tool calls, and subagent delegation with [LangSmith](https://smith.langchain.com). Follow the [observability quickstart](/langsmith/observability-quickstart) to get set up.
+使用 [LangSmith](https://smith.langchain.com) trace 你的 agent 的 planning steps、tool calls 和 subagent delegation。按照 [observability quickstart](/langsmith/observability-quickstart) 完成设置。
 
-We recommend you also set up [LangSmith Engine](/langsmith/engine), which monitors your traces, detects issues, and proposes fixes.
+建议你同时设置 [LangSmith Engine](/langsmith/engine)，它会监控 traces、检测问题，并提出修复建议。
 </Tip>
 
 ## How does it work?
 
-Your deep agent automatically:
+你的 deep agent 会自动：
 
-1. **Plans its approach** using the built-in [`write_todos`](/oss/deepagents/harness#task-planning) tool to break down the research task.
-1. **Conducts research** by calling the `internet_search` tool to gather information.
-1. **Manages context** by using file system tools ([`write_file`](/oss/deepagents/harness#virtual-filesystem-access), [`read_file`](/oss/deepagents/harness#virtual-filesystem-access)) to offload large search results.
-1. **Spawns subagents** as needed to delegate complex subtasks to specialized subagents.
-1. **Synthesizes a report** to compile findings into a coherent response.
+1. **规划方法**：使用 built-in [`write_todos`](/oss/deepagents/harness#task-planning) tool 拆解 research task。
+1. **开展研究**：调用 `internet_search` tool 收集信息。
+1. **管理 context**：使用 file system tools（[`write_file`](/oss/deepagents/harness#virtual-filesystem-access)、[`read_file`](/oss/deepagents/harness#virtual-filesystem-access)）卸载大型 search results。
+1. **生成 subagents**：按需将复杂 subtasks 委派给 specialized subagents。
+1. **综合报告**：将 findings 汇总为连贯的 response。
 
 ## Examples
 
-For agents, patterns, and applications you can build with Deep Agents, see [Examples](https://github.com/langchain-ai/deepagents/tree/main/examples).
+有关可以用 Deep Agents 构建的 agents、patterns 和 applications，请参阅 [Examples](https://github.com/langchain-ai/deepagents/tree/main/examples)。
 
 ## Streaming
 
-Deep Agents have built-in [streaming](/oss/langchain/event-streaming) for real-time updates from agent execution using LangGraph.
-This allows you to observe output progressively and review and debug agent and subagent work, such as tool calls, tool results, and LLM responses.
+Deep Agents 具有 built-in [streaming](/oss/langchain/event-streaming)，可通过 LangGraph 获取 agent execution 的 real-time updates。
+这让你可以逐步观察 output，并 review 和 debug agent 与 subagent 的工作，例如 tool calls、tool results 和 LLM responses。
 
 ## Next steps
 
-Now that you've built your first deep agent:
+现在你已经构建了第一个 deep agent：
 
-- **Customize your agent**: Learn about [customization options](/oss/deepagents/customization), including custom system prompts, tools, and subagents.
-- **Add long-term memory**: Enable [persistent memory](/oss/deepagents/memory) across conversations.
-- **Deploy to production**: Use [Managed Deep Agents](/langsmith/managed-deep-agents-overview) to create, run, and operate deep agents in LangSmith.
-
+- **Customize your agent**：了解 [customization options](/oss/deepagents/customization)，包括 custom system prompts、tools 和 subagents。
+- **Add long-term memory**：跨 conversations 启用 [persistent memory](/oss/deepagents/memory)。
+- **Deploy to production**：使用 [Managed Deep Agents](/langsmith/managed-deep-agents-overview) 在 LangSmith 中创建、运行和运营 deep agents。

@@ -1,14 +1,14 @@
 ---
 title: Subagents
-description: Learn how to use subagents to delegate work and keep context clean
+description: 了解如何使用 subagents delegate work 并保持 context clean
 ---
 
 import SubagentBasicPy from '/snippets/code-samples/subagent-basic-py.mdx';
 import SubagentBasicJs from '/snippets/code-samples/subagent-basic-js.mdx';
 
-A deep agent can create subagents to delegate work. You can specify custom subagents in the `subagents` parameter. Subagents are useful for [context quarantine](https://www.dbreunig.com/2025/06/26/how-to-fix-your-context.html#context-quarantine) (keeping the main agent's context clean) and for providing specialized instructions.
+Deep agent 可以创建 subagents 来 delegate work。你可以在 `subagents` parameter 中指定 custom subagents。Subagents 适用于 [context quarantine](https://www.dbreunig.com/2025/06/26/how-to-fix-your-context.html#context-quarantine)（保持 main agent 的 context clean），也适用于提供 specialized instructions。
 
-This page covers **synchronous** subagents, where the supervisor blocks until the subagent finishes. For long-running tasks, parallel workstreams, or cases where you need mid-flight steering and cancellation, see [Async subagents](/oss/deepagents/async-subagents).
+本页介绍 **synchronous** subagents，即 supervisor 会 block，直到 subagent 完成。对于 long-running tasks、parallel workstreams，或需要 mid-flight steering 和 cancellation 的场景，请参阅 [Async subagents](/oss/deepagents/async-subagents)。
 
 ```mermaid
 graph TB
@@ -27,72 +27,72 @@ graph TB
 
 ## Why use subagents?
 
-Subagents solve the **context bloat problem**. When agents use tools with large outputs (web search, file reads, database queries), the context window fills up quickly with intermediate results. Subagents isolate this detailed work—the main agent receives only the final result, not the dozens of tool calls that produced it.
+Subagents 解决 **context bloat problem**。当 agents 使用具有 large outputs 的 tools（web search、file reads、database queries）时，context window 会很快被 intermediate results 填满。Subagents 会隔离这些 detailed work，main agent 只接收 final result，而不是生成该结果的 dozens of tool calls。
 
-**When to use subagents:**
-- ✅ Multi-step tasks that would clutter the main agent's context
-- ✅ Specialized domains that need custom instructions or tools
-- ✅ Tasks requiring different model capabilities
-- ✅ When you want to keep the main agent focused on high-level coordination
+**何时使用 subagents：**
+- ✅ 会 clutter main agent context 的 multi-step tasks
+- ✅ 需要 custom instructions 或 tools 的 specialized domains
+- ✅ 需要 different model capabilities 的 tasks
+- ✅ 希望 main agent 专注于 high-level coordination 时
 
-**When NOT to use subagents:**
-- ❌ Simple, single-step tasks
-- ❌ When you need to maintain intermediate context
-- ❌ When the overhead outweighs benefits
+**何时不使用 subagents：**
+- ❌ Simple、single-step tasks
+- ❌ 需要 maintain intermediate context 时
+- ❌ Overhead 超过 benefits 时
 
 ## Configuration
 
-`subagents` should be a list of dictionaries or @[`CompiledSubAgent`] objects. There are two types:
+`subagents` 应是 dictionaries 或 @[`CompiledSubAgent`] objects 的 list。有两种类型：
 
 ### Default subagent
 
-Deep Agents automatically adds a synchronous `general-purpose` subagent unless you already provide a synchronous subagent with that name.
+除非你已经提供同名 synchronous subagent，否则 Deep Agents 会自动添加 synchronous `general-purpose` subagent。
 
-The `general-purpose` subagent has filesystem tools by default and can be customized with additional tools/middleware.
+`general-purpose` subagent 默认具有 filesystem tools，并且可以用 additional tools/middleware 自定义。
 
-- To replace it, pass your own subagent named `general-purpose`.
-- To rename or re-prompt the auto-added version, set `general_purpose_subagent=GeneralPurposeSubagentProfile(...)` on the active [harness profile](/oss/deepagents/profiles#harness-profiles).
-- To disable it, see [Running without subagents](#running-without-subagents) below.
+- 若要替换它，请传入你自己的名为 `general-purpose` 的 subagent。
+- 若要 rename 或 re-prompt auto-added version，请在 active [harness profile](/oss/deepagents/profiles#harness-profiles) 上设置 `general_purpose_subagent=GeneralPurposeSubagentProfile(...)`。
+- 若要 disable 它，请参阅下面的 [Running without subagents](#running-without-subagents)。
 
 ### Running without subagents
 
-To run an agent without the `task` tool, do two things:
+若要运行不带 `task` tool 的 agent，请执行两件事：
 
-1. Set `general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False)` on the active [harness profile](/oss/deepagents/profiles#harness-profiles).
-2. Pass no synchronous subagents via `subagents=` on `create_deep_agent`.
+1. 在 active [harness profile](/oss/deepagents/profiles#harness-profiles) 上设置 `general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False)`。
+2. 不要在 `create_deep_agent` 上通过 `subagents=` 传入 synchronous subagents。
 
-Deep Agents only attaches `SubAgentMiddleware` (and the `task` tool) when at least one synchronous subagent exists. With neither the default nor a caller-provided one, the agent runs without delegation.
+Deep Agents 只有在至少存在一个 synchronous subagent 时才会 attach `SubAgentMiddleware`（以及 `task` tool）。如果没有默认 subagent，也没有 caller-provided subagent，agent 会在没有 delegation 的情况下运行。
 
-Async subagents are unaffected—they flow through their own middleware and tools, described in [Async subagents](/oss/deepagents/async-subagents).
+Async subagents 不受影响，它们通过自己的 middleware 和 tools 流转，详见 [Async subagents](/oss/deepagents/async-subagents)。
 
 <Tip>
-    Don't reach for `excluded_middleware` here—`SubAgentMiddleware` is required scaffolding and listing it raises `ValueError`. The `general_purpose_subagent.enabled = False` knob is the supported path.
+    不要在这里使用 `excluded_middleware`，`SubAgentMiddleware` 是 required scaffolding，将其列出会引发 `ValueError`。`general_purpose_subagent.enabled = False` knob 是受支持的路径。
 </Tip>
 
 ## Custom subagents
 
-You can define specialized subagents with specific tool by using the `subagents` parameter. For example to serve as a code reviewer, web researcher, or test runner.
+你可以使用 `subagents` parameter 定义带 specific tools 的 specialized subagents。例如作为 code reviewer、web researcher 或 test runner。
 
-For most use cases, define subagents as dictionaries with [SubAgent dictionaries](#subagent-dictionary-based). For complex workflows, use a [`CompiledSubAgent`](#compiledsubagent):
+对于多数 use cases，请使用 [SubAgent dictionaries](#subagent-dictionary-based) 将 subagents 定义为 dictionaries。对于 complex workflows，请使用 [`CompiledSubAgent`](#compiledsubagent)：
 
 ### SubAgent (Dictionary-based)
 
-Define subagents as dictionaries matching the @[`SubAgent`] spec with the following fields:
+将 subagents 定义为匹配 @[`SubAgent`] spec 的 dictionaries，包含以下 fields：
 
 :::python
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `name` | `str` | Required. Unique identifier for the subagent. The main agent uses this name when calling the `task()` tool. The subagent name becomes metadata for `AIMessage`s and for streaming, which helps to differentiate between agents. |
-| `description` | `str` | Required. Description of what this subagent does. Be specific and action-oriented. The main agent uses this to decide when to delegate. |
-| `system_prompt` | `str` | Required. Instructions for the subagent. Custom subagents must define their own. Include tool usage guidance and output format requirements.<br></br>Does not inherit from main agent. |
-| `tools` | `list[Callable]` | Optional. Tools the subagent can use. Keep this minimal and include only what's needed.<br></br>Inherits from main agent by default. When specified, overrides the inherited tools entirely. |
-| `model` | `str` \| `BaseChatModel` | Optional. Overrides the main agent's model. Omit to use the main agent's model.<br></br>Inherits from main agent by default. You can pass either a model identifier string like `'openai:gpt-5.4'` (using the `'provider:model'` format) or a LangChain chat model object (`init_chat_model("gpt-5.4")` or `ChatOpenAI(model="gpt-5.4")`). |
-| `middleware` | `list[Middleware]` | Optional. Additional middleware for custom behavior, logging, or rate limiting.<br></br>Does not inherit from main agent. |
-| `interrupt_on` | `dict[str, bool \| InterruptOnConfig]` | Optional. Configure [human-in-the-loop](/oss/deepagents/human-in-the-loop) for specific tools. Options:`True`, `False`, or an `InterruptOnConfig` with `allowed_decisions`. Requires checkpointer.<br></br>Inherits from main agent by default. Subagent value overrides the default. |
-| `skills` | `list[str]` | Optional. [Skills](/oss/deepagents/skills) source paths. When specified, the subagent will load skills from these directories (e.g., `["/skills/research/", "/skills/web-search/"]`). This allows subagents to have different skill sets than the main agent.<br></br>Does not inherit from main agent. Only the general-purpose subagent inherits the main agent's skills. When a subagent has skills, it runs its own independent @[`SkillsMiddleware`] instance. Skill state is fully isolated—a subagent's loaded skills are not visible to the parent, and vice versa. |
-| `response_format` | `ResponseFormat` | Optional. [Structured output](/oss/langchain/structured-output) schema for the subagent. When set, the parent receives the subagent's result as JSON instead of free-form text. Accepts Pydantic models, `ToolStrategy(...)`, `ProviderStrategy(...)`, or a raw schema type. See [Structured output](#structured-output). |
-| `permissions` | `list[FilesystemPermission]` | Optional. [Filesystem permission rules](/oss/deepagents/permissions) for the subagent. When set, **replaces** the parent agent's permissions entirely.<br></br>Inherits from main agent by default. |
+| `name` | `str` | Required。Subagent 的 unique identifier。Main agent 调用 `task()` tool 时使用此 name。Subagent name 会成为 `AIMessage`s 和 streaming 的 metadata，有助于区分 agents。 |
+| `description` | `str` | Required。描述此 subagent 做什么。应具体且 action-oriented。Main agent 使用它决定何时 delegate。 |
+| `system_prompt` | `str` | Required。Subagent 的 instructions。Custom subagents 必须定义自己的 instructions。包含 tool usage guidance 和 output format requirements。<br></br>不从 main agent 继承。 |
+| `tools` | `list[Callable]` | Optional。Subagent 可使用的 tools。保持 minimal，只包含所需内容。<br></br>默认从 main agent 继承。指定时会完全 override inherited tools。 |
+| `model` | `str` \| `BaseChatModel` | Optional。Override main agent 的 model。省略时使用 main agent 的 model。<br></br>默认从 main agent 继承。你可以传入 model identifier string，例如 `'openai:gpt-5.4'`（使用 `'provider:model'` format），或 LangChain chat model object（`init_chat_model("gpt-5.4")` 或 `ChatOpenAI(model="gpt-5.4")`）。 |
+| `middleware` | `list[Middleware]` | Optional。用于 custom behavior、logging 或 rate limiting 的 additional middleware。<br></br>不从 main agent 继承。 |
+| `interrupt_on` | `dict[str, bool \| InterruptOnConfig]` | Optional。为 specific tools 配置 [human-in-the-loop](/oss/deepagents/human-in-the-loop)。Options：`True`、`False`，或带 `allowed_decisions` 的 `InterruptOnConfig`。需要 checkpointer。<br></br>默认从 main agent 继承。Subagent value 会 override default。 |
+| `skills` | `list[str]` | Optional。[Skills](/oss/deepagents/skills) source paths。指定后，subagent 会从这些 directories 加载 skills（例如 `["/skills/research/", "/skills/web-search/"]`）。这让 subagents 可以拥有不同于 main agent 的 skill sets。<br></br>不从 main agent 继承。只有 general-purpose subagent 会继承 main agent 的 skills。当 subagent 有 skills 时，它会运行自己的 independent @[`SkillsMiddleware`] instance。Skill state 是 fully isolated：subagent loaded skills 对 parent 不可见，反之亦然。 |
+| `response_format` | `ResponseFormat` | Optional。Subagent 的 [Structured output](/oss/langchain/structured-output) schema。设置后，parent 会接收 subagent result 的 JSON，而不是 free-form text。接受 Pydantic models、`ToolStrategy(...)`、`ProviderStrategy(...)` 或 raw schema type。请参阅 [Structured output](#structured-output)。 |
+| `permissions` | `list[FilesystemPermission]` | Optional。Subagent 的 [Filesystem permission rules](/oss/deepagents/permissions)。设置后，会完全 **replaces** parent agent 的 permissions。<br></br>默认从 main agent 继承。 |
 
 :::
 
@@ -100,33 +100,33 @@ Define subagents as dictionaries matching the @[`SubAgent`] spec with the follow
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `name` | `str` | Required. Unique identifier for the subagent. The main agent uses this name when calling the `task()` tool. The subagent name becomes metadata for `AIMessage`s and for streaming, which helps to differentiate between agents. |
-| `description` | `str` | Required. Description of what this subagent does. Be specific and action-oriented. The main agent uses this to decide when to delegate. |
-| `system_prompt` | `str` | Required. Instructions for the subagent. Custom subagents must define their own. Include tool usage guidance and output format requirements.<br></br>Does not inherit from main agent. |
-| `tools` | `list[Callable]` | Optional. Tools the subagent can use. Keep this minimal and include only what's needed.<br></br>Inherits from main agent by default. When specified, overrides the inherited tools entirely. |
-| `model` | `str` \| `BaseChatModel` | Optional. Overrides the main agent's model. Omit to use the main agent's model.<br></br>Inherits from main agent by default. You can pass either a model identifier string like `'openai:gpt-5.4'` (using the `'provider:model'` format) or a LangChain chat model object (`await initChatModel("gpt-5.4")` or `new ChatOpenAI({ model: "gpt-5.4" })`). |
-| `name` | `string` | Required. Unique identifier for the subagent. The main agent uses this name when calling the `task()` tool. The subagent name becomes metadata for `AIMessage`s and for streaming, which helps to differentiate between agents. |
-| `description` | `string` | Required. Description of what this subagent does. Be specific and action-oriented. The main agent uses this to decide when to delegate. |
-| `systemPrompt ` | `string` | Required. Instructions for the subagent. Custom subagents must define their own. Include tool usage guidance and output format requirements.<br></br>Does not inherit from main agent. |
-| `tools` | `StructuredTool[]` | Optional. Tools the subagent can use. Keep this minimal and include only what's needed.<br></br>Inherits from main agent by default. When specified, overrides the inherited tools entirely. |
-| `model` | `LanguageModelLike \| string`| Optional. Overrides the main agent's model. Omit to use the main agent's model.<br></br>Inherits from main agent by default. You can pass either a model identifier string like `'openai:gpt-5.4'` (using the `'provider:model'` format) or a LangChain chat model object (`await initChatModel("gpt-5.4")` or `new ChatOpenAI({ model: "gpt-5.4" })`). |
-| `middleware` | `AgentMiddleware[]` | Optional. Additional middleware for custom behavior, logging, or rate limiting.<br></br>Does not inherit from main agent. |
-| `interruptOn` | `Record<string, boolean \| InterruptOnConfig>` | Optional. Configure [human-in-the-loop](/oss/deepagents/human-in-the-loop) for specific tools. Options: `True`, `False`. or an `InterruptOnConfig` with `allowed_decisions`. Requires checkpointer.<br></br>Inherits from main agent by default. Subagent value overrides the default. |
-| `skills` | `string[]` | Optional. [Skills](/oss/deepagents/skills) source paths. When specified, the subagent will load skills from these directories (e.g., `["/skills/research/", "/skills/web-search/"]`). This allows subagents to have different skill sets than the main agent.<br></br>Does not inherit from main agent. Only the general-purpose subagent inherits the main agent's skills. When a subagent has skills, it runs its own independent @[`SkillsMiddleware`] instance. Skill state is fully isolated—a subagent's loaded skills are not visible to the parent, and vice versa. |
-| `responseFormat` | `ResponseFormat` | Optional. [Structured output](/oss/langchain/structured-output) schema for the subagent. When set, the parent receives the subagent's result as JSON instead of free-form text. Accepts Zod schemas, JSON schema objects, `toolStrategy(...)`, or `providerStrategy(...)`. See [Structured output](#structured-output). |
-| `permissions` | `FilesystemPermission[]` | Optional. [Filesystem permission rules](/oss/deepagents/permissions) for the subagent. When set, **replaces** the parent agent's permissions entirely.<br></br>Inherits from main agent by default. |
+| `name` | `str` | Required。Subagent 的 unique identifier。Main agent 调用 `task()` tool 时使用此 name。Subagent name 会成为 `AIMessage`s 和 streaming 的 metadata，有助于区分 agents。 |
+| `description` | `str` | Required。描述此 subagent 做什么。应具体且 action-oriented。Main agent 使用它决定何时 delegate。 |
+| `system_prompt` | `str` | Required。Subagent 的 instructions。Custom subagents 必须定义自己的 instructions。包含 tool usage guidance 和 output format requirements。<br></br>不从 main agent 继承。 |
+| `tools` | `list[Callable]` | Optional。Subagent 可使用的 tools。保持 minimal，只包含所需内容。<br></br>默认从 main agent 继承。指定时会完全 override inherited tools。 |
+| `model` | `str` \| `BaseChatModel` | Optional。Override main agent 的 model。省略时使用 main agent 的 model。<br></br>默认从 main agent 继承。你可以传入 model identifier string，例如 `'openai:gpt-5.4'`（使用 `'provider:model'` format），或 LangChain chat model object（`await initChatModel("gpt-5.4")` 或 `new ChatOpenAI({ model: "gpt-5.4" })`）。 |
+| `name` | `string` | Required。Subagent 的 unique identifier。Main agent 调用 `task()` tool 时使用此 name。Subagent name 会成为 `AIMessage`s 和 streaming 的 metadata，有助于区分 agents。 |
+| `description` | `string` | Required。描述此 subagent 做什么。应具体且 action-oriented。Main agent 使用它决定何时 delegate。 |
+| `systemPrompt ` | `string` | Required。Subagent 的 instructions。Custom subagents 必须定义自己的 instructions。包含 tool usage guidance 和 output format requirements。<br></br>不从 main agent 继承。 |
+| `tools` | `StructuredTool[]` | Optional。Subagent 可使用的 tools。保持 minimal，只包含所需内容。<br></br>默认从 main agent 继承。指定时会完全 override inherited tools。 |
+| `model` | `LanguageModelLike \| string`| Optional。Override main agent 的 model。省略时使用 main agent 的 model。<br></br>默认从 main agent 继承。你可以传入 model identifier string，例如 `'openai:gpt-5.4'`（使用 `'provider:model'` format），或 LangChain chat model object（`await initChatModel("gpt-5.4")` 或 `new ChatOpenAI({ model: "gpt-5.4" })`）。 |
+| `middleware` | `AgentMiddleware[]` | Optional。用于 custom behavior、logging 或 rate limiting 的 additional middleware。<br></br>不从 main agent 继承。 |
+| `interruptOn` | `Record<string, boolean \| InterruptOnConfig>` | Optional。为 specific tools 配置 [human-in-the-loop](/oss/deepagents/human-in-the-loop)。Options：`True`、`False`，或带 `allowed_decisions` 的 `InterruptOnConfig`。需要 checkpointer。<br></br>默认从 main agent 继承。Subagent value 会 override default。 |
+| `skills` | `string[]` | Optional。[Skills](/oss/deepagents/skills) source paths。指定后，subagent 会从这些 directories 加载 skills（例如 `["/skills/research/", "/skills/web-search/"]`）。这让 subagents 可以拥有不同于 main agent 的 skill sets。<br></br>不从 main agent 继承。只有 general-purpose subagent 会继承 main agent 的 skills。当 subagent 有 skills 时，它会运行自己的 independent @[`SkillsMiddleware`] instance。Skill state 是 fully isolated：subagent loaded skills 对 parent 不可见，反之亦然。 |
+| `responseFormat` | `ResponseFormat` | Optional。Subagent 的 [Structured output](/oss/langchain/structured-output) schema。设置后，parent 会接收 subagent result 的 JSON，而不是 free-form text。接受 Zod schemas、JSON schema objects、`toolStrategy(...)` 或 `providerStrategy(...)`。请参阅 [Structured output](#structured-output)。 |
+| `permissions` | `FilesystemPermission[]` | Optional。Subagent 的 [Filesystem permission rules](/oss/deepagents/permissions)。设置后，会完全 **replaces** parent agent 的 permissions。<br></br>默认从 main agent 继承。 |
 
 :::
 
 ### CompiledSubAgent
 
-For complex workflows, use a prebuilt LangGraph graph as a @[`CompiledSubAgent`]:
+对于 complex workflows，请将 prebuilt LangGraph graph 用作 @[`CompiledSubAgent`]：
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `name` | `str` | Required. Unique identifier for the subagent. The subagent name becomes metadata for `AIMessage`s and for streaming, which helps to differentiate between agents. |
-| `description` | `str` | Required. What this subagent does. |
-| `runnable` | `Runnable` | Required. A compiled LangGraph graph (must call `.compile()` first). |
+| `name` | `str` | Required。Subagent 的 unique identifier。Subagent name 会成为 `AIMessage`s 和 streaming 的 metadata，有助于区分 agents。 |
+| `description` | `str` | Required。此 subagent 做什么。 |
+| `runnable` | `Runnable` | Required。Compiled LangGraph graph（必须先调用 `.compile()`）。 |
 
 ## Using SubAgent
 
@@ -140,10 +140,10 @@ For complex workflows, use a prebuilt LangGraph graph as a @[`CompiledSubAgent`]
 
 ## Using CompiledSubAgent
 
-For more complex use cases, you can provide your custom subagents with @[`CompiledSubAgent`].
-You can create a custom subagent using LangChain's @[`create_agent`] or by making a custom LangGraph graph using the [graph API](/oss/langgraph/graph-api).
+对于更 complex 的 use cases，你可以用 @[`CompiledSubAgent`] 提供 custom subagents。
+你可以使用 LangChain 的 @[`create_agent`] 创建 custom subagent，或使用 [graph API](/oss/langgraph/graph-api) 创建 custom LangGraph graph。
 
-If you're creating a custom LangGraph graph, make sure that the graph has a [state key called `"messages"`](/oss/langgraph/quickstart#2-define-state):
+如果你正在创建 custom LangGraph graph，请确保 graph 有一个 [名为 `"messages"` 的 state key](/oss/langgraph/quickstart#2-define-state)：
 
 :::python
 ```python
@@ -207,10 +207,10 @@ const agent = createDeepAgent({
 
 ## Streaming
 
-When streaming tracing information agents' names are available as `lc_agent_name` in metadata.
-When reviewing tracing information, you can use this metadata to differentiate which agent the data came from.
+Streaming tracing information 时，agents 的 names 会作为 metadata 中的 `lc_agent_name` 可用。
+Review tracing information 时，你可以使用此 metadata 区分 data 来自哪个 agent。
 
-The following example creates a deep agent with the name `main-agent` and a subagent with the name `research-agent`:
+下面的 example 创建一个名为 `main-agent` 的 deep agent，以及一个名为 `research-agent` 的 subagent：
 
 ```python
 import os
@@ -250,25 +250,25 @@ agent = create_deep_agent(
 )
 ```
 
-As you prompt your deep agent, all agent runs executed by a subagent or deep agent will have the agent name in their metadata.
-In this case the subagent with the name `"research-agent"`, will have `{'lc_agent_name': 'research-agent'}` in any associated agent run metadata:
+当你 prompt deep agent 时，由 subagent 或 deep agent 执行的所有 agent runs 都会在 metadata 中包含 agent name。
+在此情况下，名为 `"research-agent"` 的 subagent 会在任何 associated agent run metadata 中包含 `{'lc_agent_name': 'research-agent'}`：
 
-![LangSmith Example trace showing the metadata](/oss/images/deepagents/deepagents-langsmith.png)
+![显示 metadata 的 LangSmith example trace](/oss/images/deepagents/deepagents-langsmith.png)
 
 <Tip>
-Open the run in [LangSmith](https://smith.langchain.com) to compare the supervisor trace with each subagent run. Follow the [observability quickstart](/langsmith/observability-quickstart) to get set up. We recommend you also set up [LangSmith Engine](/langsmith/engine) which monitors your traces, detects issues, and proposes fixes.
+在 [LangSmith](https://smith.langchain.com) 中打开 run，以比较 supervisor trace 和每个 subagent run。按照 [observability quickstart](/langsmith/observability-quickstart) 完成设置。建议你同时设置 [LangSmith Engine](/langsmith/engine)，它会监控 traces、检测问题，并提出修复建议。
 </Tip>
 
 ## Structured output
 
-Subagents support [structured output](/oss/langchain/structured-output), so the parent agent receives predictable, parseable JSON instead of free-form text.
+Subagents 支持 [structured output](/oss/langchain/structured-output)，因此 parent agent 会接收 predictable、parseable JSON，而不是 free-form text。
 
 :::python
 <Note>
-    Structured output for subagents requires `deepagents>=0.5.3`.
+    Subagents 的 structured output 需要 `deepagents>=0.5.3`。
 </Note>
 
-Pass `response_format` on the subagent config. When the subagent finishes, its structured response is JSON-serialized and returned as the `ToolMessage` content to the parent agent. The schema accepts anything supported by @[`create_agent`]: Pydantic models, `ToolStrategy(...)`, `ProviderStrategy(...)`, or a raw schema type.
+在 subagent config 上传入 `response_format`。Subagent 完成后，其 structured response 会 JSON-serialized，并作为 `ToolMessage` content 返回给 parent agent。Schema 接受 @[`create_agent`] 支持的任何内容：Pydantic models、`ToolStrategy(...)`、`ProviderStrategy(...)` 或 raw schema type。
 
 ```python
 from pydantic import BaseModel, Field
@@ -306,10 +306,10 @@ result = await agent.ainvoke(
 
 :::js
 <Note>
-    Structured output for subagents requires `deepagents>=1.8.4`.
+    Subagents 的 structured output 需要 `deepagents>=1.8.4`。
 </Note>
 
-Pass `responseFormat` on the subagent config. When the subagent finishes, its structured response is JSON-serialized and returned as the `ToolMessage` content to the parent agent. The schema accepts anything supported by `createAgent`: Zod schemas, JSON schema objects, `toolStrategy(...)`, or `providerStrategy(...)`.
+在 subagent config 上传入 `responseFormat`。Subagent 完成后，其 structured response 会 JSON-serialized，并作为 `ToolMessage` content 返回给 parent agent。Schema 接受 `createAgent` 支持的任何内容：Zod schemas、JSON schema objects、`toolStrategy(...)` 或 `providerStrategy(...)`。
 
 ```typescript
 import { z } from "zod";
@@ -343,23 +343,23 @@ const result = await agent.invoke({
 ```
 :::
 
-Without `response_format`, the parent receives the subagent's last message text as-is. With it, the parent always gets valid JSON matching the schema, which is useful when the parent needs to process the result programmatically or pass it to downstream tools.
+没有 `response_format` 时，parent 会按原样接收 subagent 的 last message text。设置后，parent 始终会获得匹配 schema 的 valid JSON，这在 parent 需要 programmatically process result 或将其传给 downstream tools 时很有用。
 
-For full details on schema types and strategies (tool calling vs. provider-native), see [Structured output](/oss/langchain/structured-output).
+有关 schema types 和 strategies（tool calling vs. provider-native）的完整 details，请参阅 [Structured output](/oss/langchain/structured-output)。
 
 ## The general-purpose subagent
 
-In addition to any user-defined subagents, every deep agent has access to a `general-purpose` subagent at all times. This subagent:
+除了任何 user-defined subagents，每个 deep agent 始终都可以 access 一个 `general-purpose` subagent。此 subagent：
 
-- Uses its own [default system prompt with profile overlays applied](/oss/deepagents/customization#prompt-assembly)
-- Has access to all the same tools
-- Uses the same model (unless overridden)
-- Inherits skills from the main agent (when skills are configured)
+- 使用自己的 [应用 profile overlays 的 default system prompt](/oss/deepagents/customization#prompt-assembly)
+- 可以 access 所有相同 tools
+- 使用相同 model（除非 overridden）
+- 从 main agent 继承 skills（当配置了 skills 时）
 
 ### Override the general-purpose subagent
 
 :::python
-Include a subagent with `name="general-purpose"` in your `subagents` list to replace the default. Use this to configure a different model, tools, or system prompt for the general-purpose subagent:
+在 `subagents` list 中包含 `name="general-purpose"` 的 subagent，以替换 default。使用此方式为 general-purpose subagent 配置不同 model、tools 或 system prompt：
 
 ```python
 from deepagents import create_deep_agent
@@ -382,7 +382,7 @@ agent = create_deep_agent(
 :::
 
 :::js
-Include a subagent with `name: "general-purpose"` in your `subagents` list to replace the default. Use this to configure a different model, tools, or system prompt for the general-purpose subagent:
+在 `subagents` list 中包含 `name: "general-purpose"` 的 subagent，以替换 default。使用此方式为 general-purpose subagent 配置不同 model、tools 或 system prompt：
 
 ```typescript
 import { createDeepAgent } from "deepagents";
@@ -404,27 +404,27 @@ const agent = await createDeepAgent({
 ```
 :::
 
-When you provide a subagent with the general-purpose name, the default general-purpose subagent is not added. Your spec fully replaces it.
+当你提供带 general-purpose name 的 subagent 时，default general-purpose subagent 不会被添加。你的 spec 会完全替换它。
 
-To remove the built-in general-purpose subagent entirely instead of replacing it, set the active harness profile's general-purpose subagent `enabled` flag to `False`.
+若要完全移除 built-in general-purpose subagent 而不是替换它，请将 active harness profile 的 general-purpose subagent `enabled` flag 设置为 `False`。
 
 ### When to use it
 
-The general-purpose subagent is ideal for context isolation without specialized behavior. The main agent can delegate a complex multi-step task to this subagent and get a concise result back without bloat from intermediate tool calls.
+General-purpose subagent 很适合在没有 specialized behavior 的情况下进行 context isolation。Main agent 可以将 complex multi-step task 委派给此 subagent，并获得 concise result，而不会受到 intermediate tool calls 的 bloat 影响。
 
 <Card title="Example">
-    Instead of the main agent making 10 web searches and filling its context with results, it delegates to the general-purpose subagent: `task(name="general-purpose", task="Research quantum computing trends")`. The subagent performs all the searches internally and returns only a summary.
+    Main agent 不需要进行 10 次 web searches 并用 results 填满 context，而是委派给 general-purpose subagent：`task(name="general-purpose", task="Research quantum computing trends")`。Subagent 在内部执行所有 searches，并只返回 summary。
 </Card>
 
 ### Skills inheritance
 
-When configuring [skills](/oss/deepagents/skills) with `create_deep_agent`:
+使用 `create_deep_agent` 配置 [skills](/oss/deepagents/skills) 时：
 
-- **General-purpose subagent**: Automatically inherits skills from the main agent
-- **Custom subagents**: Do NOT inherit skills by default—use the `skills` parameter to give them their own skills
+- **General-purpose subagent**：自动从 main agent 继承 skills
+- **Custom subagents**：默认不继承 skills，请使用 `skills` parameter 给它们自己的 skills
 
 <Note>
-    Only subagents configured with skills get a `SkillsMiddleware` instance—custom subagents without a `skills` parameter do not. When present, skill state is fully isolated in both directions: the parent's skills are not visible to the child, and the child's skills are not propagated back to the parent.
+    只有配置了 skills 的 subagents 才会获得 `SkillsMiddleware` instance；没有 `skills` parameter 的 custom subagents 不会获得。存在该 middleware 时，skill state 在两个方向上都是 fully isolated：parent 的 skills 对 child 不可见，child 的 skills 也不会 propagate 回 parent。
 </Note>
 
 :::python
@@ -473,7 +473,7 @@ const agent = createDeepAgent({
 
 ### Write clear descriptions
 
-The main agent uses descriptions to decide which subagent to call. Be specific:
+Main agent 使用 descriptions 决定调用哪个 subagent。请保持具体：
 
 ✅ **Good:** `"Analyzes financial data and generates investment insights with confidence scores"`
 
@@ -481,7 +481,7 @@ The main agent uses descriptions to decide which subagent to call. Be specific:
 
 ### Keep system prompts detailed
 
-Include specific guidance on how to use tools and format outputs:
+包含关于如何 use tools 和 format outputs 的具体 guidance：
 
 :::python
 ```python
@@ -531,7 +531,7 @@ const researchSubagent = {
 
 ### Minimize tool sets
 
-Only give subagents the tools they need. This improves focus and security:
+只给 subagents 它们需要的 tools。这会提升 focus 和 security：
 
 :::python
 ```python
@@ -567,7 +567,7 @@ const emailAgentBad = {
 
 ### Choose models by task
 
-Different models excel at different tasks:
+不同 models 擅长不同 tasks：
 
 :::python
 ```python
@@ -613,7 +613,7 @@ const subagents = [
 
 ### Return concise results
 
-Instruct subagents to return summaries, not raw data:
+指示 subagents 返回 summaries，而不是 raw data：
 
 :::python
 ```python
@@ -655,7 +655,7 @@ const dataAnalyst = {
 
 ### Multiple specialized subagents
 
-Create specialized subagents for different domains:
+为不同 domains 创建 specialized subagents：
 
 :::python
 ```python
@@ -723,20 +723,20 @@ const agent = createDeepAgent({
 ```
 :::
 
-**Workflow:**
-1. Main agent creates high-level plan
-2. Delegates data collection to data-collector
-3. Passes results to data-analyzer
-4. Sends insights to report-writer
-5. Compiles final output
+**Workflow：**
+1. Main agent 创建 high-level plan
+2. 将 data collection 委派给 data-collector
+3. 将 results 传给 data-analyzer
+4. 将 insights 发送给 report-writer
+5. 编译 final output
 
-Each subagent works with clean context focused only on its task.
+每个 subagent 都使用只聚焦于自身 task 的 clean context 工作。
 
 ## Context management
 
-When you invoke a parent agent with [runtime context](/oss/langchain/runtime), that context automatically propagates to all subagents. Each subagent run receives the same runtime context you passed on the parent `invoke` / `ainvoke` call.
+当你使用 [runtime context](/oss/langchain/runtime) invoke parent agent 时，该 context 会自动 propagate 到所有 subagents。每个 subagent run 都会接收你在 parent `invoke` / `ainvoke` call 上传入的相同 runtime context。
 
-This means tools running inside any subagent can access the same context values you provided to the parent:
+这意味着在任何 subagent 内运行的 tools 都可以 access 你提供给 parent 的相同 context values：
 
 :::python
 ```python
@@ -825,7 +825,7 @@ const result = await agent.invoke(
 
 ### Per-subagent context
 
-All subagents receive the same parent context. To pass configuration that is specific to a particular subagent, use **namespaced keys** (prefix keys with the subagent name, for example `researcher:max_depth`) in a flat `context` mapping, **or** model those settings as separate fields on your context type:
+所有 subagents 都会接收相同 parent context。若要传入特定于某个 subagent 的 configuration，请在 flat `context` mapping 中使用 **namespaced keys**（用 subagent name 作为 key prefix，例如 `researcher:max_depth`），**或** 将这些 settings 建模为 context type 上的 separate fields：
 
 :::python
 ```python
@@ -901,7 +901,7 @@ const verifyClaim = tool(
 
 ### Identifying which subagent called a tool
 
-When the same tool is shared between the parent and multiple subagents, you can use the `lc_agent_name` metadata (the same value used in [streaming](#streaming)) to determine which agent initiated the call:
+当 parent 和多个 subagents 共享同一个 tool 时，你可以使用 `lc_agent_name` metadata（与 [streaming](#streaming) 中使用的值相同）来判断哪个 agent 发起了 call：
 
 :::python
 ```python
@@ -939,7 +939,7 @@ const sharedLookup = tool(
 ```
 :::
 
-You can combine both patterns—read agent-specific settings from `runtime.context` and read `lc_agent_name` from `runtime.config` metadata when branching tool behavior.
+你可以组合这两种 patterns：从 `runtime.context` 读取 agent-specific settings，并在 branching tool behavior 时从 `runtime.config` metadata 读取 `lc_agent_name`。
 
 :::python
 ```python
@@ -985,11 +985,11 @@ const flexibleSearch = tool(
 
 ### Subagent not being called
 
-**Problem**: Main agent tries to do work itself instead of delegating.
+**Problem**：Main agent 试图自己完成工作，而不是 delegating。
 
-**Solutions**:
+**Solutions**：
 
-1. **Make descriptions more specific:**
+1. **让 descriptions 更具体：**
 
    :::python
    ```python
@@ -1011,7 +1011,7 @@ const flexibleSearch = tool(
    ```
    :::
 
-2. **Instruct main agent to delegate:**
+2. **指示 main agent delegate：**
 
    :::python
    ```python
@@ -1040,11 +1040,11 @@ const flexibleSearch = tool(
 
 ### Context still getting bloated
 
-**Problem**: Context fills up despite using subagents.
+**Problem**：虽然使用了 subagents，但 context 仍然被填满。
 
-**Solutions**:
+**Solutions**：
 
-1. **Instruct subagent to return concise results:**
+1. **指示 subagent 返回 concise results：**
 
    :::python
    ```python
@@ -1066,7 +1066,7 @@ const flexibleSearch = tool(
    ```
    :::
 
-2. **Use filesystem for large data:**
+2. **对 large data 使用 filesystem：**
 
    :::python
    ```python
@@ -1092,9 +1092,9 @@ const flexibleSearch = tool(
 
 ### Wrong subagent being selected
 
-**Problem**: Main agent calls inappropriate subagent for the task.
+**Problem**：Main agent 为 task 调用了不合适的 subagent。
 
-**Solution**: Differentiate subagents clearly in descriptions:
+**Solution**：在 descriptions 中清晰区分 subagents：
 
 :::python
 ```python

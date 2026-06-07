@@ -1,6 +1,6 @@
 ---
 title: Grading rubrics
-description: LLM-as-a-judge grading for agents that iterate against a rubric until done
+description: 使用 LLM-as-a-judge grading，让 agents 按 rubric 迭代直到完成
 tag: "Beta"
 ---
 
@@ -13,14 +13,14 @@ import RubricCodeGenerationAgentPy from '/snippets/code-samples/rubric-code-gene
 import RubricCodeGenerationInvokePy from '/snippets/code-samples/rubric-code-generation-invoke-py.mdx';
 
 <Note>
-`RubricMiddleware` requires `deepagents>=0.6.5`. It is in [**beta**](/oss/versioning); the API may change in the future.
+`RubricMiddleware` 需要 `deepagents>=0.6.5`。它处于 [**beta**](/oss/versioning) 阶段；API 未来可能会变化。
 </Note>
 
-Some agent tasks have a clear definition of "done" that the working model alone cannot reliably hit on the first try: a haiku in the right syllable pattern, a refactor with all tests passing, a report that hits every required section. `RubricMiddleware` lets you declare *what done looks like* as a rubric and have the agent **self-evaluate and iterate**  until the rubric is satisfied (or a configured maximum iteration cap is hit).
+有些 agent tasks 对 “done” 有清晰定义，但仅靠 working model 不一定能在第一次尝试时可靠达成：例如符合音节格式的 haiku、所有 tests 都通过的 refactor、覆盖每个 required section 的 report。`RubricMiddleware` 让你把 *done looks like* 声明为 rubric，并让 agent **self-evaluate and iterate**，直到满足 rubric（或达到配置的 maximum iteration cap）。
 
-**LLM-as-a-judge** is a pattern where one language model evaluates another model's output against defined criteria. In [LangSmith evaluations](/langsmith/evaluation-concepts#llm-as-judge), LLM-as-a-judge evaluators score application outputs offline in batch. `RubricMiddleware` applies the same pattern at runtime: after the deep agent produces output, a dedicated grader model reviews the transcript against your rubric and drives revision until every criterion passes (or a configured iteration cap is hit).
+**LLM-as-a-judge** 是一种 pattern：一个 language model 根据 defined criteria 评估另一个 model 的 output。在 [LangSmith evaluations](/langsmith/evaluation-concepts#llm-as-judge) 中，LLM-as-a-judge evaluators 会离线批量为 application outputs 打分。`RubricMiddleware` 在 runtime 应用同一 pattern：deep agent 生成 output 后，dedicated grader model 会根据你的 rubric review transcript，并驱动 revision，直到每个 criterion 都通过（或达到配置的 iteration cap）。
 
-When the deep agent finishes reasoning, the LLM-as-a-judge grader sub-agent reviews the output and returns a verdict. If it returns `needs_revision`, per-criterion feedback is injected back into the conversation and the agent runs again. The loop terminates on `satisfied`, `max_iterations_reached`, `failed`, or `grader_error`.
+当 deep agent 完成 reasoning 后，LLM-as-a-judge grader sub-agent 会 review output 并返回 verdict。如果它返回 `needs_revision`，per-criterion feedback 会注入回 conversation，agent 会再次运行。循环会在 `satisfied`、`max_iterations_reached`、`failed` 或 `grader_error` 时终止。
 
 ```mermaid
 graph LR
@@ -50,21 +50,21 @@ graph LR
 
 ## Configure the middleware
 
-Add `RubricMiddleware` to the `middleware` list when you call `create_deep_agent`:
+调用 `create_deep_agent` 时，将 `RubricMiddleware` 添加到 `middleware` list：
 
 <RubricConfigurePy />
 
 | Argument | Required | Default | Description |
 | --- | --- | --- | --- |
-| `model` | Yes | `None` | Chat model used by the LLM-as-a-judge grader sub-agent. Accepts a `"provider:model-id"` string or a `BaseChatModel` instance. Often a smaller or cheaper model than the deep agent's working model. |
-| `system_prompt` | No | Built-in grader prompt | Custom grading instructions. Falls back to a default system prompt that teaches the grader the verdict format and what tools it has at its disposal. |
-| `tools` | No | `None` | Tools the grader may call to gather evidence (run tests, count tokens, read files) before producing a verdict. With none, the grader reasons from the transcript alone. |
-| `max_iterations` | No | `3` | Hard cap on grader iterations per rubric attempt. Maximum input value is 20. When the cap is reached without a `satisfied` verdict, the agent terminates with status `max_iterations_reached`. |
-| `on_evaluation` | No | `None` | Optional callback invoked with each `RubricEvaluation` after every grading iteration, whether you use `invoke()`, `stream()` or `stream_events()`. Useful for logging, custom metrics, eval datasets, or UI updates. |
+| `model` | Yes | `None` | LLM-as-a-judge grader sub-agent 使用的 chat model。接受 `"provider:model-id"` string 或 `BaseChatModel` instance。通常是比 deep agent 的 working model 更小或更便宜的 model。 |
+| `system_prompt` | No | Built-in grader prompt | Custom grading instructions。若未提供，则 fallback 到 default system prompt，用于教 grader verdict format 以及可用 tools。 |
+| `tools` | No | `None` | Grader 在生成 verdict 前可以调用以收集 evidence 的 tools（运行 tests、count tokens、read files）。如果不提供，grader 只基于 transcript reasoning。 |
+| `max_iterations` | No | `3` | 每次 rubric attempt 的 grader iterations hard cap。最大 input value 为 20。如果达到 cap 时仍没有 `satisfied` verdict，agent 会以 `max_iterations_reached` status 终止。 |
+| `on_evaluation` | No | `None` | Optional callback，无论你使用 `invoke()`、`stream()` 还是 `stream_events()`，都会在每次 grading iteration 后以每个 `RubricEvaluation` 调用。适用于 logging、custom metrics、eval datasets 或 UI updates。 |
 
 ## Pass rubric on invocation
 
-Pass a `rubric` string on invocation state to start the self-evaluation loop. Use `invoke()` for a single blocking call, or [`stream_events(..., version="v3")`](/oss/langchain/event-streaming) with [`CustomTransformer`](/oss/langchain/event-streaming#custom-updates) to receive grading events on `stream.custom` as they occur:
+在 invocation state 上传入 `rubric` string 以启动 self-evaluation loop。使用 `invoke()` 进行 single blocking call，或将 [`stream_events(..., version="v3")`](/oss/langchain/event-streaming) 与 [`CustomTransformer`](/oss/langchain/event-streaming#custom-updates) 配合使用，在 grading events 发生时通过 `stream.custom` 接收：
 
 <Tabs>
     <Tab title="invoke()">
@@ -73,87 +73,87 @@ Pass a `rubric` string on invocation state to start the self-evaluation loop. Us
     <Tab title="stream_events()">
         <RubricStreamPy />
 
-        Rubric grading emits the following custom events on `stream.custom`:
+        Rubric grading 会在 `stream.custom` 上 emit 以下 custom events：
 
         | Event | When fired | Payload fields |
         | --- | --- | --- |
-        | `rubric_evaluation_start` | Before the grader runs. | <ul><li>`type`: event name</li><li>`grading_run_id`: shared across all events within one rubric attempt</li><li>`iteration`: zero-based index of the current grading run</li></ul> |
-        | `rubric_evaluation_end` | After the grader returns or after a grader exception. | <ul><li>`type`: event name</li><li>`grading_run_id`: shared across all events within one rubric attempt</li><li>`iteration`: zero-based index of the current grader pass</li><li>`result`: terminal verdict for this pass</li><li>`explanation`: summary from the grader</li><li>`criteria`: per-criterion verdicts</li></ul> |
+        | `rubric_evaluation_start` | Grader 运行前。 | <ul><li>`type`：event name</li><li>`grading_run_id`：一个 rubric attempt 内所有 events 共享</li><li>`iteration`：current grading run 的 zero-based index</li></ul> |
+        | `rubric_evaluation_end` | Grader 返回后，或 grader exception 后。 | <ul><li>`type`：event name</li><li>`grading_run_id`：一个 rubric attempt 内所有 events 共享</li><li>`iteration`：current grader pass 的 zero-based index</li><li>`result`：此 pass 的 terminal verdict</li><li>`explanation`：grader 返回的 summary</li><li>`criteria`：per-criterion verdicts</li></ul> |
     </Tab>
 </Tabs>
 
 ### Rubric verdicts
 
-When the deep agent finishes reasoning and has an output, the LLM-as-a-judge grader sub-agent reviews the output against the rubric and produces one of the following verdicts:
+当 deep agent 完成 reasoning 并产生 output 后，LLM-as-a-judge grader sub-agent 会根据 rubric review output，并生成以下 verdicts 之一：
 
 | Status | Meaning | Loops back? |
 | --- | --- | --- |
-| `satisfied` | Every criterion in the rubric passes. | No |
-| `needs_revision` | At least one criterion fails; grader feedback is injected and the agent runs again. | Yes |
-| `max_iterations_reached` | Grader still wants revisions, but `max_iterations` has been hit. | No |
-| `failed` | The grader judged the rubric malformed or impossible to evaluate against the transcript. | No |
-| `grader_error` | The LLM-as-a-judge grader sub-agent itself raised an exception (provider timeout, missing credentials, malformed structured response, etc.). | No |
+| `satisfied` | Rubric 中的每个 criterion 都通过。 | No |
+| `needs_revision` | 至少一个 criterion 失败；grader feedback 会注入，agent 会再次运行。 | Yes |
+| `max_iterations_reached` | Grader 仍希望 revision，但已达到 `max_iterations`。 | No |
+| `failed` | Grader 判断 rubric malformed，或无法根据 transcript 评估。 | No |
+| `grader_error` | LLM-as-a-judge grader sub-agent 自身引发 exception（provider timeout、missing credentials、malformed structured response 等）。 | No |
 
 ## Observe iteration progress
 
-`on_evaluation` is a callback that fires after each grading iteration with the grader's verdict, whether you call `invoke()` or `stream_events()`. If you are not reading rubric events from `stream.custom` (with `CustomTransformer`) or [tracing the run with LangSmith](/langsmith/trace-with-langgraph), it is the main way to inspect what happened during grading.
+`on_evaluation` 是一个 callback，无论你调用 `invoke()` 还是 `stream_events()`，它都会在每次 grading iteration 后携带 grader verdict 触发。如果你没有从 `stream.custom`（通过 `CustomTransformer`）读取 rubric events，也没有 [tracing the run with LangSmith](/langsmith/trace-with-langgraph)，它就是检查 grading 期间发生了什么的主要方式。
 
 <RubricOnEvaluationPy />
 
-The middleware calls your function with a `RubricEvaluation` dictionary after each [grader pass](#grader-pass-events). The `RubricEvaluation` dictionary contains:
+Middleware 会在每次 [grader pass](#grader-pass-events) 后，用 `RubricEvaluation` dictionary 调用你的 function。`RubricEvaluation` dictionary 包含：
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `grading_run_id` | `str` | Identifier shared by every evaluation in one rubric attempt. A new run starts when the caller supplies a different `rubric`, or when the same `rubric` is invoked again after a terminal verdict. |
-| `iteration` | `int` | Zero-based index of the current grader pass within that run. |
-| `result` | `str` | The grader verdict for this pass: `satisfied`, `needs_revision`, `failed`, or `grader_error`. |
-| `explanation` | `str` | Free-form summary from the grader. On infrastructure failures, this includes the exception type and message. |
-| `criteria` | `list` | Per-criterion verdicts. Each entry is either `{name, passed: true}` or `{name, passed: false, gap}` where `gap` is actionable feedback for a failing criterion. |
+| `grading_run_id` | `str` | 一个 rubric attempt 中每次 evaluation 共享的 identifier。当 caller 提供不同 `rubric`，或同一 `rubric` 在 terminal verdict 后再次 invoked 时，会启动 new run。 |
+| `iteration` | `int` | 该 run 内 current grader pass 的 zero-based index。 |
+| `result` | `str` | 此 pass 的 grader verdict：`satisfied`、`needs_revision`、`failed` 或 `grader_error`。 |
+| `explanation` | `str` | Grader 返回的 free-form summary。发生 infrastructure failures 时，这包括 exception type 和 message。 |
+| `criteria` | `list` | Per-criterion verdicts。每个 entry 要么是 `{name, passed: true}`，要么是 `{name, passed: false, gap}`，其中 `gap` 是针对 failing criterion 的 actionable feedback。 |
 
 ### Grader pass events
 
 | Event | Description |
 | ----- | ------------- |
-| **Successful grading** | Fires once per pass, including intermediate `needs_revision` verdicts and the final `satisfied` or `failed` verdict. <br /><br /> When the grader returns `needs_revision` but `max_iterations` has been reached, the callback still receives `result: "needs_revision"` (the grader's verdict). The run's terminal status is `max_iterations_reached` on private state `_rubric_status`, not on the evaluation record. Inspect `_rubric_status` after `invoke` completes, or read the last entry in `_rubric_evaluations` together with `_rubric_iterations`, to branch on cap exhaustion. |
-| **Grader exceptions** | Fires with `result: "grader_error"`, an explanation derived from the exception, and an empty `criteria` list. |
-| **Errors in your callback** | Exceptions are logged and suppressed. The grading loop continues. Do not use `on_evaluation` to enforce control flow (for example, raising to stop the agent). |
+| **Successful grading** | 每个 pass 触发一次，包括 intermediate `needs_revision` verdicts，以及最终的 `satisfied` 或 `failed` verdict。<br /><br /> 当 grader 返回 `needs_revision` 但已达到 `max_iterations` 时，callback 仍会收到 `result: "needs_revision"`（grader 的 verdict）。Run 的 terminal status 是 private state `_rubric_status` 上的 `max_iterations_reached`，不在 evaluation record 上。`invoke` 完成后检查 `_rubric_status`，或读取 `_rubric_evaluations` 的最后一项并结合 `_rubric_iterations`，以根据 cap exhaustion 分支。 |
+| **Grader exceptions** | 以 `result: "grader_error"` 触发，包含从 exception 派生的 explanation 和 empty `criteria` list。 |
+| **Errors in your callback** | Exceptions 会被记录并 suppress。Grading loop 会继续。不要使用 `on_evaluation` 强制控制流（例如 raise 来停止 agent）。 |
 
 ## Persist rubrics across invocations
 
-A single `agent.invoke()` or `agent.stream_events()` call runs the rubric loop to completion and finishes with a terminal verdict: `satisfied`, `failed`, or `max_iterations_reached`.
+单次 `agent.invoke()` 或 `agent.stream_events()` call 会运行 rubric loop 直到完成，并以 terminal verdict 结束：`satisfied`、`failed` 或 `max_iterations_reached`。
 
-To carry rubrics over to follow up invocations, attach a [checkpointer](/oss/langgraph/persistence#checkpoints) and pass the same `thread_id` alongside the invocation. In these cases, the same `rubric` persists across future `invoke()` or `stream_events()` calls until you pass a new one in.
+若要将 rubrics 延续到 follow up invocations，请附加 [checkpointer](/oss/langgraph/persistence#checkpoints)，并在 invocation 时传入同一个 `thread_id`。在这些情况下，同一个 `rubric` 会跨未来的 `invoke()` 或 `stream_events()` calls 持续存在，直到你传入新的 rubric。
 
-Interrupts (`KeyboardInterrupt`, `asyncio.CancelledError`) propagate out of `agent.invoke()` and `agent.stream_events()` uncaught. On a checkpointed thread, the next call with the same rubric resumes the in-flight grading run.
+Interrupts（`KeyboardInterrupt`、`asyncio.CancelledError`）会从 `agent.invoke()` 和 `agent.stream_events()` uncaught 地向外传播。在 checkpointed thread 上，下一次使用相同 rubric 的 call 会 resume in-flight grading run。
 
 ## Example: generate vetted Python code
 
-The following example builds a deep agent that writes a `find_duplicates` function. It defines `RubricMiddleware` once, attaches it to the agent, then passes a `rubric` string at invoke time.
+下面的示例构建一个 deep agent，用于编写 `find_duplicates` function。它定义一次 `RubricMiddleware`，将其附加到 agent，然后在 invoke time 传入 `rubric` string。
 
-Rather than asking the grader to reason abstractly about correctness, the example gives it a `run_test_suite` tool to verify behavior directly. The grader calls this tool for additional information before producing a verdict, and falls back to reasoning from the transcript when no tools are provided.
+该示例没有要求 grader 抽象地 reasoning correctness，而是给它一个 `run_test_suite` tool 来直接验证 behavior。Grader 在生成 verdict 前调用此 tool 获取 additional information；当没有提供 tools 时，则 fallback 到基于 transcript reasoning。
 
 <Steps>
 <Step title="Define RubricMiddleware">
 
-This middleware adds an LLM-as-a-judge grader loop on top of the base agent. Configure the grader model, optional custom prompt, tools for evidence gathering, and a maximum iteration cap.
+此 middleware 会在 base agent 之上添加 LLM-as-a-judge grader loop。配置 grader model、optional custom prompt、用于 evidence gathering 的 tools，以及 maximum iteration cap。
 
 <RubricCodeGenerationMiddlewarePy />
 
 </Step>
 <Step title="Pass it to a deep agent">
 
-The agent's `system_prompt` tells it how to do the work, while the rubric tells the grader how to judge the work.
+Agent 的 `system_prompt` 告诉它如何执行工作，而 rubric 告诉 grader 如何判断工作。
 
 <RubricCodeGenerationAgentPy />
 
 </Step>
 <Step title="Invoke with a human message and rubric">
 
-At invocation time, provide the user request in `messages` and a newline-delimited checklist in `rubric` that the grader must mark satisfied. When no `rubric` is supplied on input state, the middleware does not run.
+在 invocation time，在 `messages` 中提供 user request，并在 `rubric` 中提供 newline-delimited checklist，grader 必须将其标记为 satisfied。当 input state 未提供 `rubric` 时，middleware 不会运行。
 
 <RubricCodeGenerationInvokePy />
 
 </Step>
 </Steps>
 
-After the agent produces output, the grader takes over and checks the output for each criterion: for example, that `test_unhashable` fails with a `TypeError` when the input contains unhashable types. If there are any issues the grader provides this feedback and the agent then revises its implementation and returns it to the grader.
+Agent 生成 output 后，grader 会接管并按每个 criterion 检查 output：例如，当 input 包含 unhashable types 时，`test_unhashable` 是否以 `TypeError` 失败。如果存在任何问题，grader 会提供此 feedback，agent 随后修改 implementation 并将其返回给 grader。

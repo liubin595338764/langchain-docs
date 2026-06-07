@@ -1,47 +1,47 @@
 ---
 title: Deep Agents overview
 sidebarTitle: Overview
-description: Build agents that can plan, use subagents, and leverage file systems for complex tasks
+description: 构建可以 plan、使用 subagents，并利用 file systems 完成复杂 tasks 的 agents
 ---
 
-The easiest way to start building agents and applications powered by LLMs—with built-in capabilities for task planning, file systems for context management, subagent-spawning, and long-term memory.
-You can use deep agents for any task, including complex, multi-step tasks.
+这是开始构建由 LLMs 驱动的 agents 和 applications 的最简单方式，内置 task planning、用于 context management 的 file systems、subagent-spawning 和 long-term memory。
+你可以将 deep agents 用于任何 task，包括复杂的 multi-step tasks。
 
-Deep Agents is an ["agent harness"](/oss/concepts/products#agent-harnesses-like-the-deep-agents-sdk). It is the same core tool calling loop as other agent frameworks, but with built-in capabilities that make agents reliable for real tasks:
+Deep Agents 是一种 ["agent harness"](/oss/concepts/products#agent-harnesses-like-the-deep-agents-sdk)。它与其他 agent frameworks 使用相同的 core tool calling loop，但内置了让 agents 能可靠处理真实 tasks 的 capabilities：
 
 <CardGroup cols={2}>
   <Card title="Take actions in an environment" icon="bolt">
-    Take actions via tools, read and write files, execute code
+    通过 tools 执行动作，read 和 write files，并 execute code
   </Card>
   <Card title="Connect to your data" icon="database">
-    Load memories, skills, and domain knowledge at the right moment
+    在合适时机加载 memories、skills 和 domain knowledge
   </Card>
   <Card title="Manage growing context" icon="scissors">
-    Summarize history and offload large results across long runs
+    在 long runs 中 summarize history，并 offload large results
   </Card>
   <Card title="Parallelize tasks" icon="sitemap">
-    Delegate to general or specialized subagents running in isolated context windows
+    委派给在 isolated context windows 中运行的 general 或 specialized subagents
   </Card>
   <Card title="Stay in the loop" icon="user">
-    Pause for human approval at critical decision points
+    在关键 decision points 暂停以等待 human approval
   </Card>
   <Card title="Improve over time" icon="rocket">
-    Update memory, skills, and prompts based on real usage
+    根据真实 usage 更新 memory、skills 和 prompts
   </Card>
 </CardGroup>
 
-See [Harness capabilities](/oss/deepagents/harness) for a full breakdown of each component.
+请参阅 [Harness capabilities](/oss/deepagents/harness)，了解每个 component 的完整拆解。
 
 :::python
-[`deepagents`](https://pypi.org/project/deepagents/) is a standalone library built on top of [LangChain](/oss/langchain/)'s core building blocks for agents. It uses the [LangGraph](/oss/langgraph/) runtime for durable execution, streaming, human-in-the-loop, and other features.
+[`deepagents`](https://pypi.org/project/deepagents/) 是一个基于 [LangChain](/oss/langchain/) agents core building blocks 构建的 standalone library。它使用 [LangGraph](/oss/langgraph/) runtime 提供 durable execution、streaming、human-in-the-loop 和其他 features。
 :::
 
 :::js
-[`deepagents`](https://www.npmjs.com/package/deepagents) is a standalone library built on top of [LangChain](/oss/langchain/)'s core building blocks for agents and using [LangGraph](/oss/langgraph/)'s tooling for running agents in production.
+[`deepagents`](https://www.npmjs.com/package/deepagents) 是一个基于 [LangChain](/oss/langchain/) agents core building blocks 构建的 standalone library，并使用 [LangGraph](/oss/langgraph/) tooling 在 production 中运行 agents。
 :::
 
-[LangChain](/oss/langchain/) is the framework that provides the core building blocks for your agents.
-To learn more about the differences between LangChain, LangGraph, and Deep Agents, see [Frameworks, runtimes, and harnesses](/oss/concepts/products). For a side-by-side comparison with Anthropic's harness, see [Deep Agents vs. Claude Agent SDK](/oss/deepagents/comparison).
+[LangChain](/oss/langchain/) 是为你的 agents 提供 core building blocks 的 framework。
+若要进一步了解 LangChain、LangGraph 和 Deep Agents 之间的差异，请参阅 [Frameworks, runtimes, and harnesses](/oss/concepts/products)。若要与 Anthropic 的 harness 进行 side-by-side comparison，请参阅 [Deep Agents vs. Claude Agent SDK](/oss/deepagents/comparison)。
 
 ## <Icon icon="wand" /> Create a deep agent
 
@@ -228,59 +228,59 @@ console.log(
 ```
 :::
 
-See the [Quickstart](/oss/deepagents/quickstart/) and [Customization guide](/oss/deepagents/customization/) to get started building your own agents and applications with Deep Agents.
+请参阅 [Quickstart](/oss/deepagents/quickstart/) 和 [Customization guide](/oss/deepagents/customization/)，开始构建你自己的 Deep Agents agents 和 applications。
 
 <Tip>
-Trace requests, debug agent behavior, and evaluate outputs with [LangSmith](https://smith.langchain.com). Follow the [observability quickstart](/langsmith/observability-quickstart) to get set up. When ready for production, see [Going to production](/oss/deepagents/going-to-production) for LangSmith deployment options.
+使用 [LangSmith](https://smith.langchain.com) trace requests、debug agent behavior 并 evaluate outputs。按照 [observability quickstart](/langsmith/observability-quickstart) 完成设置。准备进入 production 时，请参阅 [Going to production](/oss/deepagents/going-to-production) 了解 LangSmith deployment options。
 </Tip>
 
 ## Core capabilities
 
-Use the **Deep Agents SDK** to build agents that handle complex, multi-step tasks across **any [model provider](/oss/deepagents/models)**. The SDK ships with the following built-in capabilities:
+使用 **Deep Agents SDK** 构建可跨 **任何 [model provider](/oss/deepagents/models)** 处理复杂 multi-step tasks 的 agents。SDK 随附以下 built-in capabilities：
 
 <Card title="Planning and task decomposition" icon="timeline">
-    A built-in [`write_todos`](/oss/langchain/middleware/built-in#to-do-list) tool lets agents break down complex tasks into discrete steps, track progress, and adapt plans as new information emerges.
+    内置 [`write_todos`](/oss/langchain/middleware/built-in#to-do-list) tool 让 agents 可以把 complex tasks 拆成 discrete steps、track progress，并在出现新信息时 adapt plans。
 </Card>
 <Card title="Context management" icon="scissors">
-    Built-in [context compression](/oss/deepagents/context-engineering#context-compression) offloads large tool inputs and results to the [virtual filesystem](/oss/deepagents/harness#virtual-filesystem-access) and [summarizes](/oss/deepagents/context-engineering#summarization) older messages to keep agents effective across extended sessions.
+    内置 [context compression](/oss/deepagents/context-engineering#context-compression) 会将 large tool inputs 和 results offload 到 [virtual filesystem](/oss/deepagents/harness#virtual-filesystem-access)，并 [summarizes](/oss/deepagents/context-engineering#summarization) older messages，让 agents 在 extended sessions 中保持有效。
 </Card>
 <Card title="Pluggable filesystem backends" icon="plug">
-    Swap the virtual filesystem via [pluggable backends](/oss/deepagents/backends): in-memory state, local disk, LangGraph store, composite routing, or a custom backend with [permission rules](/oss/deepagents/permissions) for read and write access.
+    通过 [pluggable backends](/oss/deepagents/backends) swap virtual filesystem：in-memory state、local disk、LangGraph store、composite routing，或带 read/write [permission rules](/oss/deepagents/permissions) 的 custom backend。
 </Card>
 <Card title="Shell execution" icon="terminal">
-    Shell-capable backends add an `execute` tool for tests, builds, git operations, and system tasks. Use [`LocalShellBackend`](/oss/deepagents/backends#localshellbackend-local-shell) on the host for local development, or a [sandbox backend](/oss/deepagents/sandboxes) when you need isolation from your host system.
+    Shell-capable backends 会添加 `execute` tool，用于 tests、builds、git operations 和 system tasks。Local development 时在 host 上使用 [`LocalShellBackend`](/oss/deepagents/backends#localshellbackend-local-shell)；需要与 host system 隔离时使用 [sandbox backend](/oss/deepagents/sandboxes)。
 </Card>
 <Card title="Interpreters" icon="code">
-    Add an [interpreter](/oss/deepagents/interpreters) to run JavaScript in an in-memory runtime. Interpreters let agents compose tools programmatically, orchestrate subagents, and transform structured data without a full shell environment.
+    添加 [interpreter](/oss/deepagents/interpreters)，在 in-memory runtime 中运行 JavaScript。Interpreters 让 agents 无需 full shell environment，也能 programmatically compose tools、orchestrate subagents，并 transform structured data。
 </Card>
 <Card title="Subagent spawning" icon="users-group">
-    A built-in `task` tool spawns general-purpose or specialized [subagents](/oss/deepagents/subagents) for context isolation on subtasks. For long-running or parallel work, [async subagents](/oss/deepagents/async-subagents) run in the background with progress checks, follow-ups, and cancellation.
+    内置 `task` tool 会为 subtasks spawn general-purpose 或 specialized [subagents](/oss/deepagents/subagents)，以实现 context isolation。对于 long-running 或 parallel work，[async subagents](/oss/deepagents/async-subagents) 会在 background 中运行，并支持 progress checks、follow-ups 和 cancellation。
 </Card>
 <Card title="Streaming" icon="broadcast">
-    [Event streaming](/oss/deepagents/event-streaming) exposes agent runs as typed projections for messages, tool calls, values, and output. Deep Agents add `stream.subagents` so each delegated task gets its own handle with independent message, tool-call, and nested subagent streams.
+    [Event streaming](/oss/deepagents/event-streaming) 会将 agent runs 暴露为 messages、tool calls、values 和 output 的 typed projections。Deep Agents 添加了 `stream.subagents`，让每个 delegated task 都有自己的 handle，并拥有独立 message、tool-call 和 nested subagent streams。
 </Card>
 <Card title="Long-term memory" icon="database">
-    Persist memory across threads and conversations using LangGraph's [Memory Store](/oss/langgraph/persistence#memory-store).
+    使用 LangGraph 的 [Memory Store](/oss/langgraph/persistence#memory-store) 在 threads 和 conversations 之间持久化 memory。
 </Card>
 <Card title="Filesystem permissions" icon="lock">
-    Declare [permission rules](/oss/deepagents/permissions) that control which files and directories agents can read or write. Subagents can inherit or override the parent's rules.
+    声明 [permission rules](/oss/deepagents/permissions)，控制 agents 可以 read 或 write 哪些 files 和 directories。Subagents 可以 inherit 或 override parent 的 rules。
 </Card>
 <Card title="Human-in-the-loop" icon="user-check">
-    Configure [human approval](/oss/deepagents/human-in-the-loop) for sensitive tool operations using LangGraph's interrupt capabilities.
+    使用 LangGraph 的 interrupt capabilities 为 sensitive tool operations 配置 [human approval](/oss/deepagents/human-in-the-loop)。
 </Card>
 <Card title="Skills" icon="puzzle">
-    Extend agents with reusable [skills](/oss/deepagents/skills) that provide specialized workflows, domain knowledge, and custom instructions.
+    使用 reusable [skills](/oss/deepagents/skills) 扩展 agents，提供 specialized workflows、domain knowledge 和 custom instructions。
 </Card>
 <Card title="Smart defaults" icon="wand">
-    Ships with opinionated system prompts that teach the model to plan before acting, verify work, and manage context. Customize or replace the defaults as needed.
+    附带 opinionated system prompts，教 model 在行动前 plan、verify work，并 manage context。你可以按需 customize 或 replace defaults。
 </Card>
 
 :::python
-For building custom agents without these builtin capabilities, consider using LangChain's [`create_agent`](/oss/langchain/agents) or building a custom [LangGraph](/oss/langgraph/overview) workflow.
+若要构建不包含这些 builtin capabilities 的 custom agents，请考虑使用 LangChain 的 [`create_agent`](/oss/langchain/agents)，或构建 custom [LangGraph](/oss/langgraph/overview) workflow。
 :::
 
 :::js
-For building custom agents without these builtin capabilities, consider using LangChain's [`createAgent`](/oss/langchain/agents) or building a custom [LangGraph](/oss/langgraph/overview) workflow.
+若要构建不包含这些 builtin capabilities 的 custom agents，请考虑使用 LangChain 的 [`createAgent`](/oss/langchain/agents)，或构建 custom [LangGraph](/oss/langgraph/overview) workflow。
 :::
 
 ## Get started
@@ -288,37 +288,37 @@ For building custom agents without these builtin capabilities, consider using La
 :::python
 <CardGroup cols={2}>
     <Card title="Quickstart" icon="rocket" href="/oss/deepagents/quickstart">
-        Build your first deep agent
+        构建你的 first deep agent
     </Card>
     <Card title="Customization" icon="adjustments" href="/oss/deepagents/customization">
-        Learn about customization options
+        了解 customization options
     </Card>
     <Card title="Models" icon="cpu" href="/oss/deepagents/models">
-        Configure models and providers
+        配置 models 和 providers
     </Card>
     <Card title="Backends" icon="plug" href="/oss/deepagents/backends">
-        Choose and configure pluggable filesystem backends
+        选择并配置 pluggable filesystem backends
     </Card>
     <Card title="Sandboxes" icon="cube" href="/oss/deepagents/sandboxes">
-        Execute code in isolated environments
+        在 isolated environments 中 execute code
     </Card>
     <Card title="Interpreters" icon="code" href="/oss/deepagents/interpreters">
-        Compose tools and transform data in QuickJS
+        在 QuickJS 中 compose tools 和 transform data
     </Card>
     <Card title="Permissions" icon="lock" href="/oss/deepagents/permissions">
-        Control filesystem access with permission rules
+        使用 permission rules 控制 filesystem access
     </Card>
     <Card title="Human-in-the-loop" icon="user-check" href="/oss/deepagents/human-in-the-loop">
-        Configure approval for sensitive operations
+        为 sensitive operations 配置 approval
     </Card>
     <Card title="Code" icon="terminal" href="/oss/deepagents/code/overview">
-        Use Deep Agents Code
+        使用 Deep Agents Code
     </Card>
     <Card title="ACP" icon="plug-connected" href="/oss/deepagents/acp">
-        Use deep agents in code editors via ACP
+        通过 ACP 在 code editors 中使用 deep agents
     </Card>
     <Card title="Reference" icon="external-link" href="https://reference.langchain.com/python/deepagents/">
-        See the `deepagents` API reference
+        查看 `deepagents` API reference
     </Card>
 </CardGroup>
 :::
@@ -326,31 +326,31 @@ For building custom agents without these builtin capabilities, consider using La
 :::js
 <CardGroup cols={2}>
     <Card title="Quickstart" icon="rocket" href="/oss/deepagents/quickstart">
-        Build your first deep agent
+        构建你的 first deep agent
     </Card>
     <Card title="Customization" icon="adjustments" href="/oss/deepagents/customization">
-        Learn about customization options
+        了解 customization options
     </Card>
     <Card title="Models" icon="cpu" href="/oss/deepagents/models">
-        Configure models and providers
+        配置 models 和 providers
     </Card>
     <Card title="Backends" icon="plug" href="/oss/deepagents/backends">
-        Choose and configure pluggable filesystem backends
+        选择并配置 pluggable filesystem backends
     </Card>
     <Card title="Interpreters" icon="code" href="/oss/deepagents/interpreters">
-        Compose tools and transform data in QuickJS
+        在 QuickJS 中 compose tools 和 transform data
     </Card>
     <Card title="Permissions" icon="lock" href="/oss/deepagents/permissions">
-        Control filesystem access with permission rules
+        使用 permission rules 控制 filesystem access
     </Card>
     <Card title="Human-in-the-loop" icon="user-check" href="/oss/deepagents/human-in-the-loop">
-        Configure approval for sensitive operations
+        为 sensitive operations 配置 approval
     </Card>
     <Card title="Code" icon="terminal" href="/oss/deepagents/code/overview">
-        Use Deep Agents Code
+        使用 Deep Agents Code
     </Card>
     <Card title="Reference" icon="external-link" href="https://reference.langchain.com/javascript/modules/deepagents.html">
-        See the `deepagents` API reference
+        查看 `deepagents` API reference
     </Card>
 </CardGroup>
 :::

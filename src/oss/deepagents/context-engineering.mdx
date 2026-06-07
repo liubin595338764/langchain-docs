@@ -1,53 +1,53 @@
 ---
-title: Context engineering in Deep Agents
+title: Deep Agents 中的 context engineering
 sidebarTitle: Context engineering
-description: Control what context your deep agent has access to and how it is managed across long-running tasks
+description: 控制 deep agent 可访问哪些 context，以及如何在 long-running tasks 中管理 context
 ---
 
-Context engineering is providing the right information and tools in the right format so your deep agent can accomplish tasks reliably.
+Context engineering 是以正确格式提供正确 information 和 tools，让 deep agent 能可靠完成 tasks。
 
-Deep agents have access to several kinds of context.
-Some sources are provided to the agent at startup; others become available during runtime, such as user input.
-Deep agents include built-in mechanisms for managing context across long-running sessions.
+Deep agents 可以访问多种 context。
+一些 sources 会在 startup 时提供给 agent；另一些则在 runtime 中变得可用，例如 user input。
+Deep agents 包含内置 mechanisms，用于跨 long-running sessions 管理 context。
 
-This page provides an overview of the different kinds of context your deep agent has access to and manages.
+本页概述 deep agent 可访问和管理的不同 context 类型。
 
 <Tip>
-New to context engineering? See the [conceptual overview](/oss/concepts/context) for the different types of context and when to use them.
+刚接触 context engineering？请参阅 [conceptual overview](/oss/concepts/context)，了解不同 context 类型以及何时使用它们。
 </Tip>
 
-## Types of context
+## Context 类型
 
-| Context Type | What You Control | Scope |
+| Context Type | 你控制的内容 | Scope |
 |--------------|------------------|-------|
-| **[Input context](#input-context)** | What goes into the agent's prompt at startup (system prompt, memory, skills) | Static, applied each run |
-| **[Runtime context](#runtime-context)** | Static configuration passed at invoke time (user metadata, API keys, connections) | Per run, propagates to subagents |
-| **[Context compression](#context-compression)** | Built-in offloading and summarization to keep context within window limits | Automatic, when limits approached |
-| **[Context isolation](#context-isolation-with-subagents)** | Use subagents to quarantine heavy work, returning only results to the main agent | Per subagent, when delegated |
-| **[Long-term memory](#long-term-memory)** | Persistent storage across threads using the virtual filesystem | Persistent across conversations |
+| **[Input context](#input-context)** | Startup 时进入 agent prompt 的内容（system prompt、memory、skills） | Static，每次 run 应用 |
+| **[Runtime context](#runtime-context)** | Invoke time 传入的 static configuration（user metadata、API keys、connections） | Per run，传播到 subagents |
+| **[Context compression](#context-compression)** | 内置 offloading 和 summarization，使 context 保持在 window limits 内 | Automatic，接近 limits 时触发 |
+| **[Context isolation](#context-isolation-with-subagents)** | 使用 subagents 隔离 heavy work，只将 results 返回给 main agent | Per subagent，delegated 时应用 |
+| **[Long-term memory](#long-term-memory)** | 使用 virtual filesystem 跨 threads 进行 persistent storage | 跨 conversations 持久 |
 
 ## Input context
 
-Input context is information provided to your deep agent at startup that becomes part of its system prompt. The final prompt consists of several sources:
+Input context 是 startup 时提供给 deep agent，并成为其 system prompt 一部分的信息。Final prompt 由多个 sources 组成：
 
 <CardGroup cols={2}>
   <Card title="System prompt" icon="message-2" href="#system-prompt">
-    Custom instructions you provide plus built-in agent guidance.
+    你提供的 custom instructions 加上 built-in agent guidance。
   </Card>
   <Card title="Memory" icon="database" href="#memory">
-    Persistent `AGENTS.md` files always loaded when configured.
+    配置后始终加载的 persistent `AGENTS.md` files。
   </Card>
   <Card title="Skills" icon="tool" href="#skills">
-    On-demand capabilities loaded when relevant (progressive disclosure).
+    相关时加载的 on-demand capabilities（progressive disclosure）。
   </Card>
   <Card title="Tool prompts" icon="list" href="#tool-prompts">
-    Instructions for using built-in tools or custom tools.
+    使用 built-in tools 或 custom tools 的 instructions。
   </Card>
 </CardGroup>
 
 ### System prompt
 
-Your custom system prompt is prepended to the built-in system prompt, which includes guidance for planning, filesystem tools, and subagents. Use it to define the agent's role, behavior, and knowledge:
+Custom system prompt 会 prepend 到 built-in system prompt 前面，后者包含 planning、filesystem tools 和 subagents 的 guidance。使用它定义 agent 的 role、behavior 和 knowledge：
 
 :::python
 ```python
@@ -76,31 +76,31 @@ const agent = await createDeepAgent({
 :::
 
 :::python
-The `system_prompt` parameter is static which means it does not change per invocation.
-For some use cases you may want a dynamic prompt: for example, to tell the model "You have admin access" vs "You have read-only access," or to inject user preferences like "User prefers concise responses" from [long-term memory](#long-term-memory).
-If your prompt depends on context or `runtime.store`, use `@dynamic_prompt` to build context-aware instructions. Your middleware can read `request.runtime.context` and `request.runtime.store`.
-See [Customization](/oss/deepagents/customization#middleware) for adding [custom middleware](/oss/langchain/middleware) and the [LangChain context engineering](/oss/langchain/context-engineering#system-prompt) guide for examples.
+`system_prompt` parameter 是 static，这意味着它不会随每次 invocation 改变。
+对于某些 use cases，你可能需要 dynamic prompt：例如告诉 model “You have admin access” 或 “You have read-only access”，或从 [long-term memory](#long-term-memory) 注入 “User prefers concise responses” 等 user preferences。
+如果 prompt 依赖 context 或 `runtime.store`，请使用 `@dynamic_prompt` 构建 context-aware instructions。你的 middleware 可以读取 `request.runtime.context` 和 `request.runtime.store`。
+添加 [custom middleware](/oss/langchain/middleware) 请参阅 [Customization](/oss/deepagents/customization#middleware)，示例请参阅 [LangChain context engineering](/oss/langchain/context-engineering#system-prompt) guide。
 
-You do **not** need middleware when tools alone use context or `runtime.store`; tools receive the @[ToolRuntime] object (including `runtime.context` and `runtime.store`) directly. Add middleware only when tools should be packaged with an update to the system prompt.
+当只有 tools 使用 context 或 `runtime.store` 时，你**不**需要 middleware；tools 会直接接收 @[ToolRuntime] object（包括 `runtime.context` 和 `runtime.store`）。只有当 tools 需要与 system prompt update 打包在一起时，才添加 middleware。
 :::
 
 :::js
-The `systemPrompt` parameter is static which means it does not change per invocation.
-For some use cases you may want a dynamic prompt: for example, to tell the model "You have admin access" vs "You have read-only access," or to inject user preferences like "User prefers concise responses" from [long-term memory](#long-term-memory).
-If your prompt depends on context or `runtime.store`, use `dynamicSystemPromptMiddleware` to build context-aware instructions.
-Your middleware can read `request.runtime.context` and `request.runtime.store`.
-See [Customization](/oss/deepagents/customization#middleware) for adding [custom middleware](/oss/langchain/middleware) and the [LangChain context engineering](/oss/langchain/context-engineering#system-prompt) guide for examples.
+`systemPrompt` parameter 是 static，这意味着它不会随每次 invocation 改变。
+对于某些 use cases，你可能需要 dynamic prompt：例如告诉 model “You have admin access” 或 “You have read-only access”，或从 [long-term memory](#long-term-memory) 注入 “User prefers concise responses” 等 user preferences。
+如果 prompt 依赖 context 或 `runtime.store`，请使用 `dynamicSystemPromptMiddleware` 构建 context-aware instructions。
+你的 middleware 可以读取 `request.runtime.context` 和 `request.runtime.store`。
+添加 [custom middleware](/oss/langchain/middleware) 请参阅 [Customization](/oss/deepagents/customization#middleware)，示例请参阅 [LangChain context engineering](/oss/langchain/context-engineering#system-prompt) guide。
 
-You do **not** need middleware when tools alone use context or `runtime.store`; tools receive the `runtime` object (including `runtime.context` and `runtime.store`) directly. Add middleware only when the system prompt itself must vary per request.
+当只有 tools 使用 context 或 `runtime.store` 时，你**不**需要 middleware；tools 会直接接收 `runtime` object（包括 `runtime.context` 和 `runtime.store`）。只有当 system prompt 本身必须随 request 变化时，才添加 middleware。
 :::
 
 <Tip>
-    To adjust the assembled system prompt for a specific provider or model, use a [harness profile](/oss/deepagents/profiles#harness-profiles): `base_system_prompt` replaces the base prompt outright, and `system_prompt_suffix` appends to it.
+    若要为特定 provider 或 model 调整 assembled system prompt，请使用 [harness profile](/oss/deepagents/profiles#harness-profiles)：`base_system_prompt` 会直接替换 base prompt，`system_prompt_suffix` 会追加到其后。
 </Tip>
 
 ### Memory
 
-Memory files ([`AGENTS.md`](https://agents.md/)) provide persistent context that is **always loaded** into the system prompt. Use memory for project conventions, user preferences, and critical guidelines that should apply to every conversation:
+Memory files（[`AGENTS.md`](https://agents.md/)）提供会**始终加载**到 system prompt 的 persistent context。使用 memory 保存 project conventions、user preferences，以及应适用于每个 conversation 的 critical guidelines：
 
 :::python
 ```python
@@ -120,11 +120,11 @@ const agent = await createDeepAgent({
 ```
 :::
 
-Unlike skills, memory is always injected—there is no progressive disclosure. Keep memory minimal to avoid context overload; use [skills](/oss/deepagents/skills) for detailed workflows and domain-specific content. See [Memory](/oss/deepagents/customization#memory) for configuration details.
+与 skills 不同，memory 总是会被注入，不存在 progressive disclosure。保持 memory 精简以避免 context overload；详细 workflows 和 domain-specific content 请使用 [skills](/oss/deepagents/skills)。Configuration details 请参阅 [Memory](/oss/deepagents/customization#memory)。
 
 ### Skills
 
-Skills provide **on-demand** capabilities. The agent reads frontmatter from each `SKILL.md` at startup, then loads full skill content only when it determines the skill is relevant. This reduces token usage while still providing specialized workflows:
+Skills 提供 **on-demand** capabilities。Agent 会在 startup 时读取每个 `SKILL.md` 的 frontmatter，然后只在判断 skill 相关时加载完整 skill content。这既能减少 token usage，也能提供 specialized workflows：
 
 :::python
 ```python
@@ -144,22 +144,22 @@ const agent = await createDeepAgent({
 ```
 :::
 
-Keep each skill focused on a single workflow or domain; broad or overlapping skills dilute relevance and bloat context when loaded. Within a skill, keep the main content concise and move detailed reference material to separate files that are referenced in the skill file. Put always-relevant conventions in [memory](#memory). See [Skills](/oss/deepagents/skills) for authoring and configuration.
+让每个 skill 聚焦于单个 workflow 或 domain；宽泛或重叠的 skills 会削弱 relevance，并在加载时膨胀 context。在 skill 内，保持 main content 简洁，并将 detailed reference material 移到 skill file 引用的 separate files。将始终相关的 conventions 放入 [memory](#memory)。Authoring 和 configuration 请参阅 [Skills](/oss/deepagents/skills)。
 
 ### Tool prompts
 
-[Tool](/oss/langchain/tools) prompts are instructions that shape how the model uses tools. All tools expose metadata the model sees in its prompt—typically a schema and a description. Tools you pass via the `tools` parameter surface that tool metadata (schema and descriptions) to the model. A deep agent's built-in tools are packaged in middleware and typically also update the system prompt with more guidance for those tools.
+[Tool](/oss/langchain/tools) prompts 是塑造 model 如何使用 tools 的 instructions。所有 tools 都会暴露 model 在 prompt 中看到的 metadata，通常是 schema 和 description。你通过 `tools` parameter 传入的 tools 会向 model 暴露这些 tool metadata（schema 和 descriptions）。Deep agent 的 built-in tools 被打包在 middleware 中，通常也会用更多 tool guidance 更新 system prompt。
 
-**Built-in tools** – Middleware that adds harness capabilities (planning, filesystem, subagents) automatically appends tool-specific instructions to the system prompt, creating tool prompts that explain how to use those tools effectively:
-- Planning prompt – Instructions for `write_todos` to maintain a structured task list
-- Filesystem prompt – Documentation for `ls`, `read_file`, `write_file`, `edit_file`, `glob`, `grep` (and `execute` when using a sandbox backend)
-- Subagent prompt – Guidance for delegating work with the `task` tool
-- Human-in-the-loop prompt – Usage for pausing at specified tool calls (when `interrupt_on` is set)
-- Local context prompt – Current directory and project info (CLI only)
+**Built-in tools**：添加 harness capabilities（planning、filesystem、subagents）的 middleware 会自动将 tool-specific instructions 追加到 system prompt，创建说明如何有效使用这些 tools 的 tool prompts：
+- Planning prompt：维护 structured task list 的 `write_todos` instructions
+- Filesystem prompt：`ls`、`read_file`、`write_file`、`edit_file`、`glob`、`grep` 的 documentation（以及使用 sandbox backend 时的 `execute`）
+- Subagent prompt：使用 `task` tool 委派 work 的 guidance
+- Human-in-the-loop prompt：在指定 tool calls 处暂停的 usage（设置 `interrupt_on` 时）
+- Local context prompt：当前 directory 和 project info（仅 CLI）
 
-**Tools you provide** – Tools passed via the `tools` parameter get their descriptions (from the tool schema) sent to the model. You can also add [custom middleware](/oss/langchain/middleware) that adds tools and appends its own system prompt instructions.
+**你提供的 tools**：通过 `tools` parameter 传入的 tools 会将其 descriptions（来自 tool schema）发送给 model。你也可以添加 [custom middleware](/oss/langchain/middleware)，由它添加 tools 并追加自己的 system prompt instructions。
 
-For tools you provide, make sure to provide a clear name, description, and argument descriptions. These guide the model's reasoning about when and how to use the tool. Include *when* to use the tool in the description and describe what each argument does.
+对于你提供的 tools，请确保提供清晰的 name、description 和 argument descriptions。这些会引导 model 判断何时以及如何使用 tool。请在 description 中包含*何时*使用 tool，并描述每个 argument 的作用。
 
 :::python
 ```python
@@ -205,28 +205,28 @@ order status. Always filter by the provided status.`,
 :::
 
 <Tip>
-    To override a built-in or user-supplied tool's description for a specific provider or model, use a [harness profile](/oss/deepagents/profiles#harness-profiles)'s `tool_description_overrides` keyed by tool name. `excluded_tools` removes a tool from the visible tool set entirely.
+    若要为特定 provider 或 model 覆盖 built-in 或 user-supplied tool 的 description，请使用 [harness profile](/oss/deepagents/profiles#harness-profiles) 中按 tool name keyed 的 `tool_description_overrides`。`excluded_tools` 会将 tool 从 visible tool set 中完全移除。
 </Tip>
 
-See [Harness](/oss/deepagents/harness) for built-in capabilities and [Customization](/oss/deepagents/customization#tools) for passing tools directly.
+Built-in capabilities 请参阅 [Harness](/oss/deepagents/harness)，直接传入 tools 请参阅 [Customization](/oss/deepagents/customization#tools)。
 
 ### Complete system prompt
 
-The deep agent's system message—the assembled system prompt the model receives at the start of a run—consists of the following parts:
+Deep agent 的 system message，也就是 model 在 run 开始时收到的 assembled system prompt，由以下部分组成：
 
-1. Custom `system_prompt` (if provided)
+1. Custom `system_prompt`（如果提供）
 1. [Base agent prompt](https://github.com/langchain-ai/deepagents/blob/e18e9dcd0e6edc72c0a4a5b76ae752c4bc539752/libs/deepagents/deepagents/graph.py#L37)
-1. To-do list prompt: Instructions for how to plan with to do lists
-1. Memory prompt: `AGENTS.md` + memory usage guidelines (only when `memory` provided)
-1. Skills prompt: Skills locations + list of skills with frontmatter information + usage (only when skills provided)
+1. To-do list prompt：如何使用 to do lists 进行 planning 的 instructions
+1. Memory prompt：`AGENTS.md` + memory usage guidelines（仅提供 `memory` 时）
+1. Skills prompt：Skills locations + 带 frontmatter information 的 skills list + usage（仅提供 skills 时）
 1. Virtual filesystem prompt (filesystem + execute tool docs if applicable)
-1. Subagent prompt: Task tool usage
-1. User-provided middleware prompts (if custom middleware is provided)
-1. Human-in-the-loop prompt (when `interrupt_on` is set)
+1. Subagent prompt：Task tool usage
+1. User-provided middleware prompts（如果提供 custom middleware）
+1. Human-in-the-loop prompt（设置 `interrupt_on` 时）
 
 ## Runtime context
 
-Runtime context is per-run configuration you pass when you invoke the agent. It is not automatically included in the model prompt; the model only sees it if a tool, middleware, or other logic reads it and adds it to messages or the system prompt. Use runtime context for user metadata (IDs, preferences, roles), API keys, database connections, feature flags, or other values your tools and harness need.
+Runtime context 是你调用 agent 时传入的 per-run configuration。它不会自动包含在 model prompt 中；只有当 tool、middleware 或其他 logic 读取它并添加到 messages 或 system prompt 时，model 才能看到它。将 runtime context 用于 user metadata（IDs、preferences、roles）、API keys、database connections、feature flags，或 tools 和 harness 需要的其他 values。
 
 :::python
 Define the shape of that data with `context_schema`: use a `dataclasses.dataclass` or `typing.TypedDict` class. Pass values with the **`context`** argument to `invoke` / `ainvoke`. See [Runtime](/oss/langchain/runtime) and [LangGraph runtime context](/oss/langgraph/graph-api#runtime-context) for full detail.
@@ -304,7 +304,7 @@ const result = await agent.invoke(
 ```
 :::
 
-Runtime context **propagates to all subagents**. When a subagent runs, it receives the same runtime context as the parent. See [Subagents](/oss/deepagents/subagents#context-management) for per-subagent context (namespaced keys).
+Runtime context **会传播到所有 subagents**。Subagent 运行时会收到与 parent 相同的 runtime context。Per-subagent context（namespaced keys）请参阅 [Subagents](/oss/deepagents/subagents#context-management)。
 
 :::python
 ## Custom state schema
@@ -313,9 +313,9 @@ Runtime context **propagates to all subagents**. When a subagent runs, it receiv
     Custom state schemas require `deepagents>=0.6.6`.
 </Note>
 
-Use `state_schema` when data must be part of the agent's mutable graph state, checkpointed with the thread, or available through `runtime.state`. For immutable per-run inputs such as user IDs, credentials, or feature flags, prefer [runtime context](#runtime-context).
+当 data 必须成为 agent mutable graph state 的一部分、随 thread checkpoint，或可通过 `runtime.state` 访问时，请使用 `state_schema`。对于 user IDs、credentials 或 feature flags 等 immutable per-run inputs，请优先使用 [runtime context](#runtime-context)。
 
-Custom state schemas must subclass @[DeepAgentState]. This preserves the built-in `DeltaChannel` reducer on `messages`, which keeps checkpoint growth linear as conversations get longer.
+Custom state schemas 必须 subclass @[DeepAgentState]。这会保留 `messages` 上内置的 `DeltaChannel` reducer，使 conversations 变长时 checkpoint growth 保持 linear。
 
 ```python
 from deepagents import DeepAgentState, create_deep_agent
@@ -348,84 +348,84 @@ result = agent.invoke(
 )
 ```
 
-The schema is merged with state schemas contributed by middleware. Declarative @[SubAgent] specs passed to `subagents=` inherit the parent `state_schema` when Deep Agents compiles them for the `task` tool. @[CompiledSubAgent] runnables and remote @[AsyncSubAgent] specs do not inherit it because their graphs are already compiled or hosted separately. Compile those graphs with a compatible schema if they need the same state fields.
+该 schema 会与 middleware 贡献的 state schemas merge。传给 `subagents=` 的 declarative @[SubAgent] specs 在 Deep Agents 为 `task` tool 编译它们时，会继承 parent `state_schema`。@[CompiledSubAgent] runnables 和 remote @[AsyncSubAgent] specs 不会继承它，因为它们的 graphs 已经编译或单独托管。如果它们需要相同 state fields，请使用兼容 schema 编译这些 graphs。
 :::
 
 ## Context compression
 
-Long-running tasks produce large tool outputs and long conversation history.
-Context compression reduces the size of information in an agent's working memory while preserving details relevant to the task.
-The following techniques are the built-in mechanisms to ensure the context passed to LLMs stays within its context window limit:
+Long-running tasks 会产生 large tool outputs 和 long conversation history。
+Context compression 会在保留 task 相关 details 的同时，减少 agent working memory 中 information 的大小。
+以下 techniques 是内置 mechanisms，用于确保传给 LLMs 的 context 保持在其 context window limit 内：
 
 <CardGroup cols={2}>
   <Card title="Offloading" icon="file-export" href="#offloading">
-    Large tool inputs and results are stored in the filesystem and replaced with references.
+    Large tool inputs 和 results 存储到 filesystem 中，并替换为 references。
   </Card>
   <Card title="Summarization" icon="article" href="#summarization">
-    Old messages are compressed into an LLM-generated summary when limits are approached.
+    接近 limits 时，old messages 会压缩为 LLM-generated summary。
   </Card>
 </CardGroup>
 
 ### Offloading
 
-Deep Agents use the [built-in filesystem tools](/oss/deepagents/harness#virtual-filesystem-access) to automatically offload content and to search and retrieve that offloaded content as needed.
-Content offloading happens when tool call inputs or results exceed a token threshold (default 20,000):
+Deep Agents 使用 [built-in filesystem tools](/oss/deepagents/harness#virtual-filesystem-access) 自动 offload content，并按需搜索和检索 offloaded content。
+当 tool call inputs 或 results 超过 token threshold（默认 20,000）时，会发生 content offloading：
 
-1. **Tool call inputs exceed 20,000 tokens**: File write and edit operations leave behind tool calls containing the complete file content in the agent's conversation history.
-    Since this content is already persisted to the filesystem, it's often redundant.
-    As the session context crosses 85% of the model's available window, deep agents truncate older tool calls, replacing them with a pointer to the file on disk and reducing the size of the active context.
+1. **Tool call inputs 超过 20,000 tokens**：File write 和 edit operations 会在 agent conversation history 中留下包含完整 file content 的 tool calls。
+    由于此 content 已经持久化到 filesystem，它通常是冗余的。
+    当 session context 超过 model available window 的 85% 时，deep agents 会 truncate 较早的 tool calls，用指向 disk 上 file 的 pointer 替换它们，从而减少 active context 的大小。
 
     ![An example of offloading showing a large input which is saved to disk and the truncated version is used for the tool call](/oss/images/deepagents/offloading-inputs.png)
 
-2. **Tool call results exceed 20,000 tokens**: When this occurs, the deep agent offloads the response to the configured backend and substitutes it with a file path reference and a preview of the first 10 lines. Agents can then re-read or search the content as needed.
+2. **Tool call results 超过 20,000 tokens**：发生这种情况时，deep agent 会将 response offload 到 configured backend，并用 file path reference 和前 10 行 preview 替代它。Agents 之后可以按需重新读取或搜索该 content。
 
     ![An example of offloading showing a large tool response that is replaced with a message about the location of the offloaded results and the first 10 lines of the result](/oss/images/deepagents/offloading-results.png)
 
 ### Multimodal inputs
 
-Deep Agents supports multimodal inputs, such as images returned by `read_file` or provided in messages, but the built-in context management mechanisms are primarily text and message-history oriented. They do not resize images, lower image resolution, or generate reusable visual embeddings.
+Deep Agents 支持 multimodal inputs，例如 `read_file` 返回或 messages 中提供的 images，但内置 context management mechanisms 主要面向 text 和 message-history。它们不会 resize images、降低 image resolution，或生成 reusable visual embeddings。
 
-For multimodal workloads, keep large media out of active message history when possible:
+对于 multimodal workloads，请尽可能让 large media 不进入 active message history：
 
-- Store images, screenshots, and charts in a filesystem backend or external object store, then pass file paths or URLs through messages.
-- Prefer references over base64-encoded image blocks in long-running conversations.
-- If a tool produces an image, have the tool save the image and return a concise text description plus a path or URL.
-- Use subagents for image-heavy inspection work so the main agent receives a compact text result instead of every multimodal intermediate step.
-- Tune summarization thresholds or provide a custom token counter when your model provider charges many tokens for images.
+- 将 images、screenshots 和 charts 存储在 filesystem backend 或 external object store 中，然后通过 messages 传递 file paths 或 URLs。
+- 在 long-running conversations 中，优先使用 references，而不是 base64-encoded image blocks。
+- 如果 tool 生成 image，请让 tool 保存 image，并返回 concise text description 以及 path 或 URL。
+- 对 image-heavy inspection work 使用 subagents，让 main agent 接收 compact text result，而不是每个 multimodal intermediate step。
+- 当 model provider 对 images 收取很多 tokens 时，调整 summarization thresholds 或提供 custom token counter。
 
-Offloading large tool inputs and results only measures text content. Non-text blocks, including images, are preserved in the replacement message rather than compressed. A message that contains only an image will not be offloaded because of image size alone.
+Offloading large tool inputs 和 results 只衡量 text content。包括 images 在内的 non-text blocks 会保留在 replacement message 中，而不是被 compressed。仅包含 image 的 message 不会单纯因为 image size 而被 offload。
 
-Summarization replaces older messages with a text summary once those messages fall outside the preserved recent context. Any images in the summarized partition are no longer sent as active image blocks after summarization. The conversation history file written to the backend is a textual record, not a media artifact store, so store important images separately if the agent needs to inspect them again later.
+一旦 older messages 落在 preserved recent context 之外，Summarization 会用 text summary 替换它们。Summarization 后，summarized partition 中的任何 images 都不再作为 active image blocks 发送。写入 backend 的 conversation history file 是 textual record，而不是 media artifact store，因此如果 agent 之后需要再次 inspect important images，请单独存储它们。
 
 ### Summarization
 
 :::js
 <Note>
-The current summarization behavior (in-model summarization via `wrapModelCall`, accurate token counting, and automatic `ContextOverflowError` fallback) requires `deepagents>=1.6.0`.
+当前 summarization behavior（通过 `wrapModelCall` 进行 in-model summarization、accurate token counting，以及 automatic `ContextOverflowError` fallback）需要 `deepagents>=1.6.0`。
 </Note>
 :::
 
-When the context size crosses the model's context window limit (for example 85% of `max_input_tokens`), and there is no more context eligible for offloading, the deep agent summarizes the message history.
+当 context size 超过 model context window limit（例如 `max_input_tokens` 的 85%），且没有更多 context 可以 offload 时，deep agent 会 summarize message history。
 
-This process has two components:
+此 process 包含两个 components：
 
-- **In-context summary**: An LLM generates a structured summary of the conversation including session intent, artifacts created, and next steps—which replaces the full conversation history in the agent's working memory.
-- **Filesystem preservation**: A text rendering of the original conversation messages is written to the filesystem as a canonical record.
+- **In-context summary**：LLM 生成 conversation 的 structured summary，包括 session intent、artifacts created 和 next steps，用它替换 agent working memory 中的 full conversation history。
+- **Filesystem preservation**：Original conversation messages 的 text rendering 会作为 canonical record 写入 filesystem。
 
-This dual approach ensures the agent maintains awareness of its goals and progress (via the summary) while preserving the ability to recover text details when needed (via filesystem search).
+这种 dual approach 确保 agent 通过 summary 保持对 goals 和 progress 的 awareness，同时保留在需要时通过 filesystem search 恢复 text details 的能力。
 
 ![An example of summarization showing an agent's conversation history, where several steps get compacted](/oss/images/deepagents/summarization.png)
 
 **Configuration:**
-- Triggers at 85% of the model's `max_input_tokens` from its [model profile](/oss/langchain/models#model-profiles)
-- Keeps 10% of tokens as recent context
-- Falls back to 170,000-token trigger / 6 messages kept if model profile is unavailable
-- If any model call raises a standard @[ContextOverflowError], the deep agent immediately falls back to summarization and retry with summary + recent preserved messages
-- Older messages are summarized by the model
+- 在 [model profile](/oss/langchain/models#model-profiles) 中 model `max_input_tokens` 的 85% 处触发
+- 保留 10% tokens 作为 recent context
+- 如果 model profile 不可用，则回退到 170,000-token trigger / 保留 6 条 messages
+- 如果任何 model call 抛出标准 @[ContextOverflowError]，deep agent 会立即回退到 summarization，并用 summary + recent preserved messages retry
+- Older messages 由 model summarize
 
 :::python
 <Tip>
-[Streaming tokens](/oss/deepagents/streaming#llm-tokens) from the agent will generally include tokens generated by the summarization step. You can filter out these tokens using their associated metadata:
+Agent 的 [Streaming tokens](/oss/deepagents/streaming#llm-tokens) 通常会包含 summarization step 生成的 tokens。你可以使用其 associated metadata 过滤这些 tokens：
 ```python
 for chunk in agent.stream(
     {"messages": [...]},
@@ -463,9 +463,9 @@ for await (const [namespace, chunk] of await agent.stream(
 :::python
 ##### Summarization Tool
 
-Deep agents include an optional [tool](/oss/langchain/tools) for summarization, enabling agents to trigger summarization at opportune times—such as between tasks—instead of at fixed token intervals.
+Deep agents 包含一个用于 summarization 的 optional [tool](/oss/langchain/tools)，让 agents 可以在合适时机触发 summarization，例如 tasks 之间，而不是在固定 token intervals 触发。
 
-You can enable this tool by appending it to the middleware list:
+你可以将此 tool 追加到 middleware list 来启用它：
 
 ```python
 from deepagents import create_deep_agent
@@ -485,28 +485,28 @@ agent = create_deep_agent(
 )
 ```
 
-Enabling this feature does not disable the default summarization action at 85% of the model's context limit.
+启用此 feature 不会禁用 model context limit 85% 处的 default summarization action。
 
-See the @[`SummarizationToolMiddleware`] API reference for details.
+详情请参阅 @[`SummarizationToolMiddleware`] API reference。
 
 :::
 
 ## Context isolation with subagents
 
-Subagents solve the **context bloat problem**. When the main agent uses tools with large outputs (web search, file reads, database queries), the context window fills quickly. Subagents isolate this work—the main agent receives only the final result, not the dozens of tool calls that produced it. You can also configure each subagent separately from the main agent (for example, model, tools, system prompt, and skills).
+Subagents 解决 **context bloat problem**。当 main agent 使用带 large outputs 的 tools（web search、file reads、database queries）时，context window 会很快填满。Subagents 会隔离这类 work，main agent 只接收 final result，而不是产生 result 的几十个 tool calls。你还可以将每个 subagent 与 main agent 分开配置（例如 model、tools、system prompt 和 skills）。
 
-**How it works:**
+**工作方式：**
 
-- Main agent has a `task` tool to delegate work
-- Subagent runs with its own fresh context
-- Subagent executes autonomously until completion
-- Subagent returns a single final report to the main agent
-- Main agent's context stays clean
+- Main agent 有 `task` tool 用于 delegate work
+- Subagent 使用自己的 fresh context 运行
+- Subagent autonomously 执行直到 completion
+- Subagent 向 main agent 返回单个 final report
+- Main agent context 保持 clean
 
 **Best practices:**
 
-1. **Delegate complex tasks**: Use subagents for multi-step work that would clutter the main agent's context.
-2. **Keep subagent responses concise**: Instruct subagents to return summaries, not raw data:
+1. **Delegate complex tasks**：对会 clutter main agent context 的 multi-step work 使用 subagents。
+2. **保持 subagent responses 简洁**：指示 subagents 返回 summaries，而不是 raw data：
 
     :::python
     ```python
@@ -534,18 +534,18 @@ Subagents solve the **context bloat problem**. When the main agent uses tools wi
     ```
     :::
 
-3. **Use the filesystem for large data**: Subagents can write results to files; the main agent reads what it needs.
+3. **对 large data 使用 filesystem**：Subagents 可以将 results 写入 files；main agent 读取自己需要的内容。
 
-See [Subagents](/oss/deepagents/subagents) for configuration and [context management](/oss/deepagents/subagents#context-management) for runtime context propagation and per-subagent namespacing.
+Configuration 请参阅 [Subagents](/oss/deepagents/subagents)，runtime context propagation 和 per-subagent namespacing 请参阅 [context management](/oss/deepagents/subagents#context-management)。
 
 ## Long-term memory
 
-When using the default filesystem, your deep agent stores its working memory files in agent state, which only persists within a single thread.
-Long-term memory enables your deep agent to persist information across different threads and conversations.
-Deep agents can use long-term memory for storing user preferences, accumulated knowledge, research progress, or any information that should persist beyond a single session.
+使用 default filesystem 时，deep agent 会将 working memory files 存储在 agent state 中，这些内容只在单个 thread 内持久存在。
+Long-term memory 让 deep agent 可以跨不同 threads 和 conversations 持久化 information。
+Deep agents 可以使用 long-term memory 存储 user preferences、accumulated knowledge、research progress，或任何应在单个 session 之外持久保存的信息。
 
-To use long-term memory, you must use a `CompositeBackend` that routes specific paths (typically `/memories/`) to a LangGraph Store, which provides durable cross-thread persistence.
-The `CompositeBackend` is a hybrid storage system where some files persist indefinitely while others remain scoped to a single thread.
+若要使用 long-term memory，必须使用 `CompositeBackend`，将特定 paths（通常为 `/memories/`）路由到 LangGraph Store，后者提供 durable cross-thread persistence。
+`CompositeBackend` 是 hybrid storage system，其中一些 files 无限期持久存在，其他 files 仍作用域限定于单个 thread。
 
 :::python
 ```python
@@ -586,28 +586,28 @@ const agent = await createDeepAgent({
 ```
 :::
 
-You do not need to pre-populate `/memories/` with files.
-You provide the backend config, store, and system prompt instructions that tell the agent *what* to save and *where*.
-For example, you may prompt the agent to store preferences in `/memories/preferences.txt`.
-The path starts empty and the agent creates files on demand using its filesystem tools (`write_file`, `edit_file`) when users share information worth remembering.
+你不需要预先用 files 填充 `/memories/`。
+你提供 backend config、store，以及告诉 agent 保存*什么*和保存到*哪里*的 system prompt instructions。
+例如，你可以提示 agent 将 preferences 存储到 `/memories/preferences.txt`。
+该 path 初始为空，当 users 分享值得记住的信息时，agent 会使用其 filesystem tools（`write_file`、`edit_file`）按需创建 files。
 
-To pre-seed memories, use the [Store API](/langsmith/custom-store) when deploying on LangSmith.
-See [Long-term memory](/oss/deepagents/memory) for setup and use cases.
+若要 pre-seed memories，请在 LangSmith 上部署时使用 [Store API](/langsmith/custom-store)。
+Setup 和 use cases 请参阅 [Long-term memory](/oss/deepagents/memory)。
 
 ## Best practices
 
-1. **Start with the right input context** – Keep memory minimal for always-relevant conventions; use focused skills for task-specific capabilities.
-2. **Leverage subagents for heavy work** – Delegate multi-step, output-heavy tasks to keep the main agent's context clean.
-3. **Adjust subagent outputs in configuration** – If you notice when debugging that subagents generate long output, you can add guidance to the subagent's `system_prompt` to create summaries and synthesized findings.
-4. **Use the filesystem** – Persist large outputs to files (for example subagent writes or [automatic offloading](#offloading)) so the active context stays small; the model can pull in fragments with `read_file` and `grep` when it needs details.
-5. **Document long-term memory structure** – Tell the agent what lives in `/memories/` and how to use it.
-6. **Pass runtime context for tools** – Use `context` for user metadata, API keys, and other static configuration that tools need.
+1. **从正确的 input context 开始**：对始终相关的 conventions 保持 memory 精简；对 task-specific capabilities 使用 focused skills。
+2. **用 subagents 处理 heavy work**：Delegate multi-step、output-heavy tasks，让 main agent context 保持 clean。
+3. **在 configuration 中调整 subagent outputs**：如果 debug 时发现 subagents 生成 long output，可以向 subagent 的 `system_prompt` 添加 guidance，让它创建 summaries 和 synthesized findings。
+4. **使用 filesystem**：将 large outputs 持久化到 files（例如 subagent writes 或 [automatic offloading](#offloading)），使 active context 保持小；model 需要 details 时可以用 `read_file` 和 `grep` 拉取 fragments。
+5. **记录 long-term memory structure**：告诉 agent `/memories/` 中有什么以及如何使用。
+6. **为 tools 传入 runtime context**：将 `context` 用于 user metadata、API keys 和 tools 需要的其他 static configuration。
 
 ## Related resources
 
-- [Harness](/oss/deepagents/harness) – Context management overview, offloading, summarization
-- [Subagents](/oss/deepagents/subagents) – Context isolation, runtime context propagation
-- [Long-term memory](/oss/deepagents/memory) – Cross-thread persistence
-- [Skills](/oss/deepagents/skills) – Progressive disclosure and skill authoring
-- [Backends](/oss/deepagents/backends) – Filesystem backends and CompositeBackend
-- [Context conceptual overview](/oss/concepts/context) – Context types and lifecycle
+- [Harness](/oss/deepagents/harness)：Context management overview、offloading、summarization
+- [Subagents](/oss/deepagents/subagents)：Context isolation、runtime context propagation
+- [Long-term memory](/oss/deepagents/memory)：Cross-thread persistence
+- [Skills](/oss/deepagents/skills)：Progressive disclosure 和 skill authoring
+- [Backends](/oss/deepagents/backends)：Filesystem backends 和 CompositeBackend
+- [Context conceptual overview](/oss/concepts/context)：Context types 和 lifecycle

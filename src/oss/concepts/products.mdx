@@ -1,35 +1,35 @@
 ---
-title: Frameworks, runtimes, and harnesses
+title: 框架、运行时和 harness
 sidebarTitle: LangChain vs. LangGraph vs. Deep Agents
-description: Understand the differences between LangChain, LangGraph, and Deep Agents and when to use each one
+description: 了解 LangChain、LangGraph 和 Deep Agents 之间的区别，以及何时使用它们
 ---
 
-LangChain maintains several open source packages to help you build agents. Each serves a different purpose in the agent development stack. Understanding the distinctions between [agent frameworks](#agent-frameworks-like-langchain), [agent runtimes](#agent-runtimes-like-langgraph), and [agent harnesses](#agent-harnesses-like-the-deep-agents-sdk) helps you choose the right tool for your needs.
+LangChain 维护了多个开源包，帮助你构建 agent。每个包在 agent 开发栈中都有不同用途。了解 [agent 框架](#agent-frameworks-like-langchain)、[agent 运行时](#agent-runtimes-like-langgraph)和 [agent harness](#agent-harnesses-like-the-deep-agents-sdk) 之间的区别，可以帮助你为需求选择合适工具。
 
 <table className="products-page">
   <thead>
     <tr>
       <th></th>
-      <th>Framework</th>
-      <th>Runtime</th>
+      <th>框架</th>
+      <th>运行时</th>
       <th>Harness</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Value add</td>
-      <td class="tdlist"><ul><li>Abstractions</li><li>Integrations</li></ul></td>
-      <td class="tdlist"><ul><li>Durable execution</li><li>Streaming</li><li>HITL</li><li>Persistence</li></ul></td>
-      <td class="tdlist"><ul><li>Predefined tools</li><li>Prompts</li><li>Subagents</li></ul></td>
+      <td>价值</td>
+      <td class="tdlist"><ul><li>抽象</li><li>集成</li></ul></td>
+      <td class="tdlist"><ul><li>持久执行</li><li>流式传输</li><li>HITL</li><li>持久化</li></ul></td>
+      <td class="tdlist"><ul><li>预定义工具</li><li>Prompt</li><li>Subagent</li></ul></td>
     </tr>
     <tr>
-      <td>When to use</td>
-      <td class="tdlist"><ul><li>Getting started quickly</li><li>Standardizing how a team builds</li></ul></td>
-      <td class="tdlist"><ul><li>Low-level control</li><li>Long running, stateful workflows and agents</li></ul></td>
-      <td class="tdlist"><ul><li>More autonomous agents</li><li>Agents faced with complex, non-deterministic tasks</li></ul></td>
+      <td>何时使用</td>
+      <td class="tdlist"><ul><li>快速入门</li><li>标准化团队构建方式</li></ul></td>
+      <td class="tdlist"><ul><li>低层控制</li><li>长时间运行的有状态 workflow 和 agent</li></ul></td>
+      <td class="tdlist"><ul><li>更自主的 agent</li><li>面对复杂、非确定性任务的 agent</li></ul></td>
     </tr>
     <tr>
-      <td>Options</td>
+      <td>选项</td>
       <td class="tdlist"><ul><li>LangChain</li><li>Vercel's AI SDK</li><li>CrewAI</li><li>OpenAI Agents SDK</li><li>Google ADK</li><li>LlamaIndex</li></ul></td>
       <td class="tdlist"><ul><li>LangGraph</li><li>Temporal</li><li>Inngest</li></ul></td>
       <td class="tdlist"><ul><li>Deep Agents SDK</li><li>Claude Agent SDK</li><li>Manus</li></ul></td>
@@ -37,95 +37,95 @@ LangChain maintains several open source packages to help you build agents. Each 
   </tbody>
 </table>
 
-## Agent frameworks (like LangChain)
+## Agent 框架（例如 LangChain） {#agent-frameworks-like-langchain}
 
-Agent frameworks provide abstractions that make it easier to get started when building with LLMs.
+Agent 框架提供抽象，让你在使用 LLM 构建应用时更容易上手。
 
-[LangChain](/oss/langchain/overview) is an agent framework that provides abstractions like structured content blocks, the agent loop, and middleware.
+[LangChain](/oss/langchain/overview) 是一个 agent 框架，提供结构化内容块、agent loop 和 middleware 等抽象。
 
-LangChain's abstractions are designed to be easy to get started with while still providing the flexibility needed for advanced use cases.
+LangChain 的抽象旨在帮助你轻松上手，同时仍为高级用例提供所需的灵活性。
 
-While LangChain is built on top of [LangGraph](/oss/langgraph/overview), you don't need to know LangGraph to use LangChain.
+虽然 LangChain 构建在 [LangGraph](/oss/langgraph/overview) 之上，但你不需要了解 LangGraph 就能使用 LangChain。
 
-Other examples of agent frameworks include [Vercel's AI SDK](https://ai-sdk.dev/docs/introduction), [CrewAI](https://www.crewai.com/), [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/), [Google ADK](https://google.github.io/adk-docs/), [LlamaIndex](https://www.llamaindex.ai/), and many more.
+其他 agent 框架示例包括 [Vercel's AI SDK](https://ai-sdk.dev/docs/introduction)、[CrewAI](https://www.crewai.com/)、[OpenAI Agents SDK](https://openai.github.io/openai-agents-python/)、[Google ADK](https://google.github.io/adk-docs/)、[LlamaIndex](https://www.llamaindex.ai/) 等。
 
-### When to use LangChain
+### 何时使用 LangChain
 
-Use LangChain when:
+在以下情况下使用 LangChain：
 
-- You want to quickly build agents and autonomous applications.
-- You need standard abstractions for models, tools, and agent loops.
-- You want an easy-to-use framework that still provides flexibility.
-- You're building straightforward agent applications without complex orchestration needs.
+- 你想快速构建 agent 和自主应用。
+- 你需要模型、工具和 agent loop 的标准抽象。
+- 你想要一个易用且仍然灵活的框架。
+- 你正在构建不需要复杂编排的直接 agent 应用。
 
-## Agent runtimes (like LangGraph)
+## Agent 运行时（例如 LangGraph） {#agent-runtimes-like-langgraph}
 
-Agent runtimes provide the tooling for running agents in production.
-Supported tools may include:
+Agent 运行时提供在生产环境运行 agent 所需的工具。
+支持的工具可能包括：
 
-- **Durable execution**: Agents persist through failures and can run for extended periods, resuming from where they left off.
-- **Streaming**: Support for streaming workflows and responses.
-- **Human-in-the-loop**: Incorporate human oversight by inspecting and modifying agent state.
-- **Persistence**: Thread-level and cross-thread persistence for state management.
-- **Low-level control**: Direct control over agent orchestration without high-level abstractions.
+- **持久执行**：Agent 可以在故障后继续存在，并长时间运行，从中断处恢复。
+- **流式传输**：支持 workflow 和响应的流式传输。
+- **Human-in-the-loop**：通过检查和修改 agent state 纳入人工监督。
+- **持久化**：用于 state 管理的 thread 级和跨 thread 持久化。
+- **低层控制**：在没有高层抽象的情况下直接控制 agent 编排。
 
-[LangGraph](/oss/langgraph/overview) is a low-level orchestration framework and runtime for building, managing, and deploying long-running, stateful agents.
+[LangGraph](/oss/langgraph/overview) 是一个低层编排框架和运行时，用于构建、管理和部署长时间运行的有状态 agent。
 
-Agent frameworks are generally higher level and run on agent runtimes.
-For example, LangChain 1.0 is built on top of LangGraph.
+Agent 框架通常位于更高层，并运行在 agent 运行时之上。
+例如，LangChain 1.0 构建在 LangGraph 之上。
 
-Other examples of agent runtimes include [Temporal](https://temporal.io/), [Inngest](https://www.inngest.com/), and other durable execution engines.
+其他 agent 运行时示例包括 [Temporal](https://temporal.io/)、[Inngest](https://www.inngest.com/) 和其他持久执行引擎。
 
-### When to use LangGraph
+### 何时使用 LangGraph
 
-Use LangGraph when:
+在以下情况下使用 LangGraph：
 
-- You need fine-grained, low-level control over agent orchestration.
-- You need durable execution for long-running, stateful agents.
-- You're building complex workflows that combine deterministic and agentic steps.
-- You need production-ready infrastructure for agent deployment.
+- 你需要对 agent 编排进行细粒度、低层控制。
+- 你需要为长时间运行的有状态 agent 提供持久执行。
+- 你正在构建结合确定性步骤和 agentic 步骤的复杂 workflow。
+- 你需要用于 agent 部署的生产就绪基础设施。
 
-## Agent harnesses (like the Deep Agents SDK)
+## Agent harness（例如 Deep Agents SDK） {#agent-harnesses-like-the-deep-agents-sdk}
 
-Agent harnesses are opinionated, batteries-included frameworks with built-in tools and capabilities for building sophisticated, long-running agents.
-Supported tools may include:
+Agent harness 是带有明确设计取向、开箱即用的框架，内置工具和能力，用于构建复杂且长时间运行的 agent。
+支持的工具可能包括：
 
-- **Planning capabilities**: Track multiple tasks with a to-do list.
-- **Task delegation**: Delegate work and keep context clean with subagents.
-- **File system**: Read and write access to files on different pluggable storage backends.
-- **Token management**: Conversation history summarization and large tool result eviction.
+- **规划能力**：使用 to-do list 跟踪多个任务。
+- **任务委派**：使用 subagent 委派工作，并保持上下文整洁。
+- **文件系统**：在不同可插拔存储后端上读写文件。
+- **Token 管理**：对话历史摘要，以及大型工具结果驱逐。
 
-The [Deep Agents SDK](/oss/deepagents/overview) builds on top of LangGraph and adds planning capabilities, file systems for context management, the ability to spawn subagents, and more.
-Deep Agents is designed for complex, multi-step tasks that require planning and decomposition.
+[Deep Agents SDK](/oss/deepagents/overview) 构建在 LangGraph 之上，并添加规划能力、用于上下文管理的文件系统、生成 subagent 的能力等。
+Deep Agents 专为需要规划和分解的复杂多步骤任务而设计。
 
-Example tasks include working with search results, scripts, and other artifacts in state.
+示例任务包括在 state 中处理搜索结果、脚本和其他 artifact。
 
-Other examples of agent harnesses include [Claude Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview), [Manus](https://manus.im/), and other coding CLIs.
+其他 agent harness 示例包括 [Claude Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview)、[Manus](https://manus.im/) 和其他 coding CLI。
 
-### When to use the Deep Agents SDK
+### 何时使用 Deep Agents SDK
 
-Use the [Deep Agents SDK](/oss/deepagents/overview) when:
+在以下情况下使用 [Deep Agents SDK](/oss/deepagents/overview)：
 
-- You are building agents that run over long time periods.
-- You are building agents that need to handle complex, multi-step tasks.
-- You want to use predefined tools, such as filesystem operations, bash execution, and automated context engineering.
-- You want to use predefined prompts and subagents.
+- 你正在构建需要长时间运行的 agent。
+- 你正在构建需要处理复杂多步骤任务的 agent。
+- 你想使用预定义工具，例如文件系统操作、bash 执行和自动化上下文工程。
+- 你想使用预定义 prompt 和 subagent。
 
-## Feature comparison
+## 功能对比
 
-While you can accomplish similar tasks with LangChain, LangGraph, and Deep Agents, the level at which you integrate them differ:
+虽然你可以用 LangChain、LangGraph 和 Deep Agents 完成类似任务，但集成它们的层级不同：
 
-| Feature | LangChain | LangGraph   | Deep Agents |
-| ------- | --------- | ----------- | ----------- |
-| Short-term memory | [Short-term memory](/oss/langchain/short-term-memory) | [Short-term memory](/oss/langgraph/add-memory#add-short-term-memory) | [`StateBackend`](/oss/deepagents/backends#statebackend) |
-| Long-term memory | [Long-term memory](/oss/langchain/long-term-memory) | [Long-term memory](/oss/langgraph/add-memory#add-long-term-memory) | [Long-term memory](/oss/deepagents/memory) |
-| Skills  | [Multi-agent skills](/oss/langchain/multi-agent/skills) | - | [Skills](/oss/deepagents/skills) |
+| 功能 | LangChain | LangGraph | Deep Agents |
+| ---- | --------- | --------- | ----------- |
+| 短期 memory | [短期 memory](/oss/langchain/short-term-memory) | [短期 memory](/oss/langgraph/add-memory#add-short-term-memory) | [`StateBackend`](/oss/deepagents/backends#statebackend) |
+| 长期 memory | [长期 memory](/oss/langchain/long-term-memory) | [长期 memory](/oss/langgraph/add-memory#add-long-term-memory) | [长期 memory](/oss/deepagents/memory) |
+| Skills | [Multi-agent skills](/oss/langchain/multi-agent/skills) | - | [Skills](/oss/deepagents/skills) |
 | Subagents | [Multi-agent subagents](/oss/langchain/multi-agent/subagents) | [Subgraphs](/oss/langgraph/use-subgraphs) | [Subagents](/oss/deepagents/subagents) |
-| Human-in-the-loop | [Human-in-the-loop middleware](/oss/langchain/human-in-the-loop) | [Interrupts](/oss/langgraph/interrupts) | [`interrupt_on` parameter](/oss/deepagents/harness#human-in-the-loop) |
-| Streaming | [Agent Streaming](/oss/langchain/event-streaming) | [Streaming](/oss/langgraph/streaming) | [Streaming](/oss/deepagents/event-streaming) |
+| Human-in-the-loop | [Human-in-the-loop middleware](/oss/langchain/human-in-the-loop) | [Interrupts](/oss/langgraph/interrupts) | [`interrupt_on` 参数](/oss/deepagents/harness#human-in-the-loop) |
+| 流式传输 | [Agent Streaming](/oss/langchain/event-streaming) | [Streaming](/oss/langgraph/streaming) | [Streaming](/oss/deepagents/event-streaming) |
 
-## Learn more
+## 延伸阅读
 
-- [LangChain overview](/oss/langchain/overview)
-- [LangGraph overview](/oss/langgraph/overview)
-- [Deep Agents overview](/oss/deepagents/overview)
+- [LangChain 概览](/oss/langchain/overview)
+- [LangGraph 概览](/oss/langgraph/overview)
+- [Deep Agents 概览](/oss/deepagents/overview)

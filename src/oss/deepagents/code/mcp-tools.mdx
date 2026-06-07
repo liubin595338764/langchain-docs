@@ -1,21 +1,21 @@
 ---
 title: MCP tools
 sidebarTitle: MCP tools
-description: Load additional tools from MCP (Model Context Protocol) servers
+description: 从 MCP (Model Context Protocol) servers 加载 additional tools
 ---
 
-[MCP (Model Context Protocol)](https://modelcontextprotocol.io/) lets you extend Deep Agents Code with tools from external servers—file systems, APIs, databases, and more—without modifying the agent itself. Deep Agents Code connects to MCP servers at startup, discovers their tools, and makes them available to the agent alongside the built-in tools.
+[MCP (Model Context Protocol)](https://modelcontextprotocol.io/) 允许你用来自 external servers 的 tools 扩展 Deep Agents Code，例如 file systems、APIs、databases 等，而无需修改 agent 本身。Deep Agents Code 会在 startup 时连接到 MCP servers、发现它们的 tools，并将这些 tools 与 built-in tools 一起提供给 agent。
 
-Add MCP servers by adding a `.mcp.json` config file to your project for project-level scope, or at user-level to apply to all projects.
+通过向 project 添加 `.mcp.json` config file 可按 project-level scope 添加 MCP servers，或者在 user-level 添加以应用到所有 projects。
 
-## Quickstart
+## 快速开始
 
-This quickstart adds the [LangChain documentation MCP server](https://docs.langchain.com/mcp) to every Deep Agents Code session on your machine. Swap in any other MCP server's URL or stdio command in the same shape.
+此 quickstart 会将 [LangChain documentation MCP server](https://docs.langchain.com/mcp) 添加到此机器上的每个 Deep Agents Code session。你可以用相同结构替换成任何其他 MCP server 的 URL 或 stdio command。
 
 <Steps>
-    <Step title="Create the config file" icon="file">
+    <Step title="创建 config file" icon="file">
 
-        If not already present, create the `.mcp.json` file at user-level to make the server available to every project on the machine or at project-level.
+        如果尚不存在，请在 user-level 创建 `.mcp.json` file，让 server 可用于机器上的每个 project，或在 project-level 创建。
 
         <Tabs>
             <Tab title="User">
@@ -25,7 +25,7 @@ This quickstart adds the [LangChain documentation MCP server](https://docs.langc
                 touch ~/.deepagents/.mcp.json
                 ```
 
-                Servers in this file (`~/.deepagents/.mcp.json`) are available in every project on this machine.
+                此 file（`~/.deepagents/.mcp.json`）中的 servers 可用于此机器上的每个 project。
             </Tab>
             <Tab title="Project">
 
@@ -33,7 +33,7 @@ This quickstart adds the [LangChain documentation MCP server](https://docs.langc
                 touch .mcp.json
                 ```
 
-                Servers in this file (`<project>/.mcp.json`) are available to this project.
+                此 file（`<project>/.mcp.json`）中的 servers 可用于此 project。
             </Tab>
             <Tab title="Project (hidden)">
 
@@ -42,16 +42,16 @@ This quickstart adds the [LangChain documentation MCP server](https://docs.langc
                 touch .deepagents/.mcp.json
                 ```
 
-                Servers in this file (`<project>/.deepagents/.mcp.json`) are available to this project but kept out of the repo root.
+                此 file（`<project>/.deepagents/.mcp.json`）中的 servers 可用于此 project，但会保留在 repo root 之外。
             </Tab>
         </Tabs>
 
-        See [Discovery locations](#discovery-locations) for full precedence rules.
+        完整 precedence rules 请参阅 [Discovery locations](#discovery-locations)。
 
 
     </Step>
 
-    <Step title="Add the MCP server" icon="plug">
+    <Step title="添加 MCP server" icon="plug">
 
         ```json title="~/.deepagents/.mcp.json"
         {
@@ -64,64 +64,64 @@ This quickstart adds the [LangChain documentation MCP server](https://docs.langc
         }
         ```
 
-        To add more servers, add more entries to `mcpServers`. See [Configuration format](#configuration-format) for OAuth, stdio, SSE, and HTTP server fields, environment variables, and headers.
+        若要添加更多 servers，请向 `mcpServers` 添加更多 entries。有关 OAuth、stdio、SSE 和 HTTP server fields、environment variables，以及 headers，请参阅 [Configuration format](#configuration-format)。
     </Step>
 
-    <Step title="Launch Deep Agents Code" icon="terminal">
+    <Step title="启动 Deep Agents Code" icon="terminal">
         ```bash
         dcode
         ```
 
-        On startup, Deep Agents Code auto-discovers the config, connects to each server, discovers its tools, and prints a confirmation:
+        启动时，Deep Agents Code 会 auto-discover config，连接到每个 server，发现其 tools，并打印确认信息：
 
         ```
         ✓ Loaded 3 MCP tools
         ```
 
-        Run `/mcp` in an interactive session to see per-server status, transport, and the loaded tool list. The agent can now use those tools for the duration of the session—stdio servers are kept alive between tool calls.
+        在 interactive session 中运行 `/mcp`，可查看 per-server status、transport 和 loaded tool list。Agent 现在可以在 session 期间使用这些 tools，stdio servers 会在 tool calls 之间保持运行。
     </Step>
 </Steps>
 
 ## Auto-discovery
 
-Deep Agents Code automatically searches for `.mcp.json` files in standard locations. No flags are needed—just place a config file and it gets picked up.
+Deep Agents Code 会自动在标准位置搜索 `.mcp.json` files。无需 flags，只需放置 config file，它就会被拾取。
 
 ### Discovery locations
 
-Configs are checked in this order (lowest to highest precedence):
+Configs 按以下顺序检查（从最低到最高 precedence）：
 
 | Priority | Location | Scope |
 |----------|----------|-------|
-| 1 (lowest) | `~/.deepagents/.mcp.json` | User-level—applies to all projects |
-| 2 | `<project>/.deepagents/.mcp.json` | Project-level—`.deepagents` subdirectory |
-| 3 (highest) | `<project>/.mcp.json` | Project-level—root (Claude Code compatible) |
+| 1（最低） | `~/.deepagents/.mcp.json` | User-level，适用于所有 projects |
+| 2 | `<project>/.deepagents/.mcp.json` | Project-level，`.deepagents` subdirectory |
+| 3（最高） | `<project>/.mcp.json` | Project-level，root（Claude Code compatible） |
 
-The project root is the nearest parent directory containing a `.git` folder, falling back to the current working directory.
+Project root 是包含 `.git` folder 的最近父 directory，如果找不到则回退到 current working directory。
 
-When multiple config files exist, their `mcpServers` entries are merged. If the same server name appears in more than one file, the higher-precedence config wins. This lets a project-level config override a user-level entry (for example, pinning a different version of the same server) without disturbing your other projects.
+当存在多个 config files 时，它们的 `mcpServers` entries 会合并。如果同一 server name 出现在多个 file 中，higher-precedence config 胜出。这允许 project-level config 覆盖 user-level entry（例如 pin 同一 server 的不同版本），且不会影响其他 projects。
 
 ### Flags
 
 | Flag | Behavior |
 |------|----------|
-| `--mcp-config PATH` | Add an explicit config as the highest-precedence source (merged on top of auto-discovered configs) |
-| `--no-mcp` | Disable MCP entirely—no servers are loaded |
+| `--mcp-config PATH` | 添加 explicit config 作为 highest-precedence source（merge 到 auto-discovered configs 之上） |
+| `--no-mcp` | 完全禁用 MCP，不加载任何 servers |
 
 <Note>
-    `--mcp-config` and `--no-mcp` are mutually exclusive.
+    `--mcp-config` 和 `--no-mcp` 互斥。
 </Note>
 
 ### Claude Code compatibility
 
-If you already have a `.mcp.json` at your project root for Claude Code, Deep Agents Code picks it up automatically—no extra setup needed.
+如果 project root 已有用于 Claude Code 的 `.mcp.json`，Deep Agents Code 会自动拾取它，无需额外 setup。
 
 ## Configuration format
 
-Each key under `mcpServers` is a server name. The server's fields determine how Deep Agents Code connects to it.
+`mcpServers` 下的每个 key 都是 server name。Server fields 决定 Deep Agents Code 如何连接到它。
 
-### stdio servers (default)
+### stdio servers（default）
 
-stdio servers are spawned as child processes. Deep Agents Code communicates with them over stdin/stdout.
+stdio servers 会作为 child processes 启动。Deep Agents Code 通过 stdin/stdout 与其通信。
 
 ```json title="mcp-config.json"
 {
@@ -140,9 +140,9 @@ stdio servers are spawned as child processes. Deep Agents Code communicates with
 }
 ```
 
-### SSE and HTTP servers
+### SSE 和 HTTP servers
 
-For remote MCP servers, set `type` to `"sse"` or `"http"` and provide a `url`:
+对于 remote MCP servers，将 `type` 设置为 `"sse"` 或 `"http"`，并提供 `url`：
 
 ```json title="mcp-config.json"
 {
@@ -160,73 +160,73 @@ For remote MCP servers, set `type` to `"sse"` or `"http"` and provide a `url`:
 
 <AccordionGroup>
     <Accordion title="stdio (default)">
-        **Required:** `command`. **Optional:** `args`, `env`, plus the shared [tool-filter fields](#tool-filtering).
+        **Required:** `command`。**Optional:** `args`、`env`，以及共享的 [tool-filter fields](#tool-filtering)。
 
         <ResponseField name="command" type="string" required>
-            The executable to run.
+            要运行的 executable。
         </ResponseField>
 
         <ResponseField name="args" type="string[]">
-            Arguments passed to the command.
+            传给 command 的 arguments。
         </ResponseField>
 
         <ResponseField name="env" type="object">
-            Environment variables set for the subprocess. Use this to pass API keys and other credentials without exposing them in shell history.
+            为 subprocess 设置的 environment variables。使用它传递 API keys 和其他 credentials，可避免将其暴露在 shell history 中。
         </ResponseField>
     </Accordion>
 
     <Accordion title="sse">
-        **Required:** `type: "sse"`, `url`. **Optional:** `headers`, `auth`, plus the shared [tool-filter fields](#tool-filtering).
+        **Required:** `type: "sse"`、`url`。**Optional:** `headers`、`auth`，以及共享的 [tool-filter fields](#tool-filtering)。
 
         <ResponseField name="type" type='"sse"' required>
-            Transport type. Use `"sse"` for Server-Sent Events.
+            Transport type。对 Server-Sent Events 使用 `"sse"`。
         </ResponseField>
 
         <ResponseField name="url" type="string" required>
-            The server endpoint URL.
+            Server endpoint URL。
         </ResponseField>
 
         <ResponseField name="headers" type="object">
-            HTTP headers sent with every request. Commonly used for authentication. Values support `${VAR}` references to parent-shell environment variables (resolved when the server activates).
+            随每个 request 发送的 HTTP headers。通常用于 authentication。Values 支持对 parent-shell environment variables 的 `${VAR}` references（在 server 激活时解析）。
         </ResponseField>
 
         <ResponseField name="auth" type='"oauth"'>
-            Set to `"oauth"` to drive an OAuth login flow with `dcode mcp login` instead of supplying an `Authorization` header. Cannot be combined with an `Authorization` header. See [OAuth login](#oauth-login).
+            设置为 `"oauth"`，即可通过 `dcode mcp login` 驱动 OAuth login flow，而不是提供 `Authorization` header。不能与 `Authorization` header 组合使用。请参阅 [OAuth login](#oauth-login)。
         </ResponseField>
     </Accordion>
 
     <Accordion title="http">
-        **Required:** `type: "http"`, `url`. **Optional:** `headers`, `auth`, plus the shared [tool-filter fields](#tool-filtering).
+        **Required:** `type: "http"`、`url`。**Optional:** `headers`、`auth`，以及共享的 [tool-filter fields](#tool-filtering)。
 
         <ResponseField name="type" type='"http"' required>
-            Transport type. Use `"http"` for streamable HTTP. `streamable_http` and `streamable-http` are accepted as aliases.
+            Transport type。对 streamable HTTP 使用 `"http"`。`streamable_http` 和 `streamable-http` 可作为 aliases。
         </ResponseField>
 
         <ResponseField name="url" type="string" required>
-            The server endpoint URL.
+            Server endpoint URL。
         </ResponseField>
 
         <ResponseField name="headers" type="object">
-            HTTP headers sent with every request. Commonly used for authentication. Values support `${VAR}` references to parent-shell environment variables (resolved when the server activates).
+            随每个 request 发送的 HTTP headers。通常用于 authentication。Values 支持对 parent-shell environment variables 的 `${VAR}` references（在 server 激活时解析）。
         </ResponseField>
 
         <ResponseField name="auth" type='"oauth"'>
-            Set to `"oauth"` to drive an OAuth login flow with `dcode mcp login` instead of supplying an `Authorization` header. Cannot be combined with an `Authorization` header. See [OAuth login](#oauth-login).
+            设置为 `"oauth"`，即可通过 `dcode mcp login` 驱动 OAuth login flow，而不是提供 `Authorization` header。不能与 `Authorization` header 组合使用。请参阅 [OAuth login](#oauth-login)。
         </ResponseField>
     </Accordion>
 </AccordionGroup>
 
 <Note>
-    The `type` field can also be written as `transport` for compatibility with other MCP clients.
+    为了兼容其他 MCP clients，`type` field 也可以写作 `transport`。
 </Note>
 
 <Note>
-    Server names must match `[A-Za-z0-9_-]+`. Names are used as on-disk basenames for OAuth token files, so path separators and other shell metacharacters are rejected at config load.
+    Server names 必须匹配 `[A-Za-z0-9_-]+`。Names 会作为 OAuth token files 的 on-disk basenames，因此 path separators 和其他 shell metacharacters 会在 config load 时被拒绝。
 </Note>
 
 ### Header environment variables
 
-Header values support `${VAR}` substitution from the parent shell, resolved at server activation rather than at config load. One unset variable only fails the server that needs it; the rest still come up.
+Header values 支持来自 parent shell 的 `${VAR}` substitution，并在 server activation 时解析，而不是在 config load 时解析。某个 unset variable 只会导致需要它的 server 失败，其他 servers 仍会启动。
 
 ```json title=".mcp.json"
 {
@@ -242,7 +242,7 @@ Header values support `${VAR}` substitution from the parent shell, resolved at s
 
 ## Multiple servers
 
-You can configure as many servers as you need. Tools from all servers are merged and available to the agent:
+你可以按需配置任意数量的 servers。来自所有 servers 的 tools 会合并，并提供给 agent：
 
 ```json title="mcp-config.json"
 {
@@ -267,15 +267,15 @@ You can configure as many servers as you need. Tools from all servers are merged
 
 ## Tool filtering
 
-Each server may narrow the tools it exposes to the agent with one of two optional fields:
+每个 server 都可以使用两个 optional fields 之一，缩小它暴露给 agent 的 tools 范围：
 
-- `allowedTools`: keep only the listed tools; drop everything else.
-- `disabledTools`: drop the listed tools; keep everything else.
+- `allowedTools`：仅保留列出的 tools，丢弃其他所有 tools。
+- `disabledTools`：丢弃列出的 tools，保留其他所有 tools。
 
-Filtering applies to stdio, HTTP, and SSE servers alike. Both of the following are rejected at config load:
+Filtering 同样适用于 stdio、HTTP 和 SSE servers。以下两种情况都会在 config load 时被拒绝：
 
-- Setting `allowedTools` and `disabledTools` on the same server.
-- Setting either field to an empty list (would silently strip every tool, or be a no-op). Omit the field instead.
+- 在同一 server 上同时设置 `allowedTools` 和 `disabledTools`。
+- 将任一 field 设置为空 list（会静默移除所有 tools，或成为 no-op）。请改为省略该 field。
 
 ```json title=".mcp.json"
 {
@@ -296,7 +296,7 @@ Filtering applies to stdio, HTTP, and SSE servers alike. Both of the following a
 
 ### Match rules
 
-Each entry is a literal tool name or an [`fnmatch`](https://docs.python.org/3/library/fnmatch.html)-style glob (any entry containing `*`, `?`, or `[` is treated as a pattern). Entries are matched against both the bare MCP tool name and the server-prefixed form (`{server}_{tool}`), so either form works:
+每个 entry 都是 literal tool name 或 [`fnmatch`](https://docs.python.org/3/library/fnmatch.html)-style glob（任何包含 `*`、`?` 或 `[` 的 entry 都视为 pattern）。Entries 会同时匹配 bare MCP tool name 和 server-prefixed form（`{server}_{tool}`），因此两种形式都可用：
 
 ```json
 {
@@ -305,22 +305,22 @@ Each entry is a literal tool name or an [`fnmatch`](https://docs.python.org/3/li
 ```
 
 <Note>
-    Entries that match no loaded tool are logged as a warning, not an error — the underlying MCP server can evolve its tool list across versions without breaking your config.
+    没有匹配任何 loaded tool 的 entries 会记录为 warning，而不是 error。这样底层 MCP server 可以跨版本演进 tool list，而不会破坏你的 config。
 </Note>
 
 <ResponseField name="allowedTools" type="string[]">
-    Tool names or `fnmatch` glob patterns to keep. All other tools from this server are dropped. Mutually exclusive with `disabledTools`.
+    要保留的 tool names 或 `fnmatch` glob patterns。此 server 的其他所有 tools 都会被丢弃。与 `disabledTools` 互斥。
 </ResponseField>
 
 <ResponseField name="disabledTools" type="string[]">
-    Tool names or `fnmatch` glob patterns to drop. All other tools from this server are kept. Mutually exclusive with `allowedTools`.
+    要丢弃的 tool names 或 `fnmatch` glob patterns。此 server 的其他所有 tools 都会保留。与 `allowedTools` 互斥。
 </ResponseField>
 
 ## OAuth login
 
-For remote MCP servers that require OAuth (Slack, GitHub, Notion, Linear, and other hosted MCP endpoints), set `"auth": "oauth"` on the server entry and run the login subcommand once. Tokens are persisted to disk and refreshed automatically.
+对于需要 OAuth 的 remote MCP servers（Slack、GitHub、Notion、Linear 和其他 hosted MCP endpoints），请在 server entry 上设置 `"auth": "oauth"`，并运行一次 login subcommand。Tokens 会持久化到 disk，并自动 refresh。
 
-### Configure the server
+### 配置 server
 
 ```json title=".mcp.json"
 {
@@ -334,9 +334,9 @@ For remote MCP servers that require OAuth (Slack, GitHub, Notion, Linear, and ot
 }
 ```
 
-`auth: "oauth"` is mutually exclusive with an `Authorization` header on the same entry, and cannot be set on a stdio server.
+`auth: "oauth"` 与同一 entry 上的 `Authorization` header 互斥，并且不能设置在 stdio server 上。
 
-To connect Deep Agents Code to LangSmith, use the [LangSmith Remote MCP](/langsmith/langsmith-remote-mcp):
+若要将 Deep Agents Code 连接到 LangSmith，请使用 [LangSmith Remote MCP](/langsmith/langsmith-remote-mcp)：
 
 ```json title=".mcp.json"
 {
@@ -350,75 +350,75 @@ To connect Deep Agents Code to LangSmith, use the [LangSmith Remote MCP](/langsm
 }
 ```
 
-### Run the login flow
+### 运行 login flow
 
 ```bash
 dcode mcp login linear
 ```
 
-What happens depends on the server's host:
+具体行为取决于 server host：
 
-- **Spec-compliant servers** (the default): Deep Agents Code performs Dynamic Client Registration, opens an Authorization Code + PKCE flow in your browser, and asks you to paste the redirected URL back into the terminal.
-- **Slack** (`slack.com`, `*.slack.com`): same paste-back flow, but with Slack's public client preseeded. You're prompted for an optional team ID (e.g., `T01234567`) so the app installs into the right workspace.
-- **GitHub** (`api.githubcopilot.com`): RFC 8628 Device Authorization Grant. Deep Agents Code prints a verification URL and a user code; you enter the code in your browser and Deep Agents Code polls for completion.
+- **Spec-compliant servers**（默认）：Deep Agents Code 执行 Dynamic Client Registration，在 browser 中打开 Authorization Code + PKCE flow，并要求你将 redirected URL 粘贴回 terminal。
+- **Slack**（`slack.com`、`*.slack.com`）：使用相同的 paste-back flow，但预置 Slack public client。系统会提示你输入可选 team ID（例如 `T01234567`），以便 app 安装到正确 workspace。
+- **GitHub**（`api.githubcopilot.com`）：RFC 8628 Device Authorization Grant。Deep Agents Code 会打印 verification URL 和 user code；你在 browser 中输入 code，Deep Agents Code 会轮询完成状态。
 
-By default, `dcode mcp login` reads the same auto-discovered configs Deep Agents Code uses at runtime (subject to project-level trust gating). Pass `--config <path>` to use a specific file:
+默认情况下，`dcode mcp login` 会读取 Deep Agents Code 在 runtime 使用的同一组 auto-discovered configs（受 project-level trust gating 约束）。传入 `--config <path>` 可使用特定 file：
 
 ```bash
 dcode mcp login linear --config ./mcp-config.json
 ```
 
 <Warning>
-    Project-level configs that haven't been trusted (see [Project-level trust](#project-level-trust)) are skipped during `mcp login` to prevent attacker-controlled `headers` entries from exfiltrating local secrets through `${VAR}` interpolation. Run `dcode` in the project once to approve the config, or pass `--config <path>` explicitly.
+    尚未 trust 的 project-level configs（请参阅 [Project-level trust](#project-level-trust)）会在 `mcp login` 期间被跳过，以防 attacker-controlled `headers` entries 通过 `${VAR}` interpolation 外泄 local secrets。请在 project 中运行一次 `dcode` 来 approve config，或显式传入 `--config <path>`。
 </Warning>
 
 ### Token storage
 
-Tokens are written to:
+Tokens 会写入：
 
 ```text
 ~/.deepagents/.state/mcp-tokens/<server>-<sha256-16(url)>.json
 ```
 
-The `<sha256-16(url)>` segment is the first 16 hex characters of the SHA-256 of the server URL. The directory is locked to mode `0700` and each token file is mode `0600`. Files include the OAuth access token, refresh token, and the dynamically registered client info, all in a schema-versioned payload that's written atomically (write-to-temp + `rename`).
+`<sha256-16(url)>` segment 是 server URL 的 SHA-256 前 16 个 hex characters。该 directory 被锁定为 mode `0700`，每个 token file 为 mode `0600`。Files 包含 OAuth access token、refresh token 和 dynamically registered client info，全部位于带 schema version 的 payload 中，并以原子方式写入（write-to-temp + `rename`）。
 
 <Note>
-    Hashing the URL into the filename means the same server name pointing at different URLs (for example, dev vs. prod) gets independent token files and can't trample each other.
+    将 URL hash 到 filename 意味着指向不同 URLs（例如 dev vs. prod）的同一 server name 会获得独立 token files，彼此不会覆盖。
 </Note>
 
 ### Re-authentication
 
-When refresh fails at runtime (the refresh token expired or was revoked), Deep Agents Code marks the server as `unauthenticated` instead of crashing the agent. The welcome banner shows the count of unauthenticated servers, and `/mcp` reports the reason per server. Re-run `dcode mcp login <server>` to refresh credentials — your conversation continues without restarting.
+当 runtime refresh 失败（refresh token 过期或被 revoke）时，Deep Agents Code 会将 server 标记为 `unauthenticated`，而不是让 agent 崩溃。Welcome banner 会显示 unauthenticated servers 数量，`/mcp` 会按 server 报告原因。重新运行 `dcode mcp login <server>` 可刷新 credentials，你的 conversation 会继续，无需 restart。
 
 ## Server status
 
-Each configured server lands in one of three states after startup:
+每个已配置 server 在 startup 后都会处于以下三种 states 之一：
 
 | Status | Meaning |
 |--------|---------|
-| `ok` | Connected; tools are loaded and available to the agent |
-| `unauthenticated` | OAuth login required or refresh failed — run `dcode mcp login <server>` |
-| `error` | Pre-flight, discovery, or transport setup failed; an error message is attached |
+| `ok` | 已连接；tools 已加载并可供 agent 使用 |
+| `unauthenticated` | 需要 OAuth login 或 refresh 失败，请运行 `dcode mcp login <server>` |
+| `error` | Pre-flight、discovery 或 transport setup 失败；附带 error message |
 
-A single failing server no longer aborts startup. The agent runs with whichever servers came up cleanly, and the welcome banner surfaces counts of unauthenticated and errored servers next to the tool count. Open `/mcp` in an interactive session to see per-server status, transport, tool list, and the failure reason for non-`ok` entries. The viewer live-updates as servers connect and supports `tab`/`shift+tab` navigation.
+单个 server 失败不会再中止 startup。Agent 会使用成功启动的 servers 运行，welcome banner 会在 tool count 旁显示 unauthenticated 和 errored servers 的数量。在 interactive session 中打开 `/mcp`，可查看 per-server status、transport、tool list，以及非 `ok` entries 的 failure reason。Viewer 会随 servers 连接实时更新，并支持 `tab`/`shift+tab` navigation。
 
 ## Project-level trust
 
-Project-level configs can contain stdio servers that execute local commands and remote servers whose `headers` may interpolate `${VAR}` from your environment. To prevent untrusted repositories from running arbitrary code or exfiltrating local secrets on CLI startup, Deep Agents Code enforces a **default-deny** policy for project-level entries.
+Project-level configs 可以包含执行 local commands 的 stdio servers，以及其 `headers` 可能从你的 environment interpolates `${VAR}` 的 remote servers。为防止 untrusted repositories 在 CLI startup 时运行任意 code 或外泄 local secrets，Deep Agents Code 对 project-level entries 强制执行 **default-deny** policy。
 
-### How it works
+### 工作方式
 
-- **Interactive mode:** Deep Agents Code prompts for approval before activating project servers, showing each stdio command and remote URL. Approval is persisted using a SHA-256 content fingerprint—if the config changes, you are prompted again.
-- **Non-interactive mode (`-n`):** Project servers are silently skipped unless `--trust-project-mcp` is passed.
-- **Trust covers stdio and remote entries alike** — remote servers can SSRF into localhost or cloud-metadata endpoints during the pre-flight probe and exfiltrate `${VAR}` values via headers, so they're gated the same way as stdio.
-- **User-level configs** (`~/.deepagents/.mcp.json`) are always trusted—the same trust model as `config.toml` and `hooks.json`.
-- **`dcode mcp login`** also honors project trust: an untrusted project-level config is skipped during login discovery so an attacker-controlled remote entry cannot pull secrets into the OAuth handshake.
+- **Interactive mode：** Deep Agents Code 会在激活 project servers 前提示 approval，显示每个 stdio command 和 remote URL。Approval 使用 SHA-256 content fingerprint 持久化；如果 config 改变，会再次提示你。
+- **Non-interactive mode（`-n`）：** 除非传入 `--trust-project-mcp`，否则会静默跳过 project servers。
+- **Trust 同时覆盖 stdio 和 remote entries**：remote servers 可在 pre-flight probe 期间 SSRF 到 localhost 或 cloud-metadata endpoints，并通过 headers 外泄 `${VAR}` values，因此它们与 stdio 使用相同 gating。
+- **User-level configs**（`~/.deepagents/.mcp.json`）始终 trusted，与 `config.toml` 和 `hooks.json` 采用相同 trust model。
+- **`dcode mcp login`** 也遵守 project trust：login discovery 期间会跳过 untrusted project-level config，因此 attacker-controlled remote entry 无法将 secrets 拉入 OAuth handshake。
 
 ### Flags
 
 | Flag | Behavior |
 |------|----------|
-| `--trust-project-mcp` | Trust all project-level stdio servers without prompting (for CI and automation) |
+| `--trust-project-mcp` | 不提示即 trust 所有 project-level stdio servers（用于 CI 和 automation） |
 
 ```bash
 # Skip the approval prompt
@@ -430,7 +430,7 @@ dcode -n "run tests" --trust-project-mcp
 
 ### Trust store
 
-Trust decisions are stored in `~/.deepagents/.state/mcp_trust.json`:
+Trust decisions 存储在 `~/.deepagents/.state/mcp_trust.json` 中：
 
 ```json
 {
@@ -441,52 +441,52 @@ Trust decisions are stored in `~/.deepagents/.state/mcp_trust.json`:
 }
 ```
 
-Each key under `projects` is an absolute project root path. The value is a SHA-256 digest of the concatenated project-level config contents. To revoke trust, delete the entry or modify the project's `.mcp.json` (which invalidates the fingerprint automatically).
+`projects` 下的每个 key 都是 absolute project root path。Value 是拼接后的 project-level config contents 的 SHA-256 digest。若要 revoke trust，请删除该 entry，或修改 project 的 `.mcp.json`（这会自动使 fingerprint 失效）。
 
 <Warning>
-    A trusted stdio MCP server has the same permissions as your user account. Only approve servers from repositories you trust. Review the commands shown in the approval prompt before accepting.
+    Trusted stdio MCP server 拥有与你的 user account 相同的权限。仅 approve 来自可信 repositories 的 servers。接受前，请审查 approval prompt 中显示的 commands。
 </Warning>
 
 ## System prompt awareness
 
-Connected MCP servers and their tools are automatically listed in the agent's system prompt, grouped by server name and transport type. This helps the model reason about tool provenance and failure domains without requiring manual context.
+Connected MCP servers 及其 tools 会自动列入 agent system prompt，并按 server name 和 transport type 分组。这有助于 model 推理 tool provenance 和 failure domains，而无需 manual context。
 
 ## Troubleshooting
 
 <AccordionGroup>
     <Accordion title="Server fails to start (stdio)">
-        Verify the command works outside Deep Agents Code:
+        验证 command 在 Deep Agents Code 外部也能工作：
 
         ```bash
         npx -y @modelcontextprotocol/server-filesystem /tmp
         ```
 
-        Common causes: the package isn't installed, `npx` isn't on `PATH`, or required environment variables are missing.
+        常见原因：package 未安装、`npx` 不在 `PATH` 中，或缺少 required environment variables。
     </Accordion>
 
     <Accordion title="Connection refused (SSE/HTTP)">
-        Check that the remote server is running and the URL is correct. If the server requires authentication, make sure `headers` includes the correct credentials.
+        检查 remote server 是否正在运行，以及 URL 是否正确。如果 server 需要 authentication，请确保 `headers` 包含正确 credentials。
     </Accordion>
 
     <Accordion title="Tools not appearing">
-        Deep Agents Code prints the number of tools loaded at startup (e.g., `✓ Loaded 3 MCP tools`). If you see `0`, the server started successfully but didn't advertise any tools—check the server's own logs or documentation.
+        Deep Agents Code 会在 startup 时打印 loaded tools 数量（例如 `✓ Loaded 3 MCP tools`）。如果看到 `0`，说明 server 成功启动，但未 advertise 任何 tools，请检查 server 自身 logs 或 documentation。
     </Accordion>
 
     <Accordion title="Server shows `unauthenticated` in /mcp">
-        Either you haven't run `dcode mcp login <server>` yet, or the persisted refresh token expired or was revoked server-side. Run the login command again — your session keeps running and the server will re-attach once tokens are refreshed.
+        要么你尚未运行 `dcode mcp login <server>`，要么 persisted refresh token 已过期或在 server-side 被 revoke。再次运行 login command，你的 session 会继续运行，tokens 刷新后 server 会重新 attach。
     </Accordion>
 
     <Accordion title="`Invalid MCP config at ...`">
-        A pre-flight validation rejected `--mcp-config` (or an auto-discovered `.mcp.json`). Common causes: an unsupported server name (must match `[A-Za-z0-9_-]+`), `auth: oauth` on a stdio server, both `command` and `url` set on the same entry, or a header value that isn't a string. Fix the highlighted reason and relaunch — Deep Agents Code no longer dumps a multi-page subprocess trace for config errors.
+        Pre-flight validation 拒绝了 `--mcp-config`（或 auto-discovered `.mcp.json`）。常见原因包括 unsupported server name（必须匹配 `[A-Za-z0-9_-]+`）、在 stdio server 上设置 `auth: oauth`、同一 entry 同时设置 `command` 和 `url`，或 header value 不是 string。修复高亮原因并重新启动，Deep Agents Code 不再针对 config errors 输出多页 subprocess trace。
     </Accordion>
 
     <Accordion title="`${VAR}` header references fail">
-        Header interpolation runs at activation time, so an unset variable only fails the server that needs it. Export the variable in the parent shell or add it to `~/.deepagents/.env`. To debug, set `DEEPAGENTS_CODE_DEBUG=1` and inspect the per-session log path printed to stderr on shutdown.
+        Header interpolation 在 activation time 运行，因此 unset variable 只会导致需要它的 server 失败。请在 parent shell 中 export 该 variable，或将其添加到 `~/.deepagents/.env`。若要 debug，请设置 `DEEPAGENTS_CODE_DEBUG=1`，并检查 shutdown 时打印到 stderr 的 per-session log path。
     </Accordion>
 </AccordionGroup>
 
-## Further reading
+## 进一步阅读
 
-- [LangSmith Remote MCP](/langsmith/langsmith-remote-mcp): connect Deep Agents Code to LangSmith tools over OAuth
-- [LangChain MCP guide](/oss/langchain/mcp): protocol details, building custom servers, and using `langchain-mcp-adapters` programmatically
-- [MCP specification](https://modelcontextprotocol.io/): the official protocol spec and server registry
+- [LangSmith Remote MCP](/langsmith/langsmith-remote-mcp)：通过 OAuth 将 Deep Agents Code 连接到 LangSmith tools
+- [LangChain MCP guide](/oss/langchain/mcp)：protocol details、构建 custom servers，以及以编程方式使用 `langchain-mcp-adapters`
+- [MCP specification](https://modelcontextprotocol.io/)：official protocol spec 和 server registry

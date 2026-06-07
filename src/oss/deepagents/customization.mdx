@@ -1,7 +1,7 @@
 ---
-title: Customize Deep Agents
+title: 自定义 Deep Agents
 sidebarTitle: Customization
-description: Learn how to customize Deep Agents with system prompts, tools, subagents, and more
+description: 了解如何使用 system prompts、tools、subagents 等自定义 Deep Agents
 ---
 
 import ChatModelTabsDaPy from '/snippets/chat-model-tabs-da.mdx';
@@ -49,7 +49,7 @@ import CustomizationProfilesPy from '/snippets/code-samples/customization-profil
 import CustomizationStructuredOutputPy from '/snippets/code-samples/customization-structured-output-py.mdx';
 import CustomizationStructuredOutputJs from '/snippets/code-samples/customization-structured-output-js.mdx';
 
-Build the harness around your goal. `create_deep_agent` gives you a production-ready foundation: connect it to your data, shape its behavior, and add the capabilities your use case needs.
+围绕目标构建 harness。`create_deep_agent` 提供 production-ready foundation：将它连接到你的 data、塑造其 behavior，并添加 use case 所需 capabilities。
 
 :::python
 
@@ -65,32 +65,32 @@ agent = create_deep_agent(
 )
 ```
 
-| Parameter | What it does |
+| Parameter | 作用 |
 |---|---|
-| [`model=`](#model) | Which model to use |
-| [`system_prompt=`](#system-prompt) | Custom instructions for the agent |
-| [`tools=`](#tools) | Domain tools the agent can call |
-| [`memory=`](#memory) | AGENTS.md files loaded at startup |
-| [`skills=`](#skills) | Skills directory for on-demand knowledge |
-| [`backend=`](#backends) | Filesystem backend (StateBackend by default) |
-| [`permissions=`](/oss/deepagents/permissions) | Path-level access control for the filesystem |
-| [`subagents=`](#subagents) | Custom subagents for delegated tasks |
-| [`middleware=`](#middleware) | Extra middleware to add to the stack |
-| [`interrupt_on=`](#human-in-the-loop) | Pause before tool calls for human approval |
+| [`model=`](#model) | 要使用的 model |
+| [`system_prompt=`](#system-prompt) | Agent 的 custom instructions |
+| [`tools=`](#tools) | Agent 可调用的 domain tools |
+| [`memory=`](#memory) | Startup 时加载的 AGENTS.md files |
+| [`skills=`](#skills) | 用于 on-demand knowledge 的 skills directory |
+| [`backend=`](#backends) | Filesystem backend（默认 StateBackend） |
+| [`permissions=`](/oss/deepagents/permissions) | Filesystem 的 path-level access control |
+| [`subagents=`](#subagents) | 用于 delegated tasks 的 custom subagents |
+| [`middleware=`](#middleware) | 要添加到 stack 的 extra middleware |
+| [`interrupt_on=`](#human-in-the-loop) | 在 tool calls 前暂停以等待 human approval |
 | [`response_format=`](#structured-output) | Structured output schema |
 | [`state_schema=`](/oss/deepagents/context-engineering#custom-state-schema) | Custom graph state schema |
-| [profiles](#profiles) | Per-model defaults as a reusable bundle |
+| [profiles](#profiles) | 作为 reusable bundle 的 per-model defaults |
 
 <Accordion title="Full function signature">
 <CreateDeepAgentConfigOptionsPy />
 </Accordion>
 
-For the full parameter list, see the @[`create_deep_agent`] API reference. To compose a fully custom harness from scratch, see [Configure the harness](/oss/langchain/agents#configure-the-harness) or follow the step-by-step [Build a deep agent from scratch](/oss/langchain/deep-agent-from-scratch) guide.
+完整 parameter list 请参阅 @[`create_deep_agent`] API reference。若要从头组合 fully custom harness，请参阅 [Configure the harness](/oss/langchain/agents#configure-the-harness)，或按照 [Build a deep agent from scratch](/oss/langchain/deep-agent-from-scratch) step-by-step guide 操作。
 :::
 
 :::js
 
-`createDeepAgent` ships with a pre-assembled harness: filesystem, summarization, subagents, and prompt caching by default. The parameters below let you define the agent's persona, connect it to your data and tools, and extend the stack with additional middleware.
+`createDeepAgent` 默认随 pre-assembled harness 提供：filesystem、summarization、subagents 和 prompt caching。下方 parameters 可让你定义 agent persona、连接 data 和 tools，并用 additional middleware 扩展 stack。
 
 ```typescript
 import { createDeepAgent } from "deepagents";
@@ -104,35 +104,35 @@ const agent = await createDeepAgent({
 });
 ```
 
-| Parameter | What it does |
+| Parameter | 作用 |
 |---|---|
-| `model` | Which model to use |
-| `systemPrompt` | Custom instructions for the agent |
-| `tools` | Domain tools the agent can call |
-| `memory` | AGENTS.md files loaded at startup |
-| `skills` | Skills directory for on-demand knowledge |
-| `backend` | Filesystem backend (StateBackend by default) |
-| `permissions` | Path-level access control for the filesystem |
-| `subagents` | Custom subagents for delegated tasks |
-| `middleware` | Extra middleware to add to the stack |
-| `interruptOn` | Pause before tool calls for human approval |
+| `model` | 要使用的 model |
+| `systemPrompt` | Agent 的 custom instructions |
+| `tools` | Agent 可调用的 domain tools |
+| `memory` | Startup 时加载的 AGENTS.md files |
+| `skills` | 用于 on-demand knowledge 的 skills directory |
+| `backend` | Filesystem backend（默认 StateBackend） |
+| `permissions` | Filesystem 的 path-level access control |
+| `subagents` | 用于 delegated tasks 的 custom subagents |
+| `middleware` | 要添加到 stack 的 extra middleware |
+| `interruptOn` | 在 tool calls 前暂停以等待 human approval |
 | `responseFormat` | Structured output schema |
 
-For the full parameter list, see the [`createDeepAgent`](https://reference.langchain.com/javascript/deepagents/types/CreateDeepAgentParams) API reference. To compose a fully custom harness from scratch, see [Configure the harness](/oss/langchain/agents#configure-the-harness).
+完整 parameter list 请参阅 [`createDeepAgent`](https://reference.langchain.com/javascript/deepagents/types/CreateDeepAgentParams) API reference。若要从头组合 fully custom harness，请参阅 [Configure the harness](/oss/langchain/agents#configure-the-harness)。
 :::
 
 <Tip>
-As you add tools, subagents, and backends, use [LangSmith](https://smith.langchain.com) to trace how each piece behaves together. Follow the [observability quickstart](/langsmith/observability-quickstart) to get set up, and see [Going to production](/oss/deepagents/going-to-production) for deployment on LangSmith.
+添加 tools、subagents 和 backends 时，请使用 [LangSmith](https://smith.langchain.com) trace 各部分如何协同工作。按照 [observability quickstart](/langsmith/observability-quickstart) 完成设置，并参阅 [Going to production](/oss/deepagents/going-to-production) 了解如何部署到 LangSmith。
 
-We recommend you also set up [LangSmith Engine](/langsmith/engine), which monitors your traces, detects issues, and proposes fixes.
+建议你同时设置 [LangSmith Engine](/langsmith/engine)，它会监控 traces、检测 issues，并提出 fixes。
 </Tip>
 
 ## Model
 
-Pass a `model` string in `provider:model` format, or an initialized model instance. See [supported models](/oss/deepagents/models#supported-models) for all providers and [suggested models](/oss/deepagents/models#suggested-models) for tested recommendations.
+传入 `provider:model` 格式的 `model` string，或 initialized model instance。所有 providers 请参阅 [supported models](/oss/deepagents/models#supported-models)，经过测试的 recommendations 请参阅 [suggested models](/oss/deepagents/models#suggested-models)。
 
 <Tip>
-    Use the `provider:model` format (for example `openai:gpt-5.4`) to quickly switch between models.
+    使用 `provider:model` 格式（例如 `openai:gpt-5.4`）可在 models 之间快速切换。
 </Tip>
 
 :::python
@@ -144,12 +144,12 @@ Pass a `model` string in `provider:model` format, or an initialized model instan
 :::
 
 <Tip>
-    Chat models automatically retry transient API failures (with exponential backoff). For defaults, limits, and code samples for tuning `max_retries` / `timeout` live on the LangChain [Models](/oss/langchain/models#connection-resilience) page.
+    Chat models 会自动 retry transient API failures（使用 exponential backoff）。关于调优 `max_retries` / `timeout` 的 defaults、limits 和 code samples，请参阅 LangChain [Models](/oss/langchain/models#connection-resilience) 页面。
 </Tip>
 
 ## Tools
 
-In addition to [built-in tools](/oss/deepagents/overview#core-capabilities) for planning, file management, and subagent spawning, you can provide custom tools:
+除用于 planning、file management 和 subagent spawning 的 [built-in tools](/oss/deepagents/overview#core-capabilities) 外，你还可以提供 custom tools：
 
 :::python
 <CustomizationToolsPy />
@@ -162,11 +162,11 @@ In addition to [built-in tools](/oss/deepagents/overview#core-capabilities) for 
 ### MCP tools
 
 <Tip>
-  Deep Agents fully support [Model Context Protocol (MCP)](/oss/langchain/mcp) tools. You can load tools from any MCP server—databases, APIs, file systems, and more—and pass them directly to `create_deep_agent`.
+  Deep Agents 完全支持 [Model Context Protocol (MCP)](/oss/langchain/mcp) tools。你可以从任何 MCP server 加载 tools，例如 databases、APIs、file systems 等，并将它们直接传给 `create_deep_agent`。
 </Tip>
 
 :::python
-Install `langchain-mcp-adapters` to connect to MCP servers:
+安装 `langchain-mcp-adapters` 以连接 MCP servers：
 
 ```bash
 pip install langchain-mcp-adapters
@@ -203,7 +203,7 @@ asyncio.run(main())
 :::
 
 :::js
-Install `@langchain/mcp-adapters` to connect to MCP servers:
+安装 `@langchain/mcp-adapters` 以连接 MCP servers：
 
 ```bash
 npm install @langchain/mcp-adapters
@@ -233,15 +233,15 @@ const result = await agent.invoke({
 ```
 :::
 
-For detailed configuration options including stdio servers, OAuth authentication, tool filtering, and stateful sessions, see the full [MCP guide](/oss/langchain/mcp).
+有关 stdio servers、OAuth authentication、tool filtering 和 stateful sessions 的详细配置选项，请参阅完整 [MCP guide](/oss/langchain/mcp)。
 
 ## System prompt
 
-Deep Agents come with a built-in system prompt. A deep agent's value comes from the orchestration layer the SDK provides on top of the model—planning, virtual-filesystem tools, and subagents—and the model needs to know those exist and when to reach for them. The built-in prompt teaches the agent how to use that scaffolding so you don't have to re-derive it for every project; tweak it through a [profile](/oss/deepagents/profiles#harness-profiles) or your own `system_prompt=` rather than copying it verbatim.
+Deep Agents 附带 built-in system prompt。Deep agent 的价值来自 SDK 在 model 之上提供的 orchestration layer，包括 planning、virtual-filesystem tools 和 subagents，而 model 需要知道这些能力存在以及何时使用它们。Built-in prompt 会教 agent 如何使用这套 scaffolding，因此你无需为每个 project 重新推导；请通过 [profile](/oss/deepagents/profiles#harness-profiles) 或你自己的 `system_prompt=` 调整它，而不是逐字复制。
 
-When middleware add special tools, like the filesystem tools, it appends them to the system prompt.
+当 middleware 添加 filesystem tools 等 special tools 时，它会将相关内容追加到 system prompt。
 
-Each deep agent should also include a custom system prompt specific to its specific use case:
+每个 deep agent 也应包含面向其 specific use case 的 custom system prompt：
 
 :::python
 <CustomizationSystemPromptPy />
@@ -253,11 +253,11 @@ Each deep agent should also include a custom system prompt specific to its speci
 
 ### Prompt assembly
 
-Deep Agents builds the system prompt from up to four named parts so that caller-supplied instructions, the SDK's built-in agent guidance, and any model-specific [profile](/oss/deepagents/profiles) overrides can coexist with predictable precedence. Without this layering, a profile suffix tuned for Claude (for example) could overwrite or be overwritten by your `system_prompt=` argument depending on call order; the named slots make the ordering explicit and stable.
+Deep Agents 会从最多四个 named parts 构建 system prompt，让 caller-supplied instructions、SDK built-in agent guidance，以及任何 model-specific [profile](/oss/deepagents/profiles) overrides 能以可预测 precedence 共存。如果没有这种 layering，针对 Claude 调优的 profile suffix 可能会根据 call order 覆盖你的 `system_prompt=` argument，或被它覆盖；named slots 让 ordering 明确且稳定。
 
-In practice, most callers only encounter two slots: `USER` (your `system_prompt=`) and `BASE` (the SDK default). Selecting a model with a built-in profile—Anthropic or OpenAI today—adds a `SUFFIX`. The full four-part assembly is mainly relevant when you author a custom `HarnessProfile` or debug why a profile's text appears where it does.
+实践中，大多数 callers 只会遇到两个 slots：`USER`（你的 `system_prompt=`）和 `BASE`（SDK default）。选择带 built-in profile 的 model（目前为 Anthropic 或 OpenAI）会添加 `SUFFIX`。完整四段式 assembly 主要在你编写 custom `HarnessProfile`，或 debug profile text 为什么出现在某个位置时相关。
 
-The four named parts (each may be absent):
+四个 named parts 如下（每个都可能不存在）：
 
 | Name     | Source                                            | Notes                                             |
 | -------- | ------------------------------------------------- | ------------------------------------------------- |
@@ -266,12 +266,12 @@ The four named parts (each may be absent):
 | `CUSTOM` | [`HarnessProfile.base_system_prompt`](/oss/deepagents/profiles#harness-profiles) | Replaces `BASE` outright when a matching profile sets it. |
 | `SUFFIX` | [`HarnessProfile.system_prompt_suffix`](/oss/deepagents/profiles#harness-profiles) | Appended last when a matching profile sets it.   |
 
-The order is always **`USER` -> (`BASE` or `CUSTOM`) -> `SUFFIX`**, joined by blank lines (`\n\n`). Two invariants follow:
+顺序始终是 **`USER` -> (`BASE` or `CUSTOM`) -> `SUFFIX`**，并以空行（`\n\n`）连接。由此得到两个 invariants：
 
-1. **`USER` is always at the front.** The caller's text precedes any SDK or profile content, so persona/instructions take precedence regardless of which model is selected.
-2. **`SUFFIX` is always at the end.** Profile suffixes sit closest to the conversation history, where model-tuning guidance lands most reliably.
+1. **`USER` 始终在最前面。** Caller text 位于任何 SDK 或 profile content 之前，因此无论选择哪个 model，persona/instructions 都优先。
+2. **`SUFFIX` 始终在最后。** Profile suffixes 最接近 conversation history，model-tuning guidance 在这里最可靠。
 
-Assembled shapes (✓ = field is set, - = field is unset):
+Assembled shapes（✓ = field is set，- = field is unset）：
 
 | `system_prompt=` | profile `base_system_prompt` (`CUSTOM`) | profile `system_prompt_suffix` (`SUFFIX`) | Final assembled system prompt |
 | ---------------- | :-------------------------------------: | :---------------------------------------: | ----------------------------- |
@@ -284,7 +284,7 @@ Assembled shapes (✓ = field is set, - = field is unset):
 | `str`            |                    ✓                    |                     -                     | `USER` + `CUSTOM`             |
 | `str`            |                    ✓                    |                     ✓                     | `USER` + `CUSTOM` + `SUFFIX`  |
 
-Worked example—built-in profiles (Anthropic, OpenAI) ship only a `system_prompt_suffix`, so a typical call lands in the `str` + `-` + `✓` row:
+Worked example：built-in profiles（Anthropic、OpenAI）只附带 `system_prompt_suffix`，因此典型 call 会落在 `str` + `-` + `✓` 行：
 
 ```python
 agent = create_deep_agent(
@@ -300,12 +300,12 @@ agent = create_deep_agent(
 ```
 
 <Note>
-    Passing a `SystemMessage` (rather than a string) triggers a different concatenation path: the right-hand assembly (`BASE`-or-`CUSTOM` plus any `SUFFIX`) is appended as an additional text content block onto the message's existing `content_blocks`. The same logical ordering applies (caller blocks first), and any `cache_control` markers on the caller's blocks are preserved—useful for placing explicit Anthropic prompt-cache breakpoints.
+    传入 `SystemMessage`（而不是 string）会触发不同的 concatenation path：右侧 assembly（`BASE`-or-`CUSTOM` 加上任何 `SUFFIX`）会作为 additional text content block 追加到 message 现有的 `content_blocks`。相同 logical ordering 仍然适用（caller blocks 在前），并且 caller blocks 上的任何 `cache_control` markers 都会保留，这对于放置显式 Anthropic prompt-cache breakpoints 很有用。
 </Note>
 
 <AccordionGroup>
     <Accordion title="Subagent prompts">
-        The [prompt assembly](#prompt-assembly) overlay rules also apply to declarative [subagents](/oss/deepagents/subagents): each subagent re-runs profile resolution against **its own model**, then applies the resolved profile's `base_system_prompt` / `system_prompt_suffix` to its authored `system_prompt`. The subagent's `system_prompt` plays the `BASE` role; `CUSTOM` and `SUFFIX` come from the profile that matches the subagent's model (which may differ from the main agent's profile).
+        [Prompt assembly](#prompt-assembly) overlay rules 也适用于 declarative [subagents](/oss/deepagents/subagents)：每个 subagent 会针对**自己的 model**重新运行 profile resolution，然后将 resolved profile 的 `base_system_prompt` / `system_prompt_suffix` 应用于其 authored `system_prompt`。Subagent 的 `system_prompt` 扮演 `BASE` 角色；`CUSTOM` 和 `SUFFIX` 来自匹配 subagent model 的 profile（可能不同于 main agent profile）。
 
         | `spec["system_prompt"]` | profile `base_system_prompt` (`CUSTOM`) | profile `system_prompt_suffix` (`SUFFIX`) | Final subagent system prompt |
         | ----------------------- | :-------------------------------------: | :---------------------------------------: | ---------------------------- |
@@ -314,12 +314,12 @@ agent = create_deep_agent(
         | authored                |                    ✓                    |                     -                     | `CUSTOM`                     |
         | authored                |                    ✓                    |                     ✓                     | `CUSTOM` + `SUFFIX`          |
 
-        There is no `USER` segment for subagents. The spec's authored `system_prompt` is the closest analog and stays in the `BASE` slot. A profile that ships only a `system_prompt_suffix` (the common case for built-in Anthropic / OpenAI profiles) just appends to whatever the subagent author wrote. A profile that sets `base_system_prompt` will *replace* the authored prompt outright.
+        Subagents 没有 `USER` segment。Spec 中 authored `system_prompt` 是最接近的 analog，并保留在 `BASE` slot 中。只附带 `system_prompt_suffix` 的 profile（built-in Anthropic / OpenAI profiles 的常见情况）只会追加到 subagent author 写入的内容后。设置 `base_system_prompt` 的 profile 会直接*替换* authored prompt。
     </Accordion>
     <Accordion title="General-purpose subagent prompt">
-        The auto-added [general-purpose subagent](/oss/deepagents/subagents#the-general-purpose-subagent) follows the [prompt assembly](#prompt-assembly) overlay rules with one extra layer: the GP base prompt is resolved as **`general_purpose_subagent.system_prompt` (if set) -> `HarnessProfile.base_system_prompt` (if set) -> SDK general-purpose default**. The profile suffix layers on top either way.
+        Auto-added [general-purpose subagent](/oss/deepagents/subagents#the-general-purpose-subagent) 遵循 [prompt assembly](#prompt-assembly) overlay rules，但多一层：GP base prompt 会解析为 **`general_purpose_subagent.system_prompt`（如果设置）-> `HarnessProfile.base_system_prompt`（如果设置）-> SDK general-purpose default**。无论哪种情况，profile suffix 都会叠加其上。
 
-        The two override fields can both carry a base-prompt replacement, but they are not interchangeable. `general_purpose_subagent.system_prompt` is general-purpose-specific configuration; `base_system_prompt` is a global override that primarily targets the main agent. When both are set, the **general-purpose-specific intent wins for the general-purpose subagent** so a user tuning both fields never sees their GP override silently dropped:
+        这两个 override fields 都可以携带 base-prompt replacement，但它们不可互换。`general_purpose_subagent.system_prompt` 是 general-purpose-specific configuration；`base_system_prompt` 是主要面向 main agent 的 global override。当二者都设置时，**general-purpose-specific intent 会在 general-purpose subagent 上胜出**，因此同时调优两个 fields 的 user 不会看到 GP override 被静默丢弃：
 
         ```python
         register_harness_profile(
@@ -339,27 +339,27 @@ agent = create_deep_agent(
         | Main agent | `"You are ACME's support orchestrator." + SUFFIX` |
         | GP subagent | `"You are a research subagent. Cite sources." + SUFFIX` |
 
-        If `general_purpose_subagent.system_prompt` is unset, the GP subagent falls back to `base_system_prompt` (when set) and finally to the SDK general-purpose default.
+        如果 `general_purpose_subagent.system_prompt` 未设置，GP subagent 会回退到 `base_system_prompt`（如果设置），最后回退到 SDK general-purpose default。
     </Accordion>
 </AccordionGroup>
 
 ## Middleware
 
-Deep Agents support any [middleware](/oss/langchain/middleware/overview), including the built-in middleware listed below, prebuilt middleware from LangChain, provider-specific middleware, and custom middleware you write yourself.
+Deep Agents 支持任何 [middleware](/oss/langchain/middleware/overview)，包括下方列出的 built-in middleware、来自 LangChain 的 prebuilt middleware、provider-specific middleware，以及你自己编写的 custom middleware。
 
 :::python
-Pass middleware to the `middleware` argument of `create_deep_agent`.
+将 middleware 传给 `create_deep_agent` 的 `middleware` argument。
 :::
 
 :::js
-Pass middleware to the `middleware` argument of `createDeepAgent`.
+将 middleware 传给 `createDeepAgent` 的 `middleware` argument。
 :::
 
-By default, Deep Agents have access to the following middleware:
+默认情况下，Deep Agents 可以访问以下 middleware：
 
 ### Default stack (main agent)
 
-From first to last:
+从前到后：
 
 :::python
 
@@ -434,27 +434,27 @@ When a declarative subagent sets `interruptOn`, that value is forwarded to `crea
 
 ### Prebuilt middleware
 
-LangChain exposes additional prebuilt middleware that let you add-on various features, such as retries, fallbacks, or PII detection. See [Prebuilt middleware](/oss/langchain/middleware/built-in) for more.
+LangChain 暴露 additional prebuilt middleware，可让你添加 retries、fallbacks 或 PII detection 等各种 features。更多信息请参阅 [Prebuilt middleware](/oss/langchain/middleware/built-in)。
 
 :::python
 
-The `deepagents` library also exposes @[`create_summarization_tool_middleware`], enabling agents to trigger summarization at opportune times—such as between tasks—instead of at fixed token intervals. For more detail, see [Summarization](/oss/deepagents/context-engineering#summarization).
+`deepagents` library 还暴露 @[`create_summarization_tool_middleware`]，让 agents 可以在合适时机触发 summarization，例如 tasks 之间，而不是在固定 token intervals 触发。更多 details 请参阅 [Summarization](/oss/deepagents/context-engineering#summarization)。
 
 :::
 
 :::js
 
-The `deepagents` package also exposes @[`createSummarizationMiddleware`] for the same workflow. For more detail, see [Summarization](/oss/deepagents/context-engineering#summarization).
+`deepagents` package 也为同一 workflow 暴露 @[`createSummarizationMiddleware`]。更多 details 请参阅 [Summarization](/oss/deepagents/context-engineering#summarization)。
 
 :::
 
 ### Provider-specific middleware
 
-For provider-specific middleware that is optimized for specific LLM providers, see [Official integrations](/oss/integrations/middleware#official-integrations) and [Community integrations](/oss/integrations/middleware#community-integrations).
+针对特定 LLM providers 优化的 provider-specific middleware，请参阅 [Official integrations](/oss/integrations/middleware#official-integrations) 和 [Community integrations](/oss/integrations/middleware#community-integrations)。
 
 ### Custom middleware
 
-You can provide additional middleware to extend functionality, add tools, or implement custom hooks:
+你可以提供 additional middleware 来扩展 functionality、添加 tools，或实现 custom hooks：
 
 :::python
 <CustomizationMiddlewarePy />
@@ -465,12 +465,12 @@ You can provide additional middleware to extend functionality, add tools, or imp
 :::
 
 <Warning>
-**Do not mutate attributes after initialization**
+**初始化后不要 mutate attributes**
 
-If you need to track values across hook invocations (for example, counters or accumulated data), use graph state.
-Graph state is scoped to a thread by design, so updates are safe under concurrency.
+如果需要跨 hook invocations 跟踪 values（例如 counters 或 accumulated data），请使用 graph state。
+Graph state 设计上作用域限定于 thread，因此并发下更新是安全的。
 
-**Do this:**
+**推荐这样做：**
 
 :::python
 <CustomizationMiddlewareDoPy />
@@ -480,7 +480,7 @@ Graph state is scoped to a thread by design, so updates are safe under concurren
 <CustomizationMiddlewareDoJs />
 :::
 
-Do **not** do this:
+**不要**这样做：
 
 :::python
 <CustomizationMiddlewareDontPy />
@@ -491,20 +491,20 @@ Do **not** do this:
 :::
 
 :::python
-Mutation in place, such as modifying `self.x` in `before_agent` or changing other shared values in hooks, can lead to subtle bugs and race conditions because many operations run concurrently (subagents, parallel tools, and parallel invocations on different threads).
+In-place mutation，例如在 `before_agent` 中修改 `self.x` 或在 hooks 中更改其他 shared values，可能导致 subtle bugs 和 race conditions，因为许多 operations 会并发运行（subagents、parallel tools，以及不同 threads 上的 parallel invocations）。
 
-For full details on extending state with custom properties, see [Custom middleware - Custom state schema](/oss/langchain/middleware/custom#custom-state-schema).
+关于使用 custom properties 扩展 state 的完整 details，请参阅 [Custom middleware - Custom state schema](/oss/langchain/middleware/custom#custom-state-schema)。
 :::
 :::js
-Mutation in place, such as modifying `state.x` in `beforeAgent`, mutating a shared variable in `beforeAgent`, or changing other shared values in hooks, can lead to subtle bugs and race conditions because many operations run concurrently (subagents, parallel tools, and parallel invocations on different threads).
+In-place mutation，例如在 `beforeAgent` 中修改 `state.x`、在 `beforeAgent` 中 mutate shared variable，或在 hooks 中更改其他 shared values，可能导致 subtle bugs 和 race conditions，因为许多 operations 会并发运行（subagents、parallel tools，以及不同 threads 上的 parallel invocations）。
 :::
 
-If you must use mutation in custom middleware, consider what happens when subagents, parallel tools, or concurrent agent invocations run at the same time.
+如果必须在 custom middleware 中使用 mutation，请考虑 subagents、parallel tools 或 concurrent agent invocations 同时运行时会发生什么。
 </Warning>
 
 ### Interpreters
 
-Use [interpreters](/oss/deepagents/interpreters) to add an `eval` tool that runs JavaScript in a scoped QuickJS runtime. Interpreters are useful when the agent needs to compose tools programmatically, batch work, handle errors in code, or transform structured data without a full shell environment.
+使用 [interpreters](/oss/deepagents/interpreters) 添加在 scoped QuickJS runtime 中运行 JavaScript 的 `eval` tool。当 agent 需要以编程方式组合 tools、batch work、在 code 中处理 errors，或在没有完整 shell environment 的情况下 transform structured data 时，Interpreters 很有用。
 
 :::python
 <CustomizationInterpretersPy />
@@ -514,11 +514,11 @@ Use [interpreters](/oss/deepagents/interpreters) to add an `eval` tool that runs
 <CustomizationInterpretersJs />
 :::
 
-For setup, programmatic tool calling, interpreter skills, and limits, see [Interpreters](/oss/deepagents/interpreters).
+有关 setup、programmatic tool calling、interpreter skills 和 limits，请参阅 [Interpreters](/oss/deepagents/interpreters)。
 
 ## Subagents
 
-To isolate detailed work and avoid context bloat, use subagents:
+若要隔离 detailed work 并避免 context bloat，请使用 subagents：
 
 :::python
 <SubagentBasicPy />
@@ -528,7 +528,7 @@ To isolate detailed work and avoid context bloat, use subagents:
 <SubagentBasicJs />
 :::
 
-For more information, see [Subagents](/oss/deepagents/subagents).
+更多信息请参阅 [Subagents](/oss/deepagents/subagents)。
 
 {/* TODO(https://github.com/langchain-ai/docs/pull/2368/) ## Structured response format */}
 
@@ -536,15 +536,15 @@ For more information, see [Subagents](/oss/deepagents/subagents).
 
 ## Backends
 
-Tools for a deep agent can make use of virtual file systems to store, access, and edit files. By default, deep agents use a @[`StateBackend`].
+Deep agent 的 tools 可以使用 virtual file systems 存储、访问和编辑 files。默认情况下，deep agents 使用 @[`StateBackend`]。
 
-If you are using [skills](#skills) or [memory](#memory), you must add the expected skill or memory files to the backend before creating the agent.
+如果使用 [skills](#skills) 或 [memory](#memory)，必须先将预期的 skill 或 memory files 添加到 backend，然后再创建 agent。
 
 <Tabs>
     <Tab title="StateBackend">
-        A thread-scoped filesystem backend stored in `langgraph` state.
+        存储在 `langgraph` state 中的 thread-scoped filesystem backend。
 
-        Files persist across turns within a thread (via your checkpointer) and are not shared across threads.
+        Files 会在 thread 内跨 turns 持久存在（通过 checkpointer），但不会跨 threads 共享。
 
         :::python
         <BackendStatePy />
@@ -555,12 +555,12 @@ If you are using [skills](#skills) or [memory](#memory), you must add the expect
         :::
     </Tab>
     <Tab title="FilesystemBackend">
-        The local machine's filesystem.
+        Local machine 的 filesystem。
 
         <Warning>
-            This backend grants agents direct filesystem read/write access.
-            Use with caution and only in appropriate environments.
-            For more information, see [`FilesystemBackend`](/oss/deepagents/backends#filesystembackend-local-disk).
+            此 backend 授予 agents 直接 filesystem read/write access。
+            请谨慎使用，并且只在合适 environments 中使用。
+            更多信息请参阅 [`FilesystemBackend`](/oss/deepagents/backends#filesystembackend-local-disk)。
         </Warning>
 
         :::python
@@ -572,16 +572,16 @@ If you are using [skills](#skills) or [memory](#memory), you must add the expect
         :::
 
         <Tip>
-            Wrap `FilesystemBackend` in a `CompositeBackend` to prevent internal agent data (offloaded tool results, conversation history) from being written to disk alongside your project files. See the [recommended pattern](/oss/deepagents/backends#filesystembackend-local-disk).
+            将 `FilesystemBackend` 包装在 `CompositeBackend` 中，可防止 internal agent data（offloaded tool results、conversation history）与 project files 一起写入 disk。请参阅 [recommended pattern](/oss/deepagents/backends#filesystembackend-local-disk)。
         </Tip>
     </Tab>
     <Tab title="LocalShellBackend">
-        A filesystem with shell execution directly on the host. Provides filesystem tools plus the `execute` tool for running commands.
+        直接在 host 上提供 shell execution 的 filesystem。提供 filesystem tools 以及用于运行 commands 的 `execute` tool。
 
         <Warning>
-            This backend grants agents direct filesystem read/write access **and** unrestricted shell execution on your host.
-            Use with extreme caution and only in appropriate environments.
-            For more information, see [`LocalShellBackend`](/oss/deepagents/backends#localshellbackend-local-shell).
+            此 backend 授予 agents 直接 filesystem read/write access，**并且**允许在 host 上执行 unrestricted shell execution。
+            请极其谨慎使用，并且只在合适 environments 中使用。
+            更多信息请参阅 [`LocalShellBackend`](/oss/deepagents/backends#localshellbackend-local-shell)。
         </Warning>
 
         :::python
@@ -593,7 +593,7 @@ If you are using [skills](#skills) or [memory](#memory), you must add the expect
         :::
     </Tab>
     <Tab title="StoreBackend">
-        A filesystem that provides long-term storage that is _persisted across threads_.
+        提供_long-term storage_ 且可 _persisted across threads_ 的 filesystem。
 
         :::python
         <BackendStorePy />
@@ -604,24 +604,24 @@ If you are using [skills](#skills) or [memory](#memory), you must add the expect
         :::
 
         <Note>
-            When deploying to [LangSmith Deployment](/langsmith/deployment), omit the `store` parameter. The platform automatically provisions a store for your agent.
+            部署到 [LangSmith Deployment](/langsmith/deployment) 时，请省略 `store` parameter。Platform 会自动为 agent provision store。
         </Note>
 
         <Tip>
-            The `namespace` parameter controls data isolation. For multi-user deployments, always set a [namespace factory](/oss/deepagents/backends#namespace-factories) to isolate data per user or tenant.
+            `namespace` parameter 控制 data isolation。对于 multi-user deployments，请始终设置 [namespace factory](/oss/deepagents/backends#namespace-factories)，以按 user 或 tenant 隔离 data。
         </Tip>
     </Tab>
     <Tab title="ContextHubBackend">
-        Durable filesystem storage in a LangSmith Hub repo.
+        LangSmith Hub repo 中的 durable filesystem storage。
 
         :::python
         <BackendContextHubPy />
         :::
 
-        For more details, see [`ContextHubBackend`](/oss/deepagents/backends#contexthubbackend).
+        更多 details 请参阅 [`ContextHubBackend`](/oss/deepagents/backends#contexthubbackend)。
     </Tab>
     <Tab title="CompositeBackend">
-        A flexible backend where you can specify different routes in the filesystem to point towards different backends.
+        Flexible backend，可指定 filesystem 中的不同 routes 指向不同 backends。
 
         :::python
         <BackendCompositePy />
@@ -633,14 +633,14 @@ If you are using [skills](#skills) or [memory](#memory), you must add the expect
     </Tab>
 </Tabs>
 
-For more information, see [Backends](/oss/deepagents/backends).
+更多信息请参阅 [Backends](/oss/deepagents/backends)。
 
 ### Sandboxes
 
-Sandboxes are specialized [backends](/oss/deepagents/backends) that run agent code in an isolated environment with their own filesystem and an `execute` tool for shell commands.
-Use a sandbox backend when you want your deep agent to write files, install dependencies, and run commands without changing anything on your local machine.
+Sandboxes 是 specialized [backends](/oss/deepagents/backends)，会在带有独立 filesystem 和用于 shell commands 的 `execute` tool 的 isolated environment 中运行 agent code。
+当你希望 deep agent 写 files、安装 dependencies 并运行 commands，同时不更改 local machine 上任何内容时，请使用 sandbox backend。
 
-You configure sandboxes by passing a sandbox backend to `backend` when creating your deep agent:
+创建 deep agent 时，将 sandbox backend 传给 `backend` 即可配置 sandboxes：
 
 :::python
 <SandboxBasicPy />
@@ -650,12 +650,12 @@ You configure sandboxes by passing a sandbox backend to `backend` when creating 
 <SandboxBasicJs />
 :::
 
-For more information, see [Sandboxes](/oss/deepagents/sandboxes).
+更多信息请参阅 [Sandboxes](/oss/deepagents/sandboxes)。
 
 ## Human-in-the-loop
 
-Some tool operations may be sensitive and require human approval before execution.
-You can configure the approval for each tool:
+某些 tool operations 可能比较敏感，需要在执行前获得 human approval。
+你可以为每个 tool 配置 approval：
 
 :::python
 <HitlBasicConfigPy />
@@ -665,19 +665,19 @@ You can configure the approval for each tool:
 <HitlBasicConfigJs />
 :::
 
-You can configure interrupt for agents and subagents on tool call as well as from within tool calls.
-For more information, see [Human-in-the-loop](/oss/deepagents/human-in-the-loop).
+你可以为 agents 和 subagents 配置在 tool call 时 interrupt，也可以从 tool calls 内部进行配置。
+更多信息请参阅 [Human-in-the-loop](/oss/deepagents/human-in-the-loop)。
 
 ## Skills
 
-You can use [skills](/oss/deepagents/overview) to provide your deep agent with new capabilities and expertise.
-While [tools](/oss/deepagents/customization#tools) tend to cover lower level functionality like native file system actions or planning, skills can contain detailed instructions on how to complete tasks, reference info, and other assets, such as templates.
-These files are only loaded by the agent when the agent has determined that the skill is useful for the current prompt.
-This progressive disclosure reduces the amount of tokens and context the agent has to consider upon startup.
+你可以使用 [skills](/oss/deepagents/overview) 为 deep agent 提供 new capabilities 和 expertise。
+[Tools](/oss/deepagents/customization#tools) 通常覆盖 native file system actions 或 planning 等 lower level functionality，而 skills 可以包含如何完成 tasks 的详细 instructions、reference info，以及 templates 等其他 assets。
+这些 files 只有在 agent 判断 skill 对当前 prompt 有用时才会加载。
+这种 progressive disclosure 会减少 agent 在 startup 时必须考虑的 tokens 和 context 数量。
 
-For example skills, see [Deep Agents example skills](https://github.com/langchain-ai/deepagentsjs/tree/main/examples/skills).
+示例 skills 请参阅 [Deep Agents example skills](https://github.com/langchain-ai/deepagentsjs/tree/main/examples/skills)。
 
-To add skills to your deep agent, pass them as an argument to `create_deep_agent`:
+若要向 deep agent 添加 skills，请将其作为 argument 传给 `create_deep_agent`：
 
 :::python
 <SkillsUsageTabsPy />
@@ -689,9 +689,9 @@ To add skills to your deep agent, pass them as an argument to `create_deep_agent
 
 ## Memory
 
-Use [`AGENTS.md` files](https://agents.md/) to provide extra context to your deep agent.
+使用 [`AGENTS.md` files](https://agents.md/) 为 deep agent 提供 extra context。
 
-You can pass one or more file paths to the `memory` parameter when creating your deep agent:
+创建 deep agent 时，可以向 `memory` parameter 传入一个或多个 file paths：
 
 :::python
 
@@ -729,47 +729,46 @@ You can pass one or more file paths to the `memory` parameter when creating your
 
 ## Profiles
 
-A [harness profile](/oss/deepagents/profiles#harness-profiles) is a reusable bundle of per-model configuration that `create_deep_agent` applies automatically when the matching model is selected. Profiles are the right tool when you want behaviour that follows the model—not the call site—such as a system prompt suffix tuned for Claude's instruction style, tool descriptions rewritten for GPT, or extra middleware that only makes sense with a specific provider.
+[Harness profile](/oss/deepagents/profiles#harness-profiles) 是 per-model configuration 的 reusable bundle，当选择 matching model 时，`create_deep_agent` 会自动应用它。当你希望 behavior 跟随 model 而不是 call site 时，profiles 是合适工具，例如为 Claude instruction style 调优的 system prompt suffix、为 GPT 重写的 tool descriptions，或只对特定 provider 有意义的 extra middleware。
 
-A single profile can carry: a custom base system prompt (`base_system_prompt`), an appended suffix (`system_prompt_suffix`), tool description overrides, tools or middleware to exclude, additional middleware to inject, and edits to the auto-added general-purpose subagent.
+单个 profile 可以携带：custom base system prompt（`base_system_prompt`）、appended suffix（`system_prompt_suffix`）、tool description overrides、要 exclude 的 tools 或 middleware、要 inject 的 additional middleware，以及对 auto-added general-purpose subagent 的 edits。
 
 <CustomizationProfilesPy />
 
-See [Profiles](/oss/deepagents/profiles) for registration keys, merge semantics, and plugin packaging. A narrower companion API, [provider profiles](/oss/deepagents/profiles#provider-profiles), packages model-construction arguments (API keys, timeouts, retry settings) for a provider.
+Registration keys、merge semantics 和 plugin packaging 请参阅 [Profiles](/oss/deepagents/profiles)。更窄的 companion API [provider profiles](/oss/deepagents/profiles#provider-profiles) 会为 provider 打包 model-construction arguments（API keys、timeouts、retry settings）。
 
 :::
 
 ## Structured output
 
-Deep Agents support [structured output](/oss/langchain/structured-output).
+Deep Agents 支持 [structured output](/oss/langchain/structured-output)。
 :::python
-You can set a desired structured output schema by passing it as the `response_format` argument to the call to `create_deep_agent()`.
-When the model generates the structured data, it's captured, validated, and returned in the 'structured_response' key of the deep agent's state.
+可以在调用 `create_deep_agent()` 时通过 `response_format` argument 传入期望的 structured output schema。
+当 model 生成 structured data 时，它会被 captured、validated，并在 deep agent state 的 `structured_response` key 中返回。
 
 <CustomizationStructuredOutputPy />
 
 :::
 :::js
-You can set a desired structured output schema by passing it as the `responseFormat` argument to the call to `createDeepAgent()`.
-When the model generates the structured data, it's captured, validated, and returned in the 'structuredResponse' key of the agent's state.
+可以在调用 `createDeepAgent()` 时通过 `responseFormat` argument 传入期望的 structured output schema。
+当 model 生成 structured data 时，它会被 captured、validated，并在 agent state 的 `structuredResponse` key 中返回。
 
 <CustomizationStructuredOutputJs />
 
 :::
 
-For more information and examples, see [response format](/oss/langchain/structured-output#response-format).
+更多信息和示例请参阅 [response format](/oss/langchain/structured-output#response-format)。
 
 ## Advanced
 
 :::python
 
-`create_deep_agent` pre-assembles a middleware stack on top of @[`create_agent`]. To build a fully custom agent—choosing exactly which capabilities to include—see [Configure the harness](/oss/langchain/agents#configure-the-harness).
+`create_deep_agent` 会在 @[`create_agent`] 之上预组装 middleware stack。若要构建 fully custom agent，并精确选择要包含哪些 capabilities，请参阅 [Configure the harness](/oss/langchain/agents#configure-the-harness)。
 
 :::
 
 :::js
 
-`createDeepAgent` pre-assembles a middleware stack on top of `createAgent`. To build a fully custom agent—choosing exactly which capabilities to include—see [Configure the harness](/oss/langchain/agents#configure-the-harness).
+`createDeepAgent` 会在 `createAgent` 之上预组装 middleware stack。若要构建 fully custom agent，并精确选择要包含哪些 capabilities，请参阅 [Configure the harness](/oss/langchain/agents#configure-the-harness)。
 
 :::
-

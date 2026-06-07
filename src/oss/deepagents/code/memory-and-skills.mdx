@@ -1,34 +1,34 @@
 ---
-title: Memory and Skills
+title: Memory 和 Skills
 sidebarTitle: Memory and skills
-description: Persistent memory, AGENTS.md files, and reusable skills for Deep Agents Code, including creation, discovery, and invocation.
+description: Deep Agents Code 的持久 memory、AGENTS.md 文件和可复用 skills，包括创建、发现和调用。
 ---
 
-There are two primary ways to customize an agent in Deep Agents Code:
+在 Deep Agents Code 中，自定义 agent 主要有两种方式：
 
-- **[Memory](#memory)**: `AGENTS.md` files and auto-saved memories that persist across sessions. Use memory for general coding style, preferences, and learned conventions.
+- **[Memory](#memory)**：跨 sessions 持久存在的 `AGENTS.md` files 和 auto-saved memories。使用 memory 保存通用 coding style、preferences 和已学习的 conventions。
 
-- **[Skills](#skills)**: Reusable, on-demand capabilities that the agent discovers and reads only when relevant. Use skills for task-specific context such as workflows, best practices, and reference docs.
+- **[Skills](#skills)**：可复用、按需启用的 capabilities，agent 只会在相关时发现并读取。使用 skills 保存 task-specific context，例如 workflows、best practices 和 reference docs。
 
-In practice, skills and memory sit on a spectrum. For more on when to use each, see [Skills, memory, and tools](/oss/deepagents/skills#skills-memory-and-tools).
+实践中，skills 和 memory 位于一条连续谱上。关于何时使用它们，请参阅 [Skills, memory, and tools](/oss/deepagents/skills#skills-memory-and-tools)。
 
-Use `/remember` to explicitly prompt the agent to update its memory and skills from the current conversation.
+使用 `/remember` 显式提示 agent 基于当前 conversation 更新其 memory 和 skills。
 
 <Tip>
-    Building a custom agent with the SDK? See [Memory](/oss/deepagents/memory) for programmatic memory backends.
+    使用 SDK 构建 custom agent？有关 programmatic memory backends，请参阅 [Memory](/oss/deepagents/memory)。
 </Tip>
 
 ## Memory
 
 ### Automatic memory
 
-As you use the agent, it automatically stores information in `~/.deepagents/<agent_name>/memories/` as markdown files using a memory-first protocol:
+使用 agent 时，它会通过 memory-first protocol 自动将信息作为 markdown files 存储在 `~/.deepagents/<agent_name>/memories/` 中：
 
-1. **Research**: Searches memory for relevant context before starting tasks
-2. **Response**: Checks memory when uncertain during execution
-3. **Learning**: Automatically saves new information for future sessions
+1. **Research**：开始 tasks 前搜索 memory 中的相关 context
+2. **Response**：执行期间不确定时检查 memory
+3. **Learning**：自动保存新信息，供 future sessions 使用
 
-The agent organizes its memories by topic with descriptive filenames:
+Agent 会按 topic 组织 memories，并使用描述性 filenames：
 
 ```
 ~/.deepagents/backend-dev/memories/
@@ -37,14 +37,14 @@ The agent organizes its memories by topic with descriptive filenames:
 └── deployment-process.md
 ```
 
-When you teach the agent conventions:
+当你教 agent conventions 时：
 
 ```bash
 dcode --agent backend-dev
 > Our API uses snake_case and includes created_at/updated_at timestamps
 ```
 
-It remembers for future sessions:
+它会记住这些内容，供 future sessions 使用：
 
 ```bash
 > Create a /users endpoint
@@ -53,53 +53,53 @@ It remembers for future sessions:
 
 ### AGENTS.md files
 
-[`AGENTS.md` files](https://agents.md/) provide persistent context that is always loaded at session start:
+[`AGENTS.md` files](https://agents.md/) 提供持久 context，并始终在 session start 时加载：
 
-- **Global**: `~/.deepagents/<agent_name>/AGENTS.md`—loaded every session.
-- **Project**: `.deepagents/AGENTS.md` in any git project root—loaded when Deep Agents Code is run from within that project.
+- **Global**：`~/.deepagents/<agent_name>/AGENTS.md`，每个 session 都会加载。
+- **Project**：任意 git project root 中的 `.deepagents/AGENTS.md`，当 Deep Agents Code 从该 project 内运行时加载。
 
-Both files are appended to the system prompt at startup.
+两个 files 都会在 startup 时追加到 system prompt 中。
 
-### How memory works
+### Memory 工作方式
 
-The agent may also read its memory files when answering project-specific questions or when you reference past work or patterns.
+当回答 project-specific questions，或你引用过去的 work 或 patterns 时，agent 也可能读取其 memory files。
 
-The agent updates `AGENTS.md` as you provide information on how it should behave, feedback on its work, or instructions to remember something.
-It also updates its memory if it identifies patterns or preferences from your interactions.
+当你提供有关 agent 应如何行为的信息、对其工作的反馈，或要求它记住某些内容时，agent 会更新 `AGENTS.md`。
+如果 agent 从你的 interactions 中识别出 patterns 或 preferences，也会更新其 memory。
 
-To add more structured project knowledge in additional memory files, add them in `.deepagents/` and reference them in the `AGENTS.md` file.
-You must reference additional files in the `AGENTS.md` file for the agent to be aware of them.
-The additional files are not read on startup but the agent can reference and update them when needed.
+若要在 additional memory files 中添加更结构化的 project knowledge，请将它们添加到 `.deepagents/`，并在 `AGENTS.md` file 中引用它们。
+你必须在 `AGENTS.md` file 中引用 additional files，agent 才会知道它们。
+这些 additional files 不会在 startup 时读取，但 agent 可在需要时引用和更新它们。
 
-### When to use global vs. project AGENTS.md
+### 何时使用 global 或 project AGENTS.md
 
-Use a global `AGENTS.md` (`~/.deepagents/agent/AGENTS.md`) for:
+将 global `AGENTS.md`（`~/.deepagents/agent/AGENTS.md`）用于：
 
-- Your personality, style, and universal coding preferences
-- General tone and communication style
-- Universal coding preferences (formatting, type hints, etc.)
-- Tool usage patterns that apply everywhere
-- Workflows and methodologies that don't change per-project
+- 你的 personality、style 和 universal coding preferences
+- 通用 tone 和 communication style
+- Universal coding preferences（formatting、type hints 等）
+- 适用于各处的 tool usage patterns
+- 不随 project 改变的 workflows 和 methodologies
 
-Use a project `AGENTS.md` (`.deepagents/AGENTS.md` in project root) for:
+将 project `AGENTS.md`（project root 中的 `.deepagents/AGENTS.md`）用于：
 
-- Project-specific context and conventions
-- Project architecture and design patterns
-- Coding conventions specific to this codebase
-- Testing strategies and deployment processes
-- Team guidelines and project structure
+- Project-specific context 和 conventions
+- Project architecture 和 design patterns
+- 此 codebase 专用 coding conventions
+- Testing strategies 和 deployment processes
+- Team guidelines 和 project structure
 
 ## Skills
 
-Skills package domain expertise, such as workflows, best practices, scripts, and reference docs, into reusable directories that the agent discovers and reads only when relevant.
-Deep agent skills follow the [Agent Skills specification](https://agentskills.io/). For more on how skills work and how to write effective ones, see [Skills](/oss/deepagents/skills).
+Skills 会将 domain expertise（例如 workflows、best practices、scripts 和 reference docs）打包进可复用 directories，agent 只会在相关时发现并读取。
+Deep agent skills 遵循 [Agent Skills specification](https://agentskills.io/)。关于 skills 如何工作以及如何编写有效 skills，请参阅 [Skills](/oss/deepagents/skills)。
 
-At startup, Deep Agents Code reads the name and description from each `SKILL.md` file's frontmatter. When a task matches a skill's description, the agent reads the skill file and follows its instructions. Discovery runs again on `/reload`.
+启动时，Deep Agents Code 会从每个 `SKILL.md` file 的 frontmatter 读取 name 和 description。当 task 匹配 skill description 时，agent 会读取 skill file 并遵循其中 instructions。Discovery 会在 `/reload` 时再次运行。
 
-### Add a skill
+### 添加 skill
 
 <Steps>
-    <Step title="Create a skill">
+    <Step title="创建 skill">
 
         ```bash
         # User skill (stored in ~/.deepagents/<agent_name>/skills/)
@@ -109,7 +109,7 @@ At startup, Deep Agents Code reads the name and description from each `SKILL.md`
         dcode skills create test-skill --project
         ```
 
-        This generates:
+        这会生成：
 
         ```plaintext
         skills/
@@ -118,24 +118,24 @@ At startup, Deep Agents Code reads the name and description from each `SKILL.md`
         ```
 
     </Step>
-    <Step title="Edit SKILL.md">
-        Open the generated `SKILL.md` and edit the file to include your instructions.
+    <Step title="编辑 SKILL.md">
+        打开生成的 `SKILL.md`，编辑该 file 以包含你的 instructions。
     </Step>
-    <Step title="Add optional resources">
-        Optionally add additional scripts or other resources to the `test-skill` folder. For more information, see [What are skills](/oss/deepagents/skills#what-are-skills).
+    <Step title="添加可选 resources">
+        可以选择向 `test-skill` folder 添加 additional scripts 或其他 resources。更多信息请参阅 [What are skills](/oss/deepagents/skills#what-are-skills)。
     </Step>
 </Steps>
 
-You can also copy existing skills directly to the agent's folder:
+你也可以将 existing skills 直接复制到 agent folder：
 
 ```bash
 mkdir -p ~/.deepagents/<agent_name>/skills
 cp -r examples/skills/web-research ~/.deepagents/<agent_name>/skills/
 ```
 
-### Install community skills
+### 安装 community skills
 
-You can use tools like Vercel's [Skills CLI](https://github.com/vercel-labs/skills) to install community [Agent Skills](https://agentskills.io/) in your environment and make them available to your deep agents:
+你可以使用 Vercel 的 [Skills CLI](https://github.com/vercel-labs/skills) 等 tools，在你的 environment 中安装 community [Agent Skills](https://agentskills.io/)，并让 deep agents 可以使用它们：
 
 ```bash
 # Install a skill globally
@@ -145,15 +145,15 @@ npx skills add vercel-labs/agent-skills --skill web-design-guidelines -a deepage
 npx skills ls -a deepagents -g
 ```
 
-Global installs (`-g`) symlink skills into `~/.deepagents/agent/skills/`—the default agent's user-level skills directory. Project-level installs (omit `-g`) place skills in `.deepagents/skills/` relative to the current directory, making them available to any agent running in that project regardless of agent name.
+Global installs（`-g`）会将 skills symlink 到 `~/.deepagents/agent/skills/`，即 default agent 的 user-level skills directory。Project-level installs（省略 `-g`）会将 skills 放入相对于当前 directory 的 `.deepagents/skills/`，让在该 project 中运行的任何 agent 都能使用，无论 agent name 是什么。
 
 <Note>
-    Global installs target the default `agent` directory only. If you use a custom-named agent, either use project-level installs or manually symlink the skill into `~/.deepagents/{your-agent}/skills/`.
+    Global installs 仅面向 default `agent` directory。如果你使用 custom-named agent，请使用 project-level installs，或手动将 skill symlink 到 `~/.deepagents/{your-agent}/skills/`。
 </Note>
 
 ### Skill discovery
 
-Skills are loaded from the following directories at startup:
+启动时会从以下 directories 加载 skills：
 
 ```text
 ~/.deepagents/<agent_name>/skills/
@@ -164,24 +164,24 @@ Skills are loaded from the following directories at startup:
 .claude/skills/            (experimental)
 ```
 
-When duplicate skill names exist, later-precedence directories override earlier ones (see [App data](/oss/deepagents/code/data-locations#skills)).
+当存在重复 skill names 时，后续更高优先级 directories 会覆盖更早的 directories（请参阅 [App data](/oss/deepagents/code/data-locations#skills)）。
 
-For project-specific skills (under `.deepagents/skills/` or `.agents/skills/`), the project root is identified by a containing `.git` folder.
+对于 project-specific skills（位于 `.deepagents/skills/` 或 `.agents/skills/` 下），project root 通过包含 `.git` folder 来识别。
 
-### Invoke a skill mid-session
+### 在 session 中调用 skill
 
-Inside an interactive session, run a skill directly with the `/skill:<name>` slash command:
+在 interactive session 中，使用 `/skill:<name>` slash command 直接运行 skill：
 
 ```text
 /skill:code-review
 /skill:code-review review the auth module
 ```
 
-The skill's `SKILL.md` instructions are injected into the prompt along with any arguments you pass.
+Skill 的 `SKILL.md` instructions 会与传入的任何 arguments 一起注入 prompt。
 
-### Launch with a skill
+### 使用 skill 启动
 
-The `--skill` flag invokes a skill immediately on launch, in either interactive (TUI) or non-interactive (headless) mode:
+`--skill` flag 会在启动时立即调用 skill，适用于 interactive（TUI）或 non-interactive（headless）mode：
 
 ```bash
 # Open the TUI and immediately run a skill
@@ -204,10 +204,10 @@ dcode --skill code-review -n 'review this patch' -q
 ```
 
 <Note>
-    `--skill` with `--quiet` or `--no-stream` requires `-n` (non-interactive mode).
+    `--skill` 与 `--quiet` 或 `--no-stream` 一起使用时，需要 `-n`（non-interactive mode）。
 </Note>
 
-### List skills
+### 列出 skills
 
 ```bash
 # List all user skills

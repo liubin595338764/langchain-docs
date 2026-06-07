@@ -1,45 +1,46 @@
 ---
-title: Context overview
-sidebarTitle: Context
+title: 上下文概览
+sidebarTitle: 上下文
+description: 了解上下文工程，以及如何在 LangGraph 中管理静态运行时上下文、动态运行时上下文和跨对话上下文。
 ---
 
-**Context engineering** is the practice of building dynamic systems that provide the right information and tools, in the right format, so that an AI application can accomplish a task. Context can be characterized along two key dimensions:
+**上下文工程**是构建动态系统的实践：以正确的格式提供正确的信息和工具，让 AI 应用能够完成任务。上下文可以沿两个关键维度来描述：
 
-1. By **mutability**:
-   * **Static context**: Immutable data that doesn't change during execution (e.g., user metadata, database connections, tools)
-   * **Dynamic context**: Mutable data that evolves as the application runs (e.g., conversation history, intermediate results, tool call observations)
-2. By **lifetime**:
-   * **Runtime context**: Data scoped to a single run or invocation
-   * **Cross-conversation context**: Data that persists across multiple conversations or sessions
+1. 按**可变性**：
+   * **静态上下文**：执行期间不会改变的不可变数据，例如用户元数据、数据库连接和工具
+   * **动态上下文**：随着应用运行而演变的可变数据，例如对话历史、中间结果和工具调用观察结果
+2. 按**生命周期**：
+   * **运行时上下文**：作用域限定在单次运行或调用内的数据
+   * **跨对话上下文**：跨多次对话或会话持久保存的数据
 
 <Tip>
-    Runtime context refers to local context: data and dependencies your code needs to run. It does **not** refer to:
+    运行时上下文指本地上下文，即代码运行所需的数据和依赖项。它**不是**指：
 
-    * The LLM context, which is the data passed into the LLM's prompt.
-    * The "context window", which is the maximum number of tokens that can be passed to the LLM.
+    * LLM 上下文，即传入 LLM prompt 的数据。
+    * “上下文窗口”，即可以传给 LLM 的最大 token 数量。
 
     :::python
-    Runtime context is a form of dependency injection and can be used to optimize the LLM context. It lets to provide dependencies (like database connections, user IDs, or API clients) to your tools and nodes at runtime rather than hardcoding them. For example, you can use user metadata in the runtime context to fetch user preferences and feed them into the context window.
+    运行时上下文是一种依赖注入形式，可用于优化 LLM 上下文。它让你在运行时向工具和节点提供依赖项，例如数据库连接、用户 ID 或 API 客户端，而不是将这些依赖项硬编码。例如，你可以使用运行时上下文中的用户元数据来获取用户偏好，并将其传入上下文窗口。
     :::
 
     :::js
-    The runtime context is how you thread data through your agent. Rather than storing things in global state, you can attach values — like a database connection, user session, or configuration — to the context and access them inside tools and middleware. This keeps things stateless, testable, and reusable. For example, you can use user metadata in the runtime context to fetch user preferences and feed them into the context window.
+    运行时上下文用于在 agent 中传递数据。相比把内容存储在全局状态中，你可以把数据库连接、用户会话或配置等值附加到上下文，并在工具和 middleware 内访问它们。这会让内容保持无状态、可测试且可复用。例如，你可以使用运行时上下文中的用户元数据来获取用户偏好，并将其传入上下文窗口。
     :::
 
 </Tip>
 
-LangGraph provides three ways to manage context, which combines the mutability and lifetime dimensions:
+LangGraph 提供三种管理上下文的方式，它们组合了可变性和生命周期这两个维度：
 
 :::python
-| Context type                                                                                | Description                                            | Mutability | Lifetime           | Access method                           |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ---------- | ------------------ | --------------------------------------- |
-| [**Static runtime context**](#static-runtime-context)                                       | User metadata, tools, db connections passed at startup | Static     | Single run         | `context` argument to `invoke`/`stream` |
-| [**Dynamic runtime context (state)**](#dynamic-runtime-context)                             | Mutable data that evolves during a single run          | Dynamic    | Single run         | LangGraph state object                  |
-| [**Dynamic cross-conversation context (store)**](#dynamic-cross-conversation-context)       | Persistent data shared across conversations            | Dynamic    | Cross-conversation | LangGraph store                         |
+| 上下文类型 | 描述 | 可变性 | 生命周期 | 访问方式 |
+| --- | --- | --- | --- | --- |
+| [**静态运行时上下文**](#static-runtime-context) | 启动时传入的用户元数据、工具和数据库连接 | 静态 | 单次运行 | `invoke`/`stream` 的 `context` 参数 |
+| [**动态运行时上下文（state）**](#dynamic-runtime-context) | 单次运行期间不断演变的可变数据 | 动态 | 单次运行 | LangGraph state 对象 |
+| [**动态跨对话上下文（store）**](#dynamic-cross-conversation-context) | 跨对话共享的持久数据 | 动态 | 跨对话 | LangGraph store |
 
-## Static runtime context
+## 静态运行时上下文 {#static-runtime-context}
 
-**Static runtime context** represents immutable data like user metadata, tools, and database connections that are passed to an application at the start of a run via the `context` argument to `invoke`/`stream`. This data does not change during execution.
+**静态运行时上下文**表示用户元数据、工具和数据库连接等不可变数据，这些数据会在运行开始时通过 `invoke`/`stream` 的 `context` 参数传给应用。此数据在执行期间不会改变。
 
 ```python
 @dataclass
@@ -82,7 +83,7 @@ graph.invoke(
     )
 ```
 
-    See [Agents](/oss/langchain/agents) for details.
+    参阅 [Agents](/oss/langchain/agents) 了解详情。
     </Tab>
     <Tab title="Workflow node">
     ```python
@@ -93,9 +94,9 @@ graph.invoke(
         ...
 ```
 
-    * See [the Graph API](/oss/langgraph/use-graph-api#add-runtime-configuration) for details.
+    * 参阅 [Graph API](/oss/langgraph/use-graph-api#add-runtime-configuration) 了解详情。
     </Tab>
-    <Tab title="In a tool">
+    <Tab title="在工具中">
     ```python
     from langchain.tools import tool, ToolRuntime
 
@@ -107,28 +108,28 @@ graph.invoke(
         return email
 ```
 
-    See the [tool calling guide](/oss/langchain/tools#context) for details.
+    参阅[工具调用指南](/oss/langchain/tools#context)了解详情。
     </Tab>
 </Tabs>
 
 <Tip>
-    The `Runtime` object can be used to access static context and other utilities like the active store and stream writer.
-    See the @[`Runtime`] documentation for details.
+    `Runtime` 对象可用于访问静态上下文，以及当前 store 和 stream writer 等其他实用工具。
+    参阅 @[`Runtime`] 文档了解详情。
 </Tip>
 :::
 
 :::js
-| Context type                                                                                | Description                                   | Mutability | Lifetime           |
-| ------------------------------------------------------------------------------------------- | --------------------------------------------- | ---------- | ------------------ |
-| [**Config**](#config)                                                                       | data passed at the start of a run             | Static     | Single run         |
-| [**Dynamic runtime context (state)**](#dynamic-runtime-context)                             | Mutable data that evolves during a single run | Dynamic    | Single run         |
-| [**Dynamic cross-conversation context (store)**](#dynamic-cross-conversation-context)       | Persistent data shared across conversations   | Dynamic    | Cross-conversation |
+| 上下文类型 | 描述 | 可变性 | 生命周期 |
+| --- | --- | --- | --- |
+| [**Config**](#config) | 运行开始时传入的数据 | 静态 | 单次运行 |
+| [**动态运行时上下文（state）**](#dynamic-runtime-context) | 单次运行期间不断演变的可变数据 | 动态 | 单次运行 |
+| [**动态跨对话上下文（store）**](#dynamic-cross-conversation-context) | 跨对话共享的持久数据 | 动态 | 跨对话 |
 
-## Config
+## Config {#config}
 
-Config is for immutable data like user metadata or API keys. Use this when you have values that don't change mid-run.
+Config 用于用户元数据或 API key 等不可变数据。当你拥有运行期间不会改变的值时，请使用它。
 
-Specify configuration using a key called **"configurable"** which is reserved for this purpose.
+使用名为 **"configurable"** 的 key 指定配置。该 key 专门保留用于此目的。
 
 ```typescript
 await graph.invoke(
@@ -138,19 +139,19 @@ await graph.invoke(
 ```
 :::
 
-## Dynamic runtime context
+## 动态运行时上下文 {#dynamic-runtime-context}
 
-**Dynamic runtime context** represents mutable data that can evolve during a single run and is managed through the LangGraph state object. This includes conversation history, intermediate results, and values derived from tools or LLM outputs. In LangGraph, the state object acts as [short-term memory](/oss/concepts/memory) during a run.
+**动态运行时上下文**表示可以在单次运行期间演变的可变数据，并通过 LangGraph state 对象进行管理。这包括对话历史、中间结果，以及从工具或 LLM 输出派生的值。在 LangGraph 中，state 对象会在一次运行期间充当[短期记忆](/oss/concepts/memory)。
 
 <Tabs>
-    <Tab title="In an agent">
-    Example shows how to incorporate state into an agent **prompt**.
+    <Tab title="在 agent 中">
+    示例展示如何将 state 纳入 agent **prompt**。
 
     :::python
-    State can also be accessed by the agent's **tools**, which can read or update the state as needed. See [tool calling guide](/oss/langchain/tools#short-term-memory-state) for details.
+    Agent 的**工具**也可以访问 state，并根据需要读取或更新 state。参阅[工具调用指南](/oss/langchain/tools#short-term-memory-state)了解详情。
     :::
     :::js
-    State can also be accessed by the agent's **tools**, which can read or update the state as needed. See [tool calling guide](/oss/langchain/tools#access-context) for details.
+    Agent 的**工具**也可以访问 state，并根据需要读取或更新 state。参阅[工具调用指南](/oss/langchain/tools#access-context)了解详情。
     :::
 
     :::python
@@ -217,7 +218,7 @@ await graph.invoke(
     ```
     :::
     </Tab>
-    <Tab title="In a workflow">
+    <Tab title="在 workflow 中">
     :::python
     ```python
     from typing_extensions import TypedDict
@@ -269,17 +270,16 @@ await graph.invoke(
 </Tabs>
 
 <Tip>
-    **Turning on memory**
-    Please see the [memory guide](/oss/langgraph/add-memory) for more details on how to enable memory. This is a powerful feature that allows you to persist the agent's state across multiple invocations. Otherwise, the state is scoped only to a single run.
+    **开启 memory**
+    请参阅 [memory 指南](/oss/langgraph/add-memory)，了解如何启用 memory。这是一项强大功能，允许你跨多次调用持久保存 agent 的 state。否则，state 只会作用于单次运行。
 </Tip>
 
-## Dynamic cross-conversation context
+## 动态跨对话上下文 {#dynamic-cross-conversation-context}
 
-**Dynamic cross-conversation context** represents persistent, mutable data that spans across multiple conversations or sessions and is managed through the LangGraph store. This includes user profiles, preferences, and historical interactions. The LangGraph store acts as [long-term memory](/oss/concepts/memory#long-term-memory) across multiple runs. This can be used to read or update persistent facts (e.g., user profiles, preferences, prior interactions).
+**动态跨对话上下文**表示跨多次对话或会话存在的持久可变数据，并通过 LangGraph store 进行管理。这包括用户资料、偏好和历史交互。LangGraph store 会在多次运行之间充当[长期记忆](/oss/concepts/memory#long-term-memory)。它可用于读取或更新持久事实，例如用户资料、偏好和先前交互。
 
-## Learn more
+## 延伸阅读
 
-- [Memory conceptual overview](/oss/concepts/memory)
-- [Short-term memory in LangChain](/oss/langchain/short-term-memory)
-- [Memory in LangGraph](/oss/langgraph/add-memory)
-
+- [Memory 概念概览](/oss/concepts/memory)
+- [LangChain 中的短期记忆](/oss/langchain/short-term-memory)
+- [LangGraph 中的 memory](/oss/langgraph/add-memory)

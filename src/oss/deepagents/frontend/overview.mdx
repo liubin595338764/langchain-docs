@@ -1,24 +1,23 @@
 ---
-title: Overview
-description: Build UIs that display real-time subagent streams, task progress, and sandbox for Deep Agents
+title: 概览
+description: 为 Deep Agents 构建展示 real-time subagent streams、task progress 和 sandbox 的 UIs
 ---
 
-Build frontends that visualize deep agent workflows in real time. These patterns
-show how to render subagent progress, task planning, streaming content, and
-IDE-like sandbox experiences from agents created with `createDeepAgent`.
+构建能够实时可视化 deep agent workflows 的 frontends。这些 patterns
+展示如何从使用 `createDeepAgent` 创建的 agents 中渲染 subagent progress、
+task planning、streaming content，以及类似 IDE 的 sandbox experiences。
 
-Deep agents are most useful when the UI makes delegation visible. Instead of
-showing a single opaque assistant bubble, the LangChain SDKs expose the
-coordinator, subagent discovery, custom state, and sandbox-backed artifacts so
-users can inspect how a long-running task is being decomposed and completed.
+当 UI 能让 delegation 可见时，deep agents 最有用。LangChain SDKs 不会只显示单个不透明的 assistant bubble，
+而是暴露 coordinator、subagent discovery、custom state 和 sandbox-backed artifacts，
+让 users 可以检查 long-running task 如何被分解和完成。
 
 <Note>
-These patterns use the v1 frontend SDK packages. If you are using earlier versions, see the migration guides for [React](https://github.com/langchain-ai/langgraphjs/blob/main/libs/sdk-react/docs/v1-migration.md), [Vue](https://github.com/langchain-ai/langgraphjs/blob/main/libs/sdk-vue/docs/v1-migration.md), [Svelte](https://github.com/langchain-ai/langgraphjs/blob/main/libs/sdk-svelte/docs/v1-migration.md), and [Angular](https://github.com/langchain-ai/langgraphjs/blob/main/libs/sdk-angular/docs/v1-migration.md).
+这些 patterns 使用 v1 frontend SDK packages。如果你使用较早版本，请参阅 [React](https://github.com/langchain-ai/langgraphjs/blob/main/libs/sdk-react/docs/v1-migration.md)、[Vue](https://github.com/langchain-ai/langgraphjs/blob/main/libs/sdk-vue/docs/v1-migration.md)、[Svelte](https://github.com/langchain-ai/langgraphjs/blob/main/libs/sdk-svelte/docs/v1-migration.md) 和 [Angular](https://github.com/langchain-ai/langgraphjs/blob/main/libs/sdk-angular/docs/v1-migration.md) 的 migration guides。
 </Note>
 
 ## Architecture
 
-Deep Agents use a coordinator-worker architecture. The main agent plans tasks and delegates to specialized subagents, each running in isolation. On the frontend, the v1 stream handle surfaces coordinator messages on the root stream and exposes subagent discovery snapshots for scoped subagent views.
+Deep Agents 使用 coordinator-worker architecture。Main agent 规划 tasks，并委派给 specialized subagents，每个 subagent 都隔离运行。在 frontend 中，v1 stream handle 会在 root stream 上呈现 coordinator messages，并为 scoped subagent views 暴露 subagent discovery snapshots。
 
 ```mermaid
 %%{
@@ -93,7 +92,7 @@ const agent = createDeepAgent({
 
 :::
 
-On the frontend, connect with @[`useStream`] the same way as with `createAgent`. Pass a [type parameter](/oss/langchain/frontend/overview) for type-safe stream state. Deep agent patterns use `stream.subagents`, selector helpers such as `useMessages(stream, subagent)`, and custom state values like `stream.values.todos` to render subagent-specific UIs.
+在 frontend 中，像使用 `createAgent` 一样使用 @[`useStream`] 连接。传入 [type parameter](/oss/langchain/frontend/overview) 以获得 type-safe stream state。Deep agent patterns 使用 `stream.subagents`、`useMessages(stream, subagent)` 等 selector helpers，以及 `stream.values.todos` 等 custom state values 来渲染 subagent-specific UIs。
 
 ```ts
 import { useStream } from "@langchain/react";
@@ -110,43 +109,39 @@ function App() {
 }
 ```
 
-## What the SDK exposes
+## SDK 暴露的内容
 
-Deep agent UIs usually need more than the final answer. The frontend SDK gives
-you structured projections for the parts of the run users care about:
+Deep agent UIs 通常需要的不只是 final answer。Frontend SDK 会为 users 关心的 run 部分提供 structured projections：
 
-| Projection | Use it for |
+| Projection | 用途 |
 | --- | --- |
-| `stream.messages` | The coordinator conversation and final synthesis. |
-| `stream.subagents` | Live discovery of specialist workers, including status and task metadata. |
-| `stream.values` | Shared state such as todos, plans, report sections, sandbox metadata, or any custom key your agent writes. |
-| Tool-call state | Rendering filesystem, search, browser, or domain tools as cards with progress and results. |
-| Interrupts | Pausing delegated work for user approval or missing input without losing the run state. |
+| `stream.messages` | Coordinator conversation 和 final synthesis。 |
+| `stream.subagents` | Specialist workers 的 live discovery，包括 status 和 task metadata。 |
+| `stream.values` | Shared state，例如 todos、plans、report sections、sandbox metadata，或 agent 写入的任何 custom key。 |
+| Tool-call state | 将 filesystem、search、browser 或 domain tools 渲染为带 progress 和 results 的 cards。 |
+| Interrupts | 在不丢失 run state 的情况下，为 user approval 或缺失 input 暂停 delegated work。 |
 
-This lets you build interfaces that feel closer to an IDE, task board, or
-workflow monitor than a plain chat transcript.
+这让你可以构建更像 IDE、task board 或 workflow monitor，而不是普通 chat transcript 的 interfaces。
 
 ## Patterns
 
 <CardGroup cols={3}>
   <Card title="Subagent streaming" icon="arrows-split" href="/oss/deepagents/frontend/subagent-streaming">
-    Display specialist subagents with streaming content, progress tracking, and collapsible cards.
+    使用 streaming content、progress tracking 和 collapsible cards 展示 specialist subagents。
   </Card>
   <Card title="Todo list" icon="list-check" href="/oss/deepagents/frontend/todo-list">
-    Track agent progress with a real-time todo list synced from agent state.
+    使用从 agent state 同步的 real-time todo list 跟踪 agent progress。
   </Card>
   <Card title="Sandbox" icon="code" href="/oss/deepagents/frontend/sandbox">
-    Build an IDE-like UI with a file browser, code viewer, and diff panel backed by a sandbox.
+    构建由 sandbox 支撑、包含 file browser、code viewer 和 diff panel 的 IDE-like UI。
   </Card>
 </CardGroup>
 
-## Related patterns
+## 相关 patterns
 
-The [LangChain frontend patterns](/oss/langchain/frontend/overview), including
-markdown messages, tool calling, and human-in-the-loop, all work with deep
-agents too. Deep Agents are built on the same LangGraph runtime, so
-`useStream` provides the same core API.
+[LangChain frontend patterns](/oss/langchain/frontend/overview) 也都适用于 deep agents，
+包括 markdown messages、tool calling 和 human-in-the-loop。Deep Agents 构建在相同的 LangGraph runtime 上，
+因此 `useStream` 提供相同的 core API。
 
-For lower-level graph visualizations, see the
-[LangGraph frontend patterns](/oss/langgraph/frontend/overview). They show how
-to map graph nodes and state keys directly to UI components.
+若要查看更底层的 graph visualizations，请参阅
+[LangGraph frontend patterns](/oss/langgraph/frontend/overview)。它们展示如何将 graph nodes 和 state keys 直接映射到 UI components。

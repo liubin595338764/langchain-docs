@@ -1,42 +1,30 @@
 ---
 title: Todo list
-description: Track agent progress with a real-time todo list synced from agent state
+description: 使用从 agent state 同步的实时 todo list 跟踪 agent 进度
 ---
 
-Not every agent interaction is a chat. Sometimes the agent is executing a
-multi-step plan, and the best way to show progress is a **todo list** that
-updates in real time. The deep agent todo list pattern reads a `todos` array
-directly from the agent's state, rendering each item with its current status as
-the agent works through its plan. It's a progress dashboard built on the same
-`useStream` hook you use for chat. It shows that agent state can power any UI,
-not just message bubbles.
+不是每一次 agent 交互都是聊天。有时 agent 正在执行多步骤计划，而展示进度的最佳方式是一个实时更新的 **todo list**。Deep agent todo list pattern 会直接从 agent 的 state 读取 `todos` array，并在 agent 推进计划时，用每个 item 的当前 status 渲染它。这是基于你用于聊天的同一个 `useStream` hook 构建的进度 dashboard。它展示了 agent state 可以驱动任何 UI，而不仅是 message bubbles。
 
 import { PatternEmbed } from "/snippets/pattern-embed.jsx"
 import UseStreamTypeInference from '/snippets/oss/use-stream-type-inference.mdx';
 
 <PatternEmbed pattern="deep-agent-todo-list" />
 
-## How it works
+## 工作原理
 
-Deep agents include a built-in **`todos` state** that tracks task progress as
-the agent works through its plan. As the agent executes, it updates each
-todo's status from `"pending"` to `"in_progress"` to `"completed"`. The
-@[`useStream`] hook exposes this state via `stream.values.todos`, and your UI
-renders it reactively.
+Deep agents 包含内置 **`todos` state**，用于在 agent 推进计划时跟踪任务进度。随着 agent 执行，它会把每个 todo 的 status 从 `"pending"` 更新为 `"in_progress"`，再更新为 `"completed"`。@[`useStream`] hook 通过 `stream.values.todos` 暴露该 state，你的 UI 会响应式地渲染它。
 
-The flow looks like this:
+流程如下：
 
-1. User submits a request
-2. Agent creates a plan and populates `todos` in its state
-3. Agent begins executing each todo transitions through `pending` →
-   `in_progress` → `completed`
-4. `stream.values.todos` updates in real time as the agent progresses
-5. Your UI re-renders the todo list with current statuses
+1. User 提交 request
+2. Agent 创建 plan，并在其 state 中填充 `todos`
+3. Agent 开始执行，每个 todo 都会经历 `pending` → `in_progress` → `completed`
+4. `stream.values.todos` 会随着 agent 推进实时更新
+5. 你的 UI 使用当前 status 重新渲染 todo list
 
-## Setting up `useStream`
+## 设置 `useStream`
 
-No special configuration is needed. Point @[`useStream`] at your agent and
-read the `todos` from `stream.values`.
+不需要特殊配置。将 @[`useStream`] 指向你的 agent，并从 `stream.values` 读取 `todos`。
 
 <UseStreamTypeInference />
 
@@ -142,10 +130,9 @@ export class TodoAgentComponent {
 ```
 </CodeGroup>
 
-## Building the TodoList component
+## 构建 TodoList component
 
-The todo list renders each item with a status icon, color coding, and visual
-styling that reflects the current state:
+Todo list 会使用 status icon、color coding 和反映当前 state 的视觉样式渲染每个 item：
 
 ```tsx
 function TodoList({ todos }: { todos: Todo[] }) {
@@ -177,7 +164,7 @@ function TodoList({ todos }: { todos: Todo[] }) {
 
 ## Progress bar
 
-A visual progress bar gives users an at-a-glance summary of overall completion:
+可视化 progress bar 可以让 users 一眼看到总体完成情况：
 
 ```tsx
 function ProgressBar({ percentage }: { percentage: number }) {
@@ -198,10 +185,9 @@ function ProgressBar({ percentage }: { percentage: number }) {
 }
 ```
 
-## Individual todo items
+## 单个 todo item
 
-Each item gets a status icon, color-coded text, and strikethrough styling for
-completed tasks:
+每个 item 都会有 status icon、按颜色区分的 text，以及用于 completed tasks 的删除线样式：
 
 ```tsx
 function TodoItem({ todo }: { todo: Todo }) {
@@ -241,12 +227,11 @@ function TodoItem({ todo }: { todo: Todo }) {
 }
 ```
 
-The `in_progress` icon uses `animate-pulse` to draw attention to the currently
-active task.
+`in_progress` icon 使用 `animate-pulse` 来吸引 user 注意当前 active task。
 
-## Calculating progress
+## 计算进度
 
-Derive progress metrics directly from the todos array:
+直接从 todos array 派生 progress metrics：
 
 ```ts
 const todos = stream.values?.todos ?? [];
@@ -259,14 +244,11 @@ const percentage = todos.length
   : 0;
 ```
 
-These values update reactively as the agent modifies its state, keeping the
-progress bar and counters in sync.
+这些 values 会随着 agent 修改 state 而响应式更新，让 progress bar 和 counters 保持同步。
 
-## Combining with chat messages
+## 与 chat messages 结合
 
-The todo list works alongside the regular chat interface. A practical layout
-shows the todo list as a persistent sidebar or header panel, with chat messages
-below:
+Todo list 可以与常规 chat interface 并行使用。实用布局会把 todo list 显示为持久 sidebar 或 header panel，并在下方显示 chat messages：
 
 ```tsx
 function TodoAgentLayout() {
@@ -305,29 +287,22 @@ function TodoAgentLayout() {
 ```
 
 <Tip>
-Show the todo list only when `todos.length > 0`. Before the agent creates its
-plan, there's nothing to display. Showing an empty component wastes space.
+仅当 `todos.length > 0` 时显示 todo list。在 agent 创建 plan 前，没有内容可显示。显示空 component 会浪费空间。
 </Tip>
 
 ## Use cases
 
-The todo list pattern fits any scenario where an agent executes a structured
-plan:
+Todo list pattern 适合任何 agent 执行 structured plan 的场景：
 
-- **Project planning**: agent breaks a project into tasks and works through
-  them sequentially
-- **Research workflows**: each research question becomes a todo that the agent
-  investigates and completes
-- **Data processing**: steps like ingestion, validation, transformation, and
-  export each get their own todo
-- **Onboarding flows**: agent walks through setup steps, checking off each one
-  as it configures services
-- **Report generation**: sections of a report become todos: gather data,
-  analyze trends, write summary, format output
+- **Project planning**：Agent 将 project 拆成 tasks，并按顺序完成
+- **Research workflows**：每个 research question 都会成为一个 todo，由 agent 调查并完成
+- **Data processing**：Ingestion、validation、transformation 和 export 等 steps 都有自己的 todo
+- **Onboarding flows**：Agent 逐步完成 setup steps，并在配置 services 时逐项勾选
+- **Report generation**：Report 的 sections 会成为 todos：gather data、analyze trends、write summary、format output
 
-## Handling empty and loading states
+## 处理 empty 和 loading states
 
-Handle the initial state before the agent has created its plan:
+处理 agent 尚未创建 plan 时的 initial state：
 
 ```tsx
 function TodoList({ todos, isLoading }: { todos: Todo[]; isLoading: boolean }) {
@@ -356,19 +331,9 @@ function TodoList({ todos, isLoading }: { todos: Todo[]; isLoading: boolean }) {
 
 ## Best practices
 
-- **Show the todo list prominently**. It's the primary progress indicator for
-  plan-based agents. Don't bury it below the fold.
-- **Animate status transitions**. Smooth transitions make the agent feel more
-  responsive. Use CSS transitions on background color, text decoration, and
-  opacity.
-- **Only highlight one `in_progress` item**. Agents typically work on one task
-  at a time. If multiple items show as `in_progress`, the UI gets noisy.
-  Consider only pulsing the first one.
-- **Collapse or dim completed items**. As the list grows, completed items
-  become less relevant. Reduce their visual weight so users focus on what's
-  still happening.
-- **Show the progress percentage**. A single number like "67% complete" is
-  immediately understandable, even from across the room.
-- **Keep the todo list in sync**. Because `stream.values` updates reactively,
-  the todo list stays current automatically. Don't add manual polling or
-  refresh logic.
+- **突出显示 todo list**。它是 plan-based agents 的主要进度指标。不要把它埋在首屏以下。
+- **为 status transitions 添加动画**。平滑 transitions 会让 agent 显得响应更及时。对 background color、text decoration 和 opacity 使用 CSS transitions。
+- **只突出一个 `in_progress` item**。Agents 通常一次处理一个 task。如果多个 items 都显示为 `in_progress`，UI 会变得嘈杂。可以考虑只让第一个 item pulse。
+- **折叠或弱化 completed items**。随着 list 增长，completed items 的相关性会降低。降低它们的视觉权重，让 users 聚焦仍在发生的事情。
+- **显示 progress percentage**。像“67% complete”这样的单个数字很容易理解，即使隔着距离也能看懂。
+- **保持 todo list 同步**。因为 `stream.values` 会响应式更新，todo list 会自动保持最新。不要添加手动 polling 或 refresh logic。

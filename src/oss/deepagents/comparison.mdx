@@ -1,85 +1,85 @@
 ---
-title: Comparison with Claude Agent SDK
-sidebarTitle: Comparison with Claude Agent SDK
-description: Compare LangChain Deep Agents with the Claude Agent SDK to choose the right tool for your use case.
+title: 与 Claude Agent SDK 对比
+sidebarTitle: 与 Claude Agent SDK 对比
+description: 比较 LangChain Deep Agents 与 Claude Agent SDK，为你的使用场景选择合适工具。
 ---
 
-This page explains how [LangChain Deep Agents](/oss/deepagents/overview) compares to the [Claude Agent SDK](https://platform.anthropic.com/docs/en/agent-sdk/overview). Both are harnesses for building custom agents, but they make different tradeoffs around execution environments, deployment, and vendor coupling.
+本页说明 [LangChain Deep Agents](/oss/deepagents/overview) 与 [Claude Agent SDK](https://platform.anthropic.com/docs/en/agent-sdk/overview) 的差异。两者都是用于构建 custom agents 的 harness，但在 execution environments、deployment 和 vendor coupling 方面取舍不同。
 
 <Info>
-    Deep Agents is used in production by [OpenSWE](https://github.com/langchain-ai/open-swe) and [LangSmith Fleet](/langsmith/fleet/index).
+    [OpenSWE](https://github.com/langchain-ai/open-swe) 和 [LangSmith Fleet](/langsmith/fleet/index) 已在 production 中使用 Deep Agents。
 </Info>
 
-## At a glance
+## 快速对比
 
 | | **Deep Agents** | **Claude Agent SDK** |
 | --- | --- | --- |
-| **Where the agent runs** | Inside a sandbox, or outside a sandbox executing commands remotely | Inside a sandbox |
-| **Execution backend** | Pluggable: [local, virtual filesystem, remote sandbox, or custom](/oss/deepagents/backends) | Local filesystem of the sandbox it runs in |
-| **Model provider** | Any (Anthropic, OpenAI, Google, 100+ others) | Claude (Anthropic, Bedrock, Vertex, Azure) |
-| **Per-provider/model tuning** | [Harness profiles](/oss/deepagents/profiles) (beta): declarative bundles of system prompt, tool, middleware, and subagent tweaks, registered per provider or specific model | Configure in code at each model call site |
-| **Deployment** | [Managed Deep Agents](/langsmith/managed-deep-agents-overview) in LangSmith, or self-host a [standalone image](/langsmith/deploy-standalone-server) via [`langgraph build`](/langsmith/cli#build) | [Self-host](https://code.claude.com/docs/en/agent-sdk/hosting). You build the server, auth, and streaming layer. [Claude managed agents](https://platform.claude.com/docs/en/managed-agents/overview) is a separate product |
-| **Multi-tenancy** | [Built-in](/oss/deepagents/going-to-production#multi-tenancy): scoped threads, per-user sandboxes, RBAC | Build it yourself |
-| **License** | MIT | MIT (Claude Code itself is proprietary) |
+| **Agent 运行位置** | 在 sandbox 内，或在 sandbox 外远程执行 commands | 在 sandbox 内 |
+| **Execution backend** | 可插拔：[local, virtual filesystem, remote sandbox, or custom](/oss/deepagents/backends) | 其运行所在 sandbox 的 local filesystem |
+| **Model provider** | 任意 provider（Anthropic、OpenAI、Google，以及其他 100+ providers） | Claude（Anthropic、Bedrock、Vertex、Azure） |
+| **按 provider/model 调优** | [Harness profiles](/oss/deepagents/profiles)（beta）：按 provider 或特定 model 注册的声明式 bundles，包含 system prompt、tool、middleware 和 subagent 调整 | 在每个 model call site 的代码中配置 |
+| **Deployment** | LangSmith 中的 [Managed Deep Agents](/langsmith/managed-deep-agents-overview)，或通过 [`langgraph build`](/langsmith/cli#build) self-host [standalone image](/langsmith/deploy-standalone-server) | [Self-host](https://code.claude.com/docs/en/agent-sdk/hosting)。你需要构建 server、auth 和 streaming layer。[Claude managed agents](https://platform.claude.com/docs/en/managed-agents/overview) 是单独产品 |
+| **Multi-tenancy** | [内置](/oss/deepagents/going-to-production#multi-tenancy)：scoped threads、per-user sandboxes、RBAC | 自行构建 |
+| **License** | MIT | MIT（Claude Code 本身是 proprietary） |
 
-## Main differences
+## 主要差异
 
-### Agent and execution environment
+### Agent 和 execution environment
 
-There are [two patterns for connecting agents to sandboxes](https://www.langchain.com/blog/the-two-patterns-by-which-agents-connect-sandboxes): running the agent *inside* the sandbox, or running the agent outside and **using the sandbox as a tool**.
+将 agents 连接到 sandboxes 有[两种模式](https://www.langchain.com/blog/the-two-patterns-by-which-agents-connect-sandboxes)：在 sandbox *内部*运行 agent，或在外部运行 agent 并**将 sandbox 作为 tool 使用**。
 
-The Claude Agent SDK only supports the first. Your agent runs inside a sandbox and executes tools against the sandbox's local filesystem. Anthropic's hosted model [Claude managed agents](https://platform.claude.com/docs/en/managed-agents/overview) use a decoupled model, which reflects where production agent architectures are heading.
+Claude Agent SDK 仅支持第一种模式。你的 agent 在 sandbox 内运行，并针对 sandbox 的 local filesystem 执行 tools。Anthropic 托管的 [Claude managed agents](https://platform.claude.com/docs/en/managed-agents/overview) 使用解耦 model，这反映了 production agent architectures 的发展方向。
 
-Deep Agents supports both, and lets you pick a [backend](/oss/deepagents/backends#quickstart) to wire them together. In practice, this means you can:
+Deep Agents 同时支持两种模式，并允许你选择 [backend](/oss/deepagents/backends#quickstart) 将它们连接起来。实践中，这意味着你可以：
 
-- Run the agent inside a sandbox (same model as Claude Agent SDK).
-- Run the agent in a long-lived container and [use a remote sandbox as a tool](https://www.langchain.com/blog/the-two-patterns-by-which-agents-connect-sandboxes), executing commands over the network.
-- Swap in a virtual filesystem for tests, or a custom backend for your own infrastructure.
+- 在 sandbox 内运行 agent（与 Claude Agent SDK 相同的 model）。
+- 在 long-lived container 中运行 agent，并[将 remote sandbox 作为 tool 使用](https://www.langchain.com/blog/the-two-patterns-by-which-agents-connect-sandboxes)，通过网络执行 commands。
+- 为测试换入 virtual filesystem，或为自己的基础设施换入 custom backend。
 
 ### Multi-tenancy
 
-When you productionize your application, you generally expose it to many end users and must isolate the environment for each user.
+将应用投入 production 时，你通常会将其暴露给许多 end users，并且必须隔离每个 user 的 environment。
 
-In Claude Agent SDK, the SDK ties the agent to its sandbox. To give each user an isolated execution environment, you must build an API wrapper that spins up a sandbox per user, tracks which sandbox belongs to whom, and tears it down afterwards.
+在 Claude Agent SDK 中，SDK 将 agent 绑定到其 sandbox。若要为每个 user 提供隔离的 execution environment，你必须构建一个 API wrapper，为每个 user 启动 sandbox、跟踪 sandbox 归属，并在之后销毁它。
 
-Deep Agents handles this directly: configure a sandbox [per user or per assistant](/oss/deepagents/going-to-production#lifecycle) in the harness, with scoped threads, run history, and [RBAC](/oss/deepagents/going-to-production#team-access-control-rbac) included. If you use [LangSmith Sandbox](/langsmith/sandbox-auth-proxy), you also get an auth proxy out of the box so end users can call third-party APIs from the sandbox without you provisioning credentials per user.
+Deep Agents 直接处理这些工作：在 harness 中按 [per user or per assistant](/oss/deepagents/going-to-production#lifecycle) 配置 sandbox，并包含 scoped threads、run history 和 [RBAC](/oss/deepagents/going-to-production#team-access-control-rbac)。如果使用 [LangSmith Sandbox](/langsmith/sandbox-auth-proxy)，你还会获得开箱即用的 auth proxy，让 end users 可以从 sandbox 调用第三方 APIs，而无需你为每个 user 配置 credentials。
 
-### A production agent server
+### Production agent server
 
-To expose a [self-hosted Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/hosting) app to end users, you write your own HTTP/WebSocket or SSE server that invokes the agent, streams tokens back, and manages conversation threads. That server is yours to build, operate, and secure.
+若要将 [self-hosted Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/hosting) app 暴露给 end users，你需要编写自己的 HTTP/WebSocket 或 SSE server，用它调用 agent、流式传回 tokens，并管理 conversation threads。该 server 需要你自行构建、运维和保护。
 
-Deep Agents deployments include an [agent server](/langsmith/agent-server) out of the box: streaming endpoints, thread management, run history, webhooks, and [authentication](/langsmith/auth).
+Deep Agents deployments 开箱包含 [agent server](/langsmith/agent-server)：streaming endpoints、thread management、run history、webhooks 和 [authentication](/langsmith/auth)。
 
-### Managed cloud or self-hosted
+### Managed cloud 或 self-hosted
 
-Claude Agent SDK deployments are [self-hosted](https://code.claude.com/docs/en/agent-sdk/hosting). The SDK and [Claude managed agents](https://platform.claude.com/docs/en/managed-agents/overview) are separate products. Code written against the SDK does not deploy directly to the managed offering.
+Claude Agent SDK deployments 是 [self-hosted](https://code.claude.com/docs/en/agent-sdk/hosting) 的。SDK 和 [Claude managed agents](https://platform.claude.com/docs/en/managed-agents/overview) 是不同产品。基于 SDK 编写的代码不能直接部署到 managed offering。
 
-Deep agents run in two modes without code changes:
+Deep agents 可以在无需代码更改的情况下以两种模式运行：
 
-- **Managed:** create, run, and operate deep agents with [Managed Deep Agents](/langsmith/managed-deep-agents-overview) in LangSmith.
-- **Self-hosted:** run [`langgraph build`](/langsmith/cli#build) to produce a [standalone Docker image](/langsmith/deploy-standalone-server) you can deploy anywhere.
+- **Managed：** 在 LangSmith 中使用 [Managed Deep Agents](/langsmith/managed-deep-agents-overview) 创建、运行和运维 deep agents。
+- **Self-hosted：** 运行 [`langgraph build`](/langsmith/cli#build) 生成可部署到任意位置的 [standalone Docker image](/langsmith/deploy-standalone-server)。
 
 <Tip>
-    For a managed agent platform that works across any model provider, use [LangSmith Fleet](/langsmith/fleet/index). [Claude managed agents](https://platform.claude.com/docs/en/managed-agents/overview) is limited to the Anthropic ecosystem.
+    若需要适用于任意 model provider 的 managed agent platform，请使用 [LangSmith Fleet](/langsmith/fleet/index)。[Claude managed agents](https://platform.claude.com/docs/en/managed-agents/overview) 仅限 Anthropic ecosystem。
 </Tip>
 
 ### LLM
 
-Claude Agent SDK execution bundles the model, backend, and deployment and optimizes support between all three.
+Claude Agent SDK execution 将 model、backend 和 deployment 绑定在一起，并优化三者之间的支持。
 
-With Deep Agents, you pick the model provider, the execution backend, and the deployment target independently. By choosing this harness you retain maximum flexibility in your choice of model and infrastructure.
+使用 Deep Agents 时，你可以独立选择 model provider、execution backend 和 deployment target。选择这个 harness 可以最大限度保留 model 和 infrastructure 选择上的灵活性。
 
 ### Ecosystems
 
-The Claude Agent SDK is purpose-built for Claude and Anthropic's product surface. Deep Agents integrates with the broader LangChain ecosystem, including LangSmith for observability, evaluation, and deployment, and works across any model provider.
+Claude Agent SDK 专为 Claude 和 Anthropic 的 product surface 构建。Deep Agents 则集成到更广泛的 LangChain ecosystem 中，包括用于 observability、evaluation 和 deployment 的 LangSmith，并适用于任意 model provider。
 
-## Summary
+## 总结
 
-- **Choose Deep Agents** if you want model and infrastructure flexibility, built-in multi-tenant deployment, and the option to run managed or self-hosted without code changes.
-- **Choose Claude Agent SDK** if you are already invested in the Anthropic ecosystem and wish to self-host and build the API, auth, and multi-tenant layers yourself.
+- 如果你需要 model 和 infrastructure 灵活性、内置 multi-tenant deployment，以及无需代码更改即可选择 managed 或 self-hosted 的能力，请选择 **Deep Agents**。
+- 如果你已深度投入 Anthropic ecosystem，并希望 self-host 且自行构建 API、auth 和 multi-tenant layers，请选择 **Claude Agent SDK**。
 
 <Note>
-    **Notice a mistake?**
+    **发现错误？**
 
-    We drafted this comparison on April 16th, 2026. If products have changed, please [file an issue](https://github.com/langchain-ai/docs/issues).
+    此对比编写于 2026 年 4 月 16 日。如果产品已经变化，请 [file an issue](https://github.com/langchain-ai/docs/issues)。
 </Note>

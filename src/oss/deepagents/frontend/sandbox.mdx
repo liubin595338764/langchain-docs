@@ -3,17 +3,16 @@ title: Sandbox
 description: Build an IDE-like UI for a coding agent backed by a sandbox environment
 ---
 
-Coding agents need more than a chat window. They need a file browser, a code
-viewer, and a diff panel, an IDE experience. This pattern connects a deep
-agent to a [sandbox](/oss/deepagents/sandboxes) so it can read,
-write, and execute code in an isolated environment, then exposes the sandbox
-filesystem through a custom API server so the frontend can display files in
-real time as the agent works.
+Coding agent 需要的不只是聊天窗口。它们需要 file browser、code
+viewer 和 diff panel，也就是 IDE 体验。这个模式会把 deep
+agent 连接到 [sandbox](/oss/deepagents/sandboxes)，使它可以在隔离环境中读取、
+写入和执行代码，然后通过 custom API server 暴露 sandbox
+filesystem，使 frontend 可以在 agent 工作时实时显示文件。
 
-This page covers the **three-panel UI** (file tree, code viewer, and chat) and
-the **custom API routes** that expose the sandbox filesystem to it. For sandbox
-providers, lifecycle scoping, seeding files, secrets, deployment, and production
-`useStream` configuration, see [Going to production](/oss/deepagents/going-to-production).
+本页介绍 **three-panel UI**（file tree、code viewer 和 chat），以及向它暴露
+sandbox filesystem 的 **custom API routes**。如需了解 sandbox
+providers、lifecycle scoping、seeding files、secrets、deployment 和 production
+`useStream` 配置，请参阅 [Going to production](/oss/deepagents/going-to-production)。
 
 import { PatternEmbed } from "/snippets/pattern-embed.jsx";
 
@@ -21,28 +20,27 @@ import { PatternEmbed } from "/snippets/pattern-embed.jsx";
 
 ## Architecture
 
-This setup has three parts:
+此设置包含三部分：
 
-1. **Deep agent with a sandbox backend:** The agent gets filesystem tools
-   (`read_file`, `write_file`, `edit_file`, `execute`) automatically from the
-   sandbox
+1. **带有 sandbox backend 的 deep agent：** Agent 会自动从 sandbox 获得
+   filesystem tools（`read_file`、`write_file`、`edit_file`、`execute`）
 
 :::python
 
-2. **Custom API server** — A FastAPI app exposed via `langgraph.json`'s `http.app`
-   field, providing file browsing endpoints the frontend can call
+2. **Custom API server**，通过 `langgraph.json` 的 `http.app`
+   字段暴露的 FastAPI app，提供 frontend 可以调用的 file browsing endpoints
 
 :::
 
 :::js
 
-2. **Custom API server:** A Hono app exposed via `langgraph.json`'s `http.app`
-   field, providing file browsing endpoints the frontend can call
+2. **Custom API server：** 通过 `langgraph.json` 的 `http.app`
+   字段暴露的 Hono app，提供 frontend 可以调用的 file browsing endpoints
 
 :::
 
-3. **Three-panel frontend:** A file tree, code/diff viewer, and chat panel
-   that syncs files in real time as the agent makes changes
+3. **Three-panel frontend：** File tree、code/diff viewer 和 chat panel，
+   会在 agent 做出更改时实时同步文件
 
 ```mermaid
 %%{
@@ -76,15 +74,15 @@ graph LR
 
 ## Sandbox lifecycle
 
-Choose how long a sandbox lives and who shares it before wiring the frontend.
-See [Sandbox lifecycle](/oss/deepagents/going-to-production#lifecycle) for thread-scoped
-vs assistant-scoped sandboxes, async [graph factory](/langsmith/graph-rebuild)
-setup, TTL behavior, and SDK invocation examples.
+在连接 frontend 之前，先选择 sandbox 的存活时间以及谁可以共享它。
+如需了解 thread-scoped 与 assistant-scoped sandboxes、async
+[graph factory](/langsmith/graph-rebuild) 设置、TTL 行为和 SDK 调用示例，
+请参阅 [Sandbox lifecycle](/oss/deepagents/going-to-production#lifecycle)。
 
-This guide uses **thread-scoped sandboxes** by default. The frontend and
-custom API server both resolve the sandbox from the LangGraph
-[thread](/langsmith/use-threads) ID. That keeps conversations isolated and
-lets page reloads reconnect to the same environment when you [persist the thread ID](#thread-creation).
+本指南默认使用 **thread-scoped sandboxes**。Frontend 和 custom API server
+都会从 LangGraph [thread](/langsmith/use-threads) ID 解析 sandbox。
+这会隔离各个 conversation，并且在你[持久化 thread ID](#thread-creation) 后，
+页面重新加载时可以重新连接到同一个环境。
 
 ```mermaid
 sequenceDiagram
@@ -113,30 +111,28 @@ sequenceDiagram
     LG->>SB: connect to same sandbox
 ```
 
-For [multi-tenant](/oss/deepagents/going-to-production#multi-tenancy) apps,
-scope sandboxes by user or assistant in your backend factory instead. For
-demos without LangGraph threads, pass a client-generated session ID in the
-API URL. The session ID does not persist across browser sessions.
+对于 [multi-tenant](/oss/deepagents/going-to-production#multi-tenancy) apps，
+请改为在 backend factory 中按 user 或 assistant 限定 sandboxes。对于没有
+LangGraph threads 的 demo，请在 API URL 中传入客户端生成的 session ID。
+该 session ID 不会跨浏览器会话持久化。
 
 ## Connect the agent and API server
 
-Configure the deep agent with a [sandbox backend](/oss/deepagents/sandboxes)
-as described in [Execution environment](/oss/deepagents/going-to-production#execution-environment).
-The agent gets filesystem tools and an `execute` tool automatically; no extra
-tool configuration is needed.
+按照 [Execution environment](/oss/deepagents/going-to-production#execution-environment)
+中的说明，使用 [sandbox backend](/oss/deepagents/sandboxes) 配置 deep agent。
+Agent 会自动获得 filesystem tools 和 `execute` tool，不需要额外的 tool 配置。
 
-Building this UI adds one requirement on top of the production setup: a
-**custom API server** which runs outside the agent graph, so both the agent
-backend and your file-browsing routes must resolve the **same sandbox** for
-each thread. Store the sandbox ID on thread metadata and share a single
-lookup function between them.
+构建这个 UI 会在 production 设置之外增加一个要求：需要一个在 agent graph
+之外运行的 **custom API server**。因此，对于每个 thread，agent backend
+和 file-browsing routes 必须解析到**同一个 sandbox**。将 sandbox ID
+存储在线程 metadata 上，并在两者之间共享同一个 lookup function。
 
 ### Resolve the sandbox from thread metadata
 
 :::js
 
-Define `getOrCreateSandboxForThread` in a shared module. Both the agent graph
-factory and the custom API routes import it:
+在 shared module 中定义 `getOrCreateSandboxForThread`。Agent graph
+factory 和 custom API routes 都会导入它：
 
 ```ts
 // src/api/utils.ts
@@ -163,9 +159,8 @@ export async function getOrCreateSandboxForThread(threadId: string) {
 }
 ```
 
-Wire the agent as an async [graph factory](/langsmith/graph-rebuild) that reads
-`thread_id` from the run config and passes the resolved backend to
-`createDeepAgent`:
+将 agent 连接为 async [graph factory](/langsmith/graph-rebuild)，它会从 run
+config 读取 `thread_id`，并将解析出的 backend 传给 `createDeepAgent`：
 
 ```ts
 // src/agents/deep-agent-ide.ts
@@ -218,54 +213,58 @@ agent = create_deep_agent(
 :::
 
 <Note>
-  Similar to the example in [Going to production](/oss/deepagents/going-to-production#lifecycle), the
-  agent is an async graph factory invoked on each run. Store the sandbox ID on
-  thread metadata so custom `http.app` routes can call the same
-  `getOrCreateSandboxForThread` helper. Going to production uses provider label
-  lookup instead when the LangGraph SDK is the only entry point.
+  与 [Going to production](/oss/deepagents/going-to-production#lifecycle) 中的示例类似，
+  agent 是一个在每次 run 时调用的 async graph factory。将 sandbox ID
+  存储在线程 metadata 上，使 custom `http.app` routes 可以调用同一个
+  `getOrCreateSandboxForThread` helper。当 LangGraph SDK 是唯一入口时，
+  Going to production 会改用 provider label lookup。
 </Note>
 
 ### Seed project files
 
-Before the agent runs, upload starter files with `uploadFiles` /
-`upload_files`. See [File transfers](/oss/deepagents/going-to-production#file-transfers)
-for seeding patterns, provider examples, and syncing
-[memories](/oss/deepagents/memory) or [skills](/oss/deepagents/skills) into
-the sandbox. For LangSmith sandboxes, pass `templateName` from a
-[sandbox snapshot](/langsmith/sandbox-snapshots) when creating the container.
+在 agent 运行前，使用 `uploadFiles` / `upload_files` 上传 starter files。
+如需了解 seeding patterns、provider examples，以及如何将
+[memories](/oss/deepagents/memory) 或 [skills](/oss/deepagents/skills) 同步到
+sandbox，请参阅 [File transfers](/oss/deepagents/going-to-production#file-transfers)。
+对于 LangSmith sandboxes，请在创建 container 时传入来自
+[sandbox snapshot](/langsmith/sandbox-snapshots) 的 `templateName`。
 
 <Tip>
-  Run `sandbox.execute("cd /app && npm install")` after uploading
-  `package.json` so dependencies are ready before the first agent turn.
+  上传 `package.json` 后运行 `sandbox.execute("cd /app && npm install")`，
+  使 dependencies 在第一次 agent turn 之前准备就绪。
 </Tip>
 
 ## Adding the file browsing API
 
 :::js
 
-The agent can read and write files, but the frontend also needs direct access to
-browse the sandbox filesystem. Add a custom [Hono](https://hono.dev) API server
-and expose it through the `http.app` field in `langgraph.json`.
+Agent 可以读写文件，但 frontend 也需要直接访问 sandbox filesystem
+来浏览文件。添加一个 custom [Hono](https://hono.dev) API server，
+并通过 `langgraph.json` 中的 `http.app` 字段将其暴露出来。
 
 :::
 
 :::python
 
-The agent can read and write files, but the frontend also needs direct access to
-browse the sandbox filesystem. Add a custom [FastAPI](https://fastapi.tiangolo.com) API server
-and expose it through the `http.app` field in `langgraph.json`.
+Agent 可以读写文件，但 frontend 也需要直接访问 sandbox filesystem
+来浏览文件。添加一个 custom [FastAPI](https://fastapi.tiangolo.com) API server，
+并通过 `langgraph.json` 中的 `http.app` 字段将其暴露出来。
 
 :::
 
 ### Create the API server
 
-The sandbox API endpoints use the thread ID as a URL path parameter. This
-ensures the frontend always accesses the correct sandbox for the current
+Sandbox API endpoints 使用 thread ID 作为 URL path parameter。这可以确保
+frontend 始终访问当前 conversation 对应的正确 sandbox，并使用与 agent
+backend 相同的 helper：
+
 :::python
-conversation, using the same `get_or_create_sandbox_for_thread` function as the
-::::::js
-conversation, using the same `getOrCreateSandboxForThread` function as the
-:::agent's backend:
+`get_or_create_sandbox_for_thread`
+:::
+
+:::js
+`getOrCreateSandboxForThread`
+:::
 
 :::js
 
@@ -363,24 +362,23 @@ async def read_file(
 :::
 
 <Note>
-  Both the agent's backend and the API server call the same
+  Agent backend 和 API server 都会调用同一个
 :::python
-  `get_or_create_sandbox_for_thread` function. This ensures they always resolve
+  `get_or_create_sandbox_for_thread` function。这可以确保它们始终解析
 :::
 :::js
-  `getOrCreateSandboxForThread` function. This ensures they always resolve
+  `getOrCreateSandboxForThread` function。这可以确保它们始终解析
 :::
-  to the same sandbox for a given thread. The sandbox ID in thread metadata
-  is the single source of truth — no in-memory caches needed.
+  到给定 thread 的同一个 sandbox。Thread metadata 中的 sandbox ID
+  是唯一事实来源，不需要 in-memory caches。
 </Note>
 
 ### Configure `langgraph.json`
 
-Register both the agent graph and the API server. The `http.app` field tells
-the LangGraph platform to serve your custom routes alongside the default ones.
-See [application structure](/oss/langgraph/application-structure) and
-[LangSmith Deployments](/oss/deepagents/going-to-production#langsmith-deployments)
-for the full set of `langgraph.json` options.
+同时注册 agent graph 和 API server。`http.app` 字段会告诉 LangGraph
+platform 将你的 custom routes 与默认 routes 一起提供服务。有关完整的
+`langgraph.json` 选项，请参阅 [application structure](/oss/langgraph/application-structure)
+和 [LangSmith Deployments](/oss/deepagents/going-to-production#langsmith-deployments)。
 
 :::js
 
@@ -415,34 +413,33 @@ for the full set of `langgraph.json` options.
 
 :::
 
-Your custom routes are available at the same host as the LangGraph API. For
-local development with `langgraph dev`, that's `http://localhost:2024`.
+你的 custom routes 会在与 LangGraph API 相同的 host 上可用。对于使用
+`langgraph dev` 的本地开发环境，该 host 是 `http://localhost:2024`。
 
 <Note>
-  Custom routes defined in `http.app` take priority over default LangGraph routes. This means you
-  can shadow built-in endpoints if needed, but be careful not to accidentally override routes like
-  `/threads` or `/runs`.
+  `http.app` 中定义的 custom routes 优先级高于默认 LangGraph routes。这意味着你
+  可以在需要时覆盖内置 endpoints，但要小心不要意外覆盖 `/threads` 或 `/runs`
+  这样的 routes。
 </Note>
 
 ## Building the frontend
 
-The frontend has three panels: a file tree sidebar, a code/diff viewer, and a
-chat panel. It uses @[`useStream`] for the agent conversation and the custom API
-endpoints for file browsing.
+Frontend 有三个 panel：file tree sidebar、code/diff viewer 和 chat panel。
+它使用 @[`useStream`] 处理 agent conversation，并使用 custom API endpoints
+进行 file browsing。
 
-For production deployment, point `apiUrl` at your
-[LangSmith Deployment](/langsmith/deployment), enable
-`reconnectOnMount` and `fetchStateHistory`, and pass a stable
-`thread_id` on each run. See
-[Frontend](/oss/deepagents/going-to-production#frontend) in
-[Going to production](/oss/deepagents/going-to-production) for those settings
-and for [invoking the agent](/oss/deepagents/going-to-production#invoking-the-agent)
-with `thread_id` and runtime `context`.
+对于 production deployment，请将 `apiUrl` 指向你的
+[LangSmith Deployment](/langsmith/deployment)，启用 `reconnectOnMount`
+和 `fetchStateHistory`，并在每次 run 时传入稳定的 `thread_id`。
+如需了解这些设置，以及如何使用 `thread_id` 和 runtime `context`
+[调用 agent](/oss/deepagents/going-to-production#invoking-the-agent)，请参阅
+[Going to production](/oss/deepagents/going-to-production) 中的
+[Frontend](/oss/deepagents/going-to-production#frontend)。
 
 ### Thread creation
 
-Create a LangGraph thread when the page loads and persist its ID in
-`sessionStorage` so page reloads reconnect to the same sandbox:
+在页面加载时创建 LangGraph thread，并将其 ID 持久化到 `sessionStorage`，
+使页面重新加载后可以重新连接到同一个 sandbox：
 
 ```tsx
 const THREAD_KEY = "sandbox-thread-id";
@@ -465,20 +462,20 @@ function IDEPreview() {
     onThreadId: updateThreadId,
   });
 
-  // Create thread on first mount
+  // 首次 mount 时创建 thread。
   useEffect(() => {
     if (threadId) return;
     stream.client.threads.create().then((t) => updateThreadId(t.thread_id));
   }, [stream.client, threadId, updateThreadId]);
 
-  // Pass threadId to sandbox file hooks
+  // 将 threadId 传给 sandbox file hooks。
   const { tree, files } = useSandboxFiles(threadId);
   // ...
 }
 ```
 
-The "new thread" button clears the stored ID so the next mount creates a
-fresh thread (and sandbox):
+“new thread” 按钮会清除已存储的 ID，使下一次 mount 创建新的 thread
+（以及 sandbox）：
 
 ```tsx
 function handleNewThread() {
@@ -488,9 +485,9 @@ function handleNewThread() {
 
 ### File state management
 
-Track two snapshots of the sandbox filesystem: the original state (before the
-agent runs) and the current state (updated in real time). The thread ID is
-included in the API URL so requests always hit the correct sandbox:
+跟踪 sandbox filesystem 的两个 snapshot：original state（agent 运行前）
+和 current state（实时更新）。API URL 中包含 thread ID，因此请求始终会命中
+正确的 sandbox：
 
 ```ts
 const AGENT_URL = "http://localhost:2024";
@@ -514,11 +511,10 @@ async function fetchFile(threadId: string, path: string): Promise<string | null>
 
 ### Real-time file sync
 
-The key to the IDE experience is updating files **as the agent works**, not
-after it finishes. Watch the stream's messages for `ToolMessage` instances
-from file-mutating tools. When a `write_file` or `edit_file` tool call
-completes, refresh that specific file. When `execute` completes, refresh
-everything (since a shell command could modify any file):
+IDE 体验的关键是**在 agent 工作时**更新文件，而不是等它结束后再更新。
+监听 stream messages 中来自 file-mutating tools 的 `ToolMessage` 实例。
+当 `write_file` 或 `edit_file` tool call 完成时，刷新对应文件。当 `execute`
+完成时，刷新全部内容，因为 shell command 可能修改任意文件：
 
 <CodeGroup>
 ```tsx React
@@ -536,7 +532,7 @@ export function IDEPreview() {
   const processedIds = useRef(new Set<string>());
 
   useEffect(() => {
-    // Build a map of file-mutating tool calls from AI messages
+    // 从 AI messages 构建 file-mutating tool calls 的映射。
     const toolCallMap = new Map();
     for (const msg of stream.messages) {
       if (!AIMessage.isInstance(msg)) continue;
@@ -547,7 +543,7 @@ export function IDEPreview() {
       }
     }
 
-    // When a ToolMessage appears for a file-mutating tool, refresh
+    // 当 file-mutating tool 对应的 ToolMessage 出现时刷新。
     for (const msg of stream.messages) {
       if (!ToolMessage.isInstance(msg)) continue;
       const id = msg.id ?? msg.tool_call_id;
@@ -718,8 +714,8 @@ export class IdePreviewComponent {
 
 ### Detecting changed files
 
-Before each agent run, snapshot the current file contents. After files refresh,
-compare against the snapshot to identify which files changed:
+在每次 agent run 之前，对当前文件内容创建 snapshot。文件刷新后，
+将其与 snapshot 比较，以识别哪些文件发生了更改：
 
 ```ts
 function detectChanges(current: FileSnapshot, original: FileSnapshot): Set<string> {
@@ -734,21 +730,21 @@ function detectChanges(current: FileSnapshot, original: FileSnapshot): Set<strin
 }
 ```
 
-When a user selects a changed file, default to the diff view so they
-immediately see what the agent modified.
+当用户选择已更改文件时，默认显示 diff view，使用户可以立即看到 agent
+修改了什么。
 
 ### Displaying diffs
 
-Use a framework-appropriate diff library to render unified diffs:
+使用适合 framework 的 diff library 渲染 unified diffs：
 
 | Framework | Library                                                                    | Component                                                       |
 | --------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| React     | [`@pierre/diffs`](https://diffs.com)                                       | `<FileDiff>` with `parseDiffFromFile`                           |
-| Vue       | [`@git-diff-view/vue`](https://github.com/MrWangJustToDo/git-diff-view)    | `<DiffView>` with `generateDiffFile` from `@git-diff-view/file` |
-| Svelte    | [`@git-diff-view/svelte`](https://github.com/MrWangJustToDo/git-diff-view) | `<DiffView>` with `generateDiffFile` from `@git-diff-view/file` |
-| Angular   | [`ngx-diff`](https://github.com/rars/ngx-diff)                             | `<ngx-unified-diff>` with `[before]` and `[after]`              |
+| React     | [`@pierre/diffs`](https://diffs.com)                                       | `<FileDiff>` 搭配 `parseDiffFromFile`                           |
+| Vue       | [`@git-diff-view/vue`](https://github.com/MrWangJustToDo/git-diff-view)    | `<DiffView>` 搭配来自 `@git-diff-view/file` 的 `generateDiffFile` |
+| Svelte    | [`@git-diff-view/svelte`](https://github.com/MrWangJustToDo/git-diff-view) | `<DiffView>` 搭配来自 `@git-diff-view/file` 的 `generateDiffFile` |
+| Angular   | [`ngx-diff`](https://github.com/rars/ngx-diff)                             | `<ngx-unified-diff>` 搭配 `[before]` 和 `[after]`              |
 
-Example with `@pierre/diffs` (React):
+使用 `@pierre/diffs` 的示例（React）：
 
 ```tsx
 import { FileDiff } from "@pierre/diffs/react";
@@ -771,16 +767,15 @@ function DiffPanel({ original, current, fileName }) {
 
 ### Changed files summary
 
-Show a summary of all modified files with line-level addition/deletion counts.
-This gives users a quick overview of the agent's impact — similar to a `git
-status`:
+显示所有已修改文件的摘要，并包含行级 addition/deletion 计数。这会让用户快速了解
+agent 的影响，类似于 `git status`：
 
 ```tsx
 function ChangedFilesSummary({ changedFiles, files, originalFiles, onSelect }) {
   const stats = [...changedFiles].map((path) => {
     const oldLines = (originalFiles[path] ?? "").split("\n");
     const newLines = (files[path] ?? "").split("\n");
-    // Compute additions/deletions by comparing lines
+    // 通过比较行来计算 additions/deletions。
     return { path, additions, deletions };
   });
 
@@ -801,63 +796,59 @@ function ChangedFilesSummary({ changedFiles, files, originalFiles, onSelect }) {
 
 ## Use cases
 
-A sandbox is the right choice when:
+在以下场景中，sandbox 是合适选择：
 
-- **Coding agents** that create, modify, and run code need a visual interface
-  beyond chat
-- **Code review workflows** where the agent suggests changes and the user
-  reviews diffs before accepting
-- **Tutorial or learning apps** where an AI assistant helps users build a
-  project step by step, showing changes in context
-- **Prototyping tools** where users describe features in natural language and
-  watch the agent implement them in real time
+- **Coding agents** 会创建、修改和运行代码，并且需要聊天之外的可视化界面。
+- **Code review workflows** 中，agent 建议更改，用户在接受前查看 diffs。
+- **Tutorial or learning apps** 中，AI assistant 帮助用户逐步构建项目，
+  并在上下文中显示变更。
+- **Prototyping tools** 中，用户用自然语言描述功能，并实时观察 agent 实现它们。
 
 ## Best practices
 
-Frontend-specific:
+Frontend 相关：
 
-- **Persist `threadId` in `sessionStorage`** so page reloads reconnect to the
-  same thread and sandbox instead of creating new ones.
-- **Sync files on every relevant tool call**, not just when the run finishes. Watch for `write_file`, `edit_file`, and `execute`
-  tool messages and refresh immediately.
-- **Default to diff view for changed files**. When a user clicks a file that
-  was modified by the agent, show the diff first — that's what they care about.
-- **Show compact tool results for read-only operations**. Instead of dumping
-  the full output of `read_file` in the chat, show a one-liner like
-  `Read router.js L1-42`. Reserve the full output display for mutating tools.
-- **Filter `node_modules` from the file tree**. Nobody wants to browse
-  thousands of dependency files. Filter them out when fetching the tree.
+- **在 `sessionStorage` 中持久化 `threadId`**，使页面重新加载时重新连接到同一个
+  thread 和 sandbox，而不是创建新的 thread 和 sandbox。
+- **在每个相关 tool call 上同步文件**，不要只在 run 结束时同步。监听
+  `write_file`、`edit_file` 和 `execute` tool messages，并立即刷新。
+- **对已更改文件默认显示 diff view**。当用户点击 agent 修改过的文件时，
+  先显示 diff，因为这是他们最关心的内容。
+- **对 read-only operations 显示紧凑的 tool results**。不要在 chat 中倾倒
+  `read_file` 的完整输出，而是显示类似 `Read router.js L1-42` 的单行内容。
+  将完整输出展示留给 mutating tools。
+- **从 file tree 中过滤 `node_modules`**。用户不需要浏览数千个 dependency files。
+  获取 tree 时将它们过滤掉。
 
-For backends and sandboxes:
+对于 backends 和 sandboxes：
 
-- **Use thread-scoped sandboxes** for production apps. See
-  [Sandbox lifecycle](/oss/deepagents/going-to-production#lifecycle).
-- **Share sandbox resolution** between the agent backend and the API server via
-  thread metadata so both resolve the same environment with no in-memory caches.
-- **Seed the sandbox with a real project**. See
-  [File transfers](/oss/deepagents/going-to-production#file-transfers).
-- **Keep secrets out of the sandbox**. Use the
-  [sandbox auth proxy](/oss/deepagents/going-to-production#managing-secrets)
-  instead of environment variables or file uploads for API keys.
-- **Add guardrails before launch**. Configure
-  [rate limits](/oss/deepagents/going-to-production#rate-limiting),
-  [error handling](/oss/deepagents/going-to-production#handling-errors), and
-  [data privacy](/oss/deepagents/going-to-production#data-privacy) middleware
-  for autonomous coding agents.
+- **对 production apps 使用 thread-scoped sandboxes**。请参阅
+  [Sandbox lifecycle](/oss/deepagents/going-to-production#lifecycle)。
+- **在 agent backend 和 API server 之间共享 sandbox resolution**。通过 thread
+  metadata 让两者解析同一个环境，且不需要 in-memory caches。
+- **用真实项目填充 sandbox**。请参阅
+  [File transfers](/oss/deepagents/going-to-production#file-transfers)。
+- **将 secrets 留在 sandbox 外部**。对于 API keys，请使用
+  [sandbox auth proxy](/oss/deepagents/going-to-production#managing-secrets)，
+  而不是 environment variables 或 file uploads。
+- **在上线前添加 guardrails**。为 autonomous coding agents 配置
+  [rate limits](/oss/deepagents/going-to-production#rate-limiting)、
+  [error handling](/oss/deepagents/going-to-production#handling-errors) 和
+  [data privacy](/oss/deepagents/going-to-production#data-privacy) middleware。
 
 ## Related
 
 <CardGroup cols={2}>
   <Card title="Going to production" icon="rocket" href="/oss/deepagents/going-to-production">
-    Deploy the agent with persistent sandboxes, auth, guardrails, and production `useStream` settings.
+    使用 persistent sandboxes、auth、guardrails 和 production `useStream` 设置部署 agent。
   </Card>
   <Card title="Sandboxes" icon="box" href="/oss/deepagents/sandboxes">
-    Sandbox providers, security model, and file transfer APIs.
+    Sandbox providers、security model 和 file transfer APIs。
   </Card>
   <Card title="Frontend overview" icon="layout" href="/oss/deepagents/frontend/overview">
-    Other deep agent UI patterns: subagent streaming, todo lists, and custom state.
+    其他 deep agent UI patterns：subagent streaming、todo lists 和 custom state。
   </Card>
   <Card title="Application structure" icon="file-code" href="/oss/langgraph/application-structure">
-    Full `langgraph.json` reference, including custom `http.app` routes.
+    完整的 `langgraph.json` reference，包括 custom `http.app` routes。
   </Card>
 </CardGroup>

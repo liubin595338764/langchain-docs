@@ -1,15 +1,15 @@
 ---
 title: Profiles
-description: Package per-provider and per-model defaults that Deep Agents applies when a model is selected
+description: 打包 Deep Agents 在选择模型时应用的 per-provider 和 per-model 默认配置
 ---
 
-**Harness profiles** let you package configuration that Deep Agents applies whenever a given provider or specific model is selected: system-prompt tweaks, tool description overrides, excluded tools or middleware, extra middleware, and general-purpose subagent edits. They are the main way to tune how the harness behaves for a particular model without changing your `create_deep_agent` call site. Use `HarnessProfile` when building profiles in Python; use `HarnessProfileConfig` when [loading or saving YAML/JSON files](#load-profiles-from-config-files). Deep Agents ships built-in harness profiles for OpenAI and Anthropic (Claude) models.
+**Harness profiles** 让你打包 Deep Agents 在选择某个 provider 或特定 model 时应用的配置：system prompt 调整、tool description overrides、excluded tools 或 middleware、extra middleware，以及 general-purpose subagent edits。它们是在不更改 `create_deep_agent` 调用位置的情况下，为特定 model 调整 harness 行为的主要方式。在 Python 中构建 profiles 时使用 `HarnessProfile`；在 [loading or saving YAML/JSON files](#load-profiles-from-config-files) 时使用 `HarnessProfileConfig`。Deep Agents 为 OpenAI 和 Anthropic (Claude) models 提供 built-in harness profiles。
 
-**Provider profiles** are a narrower companion API for *model-construction* kwargs, which don't affect the harness. Most callers don't need them; reach for one when you want `init_chat_model` defaults, credential checks, or runtime-derived kwargs as defaults with your provider choice (for example, when packaging a provider integration).
+**Provider profiles** 是一个范围更窄的 companion API，用于 *model-construction* kwargs，不会影响 harness。多数调用方不需要它们；当你希望 provider choice 自带 `init_chat_model` defaults、credential checks 或 runtime-derived kwargs 时再使用它们，例如打包 provider integration 时。
 
 ## Harness profiles
 
-A `HarnessProfile` describes prompt-assembly, tool-visibility, middleware, and default-subagent adjustments that `create_deep_agent` applies after the chat model has been constructed:
+`HarnessProfile` 描述 `create_deep_agent` 在 chat model 构建完成后应用的 prompt assembly、tool visibility、middleware 和 default subagent 调整：
 
 ```python
 from deepagents import (
@@ -30,90 +30,90 @@ register_harness_profile(
 ```
 
 <ResponseField name="base_system_prompt" type="string">
-    Replace the base Deep Agents system prompt (`CUSTOM` in [Prompt assembly](/oss/deepagents/customization#prompt-assembly)).
+    替换 base Deep Agents system prompt（[Prompt assembly](/oss/deepagents/customization#prompt-assembly) 中的 `CUSTOM`）。
 </ResponseField>
 
 <ResponseField name="system_prompt_suffix" type="string">
-    Append text to the assembled base prompt (`SUFFIX` in [Prompt assembly](/oss/deepagents/customization#prompt-assembly)); applied to the main agent, declarative subagents, and the auto-added general-purpose subagent.
+    向 assembled base prompt 追加文本（[Prompt assembly](/oss/deepagents/customization#prompt-assembly) 中的 `SUFFIX`）；应用于 main agent、declarative subagents，以及自动添加的 general-purpose subagent。
 </ResponseField>
 
 <ResponseField name="tool_description_overrides" type="Mapping[str, str]">
-    Override individual tool descriptions, keyed by tool name.
+    覆盖单个 tool descriptions，以 tool name 为 key。
 </ResponseField>
 
 <ResponseField name="excluded_tools" type="frozenset[str]">
-    Remove specific harness-level tools from the tool set. Matched by tool name (string), applied as a post-injection filter so it can drop both user-supplied tools and tools added by harness middleware. See [Running without the default filesystem tools](/oss/deepagents/harness#virtual-filesystem-access) for a worked example.
+    从 tool set 中移除特定 harness-level tools。按 tool name（string）匹配，并作为 post-injection filter 应用，因此可以移除 user-supplied tools 和 harness middleware 添加的 tools。请参阅 [Running without the default filesystem tools](/oss/deepagents/harness#virtual-filesystem-access) 获取完整示例。
 </ResponseField>
 
 <ResponseField name="excluded_middleware" type="frozenset[type[AgentMiddleware] | str]">
-    Strip specific middleware classes from the stack. Accepts middleware classes or string names.
+    从 stack 中移除特定 middleware classes。接受 middleware classes 或 string names。
 </ResponseField>
 
 <ResponseField name="extra_middleware" type="Sequence[AgentMiddleware] | Callable[[], Sequence[AgentMiddleware]]">
-    Append middleware to every stack this profile applies to.
+    向此 profile 适用的每个 stack 追加 middleware。
 </ResponseField>
 
 <ResponseField name="general_purpose_subagent" type="GeneralPurposeSubagentProfile">
-    Disable, rename, or re-prompt the general-purpose subagent. When this field's `system_prompt` is set alongside `base_system_prompt`, the general-purpose-specific subagent prompt wins—see [General-purpose subagent prompt](/oss/deepagents/customization#general-purpose-subagent-prompt).
+    禁用、重命名或重新提示 general-purpose subagent。当此 field 的 `system_prompt` 与 `base_system_prompt` 同时设置时，general-purpose-specific subagent prompt 优先。请参阅 [General-purpose subagent prompt](/oss/deepagents/customization#general-purpose-subagent-prompt)。
 </ResponseField>
 
 <Note>
-    Caller-supplied `system_prompt=` always sits at the front of the assembled prompt, and `system_prompt_suffix` always sits at the end—regardless of which model is selected. The same overlay rules apply to subagents: each subagent re-runs profile resolution against its own model. See [Prompt assembly](/oss/deepagents/customization#prompt-assembly) for the full per-case breakdown (main agent, subagents, and the general-purpose subagent).
+    Caller-supplied `system_prompt=` 始终位于 assembled prompt 的开头，`system_prompt_suffix` 始终位于末尾，无论选择哪个 model。相同的 overlay rules 也适用于 subagents：每个 subagent 都会针对自己的 model 重新运行 profile resolution。请参阅 [Prompt assembly](/oss/deepagents/customization#prompt-assembly) 获取按场景划分的完整说明（main agent、subagents 和 general-purpose subagent）。
 </Note>
 
 <Warning>
-    To run an agent without the `task` tool, see [Running without subagents](/oss/deepagents/subagents#running-without-subagents) — set `general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False)` and pass no synchronous subagents via `subagents=`. `SubAgentMiddleware` (and the `task` tool) is only attached when at least one synchronous subagent exists, so this configuration leaves it out cleanly. Async subagents are unaffected.
+    若要运行不带 `task` tool 的 agent，请参阅 [Running without subagents](/oss/deepagents/subagents#running-without-subagents)：设置 `general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False)`，并且不要通过 `subagents=` 传入 synchronous subagents。只有至少存在一个 synchronous subagent 时，`SubAgentMiddleware`（以及 `task` tool）才会附加，因此此配置会干净地排除它。Async subagents 不受影响。
 
-    Listing `FilesystemMiddleware`, `SubAgentMiddleware`, or the internal permission middleware in `excluded_middleware` raises a `ValueError` — they're required scaffolding. To hide their tools from the model without removing the middleware, use `excluded_tools` instead — see [Running without the default filesystem tools](/oss/deepagents/harness#virtual-filesystem-access).
+    在 `excluded_middleware` 中列出 `FilesystemMiddleware`、`SubAgentMiddleware` 或 internal permission middleware 会引发 `ValueError`，因为它们是 required scaffolding。若要在不移除 middleware 的情况下向 model 隐藏它们的 tools，请改用 `excluded_tools`。请参阅 [Running without the default filesystem tools](/oss/deepagents/harness#virtual-filesystem-access)。
 </Warning>
 
-Entries in `excluded_middleware` accept two forms:
+`excluded_middleware` 中的 entries 接受两种形式：
 
-- A middleware *class* (matched by exact type), or a plain string that matches `AgentMiddleware.name`. Use plain strings for built-ins and public aliases such as `"SummarizationMiddleware"`.
-- An `module:Class` import ref (for example, `"my_pkg.middleware:TelemetryMiddleware"`) to target an exact middleware class from a config file. Import refs resolve lazily, so use them only for trusted local configuration — loading one imports Python code.
+- Middleware *class*（按 exact type 匹配），或与 `AgentMiddleware.name` 匹配的 plain string。对 built-ins 和 public aliases（例如 `"SummarizationMiddleware"`）使用 plain strings。
+- `module:Class` import ref（例如 `"my_pkg.middleware:TelemetryMiddleware"`），用于从 config file 指向 exact middleware class。Import refs 会 lazy resolve，因此只能用于可信的 local configuration，加载它会 import Python code。
 
 <Accordion
-    title="Lookup order for preconfigured model instances"
+    title="Preconfigured model instances 的 lookup order"
 >
-    When you pass a preconfigured chat model instance instead of a `provider:model` string, the harness synthesizes the canonical `provider:identifier` key from the instance and looks it up in this order:
+    当你传入 preconfigured chat model instance 而不是 `provider:model` string 时，harness 会从该 instance 合成 canonical `provider:identifier` key，并按以下顺序查找：
 
     1. Exact `provider:identifier` match
-    2. Identifier-only (only when the identifier already contains `:`)
+    2. Identifier-only（仅当 identifier 已包含 `:` 时）
     3. Provider-only fallback
 </Accordion>
 
 
 ## Registration keys
 
-Both profile types use the same key format:
+两种 profile types 使用相同的 key format：
 
-- **Provider-level** — a bare provider name like `"openai"` applies to every model from that provider.
-- **Model-level** — a fully qualified `provider:model` key like `"openai:gpt-5.4"` applies only to that specific model.
+- **Provider-level**：像 `"openai"` 这样的 bare provider name 会应用于该 provider 的每个 model。
+- **Model-level**：像 `"openai:gpt-5.4"` 这样的 fully qualified `provider:model` key 只应用于该特定 model。
 
-When both a provider-level and a model-level profile exist, they are merged at resolution time. Unset model-level fields inherit from the provider-level profile; explicit model-level values override them.
+当 provider-level 和 model-level profile 同时存在时，它们会在 resolution time 合并。未设置的 model-level fields 会继承 provider-level profile；显式 model-level values 会覆盖它们。
 
-Re-registering under an existing key merges the new profile on top of the prior one—it does not replace it. See [Merge semantics](#merge-semantics) for the per-field rules.
+在现有 key 下重新注册时，会将新 profile 合并到先前 profile 之上，而不是替换它。请参阅 [Merge semantics](#merge-semantics) 获取 per-field rules。
 
 <Note>
-    There is no wildcard key that matches every provider. To apply the same overrides everywhere—say, dropping `TodoListMiddleware` regardless of which model is selected—register the profile under each provider key you use. Profiles are intended for adjustments that depend on the model being selected. Global adjustments that should apply regardless of model should be made on the `create_deep_agent` call site.
+    没有可以匹配每个 provider 的 wildcard key。若要在所有地方应用相同 overrides，例如无论选择哪个 model 都移除 `TodoListMiddleware`，请在你使用的每个 provider key 下注册该 profile。Profiles 适用于依赖所选 model 的调整。无论 model 如何都应应用的 global adjustments 应在 `create_deep_agent` 调用位置完成。
 </Note>
 
 ## Merge semantics
 
 | Field | Merge behavior |
 | --- | --- |
-| `base_system_prompt`, `system_prompt_suffix` | New value wins when set; otherwise inherits |
-| `tool_description_overrides` | Mappings merge per key; new value wins on a shared key |
+| `base_system_prompt`, `system_prompt_suffix` | 设置时 new value wins；否则继承 |
+| `tool_description_overrides` | Mappings 按 key 合并；shared key 上 new value wins |
 | `excluded_tools`, `excluded_middleware` | Set union |
-| `extra_middleware` | Merged by concrete class: new instance replaces existing at its position, novel classes append |
-| `general_purpose_subagent` | Merged field-wise (unset fields inherit) |
-| `init_kwargs` (provider) | Dicts merge key-wise; new value wins on a shared key |
-| `pre_init` (provider) | Callables chain: existing runs first, then the new one |
-| `init_kwargs_factory` (provider) | Factories chain with their outputs merged every `resolve_model` call |
+| `extra_middleware` | 按 concrete class 合并：new instance 在原位置替换 existing instance，novel classes 追加 |
+| `general_purpose_subagent` | 按 field 合并（unset fields inherit） |
+| `init_kwargs` (provider) | Dicts 按 key 合并；shared key 上 new value wins |
+| `pre_init` (provider) | Callables chain：existing 先运行，然后运行 new one |
+| `init_kwargs_factory` (provider) | Factories chain，并在每次 `resolve_model` call 时合并其 outputs |
 
 ## Provider profiles
 
-A `ProviderProfile` declares how Deep Agents should construct a chat model for a given provider or specific model spec. It applies only when you provide a `provider:model` string when creating the deep agent, not when you pass a preconfigured model with @[`init_chat_model`]:
+`ProviderProfile` 声明 Deep Agents 应如何为给定 provider 或 specific model spec 构建 chat model。它只在创建 deep agent 时提供 `provider:model` string 的情况下应用；如果通过 @[`init_chat_model`] 传入 preconfigured model，则不应用：
 
 ```python
 from deepagents import ProviderProfile, register_provider_profile
@@ -125,22 +125,22 @@ register_provider_profile(
 ```
 
 <ResponseField name="init_kwargs" type="Mapping[str, Any]">
-    Static initialization arguments forwarded to `init_chat_model`.
+    转发给 `init_chat_model` 的 static initialization arguments。
 </ResponseField>
 
 <ResponseField name="pre_init" type="Callable[[str], None]">
-    Side effects to run before construction (for example, credential validation).
+    在 construction 前运行的 side effects（例如 credential validation）。
 </ResponseField>
 
 <ResponseField name="init_kwargs_factory" type="Callable[[], dict[str, Any]]">
-    Kwargs derived from runtime state (for example, headers pulled from environment variables).
+    从 runtime state 派生的 kwargs（例如从 environment variables 拉取的 headers）。
 </ResponseField>
 
 ## Load profiles from config files
 
-For YAML/JSON-backed workflows, use `HarnessProfileConfig`. It mirrors the declarative subset of `HarnessProfile` (prompt text, tool-description overrides, excluded tools and middleware, general-purpose subagent edits) and owns `to_dict` / `from_dict`. Runtime-only state — middleware instances, factories, and class-form `excluded_middleware` entries — stays on `HarnessProfile`.
+对于 YAML/JSON-backed workflows，请使用 `HarnessProfileConfig`。它映射 `HarnessProfile` 的 declarative subset（prompt text、tool-description overrides、excluded tools and middleware、general-purpose subagent edits），并提供 `to_dict` / `from_dict`。Runtime-only state，例如 middleware instances、factories，以及 class-form `excluded_middleware` entries，仍保留在 `HarnessProfile` 上。
 
-`register_harness_profile` accepts either type, so config-backed callers don't need a manual conversion step:
+`register_harness_profile` 接受任一类型，因此 config-backed callers 不需要手动转换步骤：
 
 ```yaml
 # openai.yaml
@@ -167,16 +167,16 @@ with open("openai.yaml") as f:
     )
 ```
 
-To go the other direction, `HarnessProfileConfig.from_harness_profile(...)` exports a runtime profile back to the declarative shape when it only uses serializable features:
+若要反向转换，当 runtime profile 只使用 serializable features 时，`HarnessProfileConfig.from_harness_profile(...)` 可以将其导出回 declarative shape：
 
-- Class-form `excluded_middleware` entries serialize as a public alias (when the class exposes one via `serialized_name: ClassVar[str]`) or as a `module:Class` import ref.
-- Non-empty `extra_middleware` and middleware classes declared in `__main__` or inside a function scope cannot be serialized — export raises `ValueError`.
+- Class-form `excluded_middleware` entries 会序列化为 public alias（当 class 通过 `serialized_name: ClassVar[str]` 暴露一个 alias 时）或 `module:Class` import ref。
+- Non-empty `extra_middleware` 以及在 `__main__` 或 function scope 内声明的 middleware classes 无法序列化，export 会引发 `ValueError`。
 
 ## Ship a profile as a plugin
 
-Distributable profiles can register themselves via `importlib.metadata` entry points instead of requiring callers to run `register_*_profile` by hand. Load order is **built-ins first, then entry-point plugins, then any direct `register_*_profile` calls in user code**; all three paths funnel through the same additive registration, so later registrations layer on top of earlier ones under the same key.
+Distributable profiles 可以通过 `importlib.metadata` entry points 自行注册，而不需要调用方手动运行 `register_*_profile`。Load order 是 **built-ins first, then entry-point plugins, then any direct `register_*_profile` calls in user code**；三条路径都会进入相同的 additive registration，因此 under the same key 时 later registrations 会叠加在 earlier ones 之上。
 
-Declare an entry point in the distribution's own `pyproject.toml` under the appropriate group:
+在 distribution 自己的 `pyproject.toml` 中，在相应 group 下声明 entry point：
 
 ```toml
 [project.entry-points."deepagents.harness_profiles"]
@@ -186,7 +186,7 @@ my_provider = "my_pkg.profiles:register_harness"
 my_provider = "my_pkg.profiles:register_provider"
 ```
 
-Each target resolves to a zero-arg callable that performs the registrations when `deepagents.profiles` is imported:
+每个 target 都会 resolve 为 zero-arg callable，并在 import `deepagents.profiles` 时执行 registrations：
 
 ```python
 from deepagents import (
@@ -213,6 +213,6 @@ def register_provider() -> None:
 
 ## Related
 
-- [Harness](/oss/deepagents/harness) — overview of harness capabilities
-- [Models](/oss/deepagents/models) — configure model providers and parameters
-- [Customization](/oss/deepagents/customization) — full `create_deep_agent` configuration surface
+- [Harness](/oss/deepagents/harness)：harness capabilities overview
+- [Models](/oss/deepagents/models)：配置 model providers 和 parameters
+- [Customization](/oss/deepagents/customization)：完整的 `create_deep_agent` configuration surface
