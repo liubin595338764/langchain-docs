@@ -1,17 +1,17 @@
 ---
-title: "OpenAI functions metadata tagger - integration"
-description: "Integrate with the OpenAI functions metadata tagger - document transformer using LangChain JavaScript."
+title: "OpenAI 函数元数据标注器 - 集成"
+description: "使用 LangChain JavaScript 集成 OpenAI 函数元数据标注器文档转换器。"
 ---
 
-It can often be useful to tag ingested documents with structured metadata, such as the title, tone, or length of a document, to allow for more targeted similarity search later. However, for large numbers of documents, performing this labelling process manually can be tedious.
+为摄入的文档添加结构化元数据（如标题、语气或文档长度）通常很有用，这样可以方便后续进行更有针对性的相似性搜索。然而，对于大量文档，手动完成这一标注过程会非常繁琐。
 
-The `MetadataTagger` document transformer automates this process by extracting metadata from each provided document according to a provided schema. It uses a configurable OpenAI Functions-powered chain under the hood, so if you pass a custom LLM instance, it must be an OpenAI model with functions support.
+`MetadataTagger` 文档转换器通过根据提供的模式从每个文档中提取元数据，实现了该过程的自动化。它在底层使用了一个可配置的、基于 OpenAI 函数的链，因此如果你传入自定义的 LLM 实例，该实例必须是支持函数调用的 OpenAI 模型。
 
-**Note:** This document transformer works best with complete documents, so it's best to run it first with whole documents before doing any other splitting or processing!
+**注意：** 此文档转换器在完整的文档上效果最佳，因此建议先对完整的文档运行它，然后再进行任何其他拆分或处理操作！
 
-### Usage
+### 使用方法
 
-For example, let's say you wanted to index a set of movie reviews. You could initialize the document transformer as follows:
+举个例子，假设你想为一组电影评论建立索引。你可以按如下方式初始化文档转换器：
 
 ```typescript
 import * as z from "zod";
@@ -77,12 +77,11 @@ console.log(taggedDocuments);
 */
 ```
 
-There is an additional `createMetadataTagger` method that accepts a valid JSON Schema object as well.
+另外还有一个 `createMetadataTagger` 方法，它也接受一个有效的 JSON Schema 对象作为参数。
 
-### Customization
+### 自定义配置
 
-You can pass the underlying tagging chain the standard LLMChain arguments in the second options parameter.
-For example, if you wanted to ask the LLM to focus specific details in the input documents, or extract metadata in a certain style, you could pass in a custom prompt:
+你可以在第二个选项参数中，为底层的标注链传入标准的 LLMChain 参数。例如，如果你想要求 LLM 关注输入文档中的特定细节，或以某种特定风格提取元数据，你可以传入自定义的提示词：
 
 ```typescript
 import * as z from "zod";

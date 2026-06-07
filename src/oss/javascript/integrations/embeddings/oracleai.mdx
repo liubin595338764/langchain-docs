@@ -1,35 +1,35 @@
 ---
-title: "OracleEmbeddings integration"
+title: "OracleEmbeddings 集成"
 sidebarTitle: "Embeddings"
-description: "Integrate with the OracleEmbeddings embedding model using LangChain JavaScript."
+description: "使用 LangChain JavaScript 与 OracleEmbeddings 嵌入模型集成。"
 ---
 
 <Tip>
-**Compatibility**: Only available on Node.js.
+**兼容性**：仅支持 Node.js。
 </Tip>
 
-Oracle AI Database supports AI workloads where you query data by **meaning** (semantics), not just keywords. It combines **semantic search over unstructured content** with **relational filtering over business data** in a single system—so you can build retrieval workflows (like RAG) without introducing a separate vector database and fragmenting data across multiple platforms.
+Oracle AI 数据库支持通过**语义**（含义）而非仅通过关键字来查询数据的 AI 工作负载。它在一个系统中结合了**对非结构化内容的语义搜索**和**对业务数据的关系过滤**——因此您可以构建检索工作流（例如 RAG），而无需引入单独的向量数据库，也无需将数据分散到多个平台。
 
-This guide demonstrates how to generate embeddings for your content using `OracleEmbeddings`.
+本指南演示了如何使用 `OracleEmbeddings` 为您的内容生成嵌入向量。
 
-> **Why generate embeddings in (or via) Oracle?**
-> You can keep data governance and operational guarantees (security, transactions, availability) close to your AI workflow—while choosing the embedding provider model that fits your environment.
+> **为什么要在 Oracle 中（或通过 Oracle）生成嵌入向量？**
+> 您可以将数据治理和运行保证（安全性、事务、可用性）贴近 AI 工作流——同时选择适合您环境的嵌入提供程序模型。
 
-## Overview
+## 概述
 
-### Integration details
+### 集成细节
 
-| Class | Package | Local | [PY support](https://python.langchain.com/docs/integrations/embeddings/oracleai/) |
+| 类 | 包 | 本地 | [PY 支持](https://python.langchain.com/docs/integrations/embeddings/oracleai/) |
 | :--- | :--- | :---: | :---: |
 | `OracleEmbeddings` | [`@oracle/langchain-oracledb`](https://www.npmjs.com/package/@oracle/langchain-oracledb) | ✅ | ✅ |
 
-## Setup
+## 设置
 
-To use OracleEmbeddings, install the `@oracle/langchain-oracledb` helpers (plus `@langchain/core`) and make sure the Oracle Database driver prerequisites are met for your system.
+要使用 OracleEmbeddings，请安装 `@oracle/langchain-oracledb` 帮助程序（以及 `@langchain/core`），并确保系统已满足 Oracle 数据库驱动程序的前提条件。
 
-### Credentials
+### 凭证
 
-Export credentials (or load them from your secrets manager) for the Oracle user that owns your vector tables and ONNX models.
+导出拥有向量表和 ONNX 模型的 Oracle 用户的凭证（或从您的 secrets manager 中加载）。
 
 ```bash
 export ORACLE_USER=testuser
@@ -37,9 +37,9 @@ export ORACLE_PASSWORD=testuser
 export ORACLE_DSN="localhost:1521/free"
 ```
 
-If you plan to call third-party providers (for example, OCI Generative AI or Hugging Face) you must create credentials inside Oracle Database first. See the [Oracle AI Vector Search guide](https://www.oracle.com/pls/topic/lookup?ctx=dblatest&id=GUID-C6439E94-4E86-4ECD-954E-4B73D53579DE) for the PL/SQL helper procedures.
+如果您计划调用第三方提供程序（例如 OCI Generative AI 或 Hugging Face），必须先在 Oracle 数据库内创建凭证。请参阅 [Oracle AI Vector Search 指南](https://www.oracle.com/pls/topic/lookup?ctx=dblatest&id=GUID-C6439E94-4E86-4ECD-954E-4B73D53579DE) 了解 PL/SQL 辅助存储过程。
 
-### Installation
+### 安装
 
 <CodeGroup>
 ```bash npm
@@ -53,7 +53,7 @@ pnpm add @oracle/langchain-oracledb @langchain/core
 ```
 </CodeGroup>
 
-## Instantiate embeddings
+## 实例化嵌入
 
 ```typescript
 import oracledb from "oracledb";
@@ -70,21 +70,21 @@ const embeddings = new OracleEmbeddings(connection, {
   model: "DEMO_MODEL",
 });
 
-// Close the connection (or pool) when you are done to avoid leaking resources.
+// 完成后关闭连接（或连接池）以避免资源泄漏。
 // await connection.close();
 ```
 
-The third argument to the constructor is an optional `proxy` string. Use it when outbound requests must travel through an HTTP proxy (for example, when calling Hugging Face from within a private network).
+构造函数的第三个参数是一个可选的 `proxy` 字符串。当出站请求需要通过 HTTP 代理时（例如，在私有网络内调用 Hugging Face 时），可以使用它。
 
-## Run ONNX models inside Oracle Database
+## 在 Oracle 数据库内运行 ONNX 模型
 
-Oracle Database accommodates a variety of embedding providers, enabling users to choose between proprietary database solutions and third-party services such as OCIGENAI and HuggingFace. This selection dictates the methodology for generating and managing embeddings.
+Oracle 数据库支持多种嵌入提供程序，使用户能够在专有数据库解决方案和第三方服务（如 OCIGENAI 和 HuggingFace）之间进行选择。此选择决定了生成和管理嵌入向量的方法。
 
-***Important*** : Should users opt for the database option, they must upload an ONNX model into the Oracle Database. Conversely, if a third-party provider is selected for embedding generation, uploading an ONNX model to Oracle Database is not required.
+***重要提示***：如果用户选择数据库选项，必须将 ONNX 模型上传到 Oracle 数据库中。反之，如果选择第三方提供程序进行嵌入生成，则不需要将 ONNX 模型上传到 Oracle 数据库。
 
-A significant advantage of utilizing an ONNX model directly within Oracle is the enhanced security and performance it offers by eliminating the need to transmit data to external parties. Additionally, this method avoids the latency typically associated with network or REST API calls.
+直接在 Oracle 中使用 ONNX 模型的一个显著优势是，它通过消除向外部方传输数据的需求，增强了安全性和性能。此外，这种方法避免了网络或 REST API 调用通常带来的延迟。
 
-Below is the example code to upload an ONNX model into Oracle Database:
+以下是将 ONNX 模型上传到 Oracle 数据库的示例代码：
 
 ```typescript
 import { OracleEmbeddings } from "@oracle/langchain-oracledb";
@@ -102,14 +102,14 @@ const dbEmbeddings = new OracleEmbeddings(connection, {
 });
 
 const singleVector = await dbEmbeddings.embedQuery(
-  "Summarize hybrid search patterns in Oracle Database.",
+  "概括 Oracle 数据库中的混合搜索模式。",
 );
 console.log(singleVector.length);
 ```
 
-## Call managed embedding providers
+## 调用托管的嵌入提供程序
 
-Switch `provider` to route embedding requests through OCI Generative AI or Hugging Face. Provide the credential name you created with Oracle's `DBMS_VECTOR_CHAIN` helpers and, if required, a proxy.
+切换 `provider` 可将嵌入请求路由到 OCI Generative AI 或 Hugging Face。提供您使用 Oracle 的 `DBMS_VECTOR_CHAIN` 辅助程序创建的凭证名称，如果需要，还可以提供代理。
 
 ```typescript
 const ociEmbeddings = new OracleEmbeddings(connection, {
@@ -126,13 +126,13 @@ const hfEmbeddings = new OracleEmbeddings(connection, {
   model: "sentence-transformers/all-MiniLM-L6-v2",
 });
 
-// Clean up when finished:
+// 完成后清理：
 // await connection.close();
 ```
 
-## Embed documents for retrieval
+## 为检索嵌入文档
 
-Use the same embedding instances to prepare content for vector stores or hybrid retrieval in Oracle Database.
+使用相同的嵌入实例为 Oracle 数据库中的向量存储或混合检索准备内容。
 
 ```typescript
 import { OracleDocLoader, OracleTextSplitter } from "@oracle/langchain-oracledb";
@@ -154,16 +154,16 @@ const splitter = new OracleTextSplitter(connection, {
 const chunks = await splitter.splitText(docs[0].pageContent);
 const vectors = await embeddings.embedDocuments(chunks);
 
-console.log(`Generated ${vectors.length} vectors`);
+console.log(`生成了 ${vectors.length} 个向量`);
 ```
 
-## Next steps
+## 后续步骤
 
-- Store embeddings with [`OracleVS`](/oss/integrations/vectorstores/oracleai) for hybrid search
-- Summarize documents using [`OracleSummary`](/oss/integrations/tools/oracleai)
+- 将嵌入向量与 [`OracleVS`](/oss/integrations/vectorstores/oracleai) 结合存储，用于混合搜索
+- 使用 [`OracleSummary`](/oss/integrations/tools/oracleai) 总结文档
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `OracleEmbeddings` options head to the [Oracle LangChain Oracle DB repository](https://github.com/oracle/langchain-oracle/tree/main/libs/js/langchain-oracledb).
+有关所有 `OracleEmbeddings` 选项的详细文档，请访问 [Oracle LangChain Oracle DB 仓库](https://github.com/oracle/langchain-oracle/tree/main/libs/js/langchain-oracledb)。

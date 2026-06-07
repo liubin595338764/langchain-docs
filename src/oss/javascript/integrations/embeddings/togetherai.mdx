@@ -1,40 +1,40 @@
 ---
-title: "TogetherAIEmbeddings integration"
-description: "Integrate with the TogetherAIEmbeddings embedding model using LangChain JavaScript."
+title: "TogetherAIEmbeddings 集成"
+description: "使用 LangChain JavaScript 集成 TogetherAIEmbeddings 嵌入模型。"
 ---
 
-This will help you get started with TogetherAIEmbeddings [embedding models](/oss/integrations/embeddings) using LangChain. For detailed documentation on `TogetherAIEmbeddings` features and configuration options, please refer to the [API reference](https://reference.langchain.com/javascript/langchain-together-ai/TogetherAIEmbeddings).
+本文将帮助你快速上手使用 LangChain 的 TogetherAIEmbeddings [嵌入模型](/oss/integrations/embeddings)。关于 `TogetherAIEmbeddings` 功能和配置选项的详细文档，请查阅 [API 参考](https://reference.langchain.com/javascript/langchain-together-ai/TogetherAIEmbeddings)。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | Local | [Py support](https://python.langchain.com/docs/integrations/embeddings/together/) | Downloads | Version |
+| 类 | 包 | 本地部署 | [Python 支持](https://python.langchain.com/docs/integrations/embeddings/together/) | 下载量 | 版本 |
 | :--- | :--- | :---: | :---: |  :---: | :---: |
 | [`TogetherAIEmbeddings`](https://reference.langchain.com/javascript/langchain-together-ai/TogetherAIEmbeddings) | [`@langchain/together-ai`](https://www.npmjs.com/package/@langchain/together-ai) | ❌ | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/together-ai?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/together-ai?style=flat-square&label=%20&) |
 
-## Setup
+## 设置
 
-To access Together AI embedding models, create a Together account, get an API key, and install the `@langchain/together-ai` integration package.
+要访问 Together AI 嵌入模型，你需要创建一个 Together 账户，获取 API 密钥，并安装 `@langchain/together-ai` 集成包。
 
-### Credentials
+### 凭证
 
-You can [sign up for a Together account and create an API key](https://api.together.xyz/). Set the `TOGETHER_AI_API_KEY` environment variable:
+你可以[注册 Together 账户并创建 API 密钥](https://api.together.xyz/)。设置 `TOGETHER_AI_API_KEY` 环境变量：
 
 ```bash
 export TOGETHER_AI_API_KEY="your-api-key"
 ```
 
-If you want to get automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果你希望对模型调用进行自动跟踪，还可以设置 [LangSmith](/langsmith/home) API 密钥，取消下面代码的注释即可：
 
 ```bash
 # export LANGSMITH_TRACING="true"
 # export LANGSMITH_API_KEY="your-api-key"
 ```
 
-### Installation
+### 安装
 
-The LangChain TogetherAIEmbeddings integration lives in the `@langchain/together-ai` package:
+LangChain 的 TogetherAIEmbeddings 集成位于 `@langchain/together-ai` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -48,57 +48,57 @@ pnpm add @langchain/together-ai @langchain/core
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-Instantiate the embeddings model:
+实例化嵌入模型：
 
 ```typescript
 import { TogetherAIEmbeddings } from "@langchain/together-ai";
 
 const embeddings = new TogetherAIEmbeddings({
-  model: "togethercomputer/m2-bert-80M-8k-retrieval", // Default value
+  model: "togethercomputer/m2-bert-80M-8k-retrieval", // 默认值
 });
 ```
 
-## Indexing and retrieval
+## 索引与检索
 
-Embedding models are often used in retrieval-augmented generation (RAG) flows, both as part of indexing data as well as later retrieving it. For more detailed instructions, please see our RAG tutorials under the [**Learn** tab](/oss/learn/).
+嵌入模型常用于检索增强生成（RAG）流程，既用于数据索引，也用于后续检索。更详细的指导请参见 [**Learn** 选项卡](/oss/learn/) 下的 RAG 教程。
 
-Below, see how to index and retrieve data using the `embeddings` object we initialized above. In this example, we will index and retrieve a sample document using the demo [`MemoryVectorStore`](/oss/integrations/vectorstores/memory).
+下面演示如何使用上面初始化的 `embeddings` 对象进行索引和检索。在这个示例中，我们将使用示例文档和 [`MemoryVectorStore`](/oss/integrations/vectorstores/memory) 来索引并检索数据。
 
 ```typescript
-// Create a vector store with a sample text
+// 使用示例文本创建向量存储
 import { MemoryVectorStore } from "@langchain/classic/vectorstores/memory";
 
-const text = "LangChain is the framework for building context-aware reasoning applications";
+const text = "LangChain 是用于构建具有上下文感知能力的推理应用程序的框架";
 
 const vectorstore = await MemoryVectorStore.fromDocuments(
   [{ pageContent: text, metadata: {} }],
   embeddings,
 );
 
-// Use the vector store as a retriever that returns a single document
+// 将向量存储用作检索器，每次返回一个文档
 const retriever = vectorstore.asRetriever(1);
 
-// Retrieve the most similar text
-const retrievedDocuments = await retriever.invoke("What is LangChain?");
+// 检索最相似的文本
+const retrievedDocuments = await retriever.invoke("什么是 LangChain？");
 
 retrievedDocuments[0].pageContent;
 ```
 
 ```text
-LangChain is the framework for building context-aware reasoning applications
+LangChain 是用于构建具有上下文感知能力的推理应用程序的框架
 ```
 
-## Direct usage
+## 直接调用
 
-Under the hood, the vectorstore and retriever implementations are calling `embeddings.embedDocument(...)` and `embeddings.embedQuery(...)` to create embeddings for the text(s) used in `fromDocuments` and the retriever's `invoke` operations, respectively.
+在底层，向量存储和检索器的实现分别调用 `embeddings.embedDocument(...)` 和 `embeddings.embedQuery(...)`，为 `fromDocuments` 和检索器的 `invoke` 操作中使用的文本生成嵌入。
 
-You can directly call these methods to get embeddings for your own use cases.
+你可以直接调用这些方法，为自己的使用场景生成嵌入。
 
-### Embed single texts
+### 嵌入单个文本
 
-You can embed queries for search with `embedQuery`. This generates a vector representation specific to the query:
+可以使用 `embedQuery` 为查询生成嵌入，这会生成一个特定于查询的向量表示：
 
 ```typescript
 const singleVector = await embeddings.embedQuery(text);
@@ -131,12 +131,12 @@ console.log(singleVector.slice(0, 100));
 ]
 ```
 
-### Embed multiple texts
+### 嵌入多个文本
 
-You can embed multiple texts for indexing with `embedDocuments`. The internals used for this method may (but do not have to) differ from embedding queries:
+可以使用 `embedDocuments` 为多个文本生成嵌入，用于索引。该方法内部实现可能与查询嵌入不同（但并非必须）：
 
 ```typescript
-const text2 = "LangGraph is a library for building stateful, multi-actor applications with LLMs";
+const text2 = "LangGraph 是一个用于构建具有状态的多参与者 LLM 应用程序的库";
 
 const vectors = await embeddings.embedDocuments([text, text2]);
 
@@ -193,6 +193,6 @@ console.log(vectors[1].slice(0, 100));
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `TogetherAIEmbeddings` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-together-ai/TogetherAIEmbeddings).
+有关所有 `TogetherAIEmbeddings` 功能和配置的详细文档，请查阅 [API 参考](https://reference.langchain.com/javascript/langchain-together-ai/TogetherAIEmbeddings)。

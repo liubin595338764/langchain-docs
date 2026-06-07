@@ -1,49 +1,48 @@
 ---
-title: "VertexAIEmbeddings integration"
-description: "Integrate with the VertexAIEmbeddings embedding model using LangChain JavaScript."
+title: "VertexAIEmbeddings 集成"
+description: "使用 LangChain JavaScript 集成 VertexAIEmbeddings 嵌入模型。"
 ---
 
-[Google Vertex](https://cloud.google.com/vertex-ai) is a service that exposes all foundation models available in Google Cloud.
+[Google Vertex](https://cloud.google.com/vertex-ai) 是一项服务，它公开了 Google Cloud 中可用的所有基础模型。
 
-This will help you get started with Google Vertex AI [embedding models](/oss/integrations/embeddings) using LangChain. For detailed documentation on `VertexAIEmbeddings` features and configuration options, please refer to the [API reference](https://reference.langchain.com/javascript/langchain-google-vertexai/index/VertexAIEmbeddings).
+本文将帮助您使用 LangChain 快速上手 Google Vertex AI [嵌入模型](/oss/integrations/embeddings)。有关 `VertexAIEmbeddings` 功能和配置选项的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-google-vertexai/index/VertexAIEmbeddings)。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | Local | Py support | Downloads | Version |
+| 类 | 包 | 本地支持 | Python 支持 | 下载量 | 版本 |
 | :--- | :--- | :---: | :---: |  :---: | :---: |
 | [`VertexAIEmbeddings`](https://reference.langchain.com/javascript/langchain-google-vertexai/index/VertexAIEmbeddings) | [`@langchain/google-vertexai`](https://npmjs.com/@langchain/google-vertexai) | ❌ | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/google-vertexai?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/google-vertexai?style=flat-square&label=%20&) |
 
-## Setup
+## 设置
 
-LangChain.js supports two different authentication methods based on whether
-you're running in a Node.js environment or a web environment.
+LangChain.js 支持两种不同的认证方式，具体取决于您是在 Node.js 环境还是 Web 环境中运行。
 
-To access Vertex AI embedding models you'll need to set up Google Vertex AI in your Google Cloud Platform (GCP) account, save the credentials file, and install the `@langchain/google-vertexai` integration package. On Node.js, that package uses [`@langchain/google-gauth`](https://github.com/langchain-ai/langchainjs/tree/main/libs/providers/langchain-google-gauth) for authentication (you do not need to install it separately).
+要访问 Vertex AI 嵌入模型，您需要在 Google Cloud Platform (GCP) 账户中完成 Google Vertex AI 的设置，保存凭据文件，并安装 `@langchain/google-vertexai` 集成包。在 Node.js 环境中，该包使用 [`@langchain/google-gauth`](https://github.com/langchain-ai/langchainjs/tree/main/libs/providers/langchain-google-gauth) 进行身份验证（您无需单独安装它）。
 
-### Credentials
+### 凭据
 
-Head to your [GCP account](https://console.cloud.google.com/) and generate a credentials file. Once you've done this set the `GOOGLE_APPLICATION_CREDENTIALS` environment variable:
+前往您的 [GCP 账户](https://console.cloud.google.com/)，生成凭据文件。完成后，设置 `GOOGLE_APPLICATION_CREDENTIALS` 环境变量：
 
 ```bash
 export GOOGLE_APPLICATION_CREDENTIALS="path/to/your/credentials.json"
 ```
 
-Alternatively, on your local machine you can run `gcloud auth application-default login` to use Application Default Credentials.
+或者，在本地机器上，您可以运行 `gcloud auth application-default login` 来使用应用默认凭据。
 
-If running in a web environment, install `@langchain/google-vertexai-web` and set `GOOGLE_WEB_CREDENTIALS` to your service account JSON string (`GOOGLE_VERTEX_AI_WEB_CREDENTIALS` is deprecated).
+如果在 Web 环境中运行，请安装 `@langchain/google-vertexai-web` 并将服务账号 JSON 字符串设置为 `GOOGLE_WEB_CREDENTIALS`（已弃用 `GOOGLE_VERTEX_AI_WEB_CREDENTIALS`）。
 
-If you want to get automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果您希望自动追踪模型调用，也可以通过取消下面一行的注释来设置您的 [LangSmith](/langsmith/home) API 密钥：
 
 ```bash
 # export LANGSMITH_TRACING="true"
 # export LANGSMITH_API_KEY="your-api-key"
 ```
 
-### Installation
+### 安装
 
-The LangChain `VertexAIEmbeddings` integration lives in the `@langchain/google-vertexai` package:
+LangChain 的 `VertexAIEmbeddings` 集成位于 `@langchain/google-vertexai` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -57,13 +56,13 @@ pnpm add @langchain/google-vertexai @langchain/core
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and embed text:
+现在我们可以实例化模型对象并对文本进行嵌入操作：
 
 ```typescript
 import { VertexAIEmbeddings } from "@langchain/google-vertexai";
-// Uncomment the following line if you're running in a web environment:
+// 如果是在 Web 环境中运行，取消下一行的注释：
 // import { VertexAIEmbeddings } from "@langchain/google-vertexai-web"
 
 const embeddings = new VertexAIEmbeddings({
@@ -72,14 +71,14 @@ const embeddings = new VertexAIEmbeddings({
 });
 ```
 
-## Indexing and retrieval
+## 索引与检索
 
-Embedding models are often used in retrieval-augmented generation (RAG) flows, both as part of indexing data as well as later retrieving it. For more detailed instructions, please see our RAG tutorials under the [**Learn** tab](/oss/learn/).
+嵌入模型通常用于检索增强生成 (RAG) 流程，既作为索引数据的一部分，也用于后续检索。更多详细说明，请参阅我们位于 [**学习** 选项卡](/oss/learn/) 下的 RAG 教程。
 
-Below, see how to index and retrieve data using the `embeddings` object we initialized above. In this example, we will index and retrieve a sample document using the demo [`MemoryVectorStore`](/oss/integrations/vectorstores/memory).
+下面，我们将使用上面初始化的 `embeddings` 对象来演示如何索引和检索数据。在本例中，我们将使用演示用的 [`MemoryVectorStore`](/oss/integrations/vectorstores/memory) 来索引和检索一个示例文档。
 
 ```typescript
-// Create a vector store with a sample text
+// 用一段示例文本创建向量存储
 import { MemoryVectorStore } from "@langchain/classic/vectorstores/memory";
 
 const text = "LangChain is the framework for building context-aware reasoning applications";
@@ -89,10 +88,10 @@ const vectorstore = await MemoryVectorStore.fromDocuments(
   embeddings,
 );
 
-// Use the vector store as a retriever that returns a single document
+// 将向量存储当作返回单个文档的检索器使用
 const retriever = vectorstore.asRetriever(1);
 
-// Retrieve the most similar text
+// 检索最相似的文本
 const retrievedDocuments = await retriever.invoke("What is LangChain?");
 
 retrievedDocuments[0].pageContent;
@@ -102,15 +101,15 @@ retrievedDocuments[0].pageContent;
 LangChain is the framework for building context-aware reasoning applications
 ```
 
-## Direct usage
+## 直接使用
 
-Under the hood, the vectorstore and retriever implementations are calling `embeddings.embedDocument(...)` and `embeddings.embedQuery(...)` to create embeddings for the text(s) used in `fromDocuments` and the retriever's `invoke` operations, respectively.
+在底层，向量存储和检索器实现分别调用 `embeddings.embedDocument(...)` 和 `embeddings.embedQuery(...)` 来为 `fromDocuments` 中使用的文本和检索器的 `invoke` 操作创建嵌入。
 
-You can directly call these methods to get embeddings for your own use cases.
+您可以直接调用这些方法，为自己的用例生成嵌入。
 
-### Embed single texts
+### 嵌入单个文本
 
-You can embed queries for search with `embedQuery`. This generates a vector representation specific to the query:
+您可以使用 `embedQuery` 为搜索查询生成嵌入。这会生成一个特定于查询的向量表示：
 
 ```typescript
 const singleVector = await embeddings.embedQuery(text);
@@ -157,9 +156,9 @@ console.log(singleVector.slice(0, 100));
 ]
 ```
 
-### Embed multiple texts
+### 嵌入多个文本
 
-You can embed multiple texts for indexing with `embedDocuments`. The internals used for this method may (but do not have to) differ from embedding queries:
+您可以使用 `embedDocuments` 为多个文本生成嵌入以便索引。此方法内部使用的逻辑可能（但不强制）与查询嵌入有所不同：
 
 ```typescript
 const text2 = "LangGraph is a library for building stateful, multi-actor applications with LLMs";
@@ -247,6 +246,6 @@ console.log(vectors[1].slice(0, 100));
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `VertexAIEmbeddings` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-google-vertexai/index/VertexAIEmbeddings).
+有关所有 `VertexAIEmbeddings` 功能和配置的详细文档，请访问 [API 参考](https://reference.langchain.com/javascript/langchain-google-vertexai/index/VertexAIEmbeddings)。

@@ -1,55 +1,55 @@
 ---
-title: "ChatOpenRouter integration"
+title: "ChatOpenRouter 集成"
 sidebarTitle: "Chat"
-description: "Integrate with the ChatOpenRouter chat model using LangChain JavaScript."
+description: "使用 LangChain JavaScript 集成 ChatOpenRouter 聊天模型。"
 ---
 
-This will help you get started with OpenRouter [chat models](/oss/langchain/models). OpenRouter is a unified API that provides access to models from multiple providers (OpenAI, Anthropic, Google, Meta, and more) through a single endpoint.
+这将帮助你快速上手 OpenRouter [聊天模型](/oss/langchain/models)。OpenRouter 是一个统一的 API，通过单一端点提供来自多个服务商（OpenAI、Anthropic、Google、Meta 等）的模型访问。
 
 <Tip>
-    **API Reference**
+    **API 参考**
 
-    For detailed documentation of all features and configuration options, head to the [ChatOpenRouter API reference](https://reference.langchain.com/javascript/langchain-openrouter/ChatOpenRouter).
+    有关所有功能和配置选项的详细文档，请前往 [ChatOpenRouter API 参考](https://reference.langchain.com/javascript/langchain-openrouter/ChatOpenRouter)。
 </Tip>
 
-For a full list of available models, visit the [OpenRouter models page](https://openrouter.ai/models).
+获取可用模型的完整列表，请访问 [OpenRouter 模型页面](https://openrouter.ai/models)。
 
-## Overview
+## 概述
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | [PY support](https://python.langchain.com/docs/integrations/chat/openrouter) | Downloads | Version |
+| 类 | 包 | 可序列化 | [Python 支持](https://python.langchain.com/docs/integrations/chat/openrouter) | 下载量 | 版本 |
 | :--- | :--- | :---: |  :---: | :---: | :---: |
-| [`ChatOpenRouter`](https://reference.langchain.com/javascript/langchain-openrouter/ChatOpenRouter) | [`@langchain/openrouter`](https://www.npmjs.com/package/@langchain/openrouter) | ✅ | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/openrouter?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/openrouter?style=flat-square&label=%20&) |
+| [`ChatOpenRouter`](https://reference.langchain.com/javascript/langchain-openrouter/ChatOpenRouter) | [`@langchain/openrouter`](https://www.npmjs.com/package/@langchain/openrouter) | ✅ | ✅ | ![NPM - 下载](https://img.shields.io/npm/dm/@langchain/openrouter?style=flat-square&label=%20&) | ![NPM - 版本](https://img.shields.io/npm/v/@langchain/openrouter?style=flat-square&label=%20&) |
 
-### Model features
+### 模型特性
 
-| [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output) | [Image input](/oss/langchain/messages#multimodal) | Audio input | Video input | [Token-level streaming](/oss/langchain/streaming/) | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output) | [图像输入](/oss/langchain/messages#multimodal) | 音频输入 | 视频输入 | [词元级流式输出](/oss/langchain/streaming/) | [词元用量](/oss/langchain/models#token-usage) | [对数概率](/oss/langchain/models#log-probabilities) |
 | :---: | :---: | :---: |  :---: | :---: | :---: | :---: | :---: |
 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-## Setup
+## 设置
 
-To access models via OpenRouter you'll need to create an [OpenRouter account](https://openrouter.ai/), get an API key, and install the `@langchain/openrouter` integration package.
+要通过 OpenRouter 访问模型，你需要创建一个 [OpenRouter 帐户](https://openrouter.ai/)，获取 API 密钥，并安装 `@langchain/openrouter` 集成包。
 
-### Credentials
+### 凭证
 
-Head to the [OpenRouter keys page](https://openrouter.ai/settings/keys) to sign up and generate an API key. Once you've done this set the `OPENROUTER_API_KEY` environment variable:
+前往 [OpenRouter 密钥页面](https://openrouter.ai/settings/keys) 注册并生成 API 密钥。完成后，设置 `OPENROUTER_API_KEY` 环境变量：
 
 ```bash
 export OPENROUTER_API_KEY="your-api-key"
 ```
 
-To enable automated tracing of your model calls, set your [LangSmith](/langsmith/home) API key:
+若要启用模型调用的自动追踪，请设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```bash
 # export LANGSMITH_TRACING="true"
 # export LANGSMITH_API_KEY="your-api-key"
 ```
 
-### Installation
+### 安装
 
-The LangChain OpenRouter integration lives in the `@langchain/openrouter` package:
+LangChain OpenRouter 集成位于 `@langchain/openrouter` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -63,9 +63,9 @@ pnpm add @langchain/openrouter @langchain/core
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-Now you can instantiate the model:
+现在你可以实例化模型：
 
 ```typescript
 import { ChatOpenRouter } from "@langchain/openrouter";
@@ -74,20 +74,20 @@ const model = new ChatOpenRouter({
   model: "anthropic/claude-sonnet-4.5",
   temperature: 0,
   maxTokens: 1024,
-  // other params...
+  // 其他参数...
 });
 ```
 
 ---
 
-## Invocation
+## 调用
 
 ```typescript
 const aiMsg = await model.invoke([
   {
     role: "system",
     content:
-      "You are a helpful assistant that translates English to French. Translate the user sentence.",
+      "你是一个将英语翻译成法语的得力助手。翻译用户句子。",
   },
   {
     role: "user",
@@ -103,10 +103,10 @@ J'adore la programmation.
 
 ---
 
-## Streaming
+## 流式输出
 
 ```typescript
-const stream = await model.stream("Write a short poem about the sea.");
+const stream = await model.stream("写一首关于大海的短诗。");
 for await (const chunk of stream) {
   process.stdout.write(typeof chunk.content === "string" ? chunk.content : "");
 }
@@ -114,26 +114,26 @@ for await (const chunk of stream) {
 
 ---
 
-## Tool calling
+## 工具调用
 
-OpenRouter uses the OpenAI-compatible tool calling format. You can describe tools and their arguments, and have the model return a JSON object with a tool to invoke and the inputs to that tool.
+OpenRouter 使用与 OpenAI 兼容的工具调用格式。你可以描述工具及其参数，并让模型返回一个 JSON 对象，其中包含要调用的工具以及该工具的输入。
 
-### Bind tools
+### 绑定工具
 
-With `ChatOpenRouter.bindTools`, you can pass in Zod schemas, LangChain tools, or raw function definitions as tools to the model. Under the hood these are converted to OpenAI tool schemas and passed in every model invocation.
+使用 `ChatOpenRouter.bindTools`，你可以传入 Zod 模式、LangChain 工具或原始函数定义作为工具。底层会将这些转换为 OpenAI 工具模式，并在每次模型调用时传入。
 
 ```typescript
 import { ChatOpenRouter } from "@langchain/openrouter";
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 
-const getWeather = tool(async ({ location }) => `Sunny in ${location}`, {
+const getWeather = tool(async ({ location }) => `${location} 晴天`, {
   name: "get_weather",
-  description: "Get the current weather in a given location",
+  description: "获取给定位置的当前天气",
   schema: z.object({
     location: z
       .string()
-      .describe("The city and state, e.g. San Francisco, CA"),
+      .describe("城市和州，例如 旧金山, CA"),
   }),
 });
 
@@ -142,7 +142,7 @@ const modelWithTools = new ChatOpenRouter({
 }).bindTools([getWeather]);
 
 const aiMsg = await modelWithTools.invoke(
-  "What is the weather like in San Francisco?"
+  "旧金山的天气怎么样？"
 );
 console.log(aiMsg.tool_calls);
 ```
@@ -151,16 +151,16 @@ console.log(aiMsg.tool_calls);
 [
   {
     name: 'get_weather',
-    args: { location: 'San Francisco, CA' },
+    args: { location: '旧金山, CA' },
     id: 'call_abc123',
     type: 'tool_call'
   }
 ]
 ```
 
-### Strict mode
+### 严格模式
 
-Pass `strict: true` to guarantee that model output exactly matches the JSON Schema provided in the tool definition:
+传入 `strict: true` 可确保模型输出严格匹配工具定义中提供的 JSON 模式：
 
 ```typescript
 const modelWithStrictTools = new ChatOpenRouter({
@@ -168,20 +168,20 @@ const modelWithStrictTools = new ChatOpenRouter({
 }).bindTools([getWeather], { strict: true });
 ```
 
-For more on binding tools and tool call outputs, head to the [tool calling](/oss/langchain/tools) docs.
+有关绑定工具和工具调用输出的更多信息，请查看 [工具调用](/oss/langchain/tools) 文档。
 
 ---
 
-## Structured output
+## 结构化输出
 
-`ChatOpenRouter` supports structured output via the `.withStructuredOutput()` method. The extraction strategy is chosen automatically based on model capabilities:
+`ChatOpenRouter` 通过 `.withStructuredOutput()` 方法支持结构化输出。提取策略会根据模型能力自动选择：
 
-- **`jsonSchema`**—native JSON Schema response format (used when the model supports it)
-- **`functionCalling`**—wraps the schema as a tool call (default fallback)
-- **`jsonMode`**—asks the model to respond in JSON without strict schema constraints
+- **`jsonSchema`**——原生 JSON Schema 响应格式（模型支持时使用）
+- **`functionCalling`**——将模式包装为工具调用（默认回退方式）
+- **`jsonMode`**——要求模型以 JSON 格式响应，但不施加严格模式约束
 
 <Note>
-    When multi-model routing is active (`models` list or `route: "fallback"`), the method always falls back to `functionCalling` because the actual backend model's capabilities are unknown at request time.
+    当多模型路由激活时（通过 `models` 列表或 `route: "fallback"`），该方法始终回退到 `functionCalling`，因为请求时无法确定实际后端模型的能力。
 </Note>
 
 ```typescript
@@ -191,10 +191,10 @@ import { z } from "zod";
 const model = new ChatOpenRouter({ model: "openai/gpt-5.4" });
 
 const movieSchema = z.object({
-  title: z.string().describe("The title of the movie"),
-  year: z.number().describe("The year the movie was released"),
-  director: z.string().describe("The director of the movie"),
-  rating: z.number().describe("The movie's rating out of 10"),
+  title: z.string().describe("电影标题"),
+  year: z.number().describe("电影上映年份"),
+  director: z.string().describe("电影导演"),
+  rating: z.number().describe("电影评分（满分10分）"),
 });
 
 const structuredModel = model.withStructuredOutput(movieSchema, {
@@ -202,7 +202,7 @@ const structuredModel = model.withStructuredOutput(movieSchema, {
   method: "jsonSchema", // [!code highlight]
 });
 const response = await structuredModel.invoke(
-  "Provide details about the movie Inception"
+  "提供电影《盗梦空间》的详细信息"
 );
 console.log(response);
 ```
@@ -216,7 +216,7 @@ console.log(response);
 }
 ```
 
-You can pass `strict: true` with the `jsonSchema` and `functionCalling` methods to enforce exact schema adherence:
+你可以使用 `strict: true` 与 `jsonSchema` 和 `functionCalling` 方法相结合，以确保严格遵循模式：
 
 ```typescript
 const strictModel = model.withStructuredOutput(movieSchema, {
@@ -228,17 +228,17 @@ const strictModel = model.withStructuredOutput(movieSchema, {
 
 ---
 
-## Multimodal inputs
+## 多模态输入
 
-OpenRouter supports [multimodal inputs](/oss/langchain/messages#multimodal) for models that accept them. The available modalities depend on the model you select—check the [OpenRouter models page](https://openrouter.ai/models) for details.
+OpenRouter 支持接收多模态输入 [/oss/langchain/messages#multimodal](/oss/langchain/messages#multimodal)，适用于接受此类输入的模型。可用的模态取决于所选择的模型——查看 [OpenRouter 模型页面](https://openrouter.ai/models) 了解详情。
 
 <Note>
-    Not all models support all modalities. Check the [OpenRouter models page](https://openrouter.ai/models) for model-specific support.
+    并非所有模型都支持所有模态。请查阅 [OpenRouter 模型页面](https://openrouter.ai/models) 以获取各模型的具体支持情况。
 </Note>
 
-### Image input
+### 图像输入
 
-Provide image inputs along with text using a list content format.
+使用列表内容格式同时提供图像和文本输入。
 
 <CodeGroup>
 ```typescript URL
@@ -249,7 +249,7 @@ const model = new ChatOpenRouter({ model: "openai/gpt-4o" });
 
 const message = new HumanMessage({
   content: [
-    { type: "text", text: "Describe this image." },
+    { type: "text", text: "描述这张图片。" },
     {
       type: "image_url",
       image_url: {
@@ -261,7 +261,7 @@ const message = new HumanMessage({
 const response = await model.invoke([message]);
 ```
 
-```typescript Base64 encoded
+```typescript Base64 编码
 import { ChatOpenRouter } from "@langchain/openrouter";
 import { HumanMessage } from "@langchain/core/messages";
 import * as fs from "node:fs";
@@ -272,7 +272,7 @@ const imageData = fs.readFileSync("/path/to/image.jpg").toString("base64");
 
 const message = new HumanMessage({
   content: [
-    { type: "text", text: "Describe this image." },
+    { type: "text", text: "描述这张图片。" },
     {
       type: "image_url", // [!code highlight]
       image_url: { // [!code highlight]
@@ -287,12 +287,12 @@ const response = await model.invoke([message]);
 
 ---
 
-## Token usage metadata
+## 词元用量元数据
 
-After an invocation, token usage information is available on the `usage_metadata` attribute of the response:
+调用后，词元用量信息可在响应的 `usage_metadata` 属性中获取：
 
 ```typescript
-const aiMsg = await model.invoke("Tell me a joke.");
+const aiMsg = await model.invoke("给我讲个笑话。");
 console.log(aiMsg.usage_metadata);
 ```
 
@@ -304,18 +304,18 @@ console.log(aiMsg.usage_metadata);
 }
 ```
 
-When the underlying provider includes detailed token breakdowns in its response, they are surfaced automatically:
+当底层服务商在响应中包含详细的词元细分时，这些信息会自动显示：
 
-- `output_token_details.reasoning`—tokens used for internal chain-of-thought reasoning
-- `input_token_details.cache_read`—input tokens served from prompt cache
+- `output_token_details.reasoning` — 用于内部链式思维推理的词元
+- `input_token_details.cache_read` — 从提示缓存中提供的输入词元
 
-When streaming, aggregate token usage from the final chunk:
+在流式传输时，通过最终块聚合词元用量：
 
 ```typescript
 import { AIMessageChunk } from "@langchain/core/messages";
 import { concat } from "@langchain/core/utils/stream";
 
-const stream = await model.stream("Tell me a joke.");
+const stream = await model.stream("给我讲个笑话。");
 let finalMsg: AIMessageChunk | undefined;
 for await (const chunk of stream) {
   finalMsg = finalMsg ? concat(finalMsg, chunk) : chunk;
@@ -325,13 +325,13 @@ console.log(finalMsg?.usage_metadata);
 
 ---
 
-## Provider routing
+## 服务商路由
 
-Many models on OpenRouter are served by multiple providers. The `provider` parameter gives you control over which providers handle your requests and how they're selected.
+OpenRouter 上的许多模型由多个服务商提供服务。`provider` 参数让你可以控制哪些服务商处理你的请求以及如何选择它们。
 
-### Order and filter providers
+### 排序与过滤提供商
 
-Use `order` to set a preferred provider sequence. OpenRouter tries each provider in order and falls back to the next if one is unavailable:
+使用 `order` 设置首选服务商顺序。OpenRouter 会按顺序尝试每个服务商，若某个不可用则回退到下一个：
 
 ```typescript
 const model = new ChatOpenRouter({
@@ -343,7 +343,7 @@ const model = new ChatOpenRouter({
 });
 ```
 
-To restrict requests to specific providers only, use `only`. To exclude certain providers, use `ignore`:
+要仅将请求限制在特定服务商，请使用 `only`。要排除某些服务商，请使用 `ignore`：
 
 ```typescript
 const onlyModel = new ChatOpenRouter({
@@ -357,9 +357,9 @@ const ignoreModel = new ChatOpenRouter({
 });
 ```
 
-### Sort by cost, speed, or latency
+### 按成本、速度或延迟排序
 
-By default, OpenRouter load-balances across providers with a preference for lower cost. Use `sort` to change the priority:
+默认情况下，OpenRouter 会在各服务商之间进行负载均衡，并倾向于成本更低的服务商。使用 `sort` 更改优先级：
 
 ```typescript
 const fastModel = new ChatOpenRouter({
@@ -373,9 +373,9 @@ const lowLatencyModel = new ChatOpenRouter({
 });
 ```
 
-### Data collection policy
+### 数据收集策略
 
-If your use case requires that providers do not store or train on your data, set `data_collection` to `"deny"`:
+如果你的使用场景要求服务商不得存储或基于你的数据进行训练，请将 `data_collection` 设置为 `"deny"`：
 
 ```typescript
 const model = new ChatOpenRouter({
@@ -384,9 +384,9 @@ const model = new ChatOpenRouter({
 });
 ```
 
-### Filter by quantization
+### 按量化精度过滤
 
-For open-weight models, you can restrict routing to specific precision levels:
+对于开源权重模型，你可以限制路由到特定的精度级别：
 
 ```typescript
 const model = new ChatOpenRouter({
@@ -395,9 +395,9 @@ const model = new ChatOpenRouter({
 });
 ```
 
-### Combine options
+### 组合选项
 
-Provider options can be composed together:
+服务商选项可以组合使用：
 
 ```typescript
 const model = new ChatOpenRouter({
@@ -411,13 +411,13 @@ const model = new ChatOpenRouter({
 });
 ```
 
-See the [OpenRouter provider routing docs](https://openrouter.ai/docs/guides/routing/provider-selection) for the full list of options.
+查看 [OpenRouter 服务商路由文档](https://openrouter.ai/docs/guides/routing/provider-selection) 获取完整选项列表。
 
 ---
 
-## Multi-model routing
+## 多模型路由
 
-OpenRouter supports routing requests across multiple models. Pass a `models` array and an optional `route` strategy:
+OpenRouter 支持在多个模型之间路由请求。传入 `models` 数组和可选的 `route` 策略：
 
 ```typescript
 const model = new ChatOpenRouter({
@@ -429,9 +429,9 @@ const model = new ChatOpenRouter({
 
 ---
 
-## Plugins
+## 插件
 
-OpenRouter supports [plugins](https://openrouter.ai/docs/features/plugins) that extend model capabilities. Pass plugin configurations via the `plugins` parameter:
+OpenRouter 支持[插件](https://openrouter.ai/docs/features/plugins)，可扩展模型能力。通过 `plugins` 参数传入插件配置：
 
 ```typescript
 const model = new ChatOpenRouter({
@@ -442,26 +442,26 @@ const model = new ChatOpenRouter({
 });
 ```
 
-Available plugins include `web` (web search), `file-parser` (PDF parsing), `moderation`, `auto-router`, and `response-healing`.
+可用的插件包括 `web`（网页搜索）、`file-parser`（PDF 解析）、`moderation`（内容审核）、`auto-router`（自动路由）和 `response-healing`（响应修复）。
 
 ---
 
-## App attribution
+## 应用归因
 
-OpenRouter supports app attribution via HTTP headers. Set these through constructor params:
+OpenRouter 支持通过 HTTP 头进行应用归因。通过构造函数参数设置：
 
 ```typescript
 const model = new ChatOpenRouter({
   model: "anthropic/claude-sonnet-4.5",
   siteUrl: "https://myapp.com",
-  siteName: "My App",
+  siteName: "我的应用",
 });
 ```
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `ChatOpenRouter` features and configurations, head to the [ChatOpenRouter API reference](https://reference.langchain.com/javascript/langchain-openrouter/ChatOpenRouter).
+有关所有 `ChatOpenRouter` 功能和配置的详细文档，请前往 [ChatOpenRouter API 参考](https://reference.langchain.com/javascript/langchain-openrouter/ChatOpenRouter)。
 
-For more information about OpenRouter's platform, models, and features, see the [OpenRouter documentation](https://openrouter.ai/docs).
+有关 OpenRouter 平台、模型和功能的更多信息，请参阅 [OpenRouter 文档](https://openrouter.ai/docs)。

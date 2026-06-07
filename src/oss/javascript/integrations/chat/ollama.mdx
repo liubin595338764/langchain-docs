@@ -1,50 +1,50 @@
 ---
-title: "ChatOllama integration"
-description: "Integrate with the ChatOllama chat model using LangChain JavaScript."
+title: "ChatOllama 集成"
+description: "使用 LangChain JavaScript 与 ChatOllama 聊天模型集成。"
 ---
 
-[Ollama](https://ollama.ai/) allows you to run open-source Large Language Models (LLMs), such as Llama 3.1, locally.
+[Ollama](https://ollama.ai/) 允许您在本地运行开源大语言模型（LLM），例如 Llama 3.1。
 
-Ollama bundles model weights, configuration, and data into a single package, defined by a Modelfile. It optimizes setup and configuration details, including GPU usage.
+Ollama 将模型权重、配置和数据打包成一个单一的、由 Modelfile 定义的包。它优化了设置和配置细节，包括 GPU 的使用。
 
-This guide will help you getting started with `ChatOllama` [chat models](/oss/langchain/models). For detailed documentation of all `ChatOllama` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-ollama/ChatOllama).
+本指南将帮助您快速上手 `ChatOllama` [聊天模型](/oss/langchain/models)。有关所有 `ChatOllama` 功能和配置的详细文档，请参阅 [API 参考文档](https://reference.langchain.com/javascript/langchain-ollama/ChatOllama)。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-Ollama allows you to use a wide range of models with different capabilities. Some of the fields in the details table below only apply to a subset of models that Ollama offers.
+Ollama 允许您使用具有不同能力的多种模型。下表详情中的某些字段仅适用于 Ollama 提供的部分模型。
 
-For a complete list of supported models and model variants, see the [Ollama model library](https://ollama.com/search) and search by tag.
+有关所支持模型及其变体的完整列表，请查看 [Ollama 模型库](https://ollama.com/search) 并按标签搜索。
 
-| Class | Package | Serializable | [PY support](https://python.langchain.com/docs/integrations/chat/ollama) | Downloads | Version |
+| 类 | 包 | 可序列化 | [Python 支持](https://python.langchain.com/docs/integrations/chat/ollama) | 下载量 | 版本 |
 | :--- | :--- | :---: |  :---: | :---: | :---: |
-| [`ChatOllama`](https://reference.langchain.com/javascript/langchain-ollama/ChatOllama) | [`@langchain/ollama`](https://www.npmjs.com/package/@langchain/ollama) | beta | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/ollama?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/ollama?style=flat-square&label=%20&) |
+| [`ChatOllama`](https://reference.langchain.com/javascript/langchain-ollama/ChatOllama) | [`@langchain/ollama`](https://www.npmjs.com/package/@langchain/ollama) | beta | ✅ | ![NPM - 下载量](https://img.shields.io/npm/dm/@langchain/ollama?style=flat-square&label=%20&) | ![NPM - 版本](https://img.shields.io/npm/v/@langchain/ollama?style=flat-square&label=%20&) |
 
-### Model features
+### 模型特性
 
-See the links in the table headers below for guides on how to use specific features.
+请参阅下表表头中的链接，了解如何使用特定功能的指南。
 
-| [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output) | [Image input](/oss/langchain/messages#multimodal) | Audio input | Video input | [Token-level streaming](/oss/langchain/streaming/) | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output) | [图片输入](/oss/langchain/messages#multimodal) | 音频输入 | 视频输入 | [令牌级流式传输](/oss/langchain/streaming/) | [令牌用量](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
 | :---: | :---: | :---: |  :---: | :---: | :---: | :---: | :---: |
 | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ | ❌ |
 
-## Setup
+## 设置
 
-Follow [these instructions](https://github.com/ollama/ollama) to set up and run a local Ollama instance. Then, download the `@langchain/ollama` package.
+请按照 [这些说明](https://github.com/ollama/ollama) 来设置和运行本地 Ollama 实例。然后，下载 `@langchain/ollama` 包。
 
-### Credentials
+### 凭据
 
-If you want to get automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果您希望自动追踪模型调用，也可以取消注释以设置您的 [LangSmith](/langsmith/home) API 密钥：
 
 ```bash
 # export LANGSMITH_TRACING="true"
 # export LANGSMITH_API_KEY="your-api-key"
 ```
 
-### Installation
+### 安装
 
-The LangChain ChatOllama integration lives in the `@langchain/ollama` package:
+LangChain 的 ChatOllama 集成位于 `@langchain/ollama` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -58,9 +58,9 @@ pnpm add @langchain/ollama @langchain/core
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and generate chat completions:
+现在我们可以实例化模型对象并生成聊天补全了：
 
 ```typescript
 import { ChatOllama } from "@langchain/ollama"
@@ -69,11 +69,11 @@ const llm = new ChatOllama({
     model: "llama3",
     temperature: 0,
     maxRetries: 2,
-    // other params...
+    // 其他参数...
 })
 ```
 
-## Invocation
+## 调用
 
 ```typescript
 const aiMsg = await llm.invoke([
@@ -122,9 +122,9 @@ Je adore le programmation.
 (Note: "programmation" is the feminine form of the noun in French, but if you want to use the masculine form, it would be "le programme" instead.)
 ```
 
-## Tools
+## 工具
 
-Ollama now offers support for native tool calling [for a subset of their available models](https://ollama.com/search?c=tools). The example below demonstrates how you can invoke a tool from an Ollama model.
+Ollama 现已为其 [部分可用模型](https://ollama.com/search?c=tools) 提供原生工具调用支持。以下示例演示了如何从 Ollama 模型调用工具。
 
 ```typescript
 import { tool } from "@langchain/core/tools";
@@ -133,22 +133,22 @@ import * as z from "zod";
 
 const weatherTool = tool((_) => "Da weather is weatherin", {
   name: "get_current_weather",
-  description: "Get the current weather in a given location",
+  description: "获取给定地点的当前天气",
   schema: z.object({
-    location: z.string().describe("The city and state, e.g. San Francisco, CA"),
+    location: z.string().describe("城市和州，例如 旧金山, CA"),
   }),
 });
 
-// Define the model
+// 定义模型
 const llmForTool = new ChatOllama({
   model: "llama3-groq-tool-use",
 });
 
-// Bind the tool to the model
+// 将工具绑定到模型
 const llmWithTools = llmForTool.bindTools([weatherTool]);
 
 const resultFromTool = await llmWithTools.invoke(
-  "What's the weather like today in San Francisco? Ensure you use the 'get_current_weather' tool."
+  "今天旧金山的天气怎么样？请确保使用 'get_current_weather' 工具。"
 );
 
 console.log(resultFromTool);
@@ -189,28 +189,28 @@ AIMessage {
 }
 ```
 
-## Structured output
+## 结构化输出
 
-Ollama natively supports [structured output](https://docs.ollama.com/capabilities/structured-outputs) for all models, allowing you to force the model to return a specific format by calling `.withStructuredOutput()`.
+Ollama 原生支持所有模型的 [结构化输出](https://docs.ollama.com/capabilities/structured-outputs)，允许您通过调用 `.withStructuredOutput()` 强制模型返回特定格式。
 
 ```typescript
 import { ChatOllama } from "@langchain/ollama";
 import { z } from "zod";
 
-// Define the schema
+// 定义模式
 const Country = z.object({
   name: z.string(),
   capital: z.string(),
   languages: z.array(z.string()),
 });
 
-// Define the model
+// 定义模型
 const llm = new ChatOllama({
   model: "llama3.1",
   temperature: 0,
 });
 
-// Pass the schema to enforce a specific output format
+// 传入模式以强制使用特定的输出格式
 const structuredLlm = llm.withStructuredOutput(Country);
 
 const result = await structuredLlm.invoke("Tell me about Canada.");
@@ -225,24 +225,24 @@ console.log(result);
 }
 ```
 
-If you prefer to use structured output via tool calling, pass the `method: "functionCalling"` option:
+如果您希望通过工具调用来使用结构化输出，请传递 `method: "functionCalling"` 选项：
 
 ```typescript
 import { ChatOllama } from "@langchain/ollama";
 import { z } from "zod";
 
-// Define the schema
+// 定义模式
 const Sentence = z.object({
   nouns: z.array(z.string()),
 });
 
-// Define the model
+// 定义模型
 const llm = new ChatOllama({
   model: "llama3.1",
   temperature: 0,
 });
 
-// Use structured output via tool calling
+// 通过工具调用使用结构化输出
 const structuredLlm = llm.withStructuredOutput(Sentence, { method: "functionCalling" });
 
 const result = await structuredLlm.invoke("Extract all nouns: A cat named Luna who is 5 years old and loves playing with yarn. She has grey fur");
@@ -253,10 +253,10 @@ console.log(result);
 { nouns: [ 'cat', 'Luna', 'years', 'yarn', 'fur' ] }
 ```
 
-## Multimodal models
+## 多模态模型
 
-Ollama supports open source multimodal models like [LLaVA](https://ollama.ai/library/llava) in versions 0.1.15 and up.
-You can pass images as part of a message's `content` field to [multimodal-capable](/oss/langchain/messages#multimodal) models like this:
+Ollama 支持版本 0.1.15 及以上的开源多模态模型，例如 [LLaVA](https://ollama.ai/library/llava)。
+您可以像这样将图像作为消息 `content` 字段的一部分传递给 [支持多模态](/oss/langchain/messages#multimodal) 的模型：
 
 ```typescript
 import { ChatOllama } from "@langchain/ollama";
@@ -273,7 +273,7 @@ const multiModalRes = await llmForMultiModal.invoke([
     content: [
       {
         type: "text",
-        text: "What is in this image?",
+        text: "这张图片里是什么？",
       },
       {
         type: "image_url",
@@ -287,7 +287,7 @@ console.log(multiModalRes);
 
 ```text
 AIMessage {
-  "content": " The image shows a hot dog in a bun, which appears to be a footlong. It has been cooked or grilled to the point where it's browned and possibly has some blackened edges, indicating it might be slightly overcooked. Accompanying the hot dog is a bun that looks toasted as well. There are visible char marks on both the hot dog and the bun, suggesting they have been cooked directly over a source of heat, such as a grill or broiler. The background is white, which puts the focus entirely on the hot dog and its bun. ",
+  "content": " 图片中是一个放在面包中的热狗，看起来像是一只英尺长的热狗。它被烤或煎到焦黄，边缘有些发黑，可能稍微烤过头了。配热狗的面包看起来也烤过了。热狗和面包上都有明显的烤痕，表明它们直接在热源上加热过，比如烤架或烤炉。背景是白色的，将注意力完全集中在热狗和它的面包上。",
   "additional_kwargs": {},
   "response_metadata": {
     "model": "llava",
@@ -313,6 +313,6 @@ AIMessage {
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `ChatOllama` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-ollama/ChatOllama).
+有关所有 `ChatOllama` 功能和配置的详细文档，请参阅 [API 参考文档](https://reference.langchain.com/javascript/langchain-ollama/ChatOllama)。

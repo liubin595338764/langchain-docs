@@ -1,35 +1,35 @@
 ---
-title: "Ollama functions integration"
-description: "Integrate with the Ollama functions chat model using LangChain JavaScript."
+title: "Ollama 函数集成"
+description: "使用 LangChain JavaScript 与 Ollama 函数聊天模型进行集成。"
 ---
 
 import LangchainCommunityUnmaintainedJs from '/snippets/oss/langchain-community-unmaintained-js.mdx';
 
 <Warning>
-**The LangChain Ollama integration package has official support for tool calling. [View the Ollama tool calling documentation](/oss/integrations/chat/ollama#tools).**
+**LangChain Ollama 集成包已正式支持工具调用。[查看 Ollama 工具调用文档](/oss/integrations/chat/ollama#tools)。**
 
 
 </Warning>
 
-LangChain offers an experimental wrapper around open source models run locally via [Ollama](https://github.com/jmorganca/ollama)
-that gives it the same API as OpenAI Functions.
+LangChain 为通过 [Ollama](https://github.com/jmorganca/ollama) 在本地运行的开源模型提供了一个实验性的封装器，
+使其拥有与 OpenAI Functions 相同的 API。
 
-Note that more powerful and capable models will perform better with complex schema and/or multiple functions. The examples below
-use [Mistral](https://ollama.ai/library/mistral).
+请注意，更强大、能力更强的模型在处理复杂模式和/或多个函数时表现会更好。下面的示例
+使用了 [Mistral](https://ollama.ai/library/mistral) 模型。
 
 <Warning>
-**This is an experimental wrapper that attempts to bolt-on tool calling support to models that do not natively support it. Use with caution.**
+**这是一个实验性封装器，试图为不原生支持工具调用的模型强行添加工具调用支持。请谨慎使用。**
 
 
 </Warning>
 
-## Setup
+## 设置
 
-Follow [these instructions](https://github.com/jmorganca/ollama) to set up and run a local Ollama instance.
+请按照[这些说明](https://github.com/jmorganca/ollama)设置并运行本地 Ollama 实例。
 
-## Initialize model
+## 初始化模型
 
-You can initialize this wrapper the same way you'd initialize a standard `ChatOllama` instance. `OllamaFunctions` is only available from `@langchain/community` (not `@langchain/ollama`):
+你可以像初始化标准 `ChatOllama` 实例一样初始化这个封装器。`OllamaFunctions` 仅可从 `@langchain/community` 获取（而非 `@langchain/ollama`）：
 
 <LangchainCommunityUnmaintainedJs />
 
@@ -42,9 +42,9 @@ const model = new OllamaFunctions({
 });
 ```
 
-## Passing in functions
+## 传入函数
 
-You can now pass in functions the same way as OpenAI:
+你现在可以像使用 OpenAI 一样传入函数：
 
 ```typescript
 import { ChatOllama } from "@langchain/ollama";
@@ -57,13 +57,13 @@ const model = new ChatOllama({
   .bindTools([
     {
       name: "get_current_weather",
-      description: "Get the current weather in a given location",
+      description: "获取指定地点的当前天气",
       parameters: {
         type: "object",
         properties: {
           location: {
             type: "string",
-            description: "The city and state, e.g. San Francisco, CA",
+            description: "城市和州，例如：San Francisco, CA",
           },
           unit: { type: "string", enum: ["celsius", "fahrenheit"] },
         },
@@ -72,13 +72,13 @@ const model = new ChatOllama({
     },
   ])
   .withConfig({
-    // You can set the `tool_choice` arg to force the model to use a function
+    // 你可以设置 `tool_choice` 参数来强制模型使用某个函数
     tool_choice: "get_current_weather",
   });
 
 const response = await model.invoke([
   new HumanMessage({
-    content: "What's the weather in Boston?",
+    content: "波士顿的天气怎么样？",
   }),
 ]);
 
@@ -97,7 +97,7 @@ console.log(response);
 */
 ```
 
-## Using for extraction
+## 用于信息提取
 
 ```typescript
 import * as z from "zod";
@@ -106,21 +106,21 @@ import { ChatOllama } from "@langchain/ollama";
 import { PromptTemplate } from "@langchain/core/prompts";
 import { JsonOutputFunctionsParser } from "@langchain/core/output_parsers/openai_functions";
 
-const EXTRACTION_TEMPLATE = `Extract and save the relevant entities mentioned in the following passage together with their properties.
+const EXTRACTION_TEMPLATE = `提取并保存以下段落中提到的相关实体及其属性。
 
-Passage:
+段落:
 {input}
 `;
 
 const prompt = PromptTemplate.fromTemplate(EXTRACTION_TEMPLATE);
 
-// Use Zod for easier schema declaration
+// 使用 Zod 来更方便地声明模式
 const schema = z.object({
   people: z.array(
     z.object({
-      name: z.string().describe("The name of a person"),
-      height: z.number().describe("The person's height"),
-      hairColor: z.optional(z.string()).describe("The person's hair color"),
+      name: z.string().describe("人名"),
+      height: z.number().describe("人的身高"),
+      hairColor: z.optional(z.string()).describe("人的头发颜色"),
     })
   ),
 });
@@ -132,7 +132,7 @@ const model = new ChatOllama({
   .bindTools([
     {
       name: "information_extraction",
-      description: "Extracts the relevant information from the passage.",
+      description: "从段落中提取相关信息。",
       schema,
     },
   ])
@@ -140,12 +140,12 @@ const model = new ChatOllama({
     tool_choice: "information_extraction",
   });
 
-// Use a JsonOutputFunctionsParser to get the parsed JSON response directly.
+// 使用 JsonOutputFunctionsParser 直接获取解析后的 JSON 响应。
 const chain = prompt.pipe(model).pipe(new JsonOutputFunctionsParser());
 
 const response = await chain.invoke({
   input:
-    "Alex is 5 feet tall. Claudia is 1 foot taller than Alex and jumps higher than him. Claudia has orange hair and Alex is blonde.",
+    "Alex 身高 5 英尺。Claudia 比 Alex 高 1 英尺，并且跳得比他高。Claudia 有一头橙色头发，Alex 是金发。",
 });
 
 console.log(JSON.stringify(response, null, 2));
@@ -177,29 +177,29 @@ console.log(JSON.stringify(response, null, 2));
 ```
 
 <Tip>
-You can [view a simple LangSmith trace of this example](https://smith.langchain.com/public/74692bfc-0224-4221-b187-ddbf20d7ecc0/r)
+你可以[查看此示例的简单 LangSmith 追踪](https://smith.langchain.com/public/74692bfc-0224-4221-b187-ddbf20d7ecc0/r)
 </Tip>
 
-## Customization
+## 自定义
 
-Behind the scenes, this uses Ollama's JSON mode to constrain output to JSON, then passes tools schemas as JSON schema into the prompt.
+在幕后，它使用 Ollama 的 JSON 模式将输出约束为 JSON，然后将工具模式作为 JSON 模式传递给提示词。
 
-Because different models have different strengths, it may be helpful to pass in your own system prompt. Here's an example:
+由于不同的模型有不同的优势，传入你自己的系统提示词可能会很有帮助。下面是一个例子：
 
 ```typescript
 import { ChatOllama } from "@langchain/ollama";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 
-// Custom system prompt to format tools. You must encourage the model
-// to wrap output in a JSON object with "tool" and "tool_input" properties.
-const toolSystemPromptTemplate = `You have access to the following tools:
+// 自定义系统提示词以格式化工具。你必须鼓励模型
+// 将输出包装在一个带有 "tool" 和 "tool_input" 属性的 JSON 对象中。
+const toolSystemPromptTemplate = `你可以使用以下工具：
 
 {tools}
 
-To use a tool, respond with a JSON object with the following structure:
+要使用一个工具，请用以下结构的 JSON 对象回应：
 {{
-  "tool": <name of the called tool>,
-  "tool_input": <parameters for the tool matching the above JSON schema>
+  "tool": <所调用工具的名称>,
+  "tool_input": <符合上述 JSON 模式的工具参数>
 }}`;
 
 const model = new ChatOllama({
@@ -209,13 +209,13 @@ const model = new ChatOllama({
   .bindTools([
     {
       name: "get_current_weather",
-      description: "Get the current weather in a given location",
+      description: "获取指定地点的当前天气",
       parameters: {
         type: "object",
         properties: {
           location: {
             type: "string",
-            description: "The city and state, e.g. San Francisco, CA",
+            description: "城市和州，例如：San Francisco, CA",
           },
           unit: { type: "string", enum: ["celsius", "fahrenheit"] },
         },
@@ -224,14 +224,14 @@ const model = new ChatOllama({
     },
   ])
   .withConfig({
-    // You can set the `tool_choice` arg to force the model to use a function
+    // 你可以设置 `tool_choice` 参数来强制模型使用某个函数
     tool_choice: "get_current_weather",
   });
 
 const response = await model.invoke([
   new SystemMessage(toolSystemPromptTemplate),
   new HumanMessage({
-    content: "What's the weather in Boston?",
+    content: "波士顿的天气怎么样？",
   }),
 ]);
 
@@ -250,7 +250,7 @@ console.log(response);
 */
 ```
 
-## Related
+## 相关内容
 
-- Chat model [conceptual guide](/oss/langchain/models)
-- Chat model [how-to guides](/oss/langchain/models)
+- 聊天模型[概念指南](/oss/langchain/models)
+- 聊天模型[操作指南](/oss/langchain/models)

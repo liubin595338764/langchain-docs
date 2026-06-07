@@ -1,29 +1,29 @@
 ---
-title: "Anthropic integrations"
-sidebarTitle: "Overview"
-description: "Integrate with Anthropic using LangChain JavaScript."
+title: "Anthropic 集成"
+sidebarTitle: "概览"
+description: "使用 LangChain JavaScript 集成 Anthropic。"
 ---
 
-All functionality related to Anthropic models.
+所有与 Anthropic 模型相关的功能。
 
-[Anthropic](https://www.anthropic.com/) is an AI safety and research company, and is the creator of Claude.
-This page covers all integrations between Anthropic models and LangChain.
+[Anthropic](https://www.anthropic.com/)是一家 AI 安全与研究公司，也是 Claude 的创造者。
+本页面涵盖了 Anthropic 模型与 LangChain 之间的所有集成。
 
-## Prompting best practices
+## 提示最佳实践
 
-Anthropic models have several prompting best practices compared to OpenAI models.
+与 OpenAI 模型相比，Anthropic 模型有几条提示最佳实践。
 
-**System Messages may only be the first message**
+**系统消息必须位于首位**
 
-Anthropic models require any system messages to be the first one in your prompts.
+Anthropic 模型要求任何系统消息都必须是你提示中的第一条消息。
 
 ## `ChatAnthropic`
 
-`ChatAnthropic` is a subclass of LangChain's `ChatModel`, meaning it works best with `ChatPromptTemplate`.
-You can import this wrapper with the following code:
+`ChatAnthropic` 是 LangChain 的 `ChatModel` 的子类，这意味着它最适合与 `ChatPromptTemplate` 搭配使用。
+你可以通过以下代码导入此封装器：
 
 <Tip>
-See [this section for general instructions on installing LangChain packages](/oss/langchain/install).
+请参阅[此部分，了解安装 LangChain 包的通用说明](/oss/langchain/install)。
 </Tip>
 
 ```bash npm
@@ -34,23 +34,23 @@ import { ChatAnthropic } from "@langchain/anthropic";
 const model = new ChatAnthropic({});
 ```
 
-When working with ChatModels, it is preferred that you design your prompts as `ChatPromptTemplate`s.
-Here is an example below of doing that:
+在使用 ChatModels 时，建议你将其提示设计为 `ChatPromptTemplate`。
+以下是一个示例：
 
 ```typescript
 import { ChatPromptTemplate } from "@langchain/classic/prompts";
 
 const prompt = ChatPromptTemplate.fromMessages([
-  ["system", "You are a helpful chatbot"],
-  ["human", "Tell me a joke about {topic}"],
+  ["system", "你是一个乐于助人的聊天机器人"],
+  ["human", "给我讲一个关于{topic}的笑话"],
 ]);
 ```
 
-You can then use this in a chain as follows:
+然后，你可以像下面这样将它用于链中：
 
 ```typescript
 const chain = prompt.pipe(model);
-await chain.invoke({ topic: "bears" });
+await chain.invoke({ topic: "熊" });
 ```
 
-See the [chat model integration page](/oss/integrations/chat/anthropic/) for more examples, including multimodal inputs.
+有关更多示例，包括多模态输入，请参阅[聊天模型集成页面](/oss/integrations/chat/anthropic/)。

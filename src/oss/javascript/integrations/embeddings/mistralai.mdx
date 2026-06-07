@@ -1,40 +1,40 @@
 ---
-title: "MistralAIEmbeddings integration"
-description: "Integrate with the MistralAIEmbeddings embedding model using LangChain JavaScript."
+title: "MistralAIEmbeddings 集成"
+description: "使用 LangChain JavaScript 集成 MistralAIEmbeddings 嵌入模型"
 ---
 
-This will help you get started with MistralAIEmbeddings [embedding models](/oss/integrations/embeddings) using LangChain. For detailed documentation on `MistralAIEmbeddings` features and configuration options, please refer to the [API reference](https://reference.langchain.com/javascript/langchain-mistralai/MistralAIEmbeddings).
+这将帮助您快速上手使用 MistralAIEmbeddings [嵌入模型](/oss/integrations/embeddings) 与 LangChain。有关 `MistralAIEmbeddings` 功能和配置选项的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-mistralai/MistralAIEmbeddings)。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | Local | [Py support](https://python.langchain.com/docs/integrations/embeddings/mistralai/) | Downloads | Version |
+| 类 | 包 | 本地 | [Py 支持](https://python.langchain.com/docs/integrations/embeddings/mistralai/) | 下载量 | 版本 |
 | :--- | :--- | :---: | :---: |  :---: | :---: |
 | [`MistralAIEmbeddings`](https://reference.langchain.com/javascript/langchain-mistralai/MistralAIEmbeddings) | [`@langchain/mistralai`](https://www.npmjs.com/package/@langchain/mistralai) | ❌ | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/mistralai?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/mistralai?style=flat-square&label=%20&) |
 
-## Setup
+## 设置
 
-To access MistralAI embedding models you'll need to create a MistralAI account, get an API key, and install the `@langchain/mistralai` integration package.
+要访问 MistralAI 嵌入模型，您需要创建一个 MistralAI 账户，获取一个 API 密钥，并安装 `@langchain/mistralai` 集成包。
 
-### Credentials
+### 凭证
 
-Head to [console.mistral.ai](https://console.mistral.ai/) to sign up to `MistralAI` and generate an API key. Once you've done this set the `MISTRAL_API_KEY` environment variable:
+前往 [console.mistral.ai](https://console.mistral.ai/) 注册 `MistralAI` 并生成一个 API 密钥。完成此操作后，请设置 `MISTRAL_API_KEY` 环境变量：
 
 ```bash
 export MISTRAL_API_KEY="your-api-key"
 ```
 
-If you want to get automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果您希望自动追踪模型调用，也可以取消下面一行的注释来设置您的 [LangSmith](/langsmith/home) API 密钥：
 
 ```bash
 # export LANGSMITH_TRACING="true"
 # export LANGSMITH_API_KEY="your-api-key"
 ```
 
-### Installation
+### 安装
 
-The LangChain MistralAIEmbeddings integration lives in the `@langchain/mistralai` package:
+LangChain 的 MistralAIEmbeddings 集成位于 `@langchain/mistralai` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -48,57 +48,57 @@ pnpm add @langchain/mistralai @langchain/core
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and generate chat completions:
+现在我们可以实例化模型对象并生成聊天完成结果：
 
 ```typescript
 import { MistralAIEmbeddings } from "@langchain/mistralai";
 
 const embeddings = new MistralAIEmbeddings({
-  model: "mistral-embed", // Default value
+  model: "mistral-embed", // 默认值
 });
 ```
 
-## Indexing and retrieval
+## 索引与检索
 
-Embedding models are often used in retrieval-augmented generation (RAG) flows, both as part of indexing data as well as later retrieving it. For more detailed instructions, please see our RAG tutorials under the [**Learn** tab](/oss/learn/).
+嵌入模型常用于检索增强生成（RAG）流程中，既作为索引数据的一部分，也用于后续检索数据。有关更详细的说明，请参阅我们在 [**Learn** 选项卡](/oss/learn/)下的 RAG 教程。
 
-Below, see how to index and retrieve data using the `embeddings` object we initialized above. In this example, we will index and retrieve a sample document using the demo [`MemoryVectorStore`](/oss/integrations/vectorstores/memory).
+下面，看看如何使用我们上面初始化的 `embeddings` 对象来索引和检索数据。在这个例子中，我们将使用演示版的 [`MemoryVectorStore`](/oss/integrations/vectorstores/memory) 来索引和检索一个样本文档。
 
 ```typescript
-// Create a vector store with a sample text
+// 使用样本文本创建一个向量存储
 import { MemoryVectorStore } from "@langchain/classic/vectorstores/memory";
 
-const text = "LangChain is the framework for building context-aware reasoning applications";
+const text = "LangChain 是构建上下文感知推理应用程序的框架";
 
 const vectorstore = await MemoryVectorStore.fromDocuments(
   [{ pageContent: text, metadata: {} }],
   embeddings,
 );
 
-// Use the vector store as a retriever that returns a single document
+// 将向量存储用作检索器，返回单个文档
 const retriever = vectorstore.asRetriever(1);
 
-// Retrieve the most similar text
-const retrievedDocuments = await retriever.invoke("What is LangChain?");
+// 检索最相似的文本
+const retrievedDocuments = await retriever.invoke("什么是 LangChain？");
 
 retrievedDocuments[0].pageContent;
 ```
 
 ```text
-LangChain is the framework for building context-aware reasoning applications
+LangChain 是构建上下文感知推理应用程序的框架
 ```
 
-## Direct usage
+## 直接使用
 
-Under the hood, the vectorstore and retriever implementations are calling `embeddings.embedDocument(...)` and `embeddings.embedQuery(...)` to create embeddings for the text(s) used in `fromDocuments` and the retriever's `invoke` operations, respectively.
+在底层，向量存储和检索器的实现分别调用 `embeddings.embedDocument(...)` 和 `embeddings.embedQuery(...)`，为 `fromDocuments` 和检索器 `invoke` 操作中使用的文本创建嵌入。
 
-You can directly call these methods to get embeddings for your own use cases.
+您可以直接调用这些方法，为您自己的用例获取嵌入。
 
-### Embed single texts
+### 嵌入单个文本
 
-You can embed queries for search with `embedQuery`. This generates a vector representation specific to the query:
+您可以使用 `embedQuery` 为搜索嵌入查询。这会生成一个特定于查询的向量表示：
 
 ```typescript
 const singleVector = await embeddings.embedQuery(text);
@@ -145,12 +145,12 @@ console.log(singleVector.slice(0, 100));
 ]
 ```
 
-### Embed multiple texts
+### 嵌入多个文本
 
-You can embed multiple texts for indexing with `embedDocuments`. The internals used for this method may (but do not have to) differ from embedding queries:
+您可以使用 `embedDocuments` 为多个文本嵌入以进行索引。此方法内部使用的机制可能（但不一定）与嵌入查询时不同：
 
 ```typescript
-const text2 = "LangGraph is a library for building stateful, multi-actor applications with LLMs";
+const text2 = "LangGraph 是一个用于构建带有大语言模型的有状态、多参与者应用程序的库";
 
 const vectors = await embeddings.embedDocuments([text, text2]);
 
@@ -233,25 +233,25 @@ console.log(vectors[1].slice(0, 100));
 ]
 ```
 
-## Hooks
+## 钩子
 
-Mistral AI supports custom hooks for three events: beforeRequest, requestError, and response. Examples of the function signature for each hook type can be seen below:
+Mistral AI 支持为三个事件使用自定义钩子：beforeRequest, requestError, 和 response。每个钩子类型的函数签名的示例见下方：
 
 ```typescript
 const beforeRequestHook = (req: Request): Request | void | Promise<Request | void> => {
-    // Code to run before a request is processed by Mistral
+    // 在 Mistral 处理请求之前运行的代码
 };
 
 const requestErrorHook = (err: unknown, req: Request): void | Promise<void> => {
-    // Code to run when an error occurs as Mistral is processing a request
+    // 当 Mistral 处理请求发生错误时运行的代码
 };
 
 const responseHook = (res: Response, req: Request): void | Promise<void> => {
-    // Code to run before Mistral sends a successful response
+    // 在 Mistral 发送成功响应之前运行的代码
 };
 ```
 
-To add these hooks to the embeddings model, either pass them as arguments and they are automatically added:
+要将这些钩子添加到嵌入模型，可以将其作为参数传递，它们会自动添加：
 
 ```typescript
 import { MistralAIEmbeddings } from "@langchain/mistralai"
@@ -261,18 +261,18 @@ const modelWithHooks = new MistralAIEmbeddings({
     beforeRequestHooks: [ beforeRequestHook ],
     requestErrorHooks: [ requestErrorHook ],
     responseHooks: [ responseHook ],
-    // other params...
+    // 其他参数...
 });
 ```
 
-Or assign and add them manually after instantiation:
+或者在实例化后手动分配和添加它们：
 
 ```typescript
 import { MistralAIEmbeddings } from "@langchain/mistralai"
 
 const model = new MistralAIEmbeddings({
     model: "mistral-embed",
-    // other params...
+    // 其他参数...
 });
 
 model.beforeRequestHooks = [ ...model.beforeRequestHooks, beforeRequestHook ];
@@ -282,9 +282,9 @@ model.responseHooks = [ ...model.responseHooks, responseHook ];
 model.addAllHooksToHttpClient();
 ```
 
-The method addAllHooksToHttpClient clears all currently added hooks before assigning the entire updated hook lists to avoid hook duplication.
+`addAllHooksToHttpClient` 方法在分配整个更新后的钩子列表之前会清除所有当前添加的钩子，以避免钩子重复。
 
-Hooks can be removed one at a time, or all hooks can be cleared from the model at once.
+钩子可以一次移除一个，或者一次性从模型中清除所有钩子。
 
 ```typescript
 model.removeHookFromHttpClient(beforeRequestHook);
@@ -294,6 +294,6 @@ model.removeAllHooksFromHttpClient();
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `MistralAIEmbeddings` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-mistralai/MistralAIEmbeddings).
+有关所有 `MistralAIEmbeddings` 功能和配置的详细文档，请前往 [API 参考](https://reference.langchain.com/javascript/langchain-mistralai/MistralAIEmbeddings)。

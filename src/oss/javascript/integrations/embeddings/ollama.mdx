@@ -1,34 +1,34 @@
 ---
-title: "OllamaEmbeddings integration"
-description: "Integrate with the OllamaEmbeddings embedding model using LangChain JavaScript."
+title: "OllamaEmbeddings 集成"
+description: "使用 LangChain JavaScript 与 OllamaEmbeddings 嵌入模型集成。"
 ---
 
-This will help you get started with Ollama [embedding models](/oss/integrations/embeddings) using LangChain. For detailed documentation on `OllamaEmbeddings` features and configuration options, please refer to the [API reference](https://reference.langchain.com/javascript/langchain-ollama/OllamaEmbeddings).
+这将帮助你开始使用 LangChain 与 Ollama [嵌入模型](/oss/integrations/embeddings)。有关 `OllamaEmbeddings` 功能和配置选项的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-ollama/OllamaEmbeddings)。
 
-## Overview
+## 概述
 
-### Integration details
+### 集成详情
 
-| Class | Package | Local | [Py support](https://python.langchain.com/docs/integrations/embeddings/ollama/) | Downloads | Version |
+| 类 | 包 | 本地 | [Py 支持](https://python.langchain.com/docs/integrations/embeddings/ollama/) | 下载量 | 版本 |
 | :--- | :--- | :---: | :---: |  :---: | :---: |
-| [`OllamaEmbeddings`](https://reference.langchain.com/javascript/langchain-ollama/OllamaEmbeddings) | [`@langchain/ollama`](https://npmjs.com/@langchain/ollama) | ✅ | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/ollama?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/ollama?style=flat-square&label=%20&) |
+| [`OllamaEmbeddings`](https://reference.langchain.com/javascript/langchain-ollama/OllamaEmbeddings) | [`@langchain/ollama`](https://npmjs.com/@langchain/ollama) | ✅ | ✅ | ![NPM - 下载量](https://img.shields.io/npm/dm/@langchain/ollama?style=flat-square&label=%20&) | ![NPM - 版本](https://img.shields.io/npm/v/@langchain/ollama?style=flat-square&label=%20&) |
 
-## Setup
+## 设置
 
-To access Ollama embedding models, follow [these instructions](https://github.com/ollama/ollama) to install Ollama, then install the `@langchain/ollama` integration package.
+要访问 Ollama 嵌入模型，请按照[这些说明](https://github.com/ollama/ollama)安装 Ollama，然后安装 `@langchain/ollama` 集成包。
 
-### Credentials
+### 凭证
 
-If you want to get automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果你希望自动追踪模型调用，也可以通过取消下面的注释来设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```bash
 # export LANGSMITH_TRACING="true"
 # export LANGSMITH_API_KEY="your-api-key"
 ```
 
-### Installation
+### 安装
 
-The LangChain OllamaEmbeddings integration lives in the `@langchain/ollama` package:
+LangChain 的 OllamaEmbeddings 集成位于 `@langchain/ollama` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -42,27 +42,27 @@ pnpm add @langchain/ollama @langchain/core
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and embed text:
+现在我们可以实例化模型对象并嵌入文本：
 
 ```typescript
 import { OllamaEmbeddings } from "@langchain/ollama";
 
 const embeddings = new OllamaEmbeddings({
-  model: "mxbai-embed-large", // Default value
-  baseUrl: "http://localhost:11434", // Default value
+  model: "mxbai-embed-large", // 默认值
+  baseUrl: "http://localhost:11434", // 默认值
 });
 ```
 
-## Indexing and retrieval
+## 索引和检索
 
-Embedding models are often used in retrieval-augmented generation (RAG) flows, both as part of indexing data as well as later retrieving it. For more detailed instructions, please see our RAG tutorials under the [**Learn** tab](/oss/learn/).
+嵌入模型通常用于检索增强生成（RAG）流程中，既作为索引数据的一部分，也用于后续检索。如需更详细的说明，请参阅 [**学习** 选项卡](/oss/learn/)下的 RAG 教程。
 
-Below, see how to index and retrieve data using the `embeddings` object we initialized above. In this example, we will index and retrieve a sample document using the demo [`MemoryVectorStore`](/oss/integrations/vectorstores/memory).
+下面，我们将看到如何使用上面初始化的 `embeddings` 对象来索引和检索数据。在这个例子中，我们将使用演示版的 [`MemoryVectorStore`](/oss/integrations/vectorstores/memory) 来索引和检索样本文档。
 
 ```typescript
-// Create a vector store with a sample text
+// 使用样本文本创建一个向量存储
 import { MemoryVectorStore } from "@langchain/classic/vectorstores/memory";
 
 const text = "LangChain is the framework for building context-aware reasoning applications";
@@ -72,10 +72,10 @@ const vectorstore = await MemoryVectorStore.fromDocuments(
   embeddings,
 );
 
-// Use the vector store as a retriever that returns a single document
+// 将向量存储用作返回单个文档的检索器
 const retriever = vectorstore.asRetriever(1);
 
-// Retrieve the most similar text
+// 检索最相似的文本
 const retrievedDocuments = await retriever.invoke("What is LangChain?");
 
 retrievedDocuments[0].pageContent;
@@ -85,15 +85,15 @@ retrievedDocuments[0].pageContent;
 LangChain is the framework for building context-aware reasoning applications
 ```
 
-## Direct usage
+## 直接使用
 
-Under the hood, the vectorstore and retriever implementations are calling `embeddings.embedDocument(...)` and `embeddings.embedQuery(...)` to create embeddings for the text(s) used in `fromDocuments` and the retriever's `invoke` operations, respectively.
+本质上，向量存储和检索器的实现会调用 `embeddings.embedDocument(...)` 和 `embeddings.embedQuery(...)`，分别为 `fromDocuments` 和检索器 `invoke` 操作中使用的文本创建嵌入。
 
-You can directly call these methods to get embeddings for your own use cases.
+你可以直接调用这些方法来获取满足自己用例需求的嵌入。
 
-### Embed single texts
+### 嵌入单个文本
 
-You can embed queries for search with `embedQuery`. This generates a vector representation specific to the query:
+你可以使用 `embedQuery` 为搜索查询生成嵌入。这将生成一个特定于该查询的向量表示：
 
 ```typescript
 const singleVector = await embeddings.embedQuery(text);
@@ -126,9 +126,9 @@ console.log(singleVector.slice(0, 100));
 ]
 ```
 
-### Embed multiple texts
+### 嵌入多个文本
 
-You can embed multiple texts for indexing with `embedDocuments`. The internals used for this method may (but do not have to) differ from embedding queries:
+你可以使用 `embedDocuments` 为索引生成多个文本的嵌入。此方法内部使用的机制可能与嵌入查询时不同（但不是必须不同）：
 
 ```typescript
 const text2 = "LangGraph is a library for building stateful, multi-actor applications with LLMs";
@@ -186,7 +186,7 @@ console.log(vectors[1].slice(0, 100));
 ]
 ```
 
-Ollama [model parameters](https://github.com/jmorganca/ollama/blob/main/docs/modelfile.md#valid-parameters-and-values) are also supported:
+Ollama [模型参数](https://github.com/jmorganca/ollama/blob/main/docs/modelfile.md#valid-parameters-and-values) 也受支持：
 
 ```typescript
 import { OllamaEmbeddings } from "@langchain/ollama";
@@ -200,13 +200,13 @@ const embeddingsCustomParams = new OllamaEmbeddings({
 });
 ```
 
-## Related
+## 相关
 
-- Embedding model [conceptual guide](/oss/integrations/embeddings)
-- Embedding model [how-to guides](/oss/integrations/embeddings)
+- 嵌入模型 [概念指南](/oss/integrations/embeddings)
+- 嵌入模型 [操作指南](/oss/integrations/embeddings)
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `OllamaEmbeddings` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-ollama/OllamaEmbeddings)
+有关所有 `OllamaEmbeddings` 功能和配置的详细文档，请访问 [API 参考](https://reference.langchain.com/javascript/langchain-ollama/OllamaEmbeddings)

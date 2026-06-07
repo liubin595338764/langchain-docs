@@ -1,47 +1,47 @@
 ---
-title: "IBM watsonx.ai integration"
-description: "Integrate with the IBM watsonx.ai chat model using LangChain JavaScript."
+title: "IBM watsonx.ai 集成"
+description: "使用 LangChain JavaScript 集成 IBM watsonx.ai 聊天模型。"
 ---
 
-This will help you getting started with IBM watsonx.ai [chat models](/oss/langchain/models). For detailed documentation of all `IBM watsonx.ai` features and configurations head to the [IBM watsonx.ai](https://reference.langchain.com/javascript/langchain-ibm/ChatWatsonx).
+本文档将帮助您快速入门 IBM watsonx.ai [聊天模型](/oss/langchain/models)。有关所有 `IBM watsonx.ai` 特性和配置的详细文档，请参阅 [IBM watsonx.ai](https://reference.langchain.com/javascript/langchain-ibm/ChatWatsonx) 参考文档。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | [PY support](https://python.langchain.com/docs/integrations/chat/ibm_watsonx/) | Downloads | Version |
-| :--- | :--- | :---: |  :---: | :---: | :---: |
-| [`ChatWatsonx`](https://reference.langchain.com/javascript/langchain-ibm/ChatWatsonx) | [`@langchain/ibm`](https://www.npmjs.com/package/@langchain/ibm) | ✅ | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/ibm?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/ibm?style=flat-square&label=%20&) |
+| 类                                                   | 包                                                                     | 可序列化 | [Python 支持](https://python.langchain.com/docs/integrations/chat/ibm_watsonx/) | 下载量                                                                                                             | 版本                                                                                           |
+| :--------------------------------------------------- | :--------------------------------------------------------------------- | :------: | :----------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------- |
+| [`ChatWatsonx`](https://reference.langchain.com/javascript/langchain-ibm/ChatWatsonx) | [`@langchain/ibm`](https://www.npmjs.com/package/@langchain/ibm) |    ✅    |                                       ✅                                        | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/ibm?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/ibm?style=flat-square&label=%20&) |
 
-### Model features
+### 模型特性
 
-| [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output) | [Image input](/oss/langchain/messages#multimodal) | Audio input | Video input | [Token-level streaming](/oss/langchain/streaming/) | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
-| :---: | :---: | :---: |  :---: | :---: | :---: | :---: | :---: |
-| ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ | ❌ |
+| [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output) | [图像输入](/oss/langchain/messages#multimodal) | 音频输入 | 视频输入 | [令牌级流式输出](/oss/langchain/streaming/) | [令牌用量](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| :-----------------------------: | :-------------------------------------------: | :-------------------------------------------: | :------: | :------: | :---------------------------------------: | :-----------------------------------------: | :-----------------------------------------------: |
+|               ✅                |                      ✅                       |                      ✅                       |    ❌    |    ❌    |                    ✅                     |                     ✅                      |                        ❌                         |
 
-## Setup
+## 设置
 
-To access IBM watsonx.ai models you'll need to create a/an IBM watsonx.ai account, get an API key, and install the `@langchain/ibm` integration package.
+要访问 IBM watsonx.ai 模型，您需要创建一个 IBM watsonx.ai 账户，获取 API 密钥，并安装 `@langchain/ibm` 集成包。
 
-### Credentials
+### 凭证
 
-Head to [IBM Cloud](https://cloud.ibm.com/login) to sign up to IBM watsonx.ai and generate an API key or provide any other authentication form as presented below.
+前往 [IBM Cloud](https://cloud.ibm.com/login) 注册 IBM watsonx.ai，并生成 API 密钥，或使用下方呈现的其他身份验证方式。
 
-#### IAM authentication
+#### IAM 认证
 
 ```bash
 export WATSONX_AI_AUTH_TYPE=iam
 export WATSONX_AI_APIKEY=<YOUR-APIKEY>
 ```
 
-#### Bearer token authentication
+#### Bearer 令牌认证
 
 ```bash
 export WATSONX_AI_AUTH_TYPE=bearertoken
 export WATSONX_AI_BEARER_TOKEN=<YOUR-BEARER-TOKEN>
 ```
 
-#### IBM watsonx.ai software authentication
+#### IBM watsonx.ai 软件认证
 
 ```bash
 export WATSONX_AI_AUTH_TYPE=cp4d
@@ -50,11 +50,11 @@ export WATSONX_AI_PASSWORD=<YOUR_PASSWORD>
 export WATSONX_AI_URL=<URL>
 ```
 
-Once these are places in your environmental variables and object is initialized authentication will proceed automatically.
+将上述变量设置到环境变量后，初始化对象时认证将自动进行。
 
-Authentication can also be accomplished by passing these values as parameters to a new instance.
+您也可以在实例化时将这些值作为参数传递来完成认证。
 
-## IAM authentication
+## IAM 认证
 
 ```typescript
 import { ChatWatsonx } from "@langchain/ibm";
@@ -69,7 +69,7 @@ const props = {
 const instance = new ChatWatsonx(props);
 ```
 
-## Bearer token authentication
+## Bearer 令牌认证
 
 ```typescript
 import { ChatWatsonx } from "@langchain/ibm";
@@ -84,7 +84,7 @@ const props = {
 const instance = new ChatWatsonx(props);
 ```
 
-### IBM watsonx.ai software authentication
+### IBM watsonx.ai 软件认证
 
 ```typescript
 import { ChatWatsonx } from "@langchain/ibm";
@@ -101,16 +101,16 @@ const props = {
 const instance = new ChatWatsonx(props);
 ```
 
-If you want to get automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果您希望自动追踪模型调用，可以取消注释以下代码设置 [LangSmith](/langsmith/home) API 密钥：
 
 ```bash
 # export LANGSMITH_TRACING="true"
 # export LANGSMITH_API_KEY="your-api-key"
 ```
 
-### Installation
+### 安装
 
-The LangChain IBM watsonx.ai integration lives in the `@langchain/ibm` package:
+LangChain 的 IBM watsonx.ai 集成位于 `@langchain/ibm` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -124,9 +124,9 @@ pnpm add @langchain/ibm @langchain/core
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and generate chat completions:
+现在我们可以实例化模型对象并生成聊天补全：
 
 ```javascript
 import { ChatWatsonx } from "@langchain/ibm";
@@ -146,12 +146,12 @@ const instance = new ChatWatsonx({
 });
 ```
 
-Note:
+注意：
 
-- You must provide `spaceId`, `projectId` or `idOrName`(deployment id) unless you use lightweight engine which works without specifying either (refer to [watsonx.ai docs](https://www.ibm.com/docs/en/cloud-paks/cp-data/5.0.x?topic=install-choosing-installation-mode))
-- Depending on the region of your provisioned service instance, use correct serviceUrl.
+- 除非使用轻量引擎（此时无需指定项目或空间，参阅 [watsonx.ai 文档](https://www.ibm.com/docs/en/cloud-paks/cp-data/5.0.x?topic=install-choosing-installation-mode)），否则必须提供 `spaceId`、`projectId` 或 `idOrName`（部署 ID）。
+- 根据您的服务实例所在区域，使用正确的 serviceUrl。
 
-### Using model Gateway
+### 使用模型网关
 
 ```typescript
 import { ChatWatsonx } from "@langchain/ibm";
@@ -169,13 +169,11 @@ const instance = new ChatWatsonx({
 });
 ```
 
-To use model gateway with Langchain, you need to previously create a provider and add model via `@ibm-cloud/watsonx-ai` SDK or `watsonx.ai` API. Follow this documentation:
-- [API](https://cloud.ibm.com/apidocs/watsonx-ai#create-watsonxai-provider).
-- [SDK](https://ibm.github.io/watsonx-ai-node-sdk/modules/1_7_x.gateway.html).
+要通过 LangChain 使用模型网关，您需要先使用 `@ibm-cloud/watsonx-ai` SDK 或 `watsonx.ai` API 创建提供程序并添加模型。请参阅以下文档：
+- [API](https://cloud.ibm.com/apidocs/watsonx-ai#create-watsonxai-provider)
+- [SDK](https://ibm.github.io/watsonx-ai-node-sdk/modules/1_7_x.gateway.html)
 
-
-
-## Invocation
+## 调用
 
 ```javascript
 const aiMsg = await instance.invoke([{
@@ -222,7 +220,7 @@ console.log(aiMsg.content)
  J'adore la programmation.
 ```
 
-## Streaming the model output
+## 流式输出模型
 
 ```javascript
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
@@ -250,7 +248,7 @@ s
  and
 ```
 
-## Tool calling
+## 工具调用
 
 ```javascript
 import { tool } from "@langchain/core/tools";
@@ -335,6 +333,6 @@ AIMessage {
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `IBM watsonx.ai` features and configurations head to the API reference: [API docs](https://reference.langchain.com/javascript/langchain-ibm/ChatWatsonx)
+有关所有 `IBM watsonx.ai` 特性和配置的详细文档，请访问 API 参考页面：[API 文档](https://reference.langchain.com/javascript/langchain-ibm/ChatWatsonx)

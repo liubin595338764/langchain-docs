@@ -1,39 +1,38 @@
 ---
-title: "Middleware integrations"
-sidebarTitle: Middleware
-description: "Integrate with middleware using LangChain JavaScript."
+title: "中间件集成"
+sidebarTitle: 中间件
+description: "使用 LangChain JavaScript 与中间件集成。"
 ---
 
-Browse available middleware for different providers or contribute your own to the ecosystem. Learn more about how middleware works in the [middleware overview](/oss/langchain/middleware/overview) and how to use middleware with Deep Agents in the [Deep Agents docs](/oss/deepagents/customization#middleware).
+浏览适用于不同提供商的可用中间件，或向生态系统贡献你自己的中间件。在 [中间件概述](/oss/langchain/middleware/overview) 中了解更多关于中间件如何工作的信息，以及在 [Deep Agents 文档](/oss/deepagents/customization#middleware) 中了解如何与深度代理一起使用中间件。
 
+## 分享你的中间件
 
-## Share your middleware
-
-Middleware enables context engineering, harness customization, and runtime safety controls. It is a useful extension point in LangChain and we love highlighting what the community builds with it:
+中间件可以实现上下文工程、工具定制和运行时安全控制。这是 LangChain 中的一个有用扩展点，我们乐于展示社区利用它构建的内容：
 
 <CardGroup cols={2}>
-    <Card title="Add an official integration" icon="package" href="/oss/contributing/implement-langchain#middleware">
-        Follow the contributing guide to build and publish a middleware package.
+    <Card title="添加官方集成" icon="package" href="/oss/contributing/implement-langchain#middleware">
+        按照贡献指南构建并发布一个中间件包。
     </Card>
-    <Card title="Share a community middleware" icon="users" href="https://github.com/langchain-ai/docs">
-        Open a PR to the docs repo to add your middleware to the table below.
+    <Card title="分享社区中间件" icon="users" href="https://github.com/langchain-ai/docs">
+        向文档仓库提交 PR，将你的中间件添加到下表中。
     </Card>
 </CardGroup>
 
-## Official integrations
+## 官方集成
 
-| Provider | Middleware available |
+| 提供商 | 可用中间件 |
 |------------|-------------|
-| [Anthropic](/oss/integrations/middleware/anthropic) | Prompt caching |
+| [Anthropic](/oss/integrations/middleware/anthropic) | 提示缓存 |
 
-## Community integrations
+## 社区集成
 
 <Warning>
-Community middleware is user-contributed and unverified. LangChain does not review or endorse these integrations; use them at your own risk.
+社区中间件由用户贡献且未经审核。LangChain 不审查或认可这些集成；使用它们风险自担。
 </Warning>
 
-| Middleware | Description | Source |
+| 中间件 | 描述 | 来源 |
 |-----------|-------------|--------|
-| [langchain-task-steering](https://github.com/edvinhallvaxhiu/langchain-task-steering) | Implicit state-machine middleware for ordered task pipelines with per-task tool scoping, dynamic prompt injection, and composable completion validation. | [`edvinhallvaxhiu/langchain-task-steering`](https://github.com/edvinhallvaxhiu/langchain-task-steering) |
+| [langchain-task-steering](https://github.com/edvinhallvaxhiu/langchain-task-steering) | 隐式状态机中间件，用于有序任务管道，具有每个任务的工具范围限定、动态提示注入和可组合的完成验证。 | [`edvinhallvaxhiu/langchain-task-steering`](https://github.com/edvinhallvaxhiu/langchain-task-steering) |
 
-Have a middleware to share? [Open a PR](https://github.com/langchain-ai/docs) to add it here.
+有中间件要分享？[提交 PR](https://github.com/langchain-ai/docs) 将其添加到这里。

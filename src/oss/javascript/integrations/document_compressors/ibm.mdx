@@ -1,41 +1,41 @@
 ---
-title: "IBM watsonx.ai integration"
-description: "Integrate with the IBM watsonx.ai document compressor using LangChain JavaScript."
+title: "IBM watsonx.ai 集成"
+description: "使用 LangChain JavaScript 与 IBM watsonx.ai 文档压缩器集成。"
 ---
 
-## Overview
+## 概述
 
-This will help you getting started with the Watsonx [document compressor](/oss/concepts/#document_compressors). For detailed documentation of all Watsonx document compressor features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-ibm/WatsonxRerank).
+这将帮助您开始使用 Watsonx [文档压缩器](/oss/concepts/#document_compressors)。有关所有 Watsonx 文档压缩器功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-ibm/WatsonxRerank)。
 
-### Integration details
+### 集成详情
 
-| Class | Package | [PY support](https://python.langchain.com/docs/integrations/retrievers/ibm_watsonx_ranker/) | Downloads | Version |
+| 类 | 包 | [Python 支持](https://python.langchain.com/docs/integrations/retrievers/ibm_watsonx_ranker/) | 下载量 | 版本 |
 | :--- | :--- | :---: | :---: | :---: |
 | [`WatsonxRerank`](https://reference.langchain.com/javascript/langchain-ibm/WatsonxRerank) | [`@langchain/ibm`](https://www.npmjs.com/package/@langchain/ibm) |  ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/ibm?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/ibm?style=flat-square&label=%20&) |
 
-## Setup
+## 设置
 
-To access IBM WatsonxAI models you'll need to create an IBM watsonx.ai account, get an API key or any other type of credentials, and install the `@langchain/ibm` integration package.
+要访问 IBM WatsonxAI 模型，您需要创建一个 IBM watsonx.ai 账户，获取 API 密钥或其他类型的凭证，并安装 `@langchain/ibm` 集成包。
 
-### Credentials
+### 凭证
 
-Head to [IBM Cloud](https://cloud.ibm.com/login) to sign up to IBM watsonx.ai and generate an API key or provide any other authentication form as presented below.
+前往 [IBM Cloud](https://cloud.ibm.com/login) 注册 IBM watsonx.ai 并生成 API 密钥，或提供如下所示的任何其他身份验证形式。
 
-#### IAM authentication
+#### IAM 认证
 
 ```bash
 export WATSONX_AI_AUTH_TYPE=iam
 export WATSONX_AI_APIKEY=<YOUR-APIKEY>
 ```
 
-#### Bearer token authentication
+#### Bearer 令牌认证
 
 ```bash
 export WATSONX_AI_AUTH_TYPE=bearertoken
 export WATSONX_AI_BEARER_TOKEN=<YOUR-BEARER-TOKEN>
 ```
 
-#### IBM watsonx.ai software authentication
+#### IBM watsonx.ai 软件认证
 
 ```bash
 export WATSONX_AI_AUTH_TYPE=cp4d
@@ -44,11 +44,11 @@ export WATSONX_AI_PASSWORD=<YOUR_PASSWORD>
 export WATSONX_AI_URL=<URL>
 ```
 
-Once these are placed in your environment variables and object is initialized authentication will proceed automatically.
+一旦将这些环境变量设置好，并初始化对象后，身份验证将自动进行。
 
-Authentication can also be accomplished by passing these values as parameters to a new instance.
+身份验证也可以通过将这些值作为参数传递给新实例来完成。
 
-## IAM authentication
+## IAM 认证
 
 ```typescript
 import { WatsonxRerank } from "@langchain/ibm";
@@ -63,7 +63,7 @@ const props = {
 const instance = new WatsonxRerank(props);
 ```
 
-## Bearer token authentication
+## Bearer 令牌认证
 
 ```typescript
 import { WatsonxRerank } from "@langchain/ibm";
@@ -78,7 +78,7 @@ const props = {
 const instance = new WatsonxRerank(props);
 ```
 
-### IBM watsonx.ai software authentication
+### IBM watsonx.ai 软件认证
 
 ```typescript
 import { WatsonxRerank } from "@langchain/ibm";
@@ -95,16 +95,16 @@ const props = {
 const instance = new WatsonxRerank(props);
 ```
 
-If you want to get automated tracing from individual queries, you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果您想从单个查询获取自动化追踪，还可以通过取消注释下面的内容来设置您的 [LangSmith](/langsmith/home) API 密钥：
 
 ```typescript
 // process.env.LANGSMITH_API_KEY = "<YOUR API KEY HERE>";
 // process.env.LANGSMITH_TRACING = "true";
 ```
 
-### Installation
+### 安装
 
-This document compressor lives in the `@langchain/ibm` package:
+此文档压缩器位于 `@langchain/ibm` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -118,9 +118,9 @@ pnpm add @langchain/ibm @langchain/core
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our compressor:
+现在我们可以实例化我们的压缩器：
 
 ```javascript
 import { WatsonxRerank } from "@langchain/ibm";
@@ -133,9 +133,9 @@ const watsonxRerank = new WatsonxRerank({
 });
 ```
 
-## Usage
+## 用法
 
-First, set up a basic RAG ingest pipeline with embeddings, a text splitter and a vector store. We'll use this to and rerank some documents regarding the selected query:
+首先，使用嵌入模型、文本分割器和向量存储设置基本的 RAG 摄取管道。我们将用它来对选定查询相关的文档进行重排序：
 
 ```javascript
 import { readFileSync } from "node:fs";
@@ -204,7 +204,7 @@ console.log(result);
 ]
 ```
 
-Pass selected documents to rerank and receive specific score for each
+将选定的文档传递给重排序器，并获取每个文档的具体得分
 
 ```javascript
 import { WatsonxRerank } from "@langchain/ibm";
@@ -228,7 +228,7 @@ console.log(compressed);
 ]
 ```
 
-Or else you could have the documents returned with the result, for that use .compressDocuments() method as below.
+或者您也可以将文档与结果一起返回，为此可以使用下面的 .compressDocuments() 方法。
 
 ```javascript
 const compressedWithResults = await reranker.compressDocuments(result, query);
@@ -274,6 +274,6 @@ console.log(compressedWithResults);
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all Watsonx document compressor features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-ibm/WatsonxRerank).
+有关所有 Watsonx 文档压缩器功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-ibm/WatsonxRerank)。

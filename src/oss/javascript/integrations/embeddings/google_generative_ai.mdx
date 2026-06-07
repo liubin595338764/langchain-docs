@@ -1,43 +1,43 @@
 ---
-title: "GoogleGenerativeAIEmbeddings integration"
+title: "GoogleGenerativeAIEmbeddings 集成"
 sidebarTitle: "Embeddings"
-description: "Integrate with the GoogleGenerativeAIEmbeddings embedding model using LangChain JavaScript."
+description: "使用 LangChain JavaScript 与 GoogleGenerativeAIEmbeddings 嵌入模型集成。"
 ---
 
-This will help you get started with Google Generative AI [embedding models](/oss/integrations/embeddings) using LangChain. For detailed documentation on `GoogleGenerativeAIEmbeddings` features and configuration options, please refer to the [API reference](https://reference.langchain.com/javascript/langchain-google-genai/GoogleGenerativeAIEmbeddings).
+这将帮助你开始使用 LangChain 与 Google Generative AI [嵌入模型](/oss/integrations/embeddings) 集成。有关 `GoogleGenerativeAIEmbeddings` 功能和配置选项的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-google-genai/GoogleGenerativeAIEmbeddings)。
 
-## Overview
+## 概述
 
-### Integration details
+### 集成详情
 
-| Class | Package | Local | [Py support](https://python.langchain.com/docs/integrations/embeddings/google_generative_ai/) | Downloads | Version |
+| 类 | 包 | 本地 | [Py 支持](https://python.langchain.com/docs/integrations/embeddings/google_generative_ai/) | 下载量 | 版本 |
 | :--- | :--- | :---: | :---: |  :---: | :---: |
 | [`GoogleGenerativeAIEmbeddings`](https://reference.langchain.com/javascript/langchain-google-genai/GoogleGenerativeAIEmbeddings) | [`@langchain/google-genai`](https://npmjs.com/@langchain/google-genai) | ❌ | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/google-genai?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/google-genai?style=flat-square&label=%20&) |
 
-## Setup
+## 设置
 
-To access Google Generative AI embedding models you'll need to sign up for a Google AI account, get an API key, and install the `@langchain/google-genai` integration package.
+要访问 Google Generative AI 嵌入模型，你需要注册一个 Google AI 账户，获取一个 API 密钥，并安装 `@langchain/google-genai` 集成包。
 
-### Credentials
+### 凭证
 
-Get an API key here: [ai.google.dev/tutorials/setup](https://ai.google.dev/tutorials/setup).
+在此处获取 API 密钥：[ai.google.dev/tutorials/setup](https://ai.google.dev/tutorials/setup)。
 
-Next, set your key as an environment variable named `GOOGLE_API_KEY`:
+接下来，将你的密钥设置为名为 `GOOGLE_API_KEY` 的环境变量：
 
 ```bash
 export GOOGLE_API_KEY="your-api-key"
 ```
 
-If you want to get automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果你想对模型调用进行自动追踪，也可以取消下面的注释来设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```bash
 # export LANGSMITH_TRACING="true"
 # export LANGSMITH_API_KEY="your-api-key"
 ```
 
-### Installation
+### 安装
 
-The LangChain `GoogleGenerativeAIEmbeddings` integration lives in the `@langchain/google-genai` package. You may also wish to install the official SDK:
+LangChain `GoogleGenerativeAIEmbeddings` 集成位于 `@langchain/google-genai` 包中。你可能还想安装官方 SDK：
 
 <CodeGroup>
 ```bash npm
@@ -51,60 +51,60 @@ pnpm add @langchain/google-genai @langchain/core @google/generative-ai
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and embed text:
+现在我们可以实例化我们的模型对象并嵌入文本：
 
 ```typescript
 import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
 import { TaskType } from "@google/generative-ai";
 
 const embeddings = new GoogleGenerativeAIEmbeddings({
-  model: "gemini-embedding-001", // 768 dimensions
+  model: "gemini-embedding-001", // 768 维度
   taskType: TaskType.RETRIEVAL_DOCUMENT,
-  title: "Document title",
+  title: "文档标题",
 });
 ```
 
-## Indexing and retrieval
+## 索引与检索
 
-Embedding models are often used in retrieval-augmented generation (RAG) flows, both as part of indexing data as well as later retrieving it. For more detailed instructions, please see our RAG tutorials under the [**Learn** tab](/oss/learn/).
+嵌入模型常用于检索增强生成（RAG）流程中，既作为索引数据的一部分，也用于后续检索。更多详细说明，请参阅我们位于 [**学习** 标签](/oss/learn/) 下的 RAG 教程。
 
-Below, see how to index and retrieve data using the `embeddings` object we initialized above. In this example, we will index and retrieve a sample document using the demo [`MemoryVectorStore`](/oss/integrations/vectorstores/memory).
+下面，我们来看看如何使用上面初始化的 `embeddings` 对象进行数据索引和检索。在这个例子中，我们将使用演示版的 [`MemoryVectorStore`](/oss/integrations/vectorstores/memory) 来索引和检索一个样本文档。
 
 ```typescript
-// Create a vector store with a sample text
+// 用样本文本创建一个向量存储
 import { MemoryVectorStore } from "@langchain/classic/vectorstores/memory";
 
-const text = "LangChain is the framework for building context-aware reasoning applications";
+const text = "LangChain 是用于构建具备上下文感知能力的推理应用程序的框架";
 
 const vectorstore = await MemoryVectorStore.fromDocuments(
   [{ pageContent: text, metadata: {} }],
   embeddings,
 );
 
-// Use the vector store as a retriever that returns a single document
+// 将向量存储用作检索器，返回一个文档
 const retriever = vectorstore.asRetriever(1);
 
-// Retrieve the most similar text
-const retrievedDocuments = await retriever.invoke("What is LangChain?");
+// 检索最相似的文本
+const retrievedDocuments = await retriever.invoke("什么是 LangChain？");
 
 retrievedDocuments[0].pageContent;
 ```
 
 ```text
-LangChain is the framework for building context-aware reasoning applications
+LangChain 是用于构建具备上下文感知能力的推理应用程序的框架
 ```
 
-## Direct usage
+## 直接使用
 
-Under the hood, the vectorstore and retriever implementations are calling `embeddings.embedDocument(...)` and `embeddings.embedQuery(...)` to create embeddings for the text(s) used in `fromDocuments` and the retriever's `invoke` operations, respectively.
+在底层，向量存储和检索器的实现分别调用 `embeddings.embedDocument(...)` 和 `embeddings.embedQuery(...)`，来为 `fromDocuments` 和检索器 `invoke` 操作中使用的文本创建嵌入。
 
-You can directly call these methods to get embeddings for your own use cases.
+你可以直接调用这些方法来为你自己的用例生成嵌入。
 
-### Embed single texts
+### 嵌入单个文本
 
-You can embed queries for search with `embedQuery`. This generates a vector representation specific to the query:
+你可以用 `embedQuery` 来嵌入用于搜索的查询。这会生成一个特定于该查询的向量表示：
 
 ```typescript
 const singleVector = await embeddings.embedQuery(text);
@@ -137,12 +137,12 @@ console.log(singleVector.slice(0, 100));
 ]
 ```
 
-### Embed multiple texts
+### 嵌入多个文本
 
-You can embed multiple texts for indexing with `embedDocuments`. The internals used for this method may (but do not have to) differ from embedding queries:
+你可以用 `embedDocuments` 为用于索引的多个文本生成嵌入。此方法内部使用的处理方式可能（但并非必须）与嵌入查询时不同：
 
 ```typescript
-const text2 = "LangGraph is a library for building stateful, multi-actor applications with LLMs";
+const text2 = "LangGraph 是一个用于构建具有状态的、多参与者的 LLM 应用程序的库";
 
 const vectors = await embeddings.embedDocuments([text, text2]);
 
@@ -204,6 +204,6 @@ console.log(vectors[1].slice(0, 100));
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `GoogleGenerativeAIEmbeddings` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-google-genai/GoogleGenerativeAIEmbeddings).
+有关所有 `GoogleGenerativeAIEmbeddings` 功能和配置的详细文档，请访问 [API 参考](https://reference.langchain.com/javascript/langchain-google-genai/GoogleGenerativeAIEmbeddings)。

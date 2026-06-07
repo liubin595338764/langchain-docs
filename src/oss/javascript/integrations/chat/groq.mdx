@@ -1,53 +1,53 @@
 ---
-title: "ChatGroq integration"
-description: "Integrate with the ChatGroq chat model using LangChain JavaScript."
+title: "ChatGroq 集成"
+description: "使用 LangChain JavaScript 集成 ChatGroq 聊天模型。"
 ---
 
-[Groq](https://groq.com/) offers fast AI inference powered by LPU™ AI inference technology.
+[Groq](https://groq.com/) 提供由 LPU™ AI 推理技术驱动的快速 AI 推理。
 
-For a list of available models, see the [Groq model documentation](https://console.groq.com/docs/models).
+有关可用模型的列表，请参阅 [Groq 模型文档](https://console.groq.com/docs/models)。
 
-This page helps you get started with Groq [chat models](/oss/langchain/models). For detailed documentation of all `ChatGroq` features and configurations, see the [API reference](https://reference.langchain.com/javascript/langchain-groq/ChatGroq).
+本页帮助您开始使用 Groq [聊天模型](/oss/langchain/models)。有关所有 `ChatGroq` 功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-groq/ChatGroq)。
 
-## Overview
+## 概述
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | [PY support](https://python.langchain.com/docs/integrations/chat/groq) | Downloads | Version |
+| 类 | 包 | 可序列化 | [Python 支持](https://python.langchain.com/docs/integrations/chat/groq) | 下载量 | 版本 |
 | :--- | :--- | :---: |  :---: | :---: | :---: |
 | [`ChatGroq`](https://reference.langchain.com/javascript/langchain-groq/ChatGroq) | [`@langchain/groq`](https://www.npmjs.com/package/@langchain/groq) | ❌ | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/groq?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/groq?style=flat-square&label=%20&) |
 
-### Model features
+### 模型特性
 
-See the links in the table headers below for guides on how to use specific features.
+有关如何使用特定功能的指南，请参见下表标题中的链接。
 
-| [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output) | [Image input](/oss/langchain/messages#multimodal) | Audio input | Video input | [Token-level streaming](/oss/langchain/streaming/) | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output) | [图像输入](/oss/langchain/messages#multimodal) | 音频输入 | 视频输入 | [令牌级流式传输](/oss/langchain/streaming/) | [令牌使用量](/oss/langchain/models#token-usage) | [对数概率](/oss/langchain/models#log-probabilities) |
 | :---: | :---: | :---: |  :---: | :---: | :---: | :---: | :---: |
 | ✅ | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
 
-## Setup
+## 设置
 
-To access ChatGroq models you'll need to create a Groq account, get an API key, and install the `@langchain/groq` integration package.
+要访问 ChatGroq 模型，您需要创建一个 Groq 账户，获取 API 密钥，并安装 `@langchain/groq` 集成包。
 
-### Credentials
+### 凭证
 
-To use the Groq API, create an API key in the [Groq console](https://console.groq.com/keys).
-Then, you can set the API key as an environment variable in your terminal:
+要使用 Groq API，请在 [Groq 控制台](https://console.groq.com/keys) 中创建 API 密钥。
+然后，您可以在终端中将 API 密钥设置为环境变量：
 
 ```bash
 export GROQ_API_KEY="your-api-key"
 ```
 
-If you want to get automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果您希望对模型调用进行自动追踪，还可以取消下面一行的注释，设置您的 [LangSmith](/langsmith/home) API 密钥：
 
 ```bash
 # export LANGSMITH_TRACING="true"
 # export LANGSMITH_API_KEY="your-api-key"
 ```
 
-### Installation
+### 安装
 
-The LangChain ChatGroq integration lives in the `@langchain/groq` package:
+LangChain ChatGroq 集成位于 `@langchain/groq` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -61,9 +61,9 @@ pnpm add @langchain/groq @langchain/core
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and generate chat completions:
+现在我们可以实例化我们的模型对象并生成聊天完成：
 
 ```typescript
 import { ChatGroq } from "@langchain/groq"
@@ -73,11 +73,11 @@ const llm = new ChatGroq({
     temperature: 0,
     maxTokens: undefined,
     maxRetries: 2,
-    // other params...
+    // 其他参数...
 })
 ```
 
-## Invocation
+## 调用
 
 ```typescript
 const aiMsg = await llm.invoke([
@@ -117,7 +117,7 @@ I enjoy programming. (The French translation is: "J'aime programmer.")
 Note: I chose to translate "I love programming" as "J'aime programmer" instead of "Je suis amoureux de programmer" because the latter has a romantic connotation that is not present in the original English sentence.
 ```
 
-## Invoke with JSON output
+## 使用 JSON 输出进行调用
 
 ```typescript
 const messages = [
@@ -130,11 +130,11 @@ const messages = [
 
 const aiInvokeMsg = await llm.invoke(messages, { response_format: { type: "json_object" } });
 
-// if you want not to pass response_format in every invoke, you can bind it to the instance
+// 如果您不想在每次调用时传递 response_format，可以将其绑定到实例上
 const llmWithResponseFormat = llm.bind({ response_format: { type: "json_object" } });
 const aiBindMsg = await llmWithResponseFormat.invoke(messages);
 
-// they are the same
+// 它们是一样的
 console.log({ aiInvokeMsgContent: aiInvokeMsg.content, aiBindMsg: aiBindMsg.content });
 ```
 
@@ -147,6 +147,6 @@ console.log({ aiInvokeMsgContent: aiInvokeMsg.content, aiBindMsg: aiBindMsg.cont
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `ChatGroq` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-groq/ChatGroq).
+有关所有 `ChatGroq` 功能和配置的详细文档，请前往 [API 参考](https://reference.langchain.com/javascript/langchain-groq/ChatGroq)。

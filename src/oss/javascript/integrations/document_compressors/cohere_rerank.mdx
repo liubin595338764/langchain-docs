@@ -1,21 +1,21 @@
 ---
-title: "Cohere rerank integration"
-description: "Integrate with the Cohere rerank document compressor using LangChain JavaScript."
+title: "Cohere 重排序集成"
+description: "使用 LangChain JavaScript 与 Cohere 重排序文档压缩器集成。"
 ---
 
-Reranking documents can greatly improve any RAG application and document retrieval system.
+重排序文档可以显著改善任何 RAG 应用和文档检索系统。
 
-At a high level, a rerank API is a language model which analyzes documents and reorders them based on their relevance to a given query.
+从高层次上讲，重排序 API 是一种语言模型，它会分析文档并根据其与给定查询的相关性对它们重新排序。
 
-Cohere offers an API for reranking documents. In this example we'll show you how to use it.
+Cohere 提供了一个用于对文档进行重排序的 API。在此示例中，我们将展示如何使用它。
 
-## Setup
+## 设置
 
 <Tip>
-See [this section for general instructions on installing LangChain packages](/oss/langchain/install).
+有关安装 LangChain 包的一般说明，请参阅[此部分](/oss/langchain/install)。
 </Tip>
 
-Set your API key:
+设置您的 API 密钥：
 
 ```bash
 export COHERE_API_KEY="your-api-key"
@@ -82,9 +82,9 @@ console.log(rerankedDocuments);
  */
 ```
 
-Here, we can see the `.rerank()` method returns just the index of the documents (matching the indexes of the input documents) and their relevancy scores.
+在这里，我们可以看到 `.rerank()` 方法只返回文档的索引（对应输入文档的索引）及其相关性评分。
 
-If we'd like to have the documents returned from the method itself, we can use the `.compressDocuments()` method.
+如果我们想要从方法本身返回文档，我们可以使用 `.compressDocuments()` 方法。
 
 ```typescript
 import { CohereRerank } from "@langchain/cohere";
@@ -141,13 +141,13 @@ console.log(rerankedDocuments);
  */
 ```
 
-From the results, we can see it returned the top 3 documents, and assigned a `relevanceScore` to each.
+从结果中，我们可以看到它返回了前3个文档，并为每个文档分配了一个 `relevanceScore`。
 
-As expected, the document with the highest `relevanceScore` is the one that references Washington, D.C., with a score of `98.7%`!
+正如预期的那样，具有最高 `relevanceScore` 的文档是提及华盛顿特区的那个，得分高达 `98.7%`！
 
-### Usage with `CohereClient`
+### 与 `CohereClient` 一起使用
 
-If you are using Cohere on Azure, AWS Bedrock or a standalone instance you can use the `CohereClient` to create a `CohereRerank` instance with your endpoint.
+如果您正在 Azure、AWS Bedrock 或独立实例上使用 Cohere，则可以使用 `CohereClient` 来创建带有您的端点的 `CohereRerank` 实例。
 
 ```typescript
 import { CohereRerank } from "@langchain/cohere";

@@ -1,95 +1,95 @@
 ---
-title: "Document loader integrations"
+title: "文档加载器集成"
 sidebar_position: 0
-sidebarTitle: "Document loaders"
-description: "Integrate with document loaders using LangChain JavaScript."
+sidebarTitle: "文档加载器"
+description: "使用 LangChain JavaScript 与文档加载器进行集成。"
 ---
 
-Document loaders provide a **standard interface** for reading data from different sources (such as Slack, Notion, or Google Drive) into LangChain's @[Document] format.
-This ensures that data can be handled consistently regardless of the source.
+文档加载器提供了一个**标准接口**，用于将来自不同来源（如 Slack、Notion 或 Google Drive）的数据读取到 LangChain 的 @[Document] 格式中。
+这确保了无论数据来源如何，都能以一致的方式处理数据。
 
-All document loaders implement the @[BaseLoader] interface.
+所有文档加载器均实现了 @[BaseLoader] 接口。
 
 <Warning>
-Community document loaders are user-contributed and unverified. LangChain does not review or endorse these integrations; use them at your own risk.
+社区文档加载器由用户贡献且未经审核。LangChain 不审查或背书这些集成；使用风险自负。
 </Warning>
 
-## Interface
+## 接口
 
-Each document loader may define its own parameters, but they share a common API:
+每个文档加载器可能定义自己的参数，但它们共享一套通用的 API：
 
-- `load()`: Loads all documents at once.
-- `loadAndSplit()`: Loads all documents at once and splits them into smaller documents.
+- `load()`：一次性加载所有文档。
+- `loadAndSplit()`：一次性加载所有文档，并将其拆分为更小的文档。
 
 ```typescript
 import { OracleDocLoader } from "@oracle/langchain-oracledb";
 
 const loader = new OracleDocLoader(,
-  ...  // <-- Integration specific parameters here
+  ...  // <-- 此处放置特定集成参数
 );
 const data = await loader.load();
 ```
 
-## By category
+## 按类别
 
-LangChain.js categorizes document loaders in two different ways:
+LangChain.js 通过两种不同的方式对文档加载器进行分类：
 
-- [File loaders](/oss/integrations/document_loaders/file_loaders/), which load data into LangChain formats from your local filesystem.
-- [Web loaders](/oss/integrations/document_loaders/web_loaders/), which load data from remote sources.
+- [文件加载器](/oss/integrations/document_loaders/file_loaders/)，将本地文件系统中的数据加载到 LangChain 格式中。
+- [网页加载器](/oss/integrations/document_loaders/web_loaders/)，从远程源加载数据。
 
-### File loaders
+### 文件加载器
 
 <Info>
-    If you'd like to contribute an integration, see [Contributing integrations](/oss/contributing#add-a-new-integration).
+    如果你想贡献一个集成，请参阅[贡献集成](/oss/contributing#add-a-new-integration)。
 </Info>
 
-#### Common file types
+#### 常见文件类型
 
-| Document Loader | Description | Package/API |
+| 文档加载器 | 描述 | 包/API |
 |----------------|-------------|-------------|
-| [`DirectoryLoader`](/oss/integrations/document_loaders/file_loaders/directory) | Load all files from a directory with custom loader mappings | Package |
-| [JSON](/oss/integrations/document_loaders/file_loaders/json) | Load JSON files using JSON pointer to target specific keys | Package |
-| [`JSONLines`](/oss/integrations/document_loaders/file_loaders/jsonlines) | Load data from JSONLines/JSONL files | Package |
-| [`Text`](/oss/integrations/document_loaders/file_loaders/text) | Load plain text files | Package |
+| [`DirectoryLoader`](/oss/integrations/document_loaders/file_loaders/directory) | 使用自定义加载器映射从目录加载所有文件 | Package |
+| [JSON](/oss/integrations/document_loaders/file_loaders/json) | 使用 JSON 指针加载 JSON 文件以定位特定键 | Package |
+| [`JSONLines`](/oss/integrations/document_loaders/file_loaders/jsonlines) | 从 JSONLines/JSONL 文件加载数据 | Package |
+| [`Text`](/oss/integrations/document_loaders/file_loaders/text) | 加载纯文本文件 | Package |
 
-#### Specialized file loaders
+#### 专用文件加载器
 
-| Document Loader | Description | Package/API |
+| 文档加载器 | 描述 | 包/API |
 |----------------|-------------|-------------|
-| [`MultiFileLoader`](/oss/integrations/document_loaders/file_loaders/multi_file) | Load data from multiple individual file paths | Package |
-| [`OracleDocLoader`](/oss/integrations/document_loaders/file_loaders/oracleai) | Ingest Oracle AI Vector Search tables or Oracle Text-supported files | Package |
+| [`MultiFileLoader`](/oss/integrations/document_loaders/file_loaders/multi_file) | 从多个单独的文件路径加载数据 | Package |
+| [`OracleDocLoader`](/oss/integrations/document_loaders/file_loaders/oracleai) | 提取 Oracle AI 向量搜索表或 Oracle Text 支持的文件 | Package |
 
-### Web loaders
+### 网页加载器
 
-#### Cloud providers
+#### 云服务提供商
 
-| Document Loader | Description | Web Support | Package/API |
+| 文档加载器 | 描述 | 网页支持 | 包/API |
 |----------------|-------------|:-----------:|-------------|
-| [Google Cloud SQL for PostgreSQL](/oss/integrations/document_loaders/web_loaders/google_cloudsql_pg) | Load documents from Cloud SQL PostgreSQL databases | ✅ | Package |
+| [适用于 PostgreSQL 的 Google Cloud SQL](/oss/integrations/document_loaders/web_loaders/google_cloudsql_pg) | 从 Cloud SQL PostgreSQL 数据库加载文档 | ✅ | Package |
 
-#### Audio & video
+#### 音频和视频
 
-| Document Loader | Description | Web Support | Package/API |
+| 文档加载器 | 描述 | 网页支持 | 包/API |
 |----------------|-------------|:-----------:|-------------|
-| [`Soniox`](/oss/integrations/document_loaders/web_loaders/soniox) | Transcribe multilingual audio files with optional translation using Soniox API | ✅ | API |
+| [`Soniox`](/oss/integrations/document_loaders/web_loaders/soniox) | 使用 Soniox API 转录音频多语言文件，并提供可选翻译 | ✅ | API |
 
-#### Other
+#### 其他
 
-| Document Loader | Description | Web Support | Package/API |
+| 文档加载器 | 描述 | 网页支持 | 包/API |
 |----------------|-------------|:-----------:|-------------|
-| [`LangSmith`](/oss/integrations/document_loaders/web_loaders/langsmith) | Load datasets and traces from LangSmith | ✅ | API |
+| [`LangSmith`](/oss/integrations/document_loaders/web_loaders/langsmith) | 从 LangSmith 加载数据集和痕迹 | ✅ | API |
 
-## All document loaders
+## 所有文档加载器
 
 <Columns cols={3}>
-<Card title="DirectoryLoader" icon="link" href="/oss/integrations/document_loaders/file_loaders/directory" arrow="true" cta="View guide" />
+<Card title="DirectoryLoader" icon="link" href="/oss/integrations/document_loaders/file_loaders/directory" arrow="true" cta="查看指南" />
 
-<Card title="Google Cloud SQL for PostgreSQL" icon="link" href="/oss/integrations/document_loaders/web_loaders/google_cloudsql_pg" arrow="true" cta="View guide" />
-<Card title="JSON" icon="link" href="/oss/integrations/document_loaders/file_loaders/json" arrow="true" cta="View guide" />
-<Card title="JSONLines" icon="link" href="/oss/integrations/document_loaders/file_loaders/jsonlines" arrow="true" cta="View guide" />
-<Card title="LangSmith" icon="link" href="/oss/integrations/document_loaders/web_loaders/langsmith" arrow="true" cta="View guide" />
-<Card title="MultiFileLoader" icon="link" href="/oss/integrations/document_loaders/file_loaders/multi_file" arrow="true" cta="View guide" />
-<Card title="OracleDocLoader" icon="link" href="/oss/integrations/document_loaders/file_loaders/oracleai" arrow="true" cta="View guide" />
-<Card title="Soniox" icon="link" href="/oss/integrations/document_loaders/web_loaders/soniox" arrow="true" cta="View guide" />
-<Card title="Text" icon="link" href="/oss/integrations/document_loaders/file_loaders/text" arrow="true" cta="View guide" />
+<Card title="适用于 PostgreSQL 的 Google Cloud SQL" icon="link" href="/oss/integrations/document_loaders/web_loaders/google_cloudsql_pg" arrow="true" cta="查看指南" />
+<Card title="JSON" icon="link" href="/oss/integrations/document_loaders/file_loaders/json" arrow="true" cta="查看指南" />
+<Card title="JSONLines" icon="link" href="/oss/integrations/document_loaders/file_loaders/jsonlines" arrow="true" cta="查看指南" />
+<Card title="LangSmith" icon="link" href="/oss/integrations/document_loaders/web_loaders/langsmith" arrow="true" cta="查看指南" />
+<Card title="MultiFileLoader" icon="link" href="/oss/integrations/document_loaders/file_loaders/multi_file" arrow="true" cta="查看指南" />
+<Card title="OracleDocLoader" icon="link" href="/oss/integrations/document_loaders/file_loaders/oracleai" arrow="true" cta="查看指南" />
+<Card title="Soniox" icon="link" href="/oss/integrations/document_loaders/web_loaders/soniox" arrow="true" cta="查看指南" />
+<Card title="Text" icon="link" href="/oss/integrations/document_loaders/file_loaders/text" arrow="true" cta="查看指南" />
 </Columns>

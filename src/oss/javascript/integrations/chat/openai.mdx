@@ -1,63 +1,63 @@
 ---
-title: "ChatOpenAI integration"
+title: "ChatOpenAI 集成"
 sidebarTitle: "Chat"
-description: "Integrate with the ChatOpenAI chat model using LangChain JavaScript."
+description: "使用 LangChain JavaScript 集成 ChatOpenAI 聊天模型。"
 ---
 
-[OpenAI](https://en.wikipedia.org/wiki/OpenAI) is an artificial intelligence (AI) research laboratory.
+[OpenAI](https://en.wikipedia.org/wiki/OpenAI) 是一家人工智能 (AI) 研究实验室。
 
-This guide will help you getting started with OpenAI [chat models](/oss/langchain/models). For detailed documentation of all `ChatOpenAI` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-openai/ChatOpenAI).
+本指南将帮助你快速上手 OpenAI 的[聊天模型](/oss/langchain/models)。有关 `ChatOpenAI` 所有功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-openai/ChatOpenAI)。
 
 <Note>
-    **Chat Completions API compatibility**
+    **Chat Completions API 兼容性**
 
-    `ChatOpenAI` is fully compatible with OpenAI's (legacy) [Chat Completions API](https://platform.openai.com/docs/guides/completions). If you are looking to connect to other model providers that support the Chat Completions API, you can do so – see [instructions](/oss/integrations/chat#chat-completions-api).
+    `ChatOpenAI` 完全兼容 OpenAI 的（旧版）[Chat Completions API](https://platform.openai.com/docs/guides/completions)。如果你想连接到其他支持 Chat Completions API 的模型提供商，也可以这样做 - 请参阅[说明](/oss/integrations/chat#chat-completions-api)。
 </Note>
 
 <Info>
-    **OpenAI models hosted on Azure**
+    **托管在 Azure 上的 OpenAI 模型**
 
-    Note that certain OpenAI models can also be accessed via the [Microsoft Azure platform](https://azure.microsoft.com/en-us/products/ai-foundry/models/openai/).
+    请注意，某些 OpenAI 模型也可以通过 [Microsoft Azure 平台](https://azure.microsoft.com/en-us/products/ai-foundry/models/openai/) 访问。
 </Info>
 
-## Overview
+## 概述
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | [PY support](https://python.langchain.com/docs/integrations/chat/openai) | Downloads | Version |
+| 类 | 包 | 可序列化 | [Python 支持](https://python.langchain.com/docs/integrations/chat/openai) | 下载量 | 版本 |
 | :--- | :--- | :---: |  :---: | :---: | :---: |
-| [`ChatOpenAI`](https://reference.langchain.com/javascript/langchain-openai/ChatOpenAI) | [`@langchain/openai`](https://www.npmjs.com/package/@langchain/openai) | ✅ | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/openai?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/openai?style=flat-square&label=%20&) |
+| [`ChatOpenAI`](https://reference.langchain.com/javascript/langchain-openai/ChatOpenAI) | [`@langchain/openai`](https://www.npmjs.com/package/@langchain/openai) | ✅ | ✅ | ![NPM - 下载量](https://img.shields.io/npm/dm/@langchain/openai?style=flat-square&label=%20&) | ![NPM - 版本](https://img.shields.io/npm/v/@langchain/openai?style=flat-square&label=%20&) |
 
-### Model features
+### 模型特性
 
-See the links in the table headers below for guides on how to use specific features.
+请参阅下表标题中的链接，了解如何使用特定功能的指南。
 
-| [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output) | [Image input](/oss/langchain/messages#multimodal) | Audio input | Video input | [Token-level streaming](/oss/langchain/streaming/) | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output) | [图片输入](/oss/langchain/messages#multimodal) | 音频输入 | 视频输入 | [令牌级流式传输](/oss/langchain/streaming/) | [令牌用量](/oss/langchain/models#token-usage) | [对数概率](/oss/langchain/models#log-probabilities) |
 | :---: | :---: | :---: |  :---: | :---: | :---: | :---: | :---: |
 | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ |
 
-## Setup
+## 设置
 
-To access OpenAI chat models you'll need to create an OpenAI account, get an API key, and install the `@langchain/openai` integration package.
+要访问 OpenAI 聊天模型，你需要创建一个 OpenAI 账户，获取一个 API 密钥，并安装 `@langchain/openai` 集成包。
 
-### Credentials
+### 凭据
 
-Head to [OpenAI's website](https://platform.openai.com/) to sign up for OpenAI and generate an API key. Once you've done this set the `OPENAI_API_KEY` environment variable:
+前往 [OpenAI 的网站](https://platform.openai.com/) 注册 OpenAI 并生成 API 密钥。完成此操作后，设置 `OPENAI_API_KEY` 环境变量：
 
 ```bash
 export OPENAI_API_KEY="your-api-key"
 ```
 
-If you want to get automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果你想对模型调用进行自动追踪，也可以通过取消注释以下变量来设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```bash
 # export LANGSMITH_TRACING="true"
 # export LANGSMITH_API_KEY="your-api-key"
 ```
 
-### Installation
+### 安装
 
-The LangChain @[`ChatOpenAI`] integration lives in the `@langchain/openai` package:
+LangChain 的 @[`ChatOpenAI`] 集成位于 `@langchain/openai` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -71,9 +71,9 @@ pnpm add @langchain/openai @langchain/core
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and generate chat completions:
+现在我们可以实例化模型对象并生成聊天补全：
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai"
@@ -81,21 +81,21 @@ import { ChatOpenAI } from "@langchain/openai"
 const llm = new ChatOpenAI({
   model: "gpt-5.4",
   temperature: 0,
-  // other params...
+  // 其他参数...
 })
 ```
 
-## Invocation
+## 调用
 
 ```typescript
 const aiMsg = await llm.invoke([
   {
     role: "system",
-    content: "You are a helpful assistant that translates English to French. Translate the user sentence.",
+    content: "你是一个乐于助人的助手，可以将英语翻译成法语。请翻译用户的句子。",
   },
   {
     role: "user",
-    content: "I love programming."
+    content: "我喜欢编程。"
   },
 ])
 aiMsg
@@ -133,9 +133,9 @@ console.log(aiMsg.content)
 J'adore la programmation.
 ```
 
-## Custom URLs
+## 自定义 URL
 
-You can customize the base URL the SDK sends requests to by passing a `configuration` parameter like this:
+你可以通过传递 `configuration` 参数来自定义 SDK 发送请求的基础 URL，如下所示：
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
@@ -148,16 +148,16 @@ const llmWithCustomURL = new ChatOpenAI({
   },
 });
 
-await llmWithCustomURL.invoke("Hi there!");
+await llmWithCustomURL.invoke("你好！");
 ```
 
-The `configuration` field also accepts other `ClientOptions` parameters accepted by the official SDK.
+`configuration` 字段也接受官方 SDK 支持的其他 `ClientOptions` 参数。
 
-If you are hosting on Azure OpenAI, see the [dedicated page instead](/oss/integrations/chat/azure).
+如果你在 Azure OpenAI 上托管，请参阅[专用页面](/oss/integrations/chat/azure)。
 
-## Custom headers
+## 自定义请求头
 
-You can specify custom headers in the same `configuration` field:
+你可以在同一个 `configuration` 字段中指定自定义请求头：
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
@@ -172,12 +172,12 @@ const llmWithCustomHeaders = new ChatOpenAI({
   },
 });
 
-await llmWithCustomHeaders.invoke("Hi there!");
+await llmWithCustomHeaders.invoke("你好！");
 ```
 
-## Disabling streaming usage metadata
+## 禁用流式传输用量元数据
 
-Some proxies or third-party providers present largely the same API interface as OpenAI, but don't support the more recently added `stream_options` parameter to return streaming usage. You can use @[`ChatOpenAI`] to access these providers by disabling streaming usage like this:
+某些代理或第三方提供商的 API 接口与 OpenAI 大体相同，但不支持最近新增的用于返回流式用量的 `stream_options` 参数。你可以通过禁用流式用量来使用 @[`ChatOpenAI`] 访问这些提供商：
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
@@ -191,14 +191,14 @@ const llmWithoutStreamUsage = new ChatOpenAI({
   },
 });
 
-await llmWithoutStreamUsage.invoke("Hi there!");
+await llmWithoutStreamUsage.invoke("你好！");
 ```
 
-## Calling fine-tuned models
+## 调用微调模型
 
-You can call fine-tuned OpenAI models by passing in your corresponding `modelName` parameter.
+你可以通过传入相应的 `modelName` 参数来调用微调过的 OpenAI 模型。
 
-This generally takes the form of `ft:{OPENAI_MODEL_NAME}:{ORG_NAME}::{MODEL_ID}`. For example:
+这通常采用 `ft:{OPENAI_MODEL_NAME}:{ORG_NAME}::{MODEL_ID}` 的形式。例如：
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
@@ -208,28 +208,28 @@ const fineTunedLlm = new ChatOpenAI({
   model: "ft:gpt-3.5-turbo-0613:{ORG_NAME}::{MODEL_ID}",
 });
 
-await fineTunedLlm.invoke("Hi there!");
+await fineTunedLlm.invoke("你好！");
 ```
 
-## Generation metadata
+## 生成元数据
 
-If you need additional information like logprobs or token usage, these will be returned directly in the `invoke` response within the `response_metadata` field on the message.
+如果你需要额外的信息，例如对数概率（logprobs）或令牌用量，这些信息将在 `invoke` 响应的消息 `response_metadata` 字段中直接返回。
 
 <Info>
-    **Requires `@langchain/core` version >=0.1.48.**
+    **需要 `@langchain/core` 版本 >=0.1.48。**
 </Info>
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
 
-// See https://cookbook.openai.com/examples/using_logprobs for details
+// 详情请见 https://cookbook.openai.com/examples/using_logprobs
 const llmWithLogprobs = new ChatOpenAI({
   model: "gpt-5.4",
   logprobs: true,
   // topLogprobs: 5,
 });
 
-const responseMessageWithLogprobs = await llmWithLogprobs.invoke("Hi there!");
+const responseMessageWithLogprobs = await llmWithLogprobs.invoke("你好！");
 console.dir(responseMessageWithLogprobs.response_metadata.logprobs, { depth: null });
 ```
 
@@ -299,11 +299,11 @@ console.dir(responseMessageWithLogprobs.response_metadata.logprobs, { depth: nul
 }
 ```
 
-## Custom tools
+## 自定义工具
 
-[Custom tools](https://platform.openai.com/docs/guides/function-calling#custom-tools) support tools with arbitrary string inputs. They can be particularly useful when you expect your string arguments to be long or complex.
+[自定义工具](https://platform.openai.com/docs/guides/function-calling#custom-tools)支持具有任意字符串输入的工具。当你预期字符串参数较长或复杂时，它们尤其有用。
 
-If you use a model that supports custom tools, you can use the @[`ChatOpenAI`] class and the `customTool` function to create a custom tool.
+如果你使用的是支持自定义工具的模型，则可以使用 @[`ChatOpenAI`] 类和 `customTool` 函数来创建自定义工具。
 
 ```typescript
 import { ChatOpenAI, customTool } from "@langchain/openai";
@@ -311,12 +311,12 @@ import { createAgent, HumanMessage } from "langchain";
 
 const codeTool = customTool(
   async () => {
-    // ... Add code to execute the input
-    return "Code executed successfully";
+    // ... 添加执行输入的代码
+    return "代码执行成功";
   },
   {
     name: "execute_code",
-    description: "Execute a code snippet",
+    description: "执行代码片段",
     format: { type: "text" },
   }
 );
@@ -329,15 +329,15 @@ const agent = createAgent({
 });
 
 const result = await agent.invoke({
-  messages: [new HumanMessage("Use the tool to execute the code")],
+  messages: [new HumanMessage("使用工具执行代码")],
 });
 console.log(result);
 ```
 
 <details>
-<summary>Context-free grammars</summary>
+<summary>上下文无关文法</summary>
 
-OpenAI supports the specification of a [context-free grammar](https://platform.openai.com/docs/guides/function-calling#context-free-grammars) for custom tool inputs in `lark` or `regex` format. See [OpenAI docs](https://platform.openai.com/docs/guides/function-calling#context-free-grammars) for details. The `format` parameter can be passed into `customTool` as shown below:
+OpenAI 支持以 `lark` 或 `regex` 格式为自定义工具输入指定[上下文无关文法](https://platform.openai.com/docs/guides/function-calling#context-free-grammars)。详情请参见 [OpenAI 文档](https://platform.openai.com/docs/guides/function-calling#context-free-grammars)。`format` 参数可以如下所示传入 `customTool`：
 
 ```typescript
 import { ChatOpenAI, customTool } from "@langchain/openai";
@@ -358,12 +358,12 @@ MUL: \"*\"
 
 const doMath = customTool(
   async () => {
-    // ... Add code to parse and execute the input
+    // ... 添加解析和执行输入的代码
     return "27";
   },
   {
     name: "do_math",
-    description: "Evaluate a math expression",
+    description: "计算数学表达式",
     format: { type: "grammar", definition: MATH_GRAMMAR, syntax: "lark" },
   }
 );
@@ -376,7 +376,7 @@ const agent = createAgent({
 });
 
 const result = await agent.invoke({
-  messages: [new HumanMessage("Use the tool to calculate 3^3")],
+  messages: [new HumanMessage("使用工具计算 3^3")],
 });
 console.log(result);
 ```
@@ -385,17 +385,17 @@ console.log(result);
 
 ## `strict: true`
 
-As of Aug 6, 2024, OpenAI supports a `strict` argument when calling tools that will enforce that the tool argument schema is respected by the model. [See more](https://platform.openai.com/docs/guides/function-calling).
+自 2024 年 8 月 6 日起，OpenAI 支持在调用工具时使用 `strict` 参数，这将强制模型遵守工具参数的模式。[了解更多](https://platform.openai.com/docs/guides/function-calling)。
 
 <Info>
-    Requires `@langchain/openai >= 0.2.6`
+    需要 `@langchain/openai >= 0.2.6`
 </Info>
 
 <Warning>
-    If `strict: true` the tool definition will also be validated, and a subset of JSON schema are accepted. Crucially, schema cannot have optional args (those with default values). Read [the full docs](https://platform.openai.com/docs/guides/structured-outputs/supported-schemas) on what types of schema are supported.
+    如果设置为 `strict: true`，工具定义也将被验证，并且只接受 JSON 模式的一个子集。至关重要的是，模式不能有可选参数（那些带有默认值的参数）。请阅读[完整文档](https://platform.openai.com/docs/guides/structured-outputs/supported-schemas)了解支持哪些类型的模式。
 </Warning>
 
-Here's an example with tool calling. Passing an extra `strict: true` argument to `.bindTools` will pass the param through to all tool definitions:
+这是一个调用工具的示例。将额外的 `strict: true` 参数传递给 `.bindTools` 会将该参数传递给所有工具定义：
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
@@ -404,7 +404,7 @@ import * as z from "zod";
 
 const weatherTool = tool((_) => "no-op", {
   name: "get_current_weather",
-  description: "Get the current weather",
+  description: "获取当前天气",
   schema: z.object({
     location: z.string(),
   }),
@@ -417,9 +417,8 @@ const llmWithStrictTrue = new ChatOpenAI({
   tool_choice: weatherTool.name,
 });
 
-// Although the question is not about the weather, it will call the tool with the correct arguments
-// because we passed `tool_choice` and `strict: true`.
-const strictTrueResult = await llmWithStrictTrue.invoke("What is 127862 times 12898 divided by 2?");
+// 尽管问题与天气无关，但由于我们传递了 `tool_choice` 和 `strict: true`，它将调用该工具并传递正确的参数。
+const strictTrueResult = await llmWithStrictTrue.invoke("127862 乘以 12898 除以 2 是多少？");
 
 console.dir(strictTrueResult.tool_calls, { depth: null });
 ```
@@ -435,7 +434,7 @@ console.dir(strictTrueResult.tool_calls, { depth: null });
 ]
 ```
 
-If you only want to apply this parameter to a select number of tools, you can also pass OpenAI formatted tool schemas directly:
+如果你只想将此参数应用于选定的工具，也可以直接传入 OpenAI 格式的工具模式：
 
 ```typescript
 import { zodToJsonSchema } from "zod-to-json-schema";
@@ -444,7 +443,7 @@ const toolSchema = {
   type: "function",
   function: {
     name: "get_current_weather",
-    description: "Get the current weather",
+    description: "获取当前天气",
     strict: true,
     parameters: zodToJsonSchema(
       z.object({
@@ -462,7 +461,7 @@ const llmWithStrictTrueTools = new ChatOpenAI({
 
 const weatherToolResult = await llmWithStrictTrueTools.invoke([{
   role: "user",
-  content: "What is the current weather in London?"
+  content: "伦敦现在的天气怎么样？"
 }])
 
 weatherToolResult.tool_calls;
@@ -479,15 +478,15 @@ weatherToolResult.tool_calls;
 ]
 ```
 
-## Structured output
+## 结构化输出
 
-We can also pass `strict: true` to the [`.withStructuredOutput()`](https://js.langchain.com/docs/how_to/structured_output/#the-.withstructuredoutput-method). Here's an example:
+我们也可以将 `strict: true` 传递给 [`.withStructuredOutput()`](https://js.langchain.com/docs/how_to/structured_output/#the-.withstructuredoutput-method)。这是一个例子：
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
 
 const traitSchema = z.object({
-  traits: z.array(z.string()).describe("A list of traits contained in the input"),
+  traits: z.array(z.string()).describe("输入中包含的特征列表"),
 });
 
 const structuredLlm = new ChatOpenAI({
@@ -499,7 +498,7 @@ const structuredLlm = new ChatOpenAI({
 
 await structuredLlm.invoke([{
   role: "user",
-  content: `I am 6'5" tall and love fruit.`
+  content: `我身高 6'5"，喜欢水果。`
 }]);
 ```
 
@@ -510,26 +509,26 @@ await structuredLlm.invoke([{
 ## Responses API
 
 <Warning>
-**Compatibility**
+**兼容性**
 
-The below points apply to `@langchain/openai>=0.4.5-rc.0`.
+以下要点适用于 `@langchain/openai>=0.4.5-rc.0`。
 
 </Warning>
 
-OpenAI supports a [Responses](https://platform.openai.com/docs/guides/responses-vs-chat-completions) API that is oriented toward building [agentic](/oss/langchain/agents) applications. It includes a suite of [built-in tools](https://platform.openai.com/docs/guides/tools?api-mode=responses), including web and file search. It also supports management of [conversation state](https://platform.openai.com/docs/guides/conversation-state?api-mode=responses), allowing you to continue a conversational thread without explicitly passing in previous messages.
+OpenAI 支持一个面向构建[智能体](/oss/langchain/agents)应用的 [Responses](https://platform.openai.com/docs/guides/responses-vs-chat-completions) API。它包含一套[内置工具](https://platform.openai.com/docs/guides/tools?api-mode=responses)，包括网络和文件搜索。它还支持[对话状态](https://platform.openai.com/docs/guides/conversation-state?api-mode=responses)的管理，允许你在不显式传入先前消息的情况下继续对话线程。
 
-`ChatOpenAI` will route to the Responses API if one of these features is used. You can also specify `useResponsesApi: true` when instantiating `ChatOpenAI`.
+如果使用了这些功能之一，`ChatOpenAI` 将自动路由到 Responses API。你也可以在实例化 `ChatOpenAI` 时指定 `useResponsesApi: true`。
 
-### Built-in tools
+### 内置工具
 
-Equipping @[`ChatOpenAI`] with built-in tools will ground its responses with outside information, such as via context in files or the web. The [AIMessage](/oss/langchain/messages#ai-message) generated from the model will include information about the built-in tool invocation.
+为 @[`ChatOpenAI`] 配置内置工具将使其响应基于外部信息，例如文件或网络中的上下文。模型生成的 [AIMessage](/oss/langchain/messages#ai-message) 将包含有关内置工具调用的信息。
 
-#### Web search
+#### 网络搜索
 
-To trigger a web search, pass `{"type": "web_search_preview"}` to the model as you would another tool.
+要触发网络搜索，请像使用其他工具一样，将 `{"type": "web_search_preview"}` 传递给模型。
 
 <Tip>
-**You can also pass built-in tools as invocation params:**
+**你也可以将内置工具作为调用参数传递：**
 
 ```ts
 llm.invoke("...", { tools: [{ type: "web_search_preview" }] });
@@ -544,15 +543,15 @@ const llm = new ChatOpenAI({ model: "gpt-5.4-mini" }).bindTools([
   { type: "web_search_preview" },
 ]);
 
-await llm.invoke("What was a positive news story from today?");
+await llm.invoke("今天有什么正面的新闻故事？");
 
 ```
 
-Note that the response includes structured [content blocks](/oss/langchain/messages/#message-content) that include both the text of the response and OpenAI [annotations](https://platform.openai.com/docs/guides/tools-web-search?api-mode=responses#output-and-citations) citing its sources. The output message will also contain information from any tool invocations.
+请注意，响应包含结构化的[内容块](/oss/langchain/messages/#message-content)，其中既包含响应文本，也包含引用其来源的 OpenAI [注释](https://platform.openai.com/docs/guides/tools-web-search?api-mode=responses#output-and-citations)。输出消息还将包含来自任何工具调用的信息。
 
-#### File search
+#### 文件搜索
 
-To trigger a file search, pass a [file search tool](https://platform.openai.com/docs/guides/tools-file-search) to the model as you would another tool. You will need to populate an OpenAI-managed vector store and include the vector store ID in the tool definition. See [OpenAI documentation](https://platform.openai.com/docs/guides/tools-file-search) for more details.
+要触发文件搜索，请像使用其他工具一样，将[文件搜索工具](https://platform.openai.com/docs/guides/tools-file-search)传递给模型。你需要填充一个 OpenAI 管理的向量存储，并在工具定义中包含向量存储 ID。更多详情请参见 [OpenAI 文档](https://platform.openai.com/docs/guides/tools-file-search)。
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
@@ -561,19 +560,19 @@ const llm = new ChatOpenAI({ model: "gpt-5.4-mini" }).bindTools([
   { type: "file_search", vector_store_ids: ["vs..."] },
 ]);
 
-await llm.invoke("Is deep research by OpenAI?");
+await llm.invoke("OpenAI 的深度研究靠不靠谱？");
 
 ```
 
-As with [web search](#web-search), the response will include content blocks with citations. It will also include information from the built-in tool invocations.
+与[网络搜索](#web-search)一样，响应将包含带引用的内容块，以及来自内置工具调用的信息。
 
-#### Computer use
+#### 计算机使用
 
-ChatOpenAI supports the `computer-use-preview` model, which is a specialized model for the built-in computer use tool. To enable, pass a [computer use tool](https://platform.openai.com/docs/guides/tools-computer-use) as you would pass another tool.
+ChatOpenAI 支持 `computer-use-preview` 模型，这是一个专为内置计算机使用工具设计的特殊模型。要启用，请像传递其他工具一样传递[计算机使用工具](https://platform.openai.com/docs/guides/tools-computer-use)。
 
-Currently tool outputs for computer use are present in `AIMessage.additional_kwargs.tool_outputs`. To reply to the computer use tool call, you need to set `additional_kwargs.type: "computer_call_output"` while creating a corresponding `ToolMessage`.
+目前，计算机使用的工具输出存在于 `AIMessage.additional_kwargs.tool_outputs` 中。要回复计算机使用工具调用，你需要在创建相应的 `ToolMessage` 时设置 `additional_kwargs.type: "computer_call_output"`。
 
-See [OpenAI documentation](https://platform.openai.com/docs/guides/tools-computer-use) for more details.
+更多详情请参见 [OpenAI 文档](https://platform.openai.com/docs/guides/tools-computer-use)。
 
 ```typescript
 import { AIMessage, ToolMessage } from "@langchain/core/messages";
@@ -599,11 +598,11 @@ const llm = new ChatOpenAI({ model: "computer-use-preview" })
   ])
   .bind({ truncation: "auto" });
 
-let message = await llm.invoke("Check the latest OpenAI news on bing.com.");
+let message = await llm.invoke("在 bing.com 上查看最新的 OpenAI 新闻。");
 const computerCall = findComputerCall(message);
 
 if (computerCall) {
-  // Act on a computer call action
+  // 对计算机调用操作作出发应
   const screenshot = await fs.readFile("./screenshot.png", {
     encoding: "base64",
   });
@@ -627,9 +626,9 @@ if (computerCall) {
 
 ```
 
-#### Code interpreter
+#### 代码解释器
 
-ChatOpenAI allows you to use the built-in [code interpreter tool](https://platform.openai.com/docs/guides/tools-code-interpreter) to support the sandboxed generation and execution of code.
+ChatOpenAI 允许你使用内置的[代码解释器工具](https://platform.openai.com/docs/guides/tools-code-interpreter)来支持沙盒化的代码生成和执行。
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
@@ -642,17 +641,17 @@ const llm = new ChatOpenAI({
 const llmWithTools = llm.bindToools([
   {
     type: "code_interpreter",
-    // Creates a new container
+    // 创建一个新的容器
     container: { type: "auto" }
   },
 ]);
 
 const response = await llmWithTools.invoke(
-  "Write and run code to answer the question: what is 3^3?"
+  "编写并运行代码以回答问题：3^3 是多少？"
 );
 ```
 
-Note that the above command creates a new [container](https://platform.openai.com/docs/guides/tools-code-interpreter#containers). We can reuse containers across calls by specifying an existing container ID.
+请注意，上述命令创建了一个新的[容器](https://platform.openai.com/docs/guides/tools-code-interpreter#containers)。我们可以通过指定现有的容器 ID 来跨调用重用容器。
 
 ```typescript
 const tool_outputs: Record<string, any>[] = response.additional_kwargs.tool_outputs
@@ -661,15 +660,15 @@ const container_id = tool_outputs[0].container_id
 const llmWithTools = llm.bindTools([
   {
     type: "code_interpreter",
-    // Reuses container from the last call
+    // 重用上一次调用的容器
     container: container_id,
   },
 ]);
 ```
 
-#### Remote MCP
+#### 远程 MCP
 
-ChatOpenAI supports the built-in [remote MCP tool](https://platform.openai.com/docs/guides/tools-remote-mcp) that allows for model-generated calls to MCP servers to happen on OpenAI servers.
+ChatOpenAI 支持内置的[远程 MCP 工具](https://platform.openai.com/docs/guides/tools-remote-mcp)，允许模型发起的对 MCP 服务器的调用发生在 OpenAI 服务器上。
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
@@ -689,16 +688,16 @@ const llmWithMcp = llm.bindTools([
 ]);
 
 const response = await llmWithMcp.invoke(
-    "What transport protocols does the 2025-03-26 version of the MCP spec (modelcontextprotocol/modelcontextprotocol) support?"
+    "2025-03-26 版本的 MCP 规范 (modelcontextprotocol/modelcontextprotocol) 支持哪些传输协议？"
 );
 ```
 
 <Note>
-**MCP Approvals**
+**MCP 审批**
 
-When instructed, OpenAI will request approval before making calls to a remote MCP server.
+在收到指令时，OpenAI 将在对远程 MCP 服务器进行调用之前请求批准。
 
-In the above command, we instructed the model to never require approval. We can also configure the model to always request approval, or to always request approval for specific tools:
+在上面的命令中，我们指示模型永远不需要批准。我们还可以将模型配置为始终请求批准，或者始终为特定工具请求批准：
 
 ```typescript
 ...
@@ -715,11 +714,11 @@ const llmWithMcp = llm.bindTools([
   },
 ]);
 const response = await llmWithMcp.invoke(
-    "What transport protocols does the 2025-03-26 version of the MCP spec (modelcontextprotocol/modelcontextprotocol) support?"
+    "2025-03-26 版本的 MCP 规范 (modelcontextprotocol/modelcontextprotocol) 支持哪些传输协议？"
 );
 ```
 
-With this configuration, responses can contain tool outputs typed as `mcp_approval_request`. To submit approvals for an approval request, you can structure it into a content block in a followup message:
+使用此配置，响应可能包含类型为 `mcp_approval_request` 的工具输出。要为审批请求提交批准，你可以在后续消息中将其构建为内容块：
 
 ```typescript
 const approvals = [];
@@ -745,9 +744,9 @@ const nextResponse = await model.invoke(
 
 </Note>
 
-#### Image generation
+#### 图像生成
 
-ChatOpenAI allows you to bring the built-in [image generation tool](https://platform.openai.com/docs/guides/tools-image-generation) to create images as apart of multi-turn conversations through the responses API.
+ChatOpenAI 允许你通过 responses API 使用内置的[图像生成工具](https://platform.openai.com/docs/guides/tools-image-generation)在多轮对话中创建图像。
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
@@ -765,29 +764,29 @@ const llmWithImageGeneration = llm.bindTools([
 ]);
 
 const response = await llmWithImageGeneration.invoke(
-  "Draw a random short word in green font."
+  "用绿色字体画一个随机的短词。"
 )
 ```
 
-### Reasoning models
+### 推理模型
 
 
 <Warning>
-**Compatibility**: The below points apply to `@langchain/openai>=0.4.0`.
+**兼容性**：以下要点适用于 `@langchain/openai>=0.4.0`。
 </Warning>
 
 
-When using reasoning models like `o1`, the default method for `withStructuredOutput` is OpenAI's built-in method for structured output (equivalent to passing `method: "jsonSchema"` as an option into `withStructuredOutput`). JSON schema mostly works the same as other models, but with one important caveat: when defining schema, `z.optional()` is not respected, and you should instead use `z.nullable()`.
+当使用像 `o1` 这样的推理模型时，`withStructuredOutput` 的默认方法是 OpenAI 内置的结构化输出方法（相当于将 `method: "jsonSchema"` 作为选项传入 `withStructuredOutput`）。JSON 模式的使用方式大多与其他模型相同，但有一个重要的注意事项：在定义模式时，`z.optional()` 不会被遵循，你应该改用 `z.nullable()`。
 
-Here's an example:
+这是一个例子：
 
 ```typescript
 import * as z from "zod";
 import { ChatOpenAI } from "@langchain/openai";
 
-// Will not work
+// 不会按预期工作
 const reasoningModelSchemaOptional = z.object({
-  color: z.optional(z.string()).describe("A color mentioned in the input"),
+  color: z.optional(z.string()).describe("输入中提到的颜色"),
 });
 
 const reasoningModelOptionalSchema = new ChatOpenAI({
@@ -798,7 +797,7 @@ const reasoningModelOptionalSchema = new ChatOpenAI({
 
 await reasoningModelOptionalSchema.invoke([{
   role: "user",
-  content: `I am 6'5" tall and love fruit.`
+  content: `我身高 6'5"，喜欢水果。`
 }]);
 ```
 
@@ -806,15 +805,15 @@ await reasoningModelOptionalSchema.invoke([{
 { color: 'No color mentioned' }
 ```
 
-And here's an example with `z.nullable()`:
+这是一个使用 `z.nullable()` 的例子：
 
 ```typescript
 import * as z from "zod";
 import { ChatOpenAI } from "@langchain/openai";
 
-// Will not work
+// 这个会按预期工作
 const reasoningModelSchemaNullable = z.object({
-  color: z.nullable(z.string()).describe("A color mentioned in the input"),
+  color: z.nullable(z.string()).describe("输入中提到的颜色"),
 });
 
 const reasoningModelNullableSchema = new ChatOpenAI({
@@ -825,7 +824,7 @@ const reasoningModelNullableSchema = new ChatOpenAI({
 
 await reasoningModelNullableSchema.invoke([{
   role: "user",
-  content: `I am 6'5" tall and love fruit.`
+  content: `我身高 6'5"，喜欢水果。`
 }]);
 ```
 
@@ -833,199 +832,199 @@ await reasoningModelNullableSchema.invoke([{
 { color: null }
 ```
 
-## Prompt caching
+## 提示词缓存
 
-Newer OpenAI models will automatically [cache parts of your prompt](https://openai.com/index/api-prompt-caching/) if your inputs are above a certain size (1024 tokens at the time of writing) in order to reduce costs for use-cases that require long context.
+如果你的输入超过一定大小（撰写本文时为 1024 个令牌），较新的 OpenAI 模型将自动[缓存你的部分提示词](https://openai.com/index/api-prompt-caching/)，以降低需要长上下文的用例的成本。
 
-**Note:** The number of tokens cached for a given query is not yet standardized in `AIMessage.usage_metadata`, and is instead contained in the `AIMessage.response_metadata` field.
+**注意：** 给定查询缓存的令牌数量尚未在 `AIMessage.usage_metadata` 中标准化，而是包含在 `AIMessage.response_metadata` 字段中。
 
-Here's an example
+这是一个例子：
 
 ```typescript
 // @lc-docs-hide-cell
 
-const CACHED_TEXT = `## Components
+const CACHED_TEXT = `## 组件
 
-LangChain provides standard, extendable interfaces and external integrations for various components useful for building with LLMs.
-Some components LangChain implements, some components we rely on third-party integrations for, and others are a mix.
+LangChain 为构建 LLM 有用的各种组件提供了标准、可扩展的接口和外部集成。
+有些组件由 LangChain 实现，有些组件我们依赖第三方集成，还有其他一些是混合的。
 
-### Chat models
+### 聊天模型
 
 <span data-heading-keywords="chat model,chat models"></span>
 
-Language models that use a sequence of messages as inputs and return chat messages as outputs (as opposed to using plain text).
-These are generally newer models (older models are generally \`LLMs\`, see below).
-Chat models support the assignment of distinct roles to conversation messages, helping to distinguish messages from the AI, users, and instructions such as system messages.
+语言模型，它们使用一系列消息作为输入，并返回聊天消息作为输出（与使用纯文本相对）。
+这些通常是较新的模型（较旧的模型通常是 \`LLMs\`，见下文）。
+聊天模型支持为对话消息分配不同的角色，有助于区分来自 AI、用户和指令（例如系统消息）的消息。
 
-Although the underlying models are messages in, message out, the LangChain wrappers also allow these models to take a string as input.
-This gives them the same interface as LLMs (and simpler to use).
-When a string is passed in as input, it will be converted to a \`HumanMessage\` under the hood before being passed to the underlying model.
+尽管底层模型是“消息进，消息出”，LangChain 包装器也允许这些模型将字符串作为输入。
+这使它们拥有与 LLM 相同的接口（并且更易于使用）。
+当字符串作为输入传入时，它将在传递给底层模型之前，在底层转换为一个 \`HumanMessage\`。
 
-LangChain does not host any Chat Models, rather we rely on third party integrations.
+LangChain 不托管任何聊天模型，我们依赖第三方集成。
 
-We have some standardized parameters when constructing ChatModels:
+在构建 ChatModels 时，我们有一些标准化的参数：
 
-- \`model\`: the name of the model
+- \`model\`: 模型名称
 
-Chat Models also accept other parameters that are specific to that integration.
+Chat Models 也接受特定于该集成的其他参数。
 
 <Warning>
-**Some chat models have been fine-tuned for **tool calling** and provide a dedicated API for it.**
+**一些聊天模型已经针对**工具调用**进行了微调，并为此提供了专用的 API。**
 
-Generally, such models are better at tool calling than non-fine-tuned models, and are recommended for use cases that require tool calling.
-Please see the [tool calling section](/oss/langchain/tools) for more information.
+通常，此类模型在工具调用方面比非微调模型更擅长，并且推荐用于需要工具调用的用例。
+请参阅[工具调用部分](/oss/langchain/tools)以获取更多信息。
 </Warning>
 
-For specifics on how to use chat models, see the [relevant how-to guides here](/oss/langchain/models).
+有关如何使用聊天模型的详细信息，请参阅[相关的操作指南](/oss/langchain/models)。
 
-#### Multimodality
+#### 多模态
 
-Some chat models are multimodal, accepting images, audio and even video as inputs.
-These are still less common, meaning model providers haven't standardized on the "best" way to define the API.
-Multimodal outputs are even less common. As such, we've kept our multimodal abstractions fairly light weight
-and plan to further solidify the multimodal APIs and interaction patterns as the field matures.
+一些聊天模型是多模态的，可以接受图像、音频甚至视频作为输入。
+这些仍然不太常见，这意味着模型提供商尚未就定义 API 的“最佳”方式达成标准化。
+多模态输出更加不常见。因此，我们将多模态抽象保持得相当轻量级，
+并计划随着该领域的成熟，进一步巩固多模态 API 和交互模式。
 
-In LangChain, most chat models that support multimodal inputs also accept those values in OpenAI's content blocks format.
-So far this is restricted to image inputs. For models like Gemini which support video and other bytes input, the APIs also support the native, model-specific representations.
+在 LangChain 中，大多数支持多模态输入的聊天模型也接受 OpenAI 内容块格式的值。
+到目前为止，这仅限于图像输入。对于像 Gemini 这样支持视频和其他字节输入的模型，API 也支持原生的、模型特定的表示形式。
 
-For specifics on how to use multimodal models, see the [relevant how-to guides here](/oss/how-to/#multimodal).
+有关如何使用多模态模型的详细信息，请参阅[相关的操作指南](/oss/how-to/#multimodal)。
 
 ### LLMs
 
 <span data-heading-keywords="llm,llms"></span>
 
 <Warning>
-**Pure text-in/text-out LLMs tend to be older or lower-level. Many popular models are best used as [chat completion models](/oss/langchain/models),**
+**纯文本输入/文本输出的 LLM 往往是较旧或较低级的。许多流行的模型最好作为[聊天补全模型](/oss/langchain/models)使用，**
 
-even for non-chat use cases.
+即使对于非聊天用例也是如此。
 
-You are probably looking for [the section above instead](/oss/langchain/models).
+你可能正在寻找[上面的部分](/oss/langchain/models)。
 </Warning>
 
-Language models that takes a string as input and returns a string.
-These are traditionally older models (newer models generally are [Chat Models](/oss/langchain/models), see above).
+语言模型，它们接受字符串作为输入并返回字符串。
+这些通常是较旧的模型（较新的模型通常是[聊天模型](/oss/langchain/models)，见上文）。
 
-Although the underlying models are string in, string out, the LangChain wrappers also allow these models to take messages as input.
-This gives them the same interface as [Chat Models](/oss/langchain/models).
-When messages are passed in as input, they will be formatted into a string under the hood before being passed to the underlying model.
+尽管底层模型是“字符串进，字符串出”，LangChain 包装器也允许这些模型将消息作为输入。
+这使它们拥有与[聊天模型](/oss/langchain/models)相同的接口。
+当消息作为输入传入时，它们将在传递给底层模型之前，在底层被格式化为一个字符串。
 
-LangChain does not host any LLMs, rather we rely on third party integrations.
+LangChain 不托管任何 LLMs，我们依赖第三方集成。
 
-For specifics on how to use LLMs, see the [relevant how-to guides here](/oss/langchain/models).
+有关如何使用 LLMs 的详细信息，请参阅[相关的操作指南](/oss/langchain/models)。
 
-### Message types
+### 消息类型
 
-Some language models take an array of messages as input and return a message.
-There are a few different types of messages.
-All messages have a \`role\`, \`content\`, and \`response_metadata\` property.
+一些语言模型将消息数组作为输入并返回一条消息。
+有几种不同类型的消息。
+所有消息都具有 \`role\`、\`content\` 和 \`response_metadata\` 属性。
 
-The \`role\` describes WHO is saying the message.
-LangChain has different message classes for different roles.
+\`role\` 描述了谁在说这条消息。
+LangChain 为不同的角色提供了不同的消息类。
 
-The \`content\` property describes the content of the message.
-This can be a few different things:
+\`content\` 属性描述了消息的内容。
+它可以是几种不同的事物：
 
-- A string (most models deal this type of content)
-- A List of objects (this is used for multi-modal input, where the object contains information about that input type and that input location)
+- 一个字符串（大多数模型处理这种类型的内容）
+- 一个对象列表（这用于多模态输入，其中对象包含有关该输入类型和该输入位置的信息）
 
 #### HumanMessage
 
-This represents a message from the user.
+这代表来自用户的消息。
 
 #### AIMessage
 
-This represents a message from the model. In addition to the \`content\` property, these messages also have:
+这代表来自模型的消息。除了 \`content\` 属性外，这些消息还具有：
 
 **\`response_metadata\`**
 
-The \`response_metadata\` property contains additional metadata about the response. The data here is often specific to each model provider.
-This is where information like log-probs and token usage may be stored.
+\`response_metadata\` 属性包含有关响应的额外元数据。这里的数据通常是特定于每个模型提供商的。
+这是可能存储对数概率和令牌用量等信息的地方。
 
 **\`tool_calls\`**
 
-These represent a decision from an language model to call a tool. They are included as part of an \`AIMessage\` output.
-They can be accessed from there with the \`.tool_calls\` property.
+这代表语言模型调用工具的决定。它们作为 \`AIMessage\` 输出的一部分包含在内。
+可以通过 \`.tool_calls\` 属性从那里访问它们。
 
-This property returns a list of \`ToolCall\`s. A \`ToolCall\` is an object with the following arguments:
+此属性返回一个 \`ToolCall\` 列表。一个 \`ToolCall\` 是具有以下参数的对象：
 
-- \`name\`: The name of the tool that should be called.
-- \`args\`: The arguments to that tool.
-- \`id\`: The id of that tool call.
+- \`name\`: 应调用的工具的名称。
+- \`args\`: 传递给该工具的参数。
+- \`id\`: 该工具调用的 ID。
 
 #### SystemMessage
 
-This represents a system message, which tells the model how to behave. Not every model provider supports this.
+这代表系统消息，告诉模型如何行动。并非每个模型提供商都支持此功能。
 
 #### ToolMessage
 
-This represents the result of a tool call. In addition to \`role\` and \`content\`, this message has:
+这代表工具调用的结果。除了 \`role\` 和 \`content\` 外，此消息还具有：
 
-- a \`tool_call_id\` field which conveys the id of the call to the tool that was called to produce this result.
-- an \`artifact\` field which can be used to pass along arbitrary artifacts of the tool execution which are useful to track but which should not be sent to the model.
+- 一个 \`tool_call_id\` 字段，它传达了为生成此结果而对工具进行的调用的 ID。
+- 一个 \`artifact\` 字段，可用于传递工具执行的任意工件，这些工件对于跟踪有用但不应发送给模型。
 
-#### (Legacy) FunctionMessage
+#### （旧版）FunctionMessage
 
-This is a legacy message type, corresponding to OpenAI's legacy function-calling API. \`ToolMessage\` should be used instead to correspond to the updated tool-calling API.
+这是一个旧版的消息类型，对应于 OpenAI 的旧版函数调用 API。应改用 \`ToolMessage\` 来对应更新的工具调用 API。
 
-This represents the result of a function call. In addition to \`role\` and \`content\`, this message has a \`name\` parameter which conveys the name of the function that was called to produce this result.
+这代表函数调用的结果。除了 \`role\` 和 \`content\` 外，此消息还具有一个 \`name\` 参数，传达了为生成此结果而被调用的函数的名称。
 
-### Prompt templates
+### 提示模板
 
 <span data-heading-keywords="prompt,prompttemplate,chatprompttemplate"></span>
 
-Prompt templates help to translate user input and parameters into instructions for a language model.
-This can be used to guide a model's response, helping it understand the context and generate relevant and coherent language-based output.
+提示模板有助于将用户输入和参数转换为对语言模型的指令。
+这可以用来指导模型的响应，帮助它理解上下文并生成相关且连贯的基于语言的输出。
 
-Prompt Templates take as input an object, where each key represents a variable in the prompt template to fill in.
+提示模板将一个对象作为输入，其中每个键代表提示模板中要填充的变量。
 
-Prompt Templates output a PromptValue. This PromptValue can be passed to an LLM or a ChatModel, and can also be cast to a string or an array of messages.
-The reason this PromptValue exists is to make it easy to switch between strings and messages.
+提示模板输出一个 PromptValue。这个 PromptValue 可以传递给 LLM 或 ChatModel，也可以转换为字符串或消息数组。
+这个 PromptValue 存在的原因是便于在字符串和消息之间切换。
 
-There are a few different types of prompt templates:
+有几种不同类型的提示模板：
 
-#### String PromptTemplates
+#### 字符串提示模板
 
-These prompt templates are used to format a single string, and generally are used for simpler inputs.
-For example, a common way to construct and use a PromptTemplate is as follows:
+这些提示模板用于格式化单个字符串，通常用于较简单的输入。
+例如，构建和使用 PromptTemplate 的常见方法如下：
 
 \`\`\`typescript
 import { PromptTemplate } from "@langchain/core/prompts";
 
 const promptTemplate = PromptTemplate.fromTemplate(
-  "Tell me a joke about {topic}"
+  "给我讲一个关于 {topic} 的笑话"
 );
 
-await promptTemplate.invoke({ topic: "cats" });
+await promptTemplate.invoke({ topic: "猫" });
 \`\`\`
 
-#### ChatPromptTemplates
+#### 聊天提示模板
 
-These prompt templates are used to format an array of messages. These "templates" consist of an array of templates themselves.
-For example, a common way to construct and use a ChatPromptTemplate is as follows:
+这些提示模板用于格式化消息数组。这些“模板”本身由模板数组组成。
+例如，构建和使用 ChatPromptTemplate 的常见方法如下：
 
 \`\`\`typescript
 import { ChatPromptTemplate } from "@langchain/core/prompts";
 
 const promptTemplate = ChatPromptTemplate.fromMessages([
-  ["system", "You are a helpful assistant"],
-  ["user", "Tell me a joke about {topic}"],
+  ["system", "你是一个乐于助人的助手"],
+  ["user", "给我讲一个关于 {topic} 的笑话"],
 ]);
 
-await promptTemplate.invoke({ topic: "cats" });
+await promptTemplate.invoke({ topic: "猫" });
 \`\`\`
 
-In the above example, this ChatPromptTemplate will construct two messages when called.
-The first is a system message, that has no variables to format.
-The second is a HumanMessage, and will be formatted by the \`topic\` variable the user passes in.
+在上面的例子中，这个 ChatPromptTemplate 在调用时将构建两条消息。
+第一个是系统消息，没有要格式化的变量。
+第二个是 HumanMessage，并将由用户传入的 \`topic\` 变量进行格式化。
 
 #### MessagesPlaceholder
 
 <span data-heading-keywords="messagesplaceholder"></span>
 
-This prompt template is responsible for adding an array of messages in a particular place.
-In the above ChatPromptTemplate, we saw how we could format two messages, each one a string.
-But what if we wanted the user to pass in an array of messages that we would slot into a particular spot?
-This is how you use MessagesPlaceholder.
+这个提示模板负责在特定位置添加一个消息数组。
+在上面的 ChatPromptTemplate 中，我们看到了如何格式化两条消息，每条都是一个字符串。
+但是，如果我们希望用户传入一个消息数组，将其插入到特定位置呢？
+这就是你使用 MessagesPlaceholder 的方式。
 
 \`\`\`typescript
 import {
@@ -1035,79 +1034,79 @@ import {
 import { HumanMessage } from "@langchain/core/messages";
 
 const promptTemplate = ChatPromptTemplate.fromMessages([
-  ["system", "You are a helpful assistant"],
+  ["system", "你是一个乐于助人的助手"],
   new MessagesPlaceholder("msgs"),
 ]);
 
-promptTemplate.invoke({ msgs: [new HumanMessage({ content: "hi!" })] });
+promptTemplate.invoke({ msgs: [new HumanMessage({ content: "你好！" })] });
 \`\`\`
 
-This will produce an array of two messages, the first one being a system message, and the second one being the HumanMessage we passed in.
-If we had passed in 5 messages, then it would have produced 6 messages in total (the system message plus the 5 passed in).
-This is useful for letting an array of messages be slotted into a particular spot.
+这将生成一个包含两条消息的数组，第一个是系统消息，第二个是我们传入的 HumanMessage。
+如果我们传入了 5 条消息，那么它总共将生成 6 条消息（系统消息加上传入的 5 条）。
+这对于让消息数组插入到特定位置很有用。
 
-An alternative way to accomplish the same thing without using the \`MessagesPlaceholder\` class explicitly is:
+在不显式使用 \`MessagesPlaceholder\` 类的情况下实现相同效果的另一种方法是：
 
 \`\`\`typescript
 const promptTemplate = ChatPromptTemplate.fromMessages([
-  ["system", "You are a helpful assistant"],
-  ["placeholder", "{msgs}"], // <-- This is the changed part
+  ["system", "你是一个乐于助人的助手"],
+  ["placeholder", "{msgs}"], // <-- 这是更改的部分
 ]);
 \`\`\`
 
-For specifics on how to use prompt templates, see the [relevant how-to guides here](/oss/how-to/#prompt-templates).
+有关如何使用提示模板的详细信息，请参阅[相关的操作指南](/oss/how-to/#prompt-templates)。
 
-### Example Selectors
+### 示例选择器
 
-One common prompting technique for achieving better performance is to include examples as part of the prompt.
-This gives the language model concrete examples of how it should behave.
-Sometimes these examples are hardcoded into the prompt, but for more advanced situations it may be nice to dynamically select them.
-Example Selectors are classes responsible for selecting and then formatting examples into prompts.
+实现更好性能的一种常见提示技术是在提示中包含示例。
+这为语言模型提供了它应该如何行动的具体例子。
+有时这些例子是硬编码到提示中的，但对于更高级的情况，动态选择它们可能更好。
+示例选择器是负责选择示例然后将其格式化为提示的类。
 
-For specifics on how to use example selectors, see the [relevant how-to guides here](/oss/how-to/#example-selectors).
+有关如何使用示例选择器的详细信息，请参阅[相关的操作指南](/oss/how-to/#example-selectors)。
 
-### Output parsers
+### 输出解析器
 
 <span data-heading-keywords="output parser"></span>
 
 <Note>
-**The information here refers to parsers that take a text output from a model try to parse it into a more structured representation.**
+**这里的信息指的是从模型获取文本输出并尝试将其解析为更结构化表示的解析器。**
 
-More and more models are supporting function (or tool) calling, which handles this automatically.
-It is recommended to use function/tool calling rather than output parsing.
-See the [LangChain tools documentation](/oss/langchain/tools).
+越来越多的模型支持函数（或工具）调用，这会自动处理此问题。
+建议使用函数/工具调用而不是输出解析。
+请参阅 [LangChain 工具文档](/oss/langchain/tools)。
 
 </Note>
 
-Responsible for taking the output of a model and transforming it to a more suitable format for downstream tasks.
-Useful when you are using LLMs to generate structured data, or to normalize output from chat models and LLMs.
+负责获取模型的输出并将其转换为更适合下游任务的格式。
+当你使用 LLMs 生成结构化数据，或标准化来自聊天模型和 LLMs 的输出时非常有用。
 
-There are two main methods an output parser must implement:
+输出解析器必须实现两个主要方法：
 
-- "Get format instructions": A method which returns a string containing instructions for how the output of a language model should be formatted.
-- "Parse": A method which takes in a string (assumed to be the response from a language model) and parses it into some structure.
+- “获取格式指令”：一个方法，返回一个字符串，其中包含有关语言模型的输出应如何格式化的指令。
+- “解析”：一个方法，接受一个字符串（假定为语言模型的响应）并将其解析为某种结构。
 
-And then one optional one:
+还有一个可选的方法：
 
-- "Parse with prompt": A method which takes in a string (assumed to be the response from a language model) and a prompt (assumed to be the prompt that generated such a response) and parses it into some structure. The prompt is largely provided in the event the OutputParser wants to retry or fix the output in some way, and needs information from the prompt to do so.
+- “使用提示解析”：一个方法，接受一个字符串（假定为语言模型的响应）和一个提示（假定为生成此类响应的提示）并将其解析为某种结构。提供提示主要是为了在 OutputParser 想要以某种方式重试或修复输出时，需要提示中的信息来做到这一点。
 
-Output parsers accept a string or \`BaseMessage\` as input and can return an arbitrary type.
+输出解析器接受字符串或 \`BaseMessage\` 作为输入，并且可以返回任意类型。
 
-LangChain has many different types of output parsers. This is a list of output parsers LangChain supports. The table below has various pieces of information:
+LangChain 有许多不同类型的输出解析器。以下是 LangChain 支持的输出解析器列表。下表包含各种信息：
 
-**Name**: The name of the output parser
+**名称**：输出解析器的名称
 
-**Supports Streaming**: Whether the output parser supports streaming.
+**支持流式传输**：输出解析器是否支持流式传输。
 
-**Input Type**: Expected input type. Most output parsers work on both strings and messages, but some (like OpenAI Functions) need a message with specific arguments.
+**输入类型**：预期的输入类型。大多数输出解析器同时适用于字符串和消息，但有些（如 OpenAI Functions）需要带有特定参数的消息。
 
-**Output Type**: The output type of the object returned by the parser.
+**输出类型**：解析器返回对象的输出类型。
 
-**Description**: Our commentary on this output parser and when to use it.
+**描述**：我们对该输出解析器以及何时使用它的评论。
 
-The current date is ${new Date().toISOString()}`;
+当前日期是 ${new Date().toISOString()}`;
 
-// Noop statement to hide output
+// 无操作语句以隐藏输出
 void 0;
 ```
 
@@ -1118,10 +1117,10 @@ const modelWithCaching = new ChatOpenAI({
   model: "gpt-5.4-mini",
 });
 
-// CACHED_TEXT is some string longer than 1024 tokens
-const LONG_TEXT = `You are a pirate. Always respond in pirate dialect.
+// CACHED_TEXT 是一个长于 1024 个令牌的字符串
+const LONG_TEXT = `你是一名海盗。始终用海盗的口吻回应。
 
-Use the following as context when answering questions:
+在回答问题时使用以下内容作为上下文：
 
 ${CACHED_TEXT}`;
 
@@ -1132,17 +1131,17 @@ const longMessages = [
   },
   {
     role: "user",
-    content: "What types of messages are supported in LangChain?",
+    content: "LangChain 支持哪些类型的消息？",
   },
 ];
 
 const originalRes = await modelWithCaching.invoke(longMessages);
 
-console.log("USAGE:", originalRes.response_metadata.usage);
+console.log("用量:", originalRes.response_metadata.usage);
 ```
 
 ```text
-USAGE: {
+用量: {
   prompt_tokens: 2624,
   completion_tokens: 263,
   total_tokens: 2887,
@@ -1154,11 +1153,11 @@ USAGE: {
 ```typescript
 const resWitCaching = await modelWithCaching.invoke(longMessages);
 
-console.log("USAGE:", resWitCaching.response_metadata.usage);
+console.log("用量:", resWitCaching.response_metadata.usage);
 ```
 
 ```text
-USAGE: {
+用量: {
   prompt_tokens: 2624,
   completion_tokens: 272,
   total_tokens: 2896,
@@ -1167,11 +1166,11 @@ USAGE: {
 }
 ```
 
-## Predicted output
+## 预测输出
 
-Some OpenAI models (such as their `gpt-4o` and `gpt-4o-mini` series) support [Predicted Outputs](https://platform.openai.com/docs/guides/latency-optimization#use-predicted-outputs), which allow you to pass in a known portion of the LLM's expected output ahead of time to reduce latency. This is useful for cases such as editing text or code, where only a small part of the model's output will change.
+某些 OpenAI 模型（例如其 `gpt-4o` 和 `gpt-4o-mini` 系列）支持[预测输出](https://platform.openai.com/docs/guides/latency-optimization#use-predicted-outputs)，允许你提前传入 LLM 预期输出的已知部分以减少延迟。这对于编辑文本或代码等情况非常有用，其中只有一小部分模型的输出会更改。
 
-Here's an example:
+这是一个例子：
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
@@ -1182,35 +1181,34 @@ const modelWithPredictions = new ChatOpenAI({
 
 const codeSample = `
 /// <summary>
-/// Represents a user with a first name, last name, and username.
+/// 表示一个用户，包含名字、姓氏和用户名。
 /// </summary>
 public class User
 {
 /// <summary>
-/// Gets or sets the user's first name.
+/// 获取或设置用户的名字。
 /// </summary>
 public string FirstName { get; set; }
 
 /// <summary>
-/// Gets or sets the user's last name.
+/// 获取或设置用户的姓氏。
 /// </summary>
 public string LastName { get; set; }
 
 /// <summary>
-/// Gets or sets the user's username.
+/// 获取或设置用户的用户名。
 /// </summary>
 public string Username { get; set; }
 }
 `;
 
-// Can also be attached ahead of time
-// using `model.bind({ prediction: {...} })`;
+// 也可以提前使用 `model.bind({ prediction: {...} })` 进行绑定；
 await modelWithPredictions.invoke(
   [
     {
       role: "user",
       content:
-        "Replace the Username property with an Email property. Respond only with code, and with no markdown formatting.",
+        "将 Username 属性替换为 Email 属性。只回复代码，不要使用 Markdown 格式。",
     },
     {
       role: "user",
@@ -1229,7 +1227,7 @@ await modelWithPredictions.invoke(
 ```text
 AIMessage {
   "id": "chatcmpl-AQLyQKnazr7lEV7ejLTo1UqhzHDBl",
-  "content": "/// <summary>\n/// Represents a user with a first name, last name, and email.\n/// </summary>\npublic class User\n{\n/// <summary>\n/// Gets or sets the user's first name.\n/// </summary>\npublic string FirstName { get; set; }\n\n/// <summary>\n/// Gets or sets the user's last name.\n/// </summary>\npublic string LastName { get; set; }\n\n/// <summary>\n/// Gets or sets the user's email.\n/// </summary>\npublic string Email { get; set; }\n}",
+  "content": "/// <summary>\n/// 表示一个用户，包含名字、姓氏和电子邮件。\n/// </summary>\npublic class User\n{\n/// <summary>\n/// 获取或设置用户的名字。\n/// </summary>\npublic string FirstName { get; set; }\n\n/// <summary>\n/// 获取或设置用户的姓氏。\n/// </summary>\npublic string LastName { get; set; }\n\n/// <summary>\n/// 获取或设置用户的电子邮件。\n/// </summary>\npublic string Email { get; set; }\n}",
   "additional_kwargs": {},
   "response_metadata": {
     "tokenUsage": {
@@ -1269,31 +1267,31 @@ AIMessage {
 }
 ```
 
-Note that currently predictions are billed as additional tokens and will increase your usage and costs in exchange for this reduced latency.
+请注意，目前预测会作为额外的令牌计费，会增加你的使用量和成本，以换取更低的延迟。
 
-## Audio output
+## 音频输出
 
-Some OpenAI models (such as `gpt-4o-audio-preview`) support generating audio output. This example shows how to use that feature:
+某些 OpenAI 模型（例如 `gpt-4o-audio-preview`）支持生成音频输出。此示例展示了如何使用该功能：
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
 
 const modelWithAudioOutput = new ChatOpenAI({
   model: "gpt-4o-audio-preview",
-  // You may also pass these fields to `.bind` as a call argument.
-  modalities: ["text", "audio"], // Specifies that the model should output audio.
+  // 你也可以将这些字段作为调用参数传递给 `.bind`。
+  modalities: ["text", "audio"], // 指定模型应输出音频。
   audio: {
     voice: "alloy",
     format: "wav",
   },
 });
 
-const audioOutputResult = await modelWithAudioOutput.invoke("Tell me a joke about cats.");
+const audioOutputResult = await modelWithAudioOutput.invoke("给我讲一个关于猫的笑话。");
 const castAudioContent = audioOutputResult.additional_kwargs.audio as Record<string, any>;
 
 console.log({
   ...castAudioContent,
-  data: castAudioContent.data.slice(0, 100) // Sliced for brevity
+  data: castAudioContent.data.slice(0, 100) // 为简洁起见进行了切片
 })
 ```
 
@@ -1302,15 +1300,15 @@ console.log({
   id: 'audio_67129e9466f48190be70372922464162',
   data: 'UklGRgZ4BABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAATElTVBoAAABJTkZPSVNGVA4AAABMYXZmNTguMjkuMTAwAGRhdGHA',
   expires_at: 1729277092,
-  transcript: "Why did the cat sit on the computer's keyboard? Because it wanted to keep an eye on the mouse!"
+  transcript: "猫为什么会坐在电脑键盘上？因为它想盯着老鼠（鼠标）！"
 }
 ```
 
-We see that the audio data is returned inside the `data` field. We are also provided an `expires_at` date field. This field represents the date the audio response will no longer be accessible on the server for use in multi-turn conversations.
+我们看到音频数据在 `data` 字段中返回。我们还会得到一个 `expires_at` 日期字段。这个字段表示音频响应在服务器上不再可访问的日期，在此期间内可用于多轮对话。
 
-### Streaming audio output
+### 流式传输音频输出
 
-OpenAI also supports streaming audio output. Here's an example:
+OpenAI 也支持流式传输音频输出。这是一个例子：
 
 ```typescript
 import { AIMessageChunk } from "@langchain/core/messages";
@@ -1322,11 +1320,11 @@ const modelWithStreamingAudioOutput = new ChatOpenAI({
   modalities: ["text", "audio"],
   audio: {
     voice: "alloy",
-    format: "pcm16", // Format must be `pcm16` for streaming
+    format: "pcm16", // 流式传输时格式必须是 `pcm16`
   },
 });
 
-const audioOutputStream = await modelWithStreamingAudioOutput.stream("Tell me a joke about cats.");
+const audioOutputStream = await modelWithStreamingAudioOutput.stream("给我讲一个关于猫的笑话。");
 let finalAudioOutputMsg: AIMessageChunk | undefined;
 for await (const chunk of audioOutputStream) {
   finalAudioOutputMsg = finalAudioOutputMsg ? concat(finalAudioOutputMsg, chunk) : chunk;
@@ -1335,23 +1333,23 @@ const castStreamedAudioContent = finalAudioOutputMsg?.additional_kwargs.audio as
 
 console.log({
   ...castStreamedAudioContent,
-  data: castStreamedAudioContent.data.slice(0, 100) // Sliced for brevity
+  data: castStreamedAudioContent.data.slice(0, 100) // 为简洁起见进行了切片
 })
 ```
 
 ```javascript
 {
   id: 'audio_67129e976ce081908103ba4947399a3eaudio_67129e976ce081908103ba4947399a3e',
-  transcript: 'Why was the cat sitting on the computer? Because it wanted to keep an eye on the mouse!',
+  transcript: '猫为什么会坐在电脑上？因为它想盯着老鼠（鼠标）！',
   index: 0,
   data: 'CgAGAAIADAAAAA0AAwAJAAcACQAJAAQABQABAAgABQAPAAAACAADAAUAAwD8/wUA+f8MAPv/CAD7/wUA///8/wUA/f8DAPj/AgD6',
   expires_at: 1729277096
 }
 ```
 
-### Audio input
+### 音频输入
 
-These models also support passing audio as input. For this, you must specify `input_audio` fields as seen below:
+这些模型也支持将音频作为输入传递。为此，你必须如下所示指定 `input_audio` 字段：
 
 ```typescript
 import { HumanMessage } from "@langchain/core/messages";
@@ -1360,24 +1358,24 @@ const userInput = new HumanMessage({
   content: [{
     type: "input_audio",
     input_audio: {
-      data: castAudioContent.data, // Reuse the base64 data from the first example
+      data: castAudioContent.data, // 重用第一个例子中的 base64 数据
       format: "wav",
     },
   }]
 })
 
-// Reuse the same model instance
+// 重用相同的模型实例
 const userInputAudioRes = await modelWithAudioOutput.invoke([userInput]);
 
 console.log((userInputAudioRes.additional_kwargs.audio as Record<string, any>).transcript);
 ```
 
 ```text
-That's a great joke! It's always fun to imagine why cats do the funny things they do. Keeping an eye on the "mouse" is a creatively punny way to describe it!
+这真是个很棒的笑话！想象猫为什么会做那些有趣的事情总是很有趣。用“盯着老鼠（鼠标）”来形容真是有创意又双关！
 ```
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `ChatOpenAI` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-openai/ChatOpenAI).
+有关所有 `ChatOpenAI` 功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-openai/ChatOpenAI)。

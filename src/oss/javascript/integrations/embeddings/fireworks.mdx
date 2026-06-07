@@ -1,40 +1,40 @@
 ---
-title: "FireworksEmbeddings integration"
-description: "Integrate with the FireworksEmbeddings embedding model using LangChain JavaScript."
+title: "FireworksEmbeddings 集成"
+description: "使用 LangChain JavaScript 与 FireworksEmbeddings 嵌入模型进行集成。"
 ---
 
-This will help you get started with FireworksEmbeddings [embedding models](/oss/integrations/embeddings) using LangChain. For detailed documentation on `FireworksEmbeddings` features and configuration options, please refer to the [API reference](https://reference.langchain.com/javascript/langchain-fireworks/FireworksEmbeddings).
+这将帮助你开始使用 LangChain 与 FireworksEmbeddings [嵌入模型](/oss/integrations/embeddings)。有关 `FireworksEmbeddings` 特性与配置选项的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-fireworks/FireworksEmbeddings)。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | Local | [Py support](https://python.langchain.com/docs/integrations/embeddings/fireworks/) | Downloads | Version |
+| 类 | 包 | 本地 | [Python 支持](https://python.langchain.com/docs/integrations/embeddings/fireworks/) | 下载量 | 版本 |
 | :--- | :--- | :---: | :---: |  :---: | :---: |
 | [`FireworksEmbeddings`](https://reference.langchain.com/javascript/langchain-fireworks/FireworksEmbeddings) | [`@langchain/fireworks`](https://www.npmjs.com/package/@langchain/fireworks) | ❌ | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/fireworks?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/fireworks?style=flat-square&label=%20&) |
 
-## Setup
+## 设置
 
-To access Fireworks embedding models you'll need to create a Fireworks account, get an API key, and install the `@langchain/fireworks` integration package.
+要访问 Fireworks 嵌入模型，你需要创建一个 Fireworks 账户，获取 API 密钥，并安装 `@langchain/fireworks` 集成包。
 
-### Credentials
+### 凭证
 
-Head to [fireworks.ai](https://fireworks.ai/) to sign up to `Fireworks` and generate an API key. Once you've done this set the `FIREWORKS_API_KEY` environment variable:
+前往 [fireworks.ai](https://fireworks.ai/) 注册 `Fireworks` 并生成 API 密钥。完成之后，设置 `FIREWORKS_API_KEY` 环境变量：
 
 ```bash
 export FIREWORKS_API_KEY="your-api-key"
 ```
 
-If you want to get automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果你希望获得模型调用的自动追踪，还可以通过取消下面注释来设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```bash
 # export LANGSMITH_TRACING="true"
 # export LANGSMITH_API_KEY="your-api-key"
 ```
 
-### Installation
+### 安装
 
-The LangChain `FireworksEmbeddings` integration lives in the `@langchain/fireworks` package:
+LangChain 的 `FireworksEmbeddings` 集成位于 `@langchain/fireworks` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -48,9 +48,9 @@ pnpm add @langchain/fireworks @langchain/core
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and embed text:
+现在我们可以实例化模型对象并对文本进行嵌入：
 
 ```typescript
 import { FireworksEmbeddings } from "@langchain/fireworks";
@@ -60,45 +60,45 @@ const embeddings = new FireworksEmbeddings({
 });
 ```
 
-## Indexing and retrieval
+## 索引与检索
 
-Embedding models are often used in retrieval-augmented generation (RAG) flows, both as part of indexing data as well as later retrieving it. For more detailed instructions, please see our RAG tutorials under the [**Learn** tab](/oss/learn/).
+嵌入模型通常用于检索增强生成（RAG）流程中，既包括索引数据，也包括后续检索数据。有关更详细的说明，请参阅我们位于 [**学习** 标签页](/oss/learn/) 下的 RAG 教程。
 
-Below, see how to index and retrieve data using the `embeddings` object we initialized above. In this example, we will index and retrieve a sample document using the demo [`MemoryVectorStore`](/oss/integrations/vectorstores/memory).
+下面演示如何使用上面初始化的 `embeddings` 对象进行索引和检索。在此示例中，我们将使用演示版的 [`MemoryVectorStore`](/oss/integrations/vectorstores/memory) 索引并检索一个样本文档。
 
 ```typescript
-// Create a vector store with a sample text
+// 使用示例文本创建向量存储
 import { MemoryVectorStore } from "@langchain/classic/vectorstores/memory";
 
-const text = "LangChain is the framework for building context-aware reasoning applications";
+const text = "LangChain 是构建上下文感知推理应用的框架";
 
 const vectorstore = await MemoryVectorStore.fromDocuments(
   [{ pageContent: text, metadata: {} }],
   embeddings,
 );
 
-// Use the vector store as a retriever that returns a single document
+// 将向量存储用作返回单个文档的检索器
 const retriever = vectorstore.asRetriever(1);
 
-// Retrieve the most similar text
-const retrievedDocuments = await retriever.invoke("What is LangChain?");
+// 检索最相似的文本
+const retrievedDocuments = await retriever.invoke("什么是 LangChain?");
 
 retrievedDocuments[0].pageContent;
 ```
 
 ```text
-"LangChain is the framework for building context-aware reasoning applications"
+"LangChain 是构建上下文感知推理应用的框架"
 ```
 
-## Direct usage
+## 直接使用
 
-Under the hood, the vectorstore and retriever implementations are calling `embeddings.embedDocument(...)` and `embeddings.embedQuery(...)` to create embeddings for the text(s) used in `fromDocuments` and the retriever's `invoke` operations, respectively.
+在底层，向量存储和检索器的实现分别调用 `embeddings.embedDocument(...)` 和 `embeddings.embedQuery(...)` 来为 `fromDocuments` 中使用的文本以及检索器 `invoke` 操作中的文本生成嵌入。
 
-You can directly call these methods to get embeddings for your own use cases.
+你可以直接调用这些方法，以满足你自己的使用场景。
 
-### Embed single texts
+### 嵌入单个文本
 
-You can embed queries for search with `embedQuery`. This generates a vector representation specific to the query:
+你可以使用 `embedQuery` 为查询文本生成用于搜索的嵌入。这会生成特定于该查询的向量表示：
 
 ```typescript
 const singleVector = await embeddings.embedQuery(text);
@@ -145,12 +145,12 @@ console.log(singleVector.slice(0, 100));
 ]
 ```
 
-### Embed multiple texts
+### 嵌入多个文本
 
-You can embed multiple texts for indexing with `embedDocuments`. The internals used for this method may (but do not have to) differ from embedding queries:
+你可以使用 `embedDocuments` 为多个文本生成用于索引的嵌入。此方法内部使用的机制可能（但并不必须）与嵌入查询时不同：
 
 ```typescript
-const text2 = "LangGraph is a library for building stateful, multi-actor applications with LLMs";
+const text2 = "LangGraph 是一个用于构建有状态、多参与者的 LLM 应用的库";
 
 const vectors = await embeddings.embedDocuments([text, text2]);
 
@@ -235,6 +235,6 @@ console.log(vectors[1].slice(0, 100));
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `FireworksEmbeddings` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-fireworks/FireworksEmbeddings).
+有关所有 `FireworksEmbeddings` 特性与配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-fireworks/FireworksEmbeddings)。

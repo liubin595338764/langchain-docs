@@ -1,50 +1,50 @@
 ---
-title: "ChatFireworks integration"
-description: "Integrate with the ChatFireworks chat model using LangChain JavaScript."
+title: "ChatFireworks 集成"
+description: "使用 LangChain JavaScript 集成 ChatFireworks 对话模型。"
 ---
 
-[Fireworks AI](https://fireworks.ai/) is an AI inference platform to run and customize models. For a list of all models served by Fireworks see the [Fireworks docs](https://fireworks.ai/models).
+[Fireworks AI](https://fireworks.ai/) 是一个用于运行和定制模型的 AI 推理平台。Fireworks 提供的所有模型请参考 [Fireworks 文档](https://fireworks.ai/models)。
 
-This guide will help you getting started with `ChatFireworks` [chat models](/oss/langchain/models). For detailed documentation of all `ChatFireworks` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-fireworks/ChatFireworks).
+本指南将帮助您快速上手 `ChatFireworks` [对话模型](/oss/langchain/models)。有关 `ChatFireworks` 所有特性和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-fireworks/ChatFireworks)。
 
-## Overview
+## 概述
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | [PY support](https://python.langchain.com/docs/integrations/chat/fireworks) | Downloads | Version |
+| 类 | 包 | 可序列化 | [PY 支持](https://python.langchain.com/docs/integrations/chat/fireworks) | 下载量 | 版本 |
 | :--- | :--- | :---: |  :---: | :---: | :---: |
 | [`ChatFireworks`](https://reference.langchain.com/javascript/langchain-fireworks/ChatFireworks) | [`@langchain/fireworks`](https://www.npmjs.com/package/@langchain/fireworks) | ✅ | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/fireworks?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/fireworks?style=flat-square&label=%20&) |
 
-### Model features
+### 模型特性
 
-See the links in the table headers below for guides on how to use specific features.
+下表头中的链接引导您了解如何使用具体功能。
 
-| [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output) | [Image input](/oss/langchain/messages#multimodal) | Audio input | Video input | [Token-level streaming](/oss/langchain/streaming/) | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output) | [图像输入](/oss/langchain/messages#multimodal) | 音频输入 | 视频输入 | [令牌级流式输出](/oss/langchain/streaming/) | [令牌用量](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
 | :---: | :---: | :---: |  :---: | :---: | :---: | :---: | :---: |
 | ✅ | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
 
-## Setup
+## 设置
 
-To access `ChatFireworks` models you'll need to create a Fireworks account, get an API key, and install the `@langchain/fireworks` integration package.
+要访问 `ChatFireworks` 模型，您需要创建一个 Fireworks 账号，获取 API 密钥，并安装 `@langchain/fireworks` 集成包。
 
-### Credentials
+### 凭证
 
-Head to [the Fireworks website](https://fireworks.ai/login) to sign up to Fireworks and generate an API key. Once you've done this set the `FIREWORKS_API_KEY` environment variable:
+前往 [Fireworks 网站](https://fireworks.ai/login) 注册 Fireworks 并生成 API 密钥。完成后，设置 `FIREWORKS_API_KEY` 环境变量：
 
 ```bash
 export FIREWORKS_API_KEY="your-api-key"
 ```
 
-If you want to get automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果您希望获得模型调用的自动追踪，还可以取消下方注释以设置您的 [LangSmith](/langsmith/home) API 密钥：
 
 ```bash
 # export LANGSMITH_TRACING="true"
 # export LANGSMITH_API_KEY="your-api-key"
 ```
 
-### Installation
+### 安装
 
-The LangChain `ChatFireworks` integration lives in the `@langchain/fireworks` package:
+LangChain 的 `ChatFireworks` 集成位于 `@langchain/fireworks` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -58,9 +58,9 @@ pnpm add @langchain/fireworks @langchain/core
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and generate chat completions:
+现在我们可以实例化模型对象并生成对话补全：
 
 ```typescript
 import { ChatFireworks } from "@langchain/fireworks"
@@ -71,11 +71,11 @@ const llm = new ChatFireworks({
     maxTokens: undefined,
     timeout: undefined,
     maxRetries: 2,
-    // other params...
+    // 其他参数...
 })
 ```
 
-## Invocation
+## 调用
 
 ```typescript
 const aiMsg = await llm.invoke([
@@ -121,6 +121,6 @@ J'adore la programmation.
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `ChatFireworks` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-fireworks/ChatFireworks).
+有关 `ChatFireworks` 所有特性和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-fireworks/ChatFireworks)。

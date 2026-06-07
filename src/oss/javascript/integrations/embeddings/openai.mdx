@@ -1,41 +1,41 @@
 ---
-title: "OpenAIEmbeddings integration"
-sidebarTitle: "Embeddings"
-description: "Integrate with the OpenAIEmbeddings embedding model using LangChain JavaScript."
+title: "OpenAIEmbeddings 集成"
+sidebarTitle: "嵌入（Embeddings）"
+description: "使用 LangChain JavaScript 集成 OpenAIEmbeddings 嵌入模型。"
 ---
 
-This will help you get started with OpenAIEmbeddings [embedding models](/oss/integrations/embeddings) using LangChain. For detailed documentation on `OpenAIEmbeddings` features and configuration options, please refer to the [API reference](https://reference.langchain.com/javascript/langchain-openai/OpenAIEmbeddings).
+这篇文章将帮助你使用 LangChain 快速上手 OpenAIEmbeddings [嵌入模型](/oss/integrations/embeddings)。有关 `OpenAIEmbeddings` 功能和配置选项的详细文档，请参考 [API 参考](https://reference.langchain.com/javascript/langchain-openai/OpenAIEmbeddings)。
 
-## Overview
+## 概述
 
-### Integration details
+### 集成详情
 
-| Class | Package | Local | [Py support](https://python.langchain.com/docs/integrations/embeddings/openai/) | Downloads | Version |
+| 类 | 包 | 本地 | [Py 支持](https://python.langchain.com/docs/integrations/embeddings/openai/) | 下载量 | 版本 |
 | :--- | :--- | :---: | :---: |  :---: | :---: |
-| [`OpenAIEmbeddings`](https://reference.langchain.com/javascript/langchain-openai/OpenAIEmbeddings) | [`@langchain/openai`](https://www.npmjs.com/package/@langchain/openai) | ❌ | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/openai?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/openai?style=flat-square&label=%20&) |
+| [`OpenAIEmbeddings`](https://reference.langchain.com/javascript/langchain-openai/OpenAIEmbeddings) | [`@langchain/openai`](https://www.npmjs.com/package/@langchain/openai) | ❌ | ✅ | ![NPM - 下载量](https://img.shields.io/npm/dm/@langchain/openai?style=flat-square&label=%20&) | ![NPM - 版本](https://img.shields.io/npm/v/@langchain/openai?style=flat-square&label=%20&) |
 
-## Setup
+## 设置
 
-To access OpenAIEmbeddings embedding models you'll need to create an OpenAI account, get an API key, and install the `@langchain/openai` integration package.
+要访问 OpenAIEmbeddings 嵌入模型，你需要创建一个 OpenAI 账户、获取一个 API 密钥，并安装 `@langchain/openai` 集成包。
 
-### Credentials
+### 凭证
 
-Head to [platform.openai.com](https://platform.openai.com) to sign up to OpenAI and generate an API key. Once you've done this set the `OPENAI_API_KEY` environment variable:
+前往 [platform.openai.com](https://platform.openai.com) 注册 OpenAI 并生成一个 API 密钥。完成此操作后，设置 `OPENAI_API_KEY` 环境变量：
 
 ```bash
 export OPENAI_API_KEY="your-api-key"
 ```
 
-If you want to get automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果你想对模型调用进行自动追踪，你也可以取消下面的注释来设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```bash
 # export LANGSMITH_TRACING="true"
 # export LANGSMITH_API_KEY="your-api-key"
 ```
 
-### Installation
+### 安装
 
-The LangChain OpenAIEmbeddings integration lives in the `@langchain/openai` package:
+LangChain OpenAIEmbeddings 集成位于 `@langchain/openai` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -49,31 +49,30 @@ pnpm add @langchain/openai @langchain/core
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-Now you can instantiate the embeddings model:
+现在你可以实例化这个嵌入模型：
 
 ```typescript
 import { OpenAIEmbeddings } from "@langchain/openai";
 
 const embeddings = new OpenAIEmbeddings({
-  apiKey: "YOUR-API-KEY", // In Node.js defaults to process.env.OPENAI_API_KEY
-  batchSize: 512, // Default value if omitted is 512. Max is 2048
+  apiKey: "YOUR-API-KEY", // 在 Node.js 中默认为 process.env.OPENAI_API_KEY
+  batchSize: 512, // 如果省略，默认值为 512。最大值为 2048
   model: "text-embedding-3-large",
 });
 ```
 
-If you're part of an organization, you can set `process.env.OPENAI_ORGANIZATION` to your OpenAI organization id, or pass it in as `organization` when
-initializing the model.
+如果你隶属于某个组织，可以将 `process.env.OPENAI_ORGANIZATION` 设置为你的 OpenAI 组织 ID，或者在初始化模型时将其作为 `organization` 参数传入。
 
-## Indexing and retrieval
+## 索引和检索
 
-Embedding models are often used in retrieval-augmented generation (RAG) flows, both as part of indexing data as well as later retrieving it. For more detailed instructions, please see our RAG tutorials under the [**Learn** tab](/oss/learn/).
+嵌入模型常用于检索增强生成（RAG）流程中，既作为索引数据的一部分，也用于后续的检索。有关更详细的说明，请参阅 **学习** 选项卡下的 RAG 教程。
 
-Below, see how to index and retrieve data using the `embeddings` object we initialized above. In this example, we will index and retrieve a sample document using the demo [`MemoryVectorStore`](/oss/integrations/vectorstores/memory).
+下面，看看如何使用我们上面初始化的 `embeddings` 对象进行索引和检索数据。在这个例子中，我们将使用演示版的 [`MemoryVectorStore`](/oss/integrations/vectorstores/memory) 来索引和检索一个示例文档。
 
 ```typescript
-// Create a vector store with a sample text
+// 使用示例文本创建一个向量存储
 import { MemoryVectorStore } from "@langchain/classic/vectorstores/memory";
 
 const text = "LangChain is the framework for building context-aware reasoning applications";
@@ -83,10 +82,10 @@ const vectorstore = await MemoryVectorStore.fromDocuments(
   embeddings,
 );
 
-// Use the vector store as a retriever that returns a single document
+// 将向量存储用作返回单个文档的检索器
 const retriever = vectorstore.asRetriever(1);
 
-// Retrieve the most similar text
+// 检索最相似的文本
 const retrievedDocuments = await retriever.invoke("What is LangChain?");
 
 retrievedDocuments[0].pageContent;
@@ -96,15 +95,15 @@ retrievedDocuments[0].pageContent;
 LangChain is the framework for building context-aware reasoning applications
 ```
 
-## Direct usage
+## 直接使用
 
-Under the hood, the vectorstore and retriever implementations are calling `embeddings.embedDocument(...)` and `embeddings.embedQuery(...)` to create embeddings for the text(s) used in `fromDocuments` and the retriever's `invoke` operations, respectively.
+在底层，向量存储和检索器的实现分别是调用 `embeddings.embedDocument(...)` 和 `embeddings.embedQuery(...)` 来为 `fromDocuments` 和检索器的 `invoke` 操作中使用的文本创建嵌入。
 
-You can directly call these methods to get embeddings for your own use cases.
+你可以直接调用这些方法来为你自己的用例获取嵌入。
 
-### Embed single texts
+### 嵌入单个文本
 
-You can embed queries for search with `embedQuery`. This generates a vector representation specific to the query:
+你可以使用 `embedQuery` 为搜索嵌入查询。这会生成一个特定于该查询的向量表示：
 
 ```typescript
 const singleVector = await embeddings.embedQuery(text);
@@ -137,9 +136,9 @@ console.log(singleVector.slice(0, 100));
 ]
 ```
 
-### Embed multiple texts
+### 嵌入多个文本
 
-You can embed multiple texts for indexing with `embedDocuments`. The internals used for this method may (but do not have to) differ from embedding queries:
+你可以使用 `embedDocuments` 为索引嵌入多个文本。此方法内部使用的逻辑可能（但不一定）与嵌入查询不同：
 
 ```typescript
 const text2 = "LangGraph is a library for building stateful, multi-actor applications with LLMs";
@@ -197,9 +196,9 @@ console.log(vectors[1].slice(0, 100));
 ]
 ```
 
-## Specifying dimensions
+## 指定维度
 
-With the `text-embedding-3` class of models, you can specify the size of the embeddings you want returned. For example by default `text-embedding-3-large` returns embeddings of dimension 3072:
+对于 `text-embedding-3` 类模型，你可以指定希望返回的嵌入的维度大小。例如，默认情况下 `text-embedding-3-large` 返回维度为 3072 的嵌入：
 
 ```typescript
 import { OpenAIEmbeddings } from "@langchain/openai";
@@ -216,7 +215,7 @@ console.log(vectorsDefaultDimensions[0].length);
 3072
 ```
 
-By passing in `dimensions: 1024` we can reduce the size of our embeddings to 1024:
+通过传入 `dimensions: 1024`，我们可以将嵌入的维度大小减小到 1024：
 
 ```typescript
 import { OpenAIEmbeddings } from "@langchain/openai";
@@ -234,9 +233,9 @@ console.log(vectors1024[0].length);
 1024
 ```
 
-## Custom URLs
+## 自定义 URL
 
-You can customize the base URL the SDK sends requests to by passing a `configuration` parameter like this:
+你可以通过传入一个 `configuration` 参数来自定义 SDK 发送请求的基础 URL，如下所示：
 
 ```typescript
 import { OpenAIEmbeddings } from "@langchain/openai";
@@ -248,12 +247,12 @@ const model = new OpenAIEmbeddings({
 });
 ```
 
-You can also pass other `ClientOptions` parameters accepted by the official SDK.
+你还可以传入官方 SDK 支持的其他 `ClientOptions` 参数。
 
-If you are hosting on Azure OpenAI, see the [dedicated page instead](/oss/integrations/embeddings/azure_openai).
+如果你在 Azure OpenAI 上托管，请转而参阅[专用页面](/oss/integrations/embeddings/azure_openai)。
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `OpenAIEmbeddings` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-openai/OpenAIEmbeddings).
+有关所有 `OpenAIEmbeddings` 功能和配置的详细文档，请访问 [API 参考](https://reference.langchain.com/javascript/langchain-openai/OpenAIEmbeddings)。
