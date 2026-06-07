@@ -147,6 +147,12 @@ These can be used directly using the `Makefile` or via the `docs` CLI tool:
 
 After running `make install`, you can use `make lint_prose` to ensure your writing meets our style guide rules.
 
+## build
+
+```
+make export MINT_EXPORT_ARGS='--output ../langchain-docs-export.zip'
+```
+
 ### Codespell
 
 `make lint` runs `uv run codespell src` to check source documentation for common spelling errors.
