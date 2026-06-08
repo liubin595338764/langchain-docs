@@ -1,21 +1,21 @@
 ---
-title: "PerplexitySearchResults integration"
-description: "Integrate with the PerplexitySearchResults tool using LangChain JavaScript."
+title: "PerplexitySearchResults 集成"
+description: "使用 LangChain JavaScript 与 PerplexitySearchResults 工具集成。"
 ---
 
-The [Perplexity Search API](https://docs.perplexity.ai/docs/search/quickstart) returns real-time, grounded web search results. `PerplexitySearchResults` is a LangChain [tool](/oss/integrations/tools/) wrapper that lets agents query the API and receive a JSON array of search results.
+[Perplexity Search API](https://docs.perplexity.ai/docs/search/quickstart) 返回实时、基于事实的网络搜索结果。`PerplexitySearchResults` 是一个 LangChain [工具](https://docs.langchain.com/oss/integrations/tools/) 封装器，让代理能够查询该 API 并接收 JSON 格式的搜索结果数组。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | [PY support](https://python.langchain.com/docs/integrations/tools/perplexity_search/) | Version |
+| Class | Package | [Python 支持](https://python.langchain.com/docs/integrations/tools/perplexity_search/) | Version |
 | :--- | :--- | :---: | :---: |
 | [`PerplexitySearchResults`](https://reference.langchain.com/javascript/langchain-perplexity/PerplexitySearchResults) | [`@langchain/perplexity`](https://www.npmjs.com/package/@langchain/perplexity) | ✅ | ![NPM - Version](https://img.shields.io/npm/v/@langchain/perplexity?style=flat-square&label=%20&) |
 
-## Setup
+## 设置
 
-The integration lives in the `@langchain/perplexity` package:
+该集成位于 `@langchain/perplexity` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -29,22 +29,22 @@ pnpm add @langchain/perplexity @langchain/core
 ```
 </CodeGroup>
 
-### Credentials
+### 凭证
 
-Set up a [Perplexity API key](https://www.perplexity.ai/account/api/keys) and set it as an environment variable named `PERPLEXITY_API_KEY`:
+设置一个 [Perplexity API 密钥](https://www.perplexity.ai/account/api/keys)，并将其设置为名为 `PERPLEXITY_API_KEY` 的环境变量：
 
 ```typescript
 process.env.PERPLEXITY_API_KEY = "your-api-key";
 ```
 
-It's also helpful (but not needed) to set up [LangSmith](https://smith.langchain.com/) for best-in-class observability:
+设置 [LangSmith](https://smith.langchain.com/) 来获得一流的可观测性也是有帮助的（但不是必需的）：
 
 ```typescript
 process.env.LANGSMITH_TRACING = "true";
 process.env.LANGSMITH_API_KEY = "your-api-key";
 ```
 
-## Instantiation
+## 实例化
 
 ```typescript
 import { PerplexitySearchResults } from "@langchain/perplexity";
@@ -56,20 +56,20 @@ const tool = new PerplexitySearchResults({
 });
 ```
 
-Constructor options include `maxResults`, `country`, `searchDomainFilter`, `searchRecencyFilter`, `searchAfterDate`, and `searchBeforeDate`. See the [Perplexity Search API parameters](https://docs.perplexity.ai/docs/search/quickstart) for details.
+构造器选项包括 `maxResults`、`country`、`searchDomainFilter`、`searchRecencyFilter`、`searchAfterDate` 和 `searchBeforeDate`。详见 [Perplexity Search API 参数](https://docs.perplexity.ai/docs/search/quickstart)。
 
-## Invocation
+## 调用
 
-### Direct call
+### 直接调用
 
 ```typescript
 const result = await tool.invoke("Who won the most recent FIFA World Cup?");
 console.log(result);
 ```
 
-The tool returns a JSON-encoded array of search results, each with `title`, `url`, `snippet`, `date`, and `last_updated`.
+该工具返回一个 JSON 编码的搜索结果数组，每个结果包含 `title`、`url`、`snippet`、`date` 和 `last_updated` 字段。
 
-### Use with an agent
+### 与代理一起使用
 
 ```typescript
 import { ChatAnthropic } from "@langchain/anthropic";
@@ -89,6 +89,6 @@ const response = await agent.invoke({
 });
 ```
 
-## API reference
+## API 参考
 
-For detailed documentation of all `PerplexitySearchResults` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-perplexity/PerplexitySearchResults).
+有关所有 `PerplexitySearchResults` 功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-perplexity/PerplexitySearchResults)。

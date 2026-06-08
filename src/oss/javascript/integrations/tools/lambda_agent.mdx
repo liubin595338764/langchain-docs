@@ -1,25 +1,25 @@
 ---
-title: "Agent with AWS lambda integration"
-description: "Integrate with the Agent with AWS lambda tool using LangChain JavaScript."
+title: "与AWS Lambda集成的Agent"
+description: "使用LangChain JavaScript将Agent与AWS Lambda工具集成。"
 ---
 
-Full docs here: https://docs.aws.amazon.com/lambda/index.html
+完整文档请见：https://docs.aws.amazon.com/lambda/index.html
 
-**AWS Lambda** is a serverless computing service provided by Amazon Web Services (AWS), designed to allow developers to build and run applications and services without the need for provisioning or managing servers. This serverless architecture enables you to focus on writing and deploying code, while AWS automatically takes care of scaling, patching, and managing the infrastructure required to run your applications.
+**AWS Lambda** 是亚马逊云服务（AWS）提供的一种无服务器计算服务，旨在让开发人员无需预置或管理服务器即可构建和运行应用程序及服务。这种无服务器架构使您能够专注于编写和部署代码，而AWS会自动处理运行应用程序所需的扩缩容、修补和基础设施管理等事务。
 
-By including a AWSLambda in the list of tools provided to an Agent, you can grant your Agent the ability to invoke code running in your AWS Cloud for whatever purposes you need.
+通过将 AWSLambda 包含在提供给 Agent 的工具列表中，您可以赋予 Agent 调用运行在 AWS 云中的代码的能力，以满足您的任何需求。
 
-When an Agent uses the AWSLambda tool, it will provide an argument of type `string` which will in turn be passed into the Lambda function via the `event` parameter.
+当 Agent 使用 AWSLambda 工具时，它会提供一个 `string` 类型的参数，该参数将通过 `event` 参数传入 Lambda 函数。
 
-This quick start will demonstrate how an Agent could use a Lambda function to send an email via [Amazon Simple Email Service](https://aws.amazon.com/ses/). The lambda code which sends the email is not provided, but if you'd like to learn how this could be done, see [how to send email with Lambda and SES](https://repost.aws/knowledge-center/lambda-send-email-ses). Keep in mind this is an intentionally simple example; Lambda can used to execute code for a near infinite number of other purposes (including executing more Langchains)!
+本快速入门将演示 Agent 如何使用 Lambda 函数通过 [Amazon Simple Email Service](https://aws.amazon.com/ses/) 发送电子邮件。发送电子邮件的 Lambda 代码并未提供，但如果您想了解如何实现，请参阅[如何使用 Lambda 和 SES 发送电子邮件](https://repost.aws/knowledge-center/lambda-send-email-ses)。请记住，这是一个故意简化的示例；Lambda 可用于执行几乎无穷无尽的其他用途的代码（包括执行更多的 Langchain 链）！
 
-### Note about credentials:
+### 关于凭证的注意事项：
 
-- If you have not run [`aws configure`](https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-configure.html) via the AWS CLI, the `region`, `accessKeyId`, and `secretAccessKey` must be provided to the AWSLambda constructor.
-- The IAM role corresponding to those credentials must have permission to invoke the lambda function.
+- 如果您没有通过 AWS CLI 运行过 [`aws configure`](https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-configure.html)，则必须为 AWSLambda 构造函数提供 `region`、`accessKeyId` 和 `secretAccessKey`。
+- 与这些凭证对应的 IAM 角色必须具有调用该 Lambda 函数的权限。
 
 <Tip>
-See [this section for general instructions on installing LangChain packages](/oss/langchain/install).
+请参阅[此章节了解安装 LangChain 包的通用指南](/oss/langchain/install)。
 </Tip>
 
 ```bash npm
@@ -52,7 +52,7 @@ const result = await executor.invoke({ input });
 console.log(result);
 ```
 
-## Related
+## 相关
 
-- Tool [conceptual guide](/oss/langchain/tools)
-- Tool [how-to guides](/oss/langchain/tools)
+- 工具 [概念指南](/oss/langchain/tools)
+- 工具 [操作指南](/oss/langchain/tools)

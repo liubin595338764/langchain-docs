@@ -1,26 +1,27 @@
 ---
-title: "Azure Cosmos DB for NoSQL integration"
-description: "Integrate with the Azure Cosmos DB for NoSQL vector store using LangChain JavaScript."
+title: "Azure Cosmos DB for NoSQL 集成"
+description: "使用 LangChain JavaScript 集成 Azure Cosmos DB for NoSQL 向量存储。"
 ---
 
-> [Azure Cosmos DB for NoSQL](https://learn.microsoft.com/azure/cosmos-db/nosql/) provides support for querying items with flexible schemas and native support for JSON. It now offers vector indexing and search. This feature is designed to handle high-dimensional vectors, enabling efficient and accurate vector search at any scale. You can now store vectors directly in the documents alongside your data. Each document in your database can contain not only traditional schema-free data, but also high-dimensional vectors as other properties of the documents.
+> [Azure Cosmos DB for NoSQL](https://learn.microsoft.com/azure/cosmos-db/nosql/) 支持查询具有灵活架构的项，并原生支持 JSON。它现在还提供向量索引和搜索功能，旨在处理高维向量，从而在任何规模下实现高效、准确的向量搜索。你现在可以将向量直接与数据一起存储在文档中。数据库中的每个文档不仅可以包含传统的无模式数据，还可以包含高维向量作为文档的其他属性。
 
-Learn how to leverage the vector search capabilities of Azure Cosmos DB for NoSQL from [this page](https://learn.microsoft.com/azure/cosmos-db/nosql/vector-search). If you don't have an Azure account, you can [create a free account](https://azure.microsoft.com/free/) to get started.
+如需了解如何利用 Azure Cosmos DB for NoSQL 的向量搜索功能，请参见[此页面](https://learn.microsoft.com/azure/cosmos-db/nosql/vector-search)。如果你还没有 Azure 账户，可以[创建一个免费账户](https://azure.microsoft.com/free/)开始使用。
 
-## Setup
+## 设置
 
-You'll first need to install the [`@langchain/azure-cosmosdb`](https://www.npmjs.com/package/@langchain/azure-cosmosdb) package:
+你首先需要安装 [`@langchain/azure-cosmosdb`](https://www.npmjs.com/package/@langchain/azure-cosmosdb) 包：
 
 <Tip>
-See [this section for general instructions on installing LangChain packages](/oss/langchain/install).
+请参阅[此部分了解安装 LangChain 包的通用说明](/oss/langchain/install)。
 </Tip>
 
 ```bash npm
 npm install @langchain/azure-cosmosdb @langchain/core
 ```
-You'll also need to have an Azure Cosmos DB for NoSQL instance running. You can deploy a free version on Azure Portal without any cost, following [this guide](https://learn.microsoft.com/azure/cosmos-db/nosql/quickstart-portal).
 
-Once you have your instance running, make sure you have the connection string. You can find them in the Azure Portal, under the "Settings / Keys" section of your instance. Then you need to set the following environment variables:
+你还需要运行一个 Azure Cosmos DB for NoSQL 实例。可以按照[此指南](https://learn.microsoft.com/azure/cosmos-db/nosql/quickstart-portal)，在 Azure 门户上免费部署。
+
+实例运行后，请确保你拥有连接字符串。你可以在 Azure 门户中实例的“Settings / Keys”部分找到它们。然后需要设置以下环境变量：
 
 ```bash .env example
 # Use connection string to authenticate
@@ -30,9 +31,9 @@ AZURE_COSMOSDB_NOSQL_CONNECTION_STRING=
 AZURE_COSMOSDB_NOSQL_ENDPOINT=
 ```
 
-### Using Azure Managed identity
+### 使用 Azure 托管标识
 
-If you're using Azure Managed Identity, you can configure the credentials like this:
+如果你使用的是 Azure 托管标识，可以像这样配置凭据：
 
 ```typescript
 import { AzureCosmosDBNoSQLVectorStore } from "@langchain/azure-cosmosdb";
@@ -50,22 +51,22 @@ const store = new AzureCosmosDBNoSQLVectorStore(new OpenAIEmbeddings(), {
 ```
 
 <Info>
-**When using Azure Managed Identity and role-based access control, you must ensure that the database and container have been created beforehand. RBAC does not provide permissions to create databases and containers. You can get more information about the permission model in the [Azure Cosmos DB documentation](https://learn.microsoft.com/azure/cosmos-db/how-to-setup-rbac#permission-model).**
+**使用 Azure 托管标识和基于角色的访问控制时，必须确保事先已创建数据库和容器。RBAC 不提供创建数据库和容器的权限。你可以在 [Azure Cosmos DB 文档](https://learn.microsoft.com/azure/cosmos-db/how-to-setup-rbac#permission-model) 中获取有关权限模型的更多信息。**
 
 
 </Info>
 
-### Security considerations when using filters
+### 使用筛选器时的安全注意事项
 
 <Warning>
-**Using filters with user-provided input can be a security risk if the data is not sanitized properly. Follow the recommendation below to prevent potential security issues.**
+**如果数据未经适当清理，对用户提供的输入使用筛选器可能会带来安全风险。请遵循以下建议，防止潜在的安全问题。**
 
 
 </Warning>
 
-Allowing raw user input to be concatenated into SQL-like clauses - such as `WHERE ${userFilter}` - introduces a critical risk of SQL injection attacks, potentially exposing unintended data or compromising your system's integrity. To mitigate this, always use Azure Cosmos DB's parameterized query mechanism, passing in `@param` placeholders, which cleanly separates the query logic from user-provided input.
+允许将原始用户输入拼接到类似 SQL 的子句中，例如 `WHERE ${userFilter}`，会引入严重的 SQL 注入攻击风险，可能意外暴露数据或危及系统完整性。为降低风险，请始终使用 Azure Cosmos DB 的参数化查询机制，传入 `@param` 占位符，从而将查询逻辑与用户提供的输入清晰地分离。
 
-Here is an example of unsafe code:
+以下是不安全代码的示例：
 
 ```typescript
 import { AzureCosmosDBNoSQLVectorStore } from "@langchain/azure-cosmosdb";
@@ -80,9 +81,10 @@ const unsafeQuerySpec = {
 
 await store.delete({ filter: unsafeQuerySpec });
 ```
-If the attacker provides `123 OR 1=1`, then the query becomes `SELECT * FROM c WHERE c.metadata.userId = '123' OR 1=1`, which forces the condition to always be true, causing it to bypass the intended filter and delete all documents.
 
-To prevent this injection risk, you define a placeholder like `@userId` and Cosmos DB binds the user input separately as a parameter, ensuring it is treated strictly as data and not executable query logic as shown below.
+如果攻击者提供了 `123 OR 1=1`，那么查询会变成 `SELECT * FROM c WHERE c.metadata.userId = '123' OR 1=1`，这会使条件始终为真，从而绕过预期的筛选器并删除所有文档。
+
+为了防止这种注入风险，你需要定义一个占位符，例如 `@userId`，Cosmos DB 会将用户输入作为单独的参数进行绑定，确保它严格作为数据处理，而不是可执行的查询逻辑，如下所示。
 
 ```typescript
 import { SqlQuerySpec } from "@azure/cosmos";
@@ -95,14 +97,13 @@ const safeQuerySpec: SqlQuerySpec = {
 await store.delete({ filter: safeQuerySpec });
 ```
 
-Now, if the attacker enters `123 OR 1=1`, the input will be treated as a literal string value to match, and not as part of the query structure.
+现在，如果攻击者输入 `123 OR 1=1`，该输入将被视为要匹配的字面量字符串值，而不会成为查询结构的一部分。
 
-Please refer to the official documentation on [parameterized queries in Azure Cosmos DB for NoSQL](https://learn.microsoft.com/azure/cosmos-db/nosql/query/parameterized-queries) for more usage examples and best practices.
+请参阅 [Azure Cosmos DB for NoSQL 中的参数化查询](https://learn.microsoft.com/azure/cosmos-db/nosql/query/parameterized-queries) 官方文档，了解更多使用示例和最佳实践。
 
-## Usage example
+## 使用示例
 
-Below is an example that indexes documents from a file in Azure Cosmos DB for NoSQL, runs a vector search query, and finally uses a chain to answer a question in natural language
-based on the retrieved documents.
+下面是一个示例，它从文件中读取文档并将其索引到 Azure Cosmos DB for NoSQL 中，执行向量搜索查询，最后使用一个链来根据检索到的文档用自然语言回答问题。
 
 ```typescript
 import { AzureCosmosDBNoSQLVectorStore } from "@langchain/azure-cosmosdb";
@@ -183,20 +184,20 @@ console.log(res.answer);
 await store.delete();
 ```
 
-## Advanced search options
+## 高级搜索选项
 
-All search types are accessed through the unified `similaritySearch` and `similaritySearchWithScore` methods using the `searchType` parameter in the filter options. Search types are available as constants from `AzureCosmosDBNoSQLSearchType`:
+所有搜索类型都可以通过统一的 `similaritySearch` 和 `similaritySearchWithScore` 方法，在筛选选项中使用 `searchType` 参数进行访问。搜索类型以常量的形式从 `AzureCosmosDBNoSQLSearchType` 中提供：
 
-Available search types:
+可用的搜索类型：
 
-- `AzureCosmosDBNoSQLSearchType.Vector` (default): Standard vector similarity search
-- `AzureCosmosDBNoSQLSearchType.VectorScoreThreshold`: Vector search with minimum score filter
-- `AzureCosmosDBNoSQLSearchType.FullTextSearch`: Full-text search using FullTextContains (preview)
-- `AzureCosmosDBNoSQLSearchType.FullTextRanking`: Full-text search with BM25 ranking (preview)
-- `AzureCosmosDBNoSQLSearchType.Hybrid`: Hybrid vector + full-text search using RRF (preview)
-- `AzureCosmosDBNoSQLSearchType.HybridScoreThreshold`: Hybrid search with score threshold (preview)
+- `AzureCosmosDBNoSQLSearchType.Vector`（默认）：标准向量相似性搜索
+- `AzureCosmosDBNoSQLSearchType.VectorScoreThreshold`：带最低分数筛选的向量搜索
+- `AzureCosmosDBNoSQLSearchType.FullTextSearch`：使用 FullTextContains 的全文搜索（预览）
+- `AzureCosmosDBNoSQLSearchType.FullTextRanking`：使用 BM25 评分的全文搜索（预览）
+- `AzureCosmosDBNoSQLSearchType.Hybrid`：使用 RRF 的混合向量 + 全文搜索（预览）
+- `AzureCosmosDBNoSQLSearchType.HybridScoreThreshold`：带分数阈值的混合搜索（预览）
 
-You can also set a default search type when creating the store using the `defaultSearchType` configuration option, so you don't have to specify it in every query:
+你也可以在创建存储时使用 `defaultSearchType` 配置选项设置默认搜索类型，这样就不必在每次查询时指定它：
 
 ```typescript
 import {
@@ -212,9 +213,9 @@ const store = new AzureCosmosDBNoSQLVectorStore(new OpenAIEmbeddings(), {
 });
 ```
 
-### Vector search with score threshold
+### 带分数阈值的向量搜索
 
-Filter results based on a minimum similarity score:
+根据最低相似度分数筛选结果：
 
 ```typescript
 import {
@@ -243,9 +244,9 @@ for (const [doc, score] of results) {
 }
 ```
 
-### Maximal Marginal Relevance (MMR) search
+### 最大边际相关性（MMR）搜索
 
-MMR search balances relevance with diversity in the results:
+MMR 搜索可以在相关性与多样性之间取得平衡：
 
 ```typescript
 import { AzureCosmosDBNoSQLVectorStore } from "@langchain/azure-cosmosdb";
@@ -263,13 +264,13 @@ const results = await store.maxMarginalRelevanceSearch("machine learning", {
 });
 ```
 
-## Full-text and hybrid search (preview)
+## 全文搜索和混合搜索（预览）
 
 <Warning>
-Full-text and hybrid search are preview features in Azure Cosmos DB. You need to configure your container with a full-text policy and appropriate indexing to use these features. See the [Azure Cosmos DB documentation](https://learn.microsoft.com/azure/cosmos-db/gen-ai/full-text-search) for setup instructions.
+全文搜索和混合搜索是 Azure Cosmos DB 的预览功能。你需要为容器配置全文策略和适当的索引才能使用这些功能。请参阅 [Azure Cosmos DB 文档](https://learn.microsoft.com/azure/cosmos-db/gen-ai/full-text-search) 了解设置说明。
 </Warning>
 
-To use full-text or hybrid search, enable it when creating the store:
+要使用全文搜索或混合搜索，请在创建存储时启用它：
 
 ```typescript
 import {
@@ -297,7 +298,7 @@ const store = new AzureCosmosDBNoSQLVectorStore(new OpenAIEmbeddings(), {
 });
 ```
 
-### Full-text search
+### 全文搜索
 
 ```typescript
 // Full-text search using FullTextContains in the filter clause
@@ -307,7 +308,7 @@ const fullTextResults = await store.similaritySearch("", 10, {
 });
 ```
 
-### Full-text ranking
+### 全文排名
 
 ```typescript
 // Full-text ranking with BM25 scoring
@@ -319,9 +320,9 @@ const rankingResults = await store.similaritySearch("", 10, {
 });
 ```
 
-### Hybrid search
+### 混合搜索
 
-Hybrid search combines vector similarity with full-text search using Reciprocal Rank Fusion (RRF):
+混合搜索使用倒数排序融合（RRF）将向量相似度与全文搜索相结合：
 
 ```typescript
 // Hybrid search combining vector and full-text results
@@ -350,9 +351,9 @@ const filteredResults = await store.similaritySearchWithScore(
 );
 ```
 
-## Utility methods
+## 工具方法
 
-### Delete documents
+### 删除文档
 
 ```typescript
 // Delete specific documents by ID
@@ -370,7 +371,7 @@ await store.delete({
 await store.delete();
 ```
 
-### Access the underlying container
+### 访问底层容器
 
 ```typescript
 // Get direct access to the Cosmos DB container for advanced operations
@@ -380,7 +381,7 @@ const { resources } = await container.items
   .fetchAll();
 ```
 
-## Related
+## 相关
 
-- Vector store [conceptual guide](/oss/integrations/vectorstores)
-- Vector store [how-to guides](/oss/integrations/vectorstores)
+- 向量存储[概念指南](/oss/integrations/vectorstores)
+- 向量存储[操作指南](/oss/integrations/vectorstores)

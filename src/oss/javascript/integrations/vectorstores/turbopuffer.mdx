@@ -1,23 +1,23 @@
 ---
-title: "TurbopufferVectorStore integration"
-description: "Integrate with the TurbopufferVectorStore using LangChain JavaScript."
+title: "TurbopufferVectorStore 集成"
+description: "使用 LangChain JavaScript 与 TurbopufferVectorStore 集成。"
 ---
 
-[turbopuffer](https://turbopuffer.com) is a fast, cost-efficient vector database for search and retrieval.
+[turbopuffer](https://turbopuffer.com) 是一个快速、高性价比的向量数据库，适用于搜索和检索。
 
-This guide helps you get started with the turbopuffer [vector store](/oss/integrations/vectorstores). For detailed documentation of all `TurbopufferVectorStore` features and configurations, see the [API reference](https://reference.langchain.com/javascript/langchain-turbopuffer/TurbopufferVectorStore).
+本指南将帮助你快速上手 turbopuffer [向量存储](/oss/integrations/vectorstores)。如需了解所有 `TurbopufferVectorStore` 功能与配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-turbopuffer/TurbopufferVectorStore)。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | [PY support](https://python.langchain.com/docs/integrations/vectorstores/turbopuffer/) | Downloads | Version |
+| 类 | 包 | [Python 支持](https://python.langchain.com/docs/integrations/vectorstores/turbopuffer/) | 下载量 | 版本 |
 | :--- | :--- | :---: | :---: | :---: |
 | [`TurbopufferVectorStore`](https://reference.langchain.com/javascript/langchain-turbopuffer/TurbopufferVectorStore) | [`@langchain/turbopuffer`](https://www.npmjs.com/package/@langchain/turbopuffer) | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/turbopuffer?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/turbopuffer?style=flat-square&label=%20&) |
 
-## Setup
+## 环境设置
 
-[Sign up for a turbopuffer account](https://turbopuffer.com/join), create an API key, and install `@langchain/turbopuffer`, the official `@turbopuffer/turbopuffer` client, `@langchain/core`, and an embeddings provider (this guide uses [OpenAI embeddings](/oss/integrations/embeddings/openai)).
+[注册 turbopuffer 账号](https://turbopuffer.com/join)，创建一个 API 密钥，并安装 `@langchain/turbopuffer`、官方 `@turbopuffer/turbopuffer` 客户端、`@langchain/core` 以及一个嵌入模型提供程序（本指南使用 [OpenAI 嵌入](/oss/integrations/embeddings/openai)）。
 
 <CodeGroup>
 ```bash npm
@@ -31,19 +31,19 @@ pnpm add @langchain/turbopuffer @turbopuffer/turbopuffer @langchain/core @langch
 ```
 </CodeGroup>
 
-### Credentials
+### 凭据
 
-Set your API key as an environment variable:
+将你的 API 密钥设置为环境变量：
 
 ```typescript
 process.env.TURBOPUFFER_API_KEY = "your-api-key";
 ```
 
-Optionally set a [region](https://turbopuffer.com/docs/regions) (for example `gcp-us-central1`).
+也可以设置一个[区域](https://turbopuffer.com/docs/regions)（例如 `gcp-us-central1`）。
 
-## Instantiation
+## 实例化
 
-Create a turbopuffer client and namespace, then pass the namespace to `TurbopufferVectorStore`:
+创建一个 turbopuffer 客户端和命名空间，然后将命名空间传递给 `TurbopufferVectorStore`：
 
 ```typescript
 import { OpenAIEmbeddings } from "@langchain/openai";
@@ -64,11 +64,11 @@ const vectorStore = new TurbopufferVectorStore(embeddings, {
 });
 ```
 
-## Manage vector store
+## 管理向量存储
 
-### Add items to vector store
+### 向向量存储中添加条目
 
-Currently, only string metadata values are supported.
+目前仅支持字符串类型的元数据值。
 
 ```typescript
 import type { Document } from "@langchain/core/documents";
@@ -89,15 +89,15 @@ const ids = await vectorStore.addDocuments([
 ]);
 ```
 
-### Delete items from vector store
+### 从向量存储中删除条目
 
 ```typescript
 await vectorStore.delete({ ids: [ids[ids.length - 1]] });
 ```
 
-## Query vector store
+## 查询向量存储
 
-### Query directly
+### 直接查询
 
 ```typescript
 const results = await vectorStore.similaritySearch("hello", 1);
@@ -107,7 +107,7 @@ for (const doc of results) {
 }
 ```
 
-Filter by metadata using turbopuffer filter expressions. See the [turbopuffer filter documentation](https://turbopuffer.com/docs/reference/query#filter-parameters) for supported operators.
+使用 turbopuffer 过滤表达式按元数据过滤。有关支持的运算符，请参阅 [turbopuffer 过滤文档](https://turbopuffer.com/docs/reference/query#filter-parameters)。
 
 ```typescript
 const results2 = await vectorStore.similaritySearch("hello", 1, [
@@ -121,7 +121,7 @@ for (const doc of results2) {
 }
 ```
 
-### Upsert with existing IDs
+### 使用已有 ID 进行覆盖更新
 
 ```typescript
 await vectorStore.addDocuments(
@@ -144,22 +144,22 @@ await vectorStore.addDocuments(
 );
 ```
 
-### Delete all vectors in the namespace
+### 删除命名空间中的所有向量
 
 ```typescript
 await vectorStore.delete({ deleteAll: true });
 ```
 
-### Usage for retrieval-augmented generation
+### 在检索增强生成（RAG）中的应用
 
-For guides on how to use this vector store for retrieval-augmented generation (RAG), see the following sections:
+有关如何使用此向量存储进行检索增强生成（RAG）的指南，请参阅以下章节：
 
-- [Build a RAG app with LangChain](/oss/langchain/rag).
-- [Agentic RAG](/oss/langgraph/agentic-rag)
-- [Retrieval docs](/oss/langchain/retrieval)
+- [使用 LangChain 构建 RAG 应用](/oss/langchain/rag)。
+- [智能体 RAG](/oss/langgraph/agentic-rag)
+- [检索文档](/oss/langchain/retrieval)
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `TurbopufferVectorStore` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-turbopuffer/TurbopufferVectorStore).
+如需了解所有 `TurbopufferVectorStore` 功能与配置的详细文档，请访问 [API 参考](https://reference.langchain.com/javascript/langchain-turbopuffer/TurbopufferVectorStore)。

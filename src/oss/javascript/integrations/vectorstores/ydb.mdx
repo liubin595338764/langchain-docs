@@ -1,23 +1,23 @@
 ---
-title: "YDB integration"
-description: "Integrate with the YDBVectorStore vector store using LangChain JavaScript."
+title: "YDB 集成"
+description: "使用 LangChain JavaScript 与 YDBVectorStore 向量存储集成。"
 ---
 
-> [YDB](https://ydb.tech/) is a versatile open source Distributed SQL Database that combines high availability and scalability with strong consistency and ACID transactions. It accommodates transactional (OLTP), analytical (OLAP), and streaming workloads simultaneously.
+> [YDB](https://ydb.tech/) 是一个多功能的开源分布式 SQL 数据库，兼具高可用性、可扩展性、强一致性和 ACID 事务。它能同时处理事务型（OLTP）、分析型（OLAP）和流式工作负载。
 
-This guide provides a quick overview for getting started with the `YDBVectorStore` [vector store](/oss/integrations/vectorstores). For detailed documentation of all features and configurations, head to the [YDB LangChain.js guide](https://ydb.js.org/guide/langchain/).
+本指南将快速介绍如何开始使用 `YDBVectorStore` [向量存储](/oss/integrations/vectorstores)。有关所有功能和配置的详细文档，请参阅 [YDB LangChain.js 指南](https://ydb.js.org/guide/langchain/)。
 
-## Setup
+## 设置
 
-Set up a local YDB instance with Docker:
+使用 Docker 设置本地 YDB 实例：
 
 ```bash
 docker run -d -p 2136:2136 --name ydb-langchain -e YDB_USE_IN_MEMORY_PDISKS=true -h localhost ydbplatform/local-ydb:trunk
 ```
 
-Install `@ydbjs/langchain` and `@langchain/core` to use this integration.
+安装 `@ydbjs/langchain` 和 `@langchain/core` 以使用此集成。
 
-This guide uses [OpenAI embeddings](/oss/integrations/embeddings/openai) as an example. You can use [other supported embeddings models](/oss/integrations/embeddings) instead.
+本指南以 [OpenAI 嵌入](/oss/integrations/embeddings/openai)为例。你也可以使用[其他支持的嵌入模型](/oss/integrations/embeddings)。
 
 <CodeGroup>
 ```bash npm
@@ -31,26 +31,26 @@ pnpm add @ydbjs/langchain @langchain/openai @langchain/core
 ```
 </CodeGroup>
 
-### Credentials
+### 凭证
 
-There are no credentials required for a local YDB instance. Make sure you have installed the packages shown above.
+本地 YDB 实例无需凭证。请确保已安装上述软件包。
 
-If you are using OpenAI embeddings for this guide, set your OpenAI key:
+如果你在本指南中使用 OpenAI 嵌入，请设置 OpenAI 密钥：
 
 ```typescript
 process.env.OPENAI_API_KEY = "YOUR_API_KEY";
 ```
 
-If you want to get automated tracing of your model calls, you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果你想对模型调用进行自动追踪，还可以通过取消下面代码的注释来设置 [LangSmith](/langsmith/home) API 密钥：
 
 ```typescript
 // process.env.LANGSMITH_TRACING="true"
 // process.env.LANGSMITH_API_KEY="your-api-key"
 ```
 
-## Instantiation
+## 实例化
 
-To instantiate the vector store, pass an embeddings model and a connection string. When the store creates the driver, it also manages its lifecycle:
+实例化向量存储时，请传入一个嵌入模型和一个连接字符串。存储创建驱动程序后，也会管理其生命周期：
 
 ```typescript
 import { YDBVectorStore } from "@ydbjs/langchain";
@@ -65,7 +65,7 @@ await using vectorStore = new YDBVectorStore(embeddings, {
 });
 ```
 
-The `await using` syntax automatically disposes of the store and closes its driver when the variable goes out of scope. If you do not use `await using`, call `close()` manually when you are finished:
+`await using` 语法会在变量离开作用域时自动释放存储并关闭其驱动程序。如果不使用 `await using`，请在完成时手动调用 `close()`：
 
 ```typescript
 const vectorStore = new YDBVectorStore(embeddings, {
@@ -75,11 +75,11 @@ const vectorStore = new YDBVectorStore(embeddings, {
 vectorStore.close();
 ```
 
-## Manage vector store
+## 管理向量存储
 
-### Add items to vector store
+### 向向量存储中添加项
 
-Add documents using the `addDocuments` method. Documents without an ID receive auto-generated UUIDs, and re-inserting a document with an existing ID replaces it.
+使用 `addDocuments` 方法添加文档。没有 ID 的文档将自动生成 UUID，重新插入已有 ID 的文档会将其替换。
 
 ```typescript
 import { Document } from "@langchain/core/documents";
@@ -104,21 +104,21 @@ const documents = [document1, document2, document3];
 const ids = await vectorStore.addDocuments(documents);
 ```
 
-### Delete items from vector store
+### 从向量存储中删除项
 
-Delete specific documents by ID:
+按 ID 删除特定文档：
 
 ```typescript
 await vectorStore.delete({ ids: [ids[ids.length - 1]] });
 ```
 
-## Query vector store
+## 查询向量存储
 
-Once your vector store has been created and the relevant documents have been added, you will most likely wish to query it during the running of your chain or agent.
+创建向量存储并添加相关文档后，你很可能希望在运行链或代理时查询它。
 
-### Query directly
+### 直接查询
 
-Perform a simple similarity search as follows:
+执行简单的相似度搜索，示例如下：
 
 ```typescript
 const results = await vectorStore.similaritySearch("biology", 2);
@@ -128,7 +128,7 @@ for (const doc of results) {
 }
 ```
 
-To execute a similarity search and receive the corresponding scores, run:
+要执行相似度搜索并获取对应的分数，请运行：
 
 ```typescript
 const resultsWithScore = await vectorStore.similaritySearchWithScore("biology", 2);
@@ -138,7 +138,7 @@ for (const [doc, score] of resultsWithScore) {
 }
 ```
 
-You can also filter results by metadata. Filters are passed as key-value pairs and combined with `AND` logic:
+你还可以按元数据筛选结果。筛选条件以键值对形式传入，并使用 `AND` 逻辑组合：
 
 ```typescript
 const filteredResults = await vectorStore.similaritySearch("biology", 2, {
@@ -146,9 +146,9 @@ const filteredResults = await vectorStore.similaritySearch("biology", 2, {
 });
 ```
 
-### Query by turning into retriever
+### 通过转换为检索器进行查询
 
-You can also transform the vector store into a [retriever](/oss/langchain/retrieval) for easier usage in your chains:
+你也可以将向量存储转换为[检索器](/oss/langchain/retrieval)，以便在链中更轻松地使用：
 
 ```typescript
 const retriever = vectorStore.asRetriever({
@@ -157,14 +157,14 @@ const retriever = vectorStore.asRetriever({
 await retriever.invoke("biology");
 ```
 
-## Usage for retrieval-augmented generation
+## 用于检索增强生成
 
-For guides on how to use this vector store for retrieval-augmented generation (RAG), see the following sections:
+有关如何使用此向量存储进行检索增强生成（RAG）的指南，请参阅以下章节：
 
-- [Build a RAG app with LangChain](/oss/langchain/rag)
+- [使用 LangChain 构建 RAG 应用](/oss/langchain/rag)
 - [Agentic RAG](/oss/langgraph/agentic-rag)
-- [Retrieval docs](/oss/langchain/retrieval)
+- [检索文档](/oss/langchain/retrieval)
 
-## API reference
+## API 参考
 
-For detailed documentation of all `YDBVectorStore` features and configurations, including search strategies, approximate nearest-neighbor indexing, and column customization, head to the [YDB LangChain.js guide](https://ydb.js.org/guide/langchain/).
+有关所有 `YDBVectorStore` 功能和配置的详细文档，包括搜索策略、近似最近邻索引和列自定义，请参阅 [YDB LangChain.js 指南](https://ydb.js.org/guide/langchain/)。

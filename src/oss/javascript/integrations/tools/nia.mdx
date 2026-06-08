@@ -1,21 +1,21 @@
 ---
-title: "Nia Toolkit integration"
-description: "Integrate with the Nia search and index API using LangChain JavaScript."
+title: "Nia Toolkit 集成"
+description: "使用 LangChain JavaScript 集成 Nia 搜索和索引 API。"
 ---
 
-[Nia](https://trynia.ai) is a search and index API that continuously provides context from docs, research papers, datasets, codebases, and more—so agents never rely on stale data. Scalable, 5x cheaper, and reliable.
+[Nia](https://trynia.ai) 是一个搜索和索引 API，持续从文档、研究论文、数据集、代码库等提供上下文——因此智能体永远不会依赖过时数据。可扩展、便宜5倍且可靠。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | [PY support](/oss/integrations/tools/nia) | Version |
+| 类 | 包 | [Python 支持](/oss/integrations/tools/nia) | 版本 |
 | :--- | :--- | :---: | :---: |
 | [`NiaToolkit`](https://github.com/nozomio-labs/nia-langchain) | [`@nozomioai/langchain-nia`](https://www.npmjs.com/package/@nozomioai/langchain-nia) | ✅ | ![NPM - Version](https://img.shields.io/npm/v/@nozomioai/langchain-nia?style=flat-square&label=%20&) |
 
-## Setup
+## 设置
 
-The integration lives in the `@nozomioai/langchain-nia` package:
+该集成位于 `@nozomioai/langchain-nia` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -29,24 +29,24 @@ pnpm add @nozomioai/langchain-nia @langchain/core
 ```
 </CodeGroup>
 
-### Credentials
+### 凭证
 
-Sign up at [trynia.ai](https://trynia.ai) to get an API key.
+在 [trynia.ai](https://trynia.ai) 注册以获取 API 密钥。
 
 ```typescript
 process.env.NIA_API_KEY = "nk_...";
 ```
 
-It's also helpful (but not needed) to set up [LangSmith](https://smith.langchain.com) for best-in-class observability:
+设置 [LangSmith](https://smith.langchain.com) 也有帮助（非必需），以获得一流的可观测性：
 
 ```typescript
 process.env.LANGSMITH_TRACING = "true";
 process.env.LANGSMITH_API_KEY = "your-api-key";
 ```
 
-## Instantiation
+## 实例化
 
-### Using the toolkit
+### 使用工具包
 
 ```typescript
 import { NiaToolkit } from "@nozomioai/langchain-nia";
@@ -62,7 +62,7 @@ const toolkit = new NiaToolkit({
 const tools = toolkit.getTools(); // 20 tools
 ```
 
-### Using individual tools
+### 使用单个工具
 
 ```typescript
 import { NiaSearch } from "@nozomioai/langchain-nia";
@@ -70,9 +70,9 @@ import { NiaSearch } from "@nozomioai/langchain-nia";
 const tool = new NiaSearch();
 ```
 
-## Invocation
+## 调用
 
-### Search across indexed sources
+### 跨已索引源搜索
 
 ```typescript
 import { NiaSearch } from "@nozomioai/langchain-nia";
@@ -81,7 +81,7 @@ const tool = new NiaSearch();
 const result = await tool.invoke({ query: "how to use React hooks" });
 ```
 
-### Search the web
+### 搜索网络
 
 ```typescript
 import { NiaWebSearch } from "@nozomioai/langchain-nia";
@@ -90,7 +90,7 @@ const tool = new NiaWebSearch();
 const result = await tool.invoke({ query: "latest Node.js release", numResults: 5 });
 ```
 
-### Within an agent
+### 在智能体内
 
 ```typescript
 import { NiaToolkit } from "@nozomioai/langchain-nia";
@@ -105,31 +105,31 @@ const llmWithTools = llm.bindTools(tools);
 const result = await llmWithTools.invoke("Search for React hooks best practices");
 ```
 
-## Available tools
+## 可用工具
 
-| Tool | Description |
+| 工具 | 描述 |
 |------|-------------|
-| `NiaSearch` | Semantic search across indexed repos, docs, and data sources |
-| `NiaWebSearch` | Web search with category filtering and date range |
-| `NiaDeepResearch` | Multi-step comprehensive research |
-| `NiaUniversalSearch` | Search all sources simultaneously |
-| `NiaAdvisor` | Analyze code against indexed documentation |
-| `NiaIndex` | Index new sources (repos, docs, papers, datasets) |
-| `NiaSourceList` | List indexed sources with filtering |
-| `NiaSourceSubscribe` | Subscribe to pre-indexed public sources |
-| `NiaSourceSync` | Re-sync sources to pull latest changes |
-| `NiaRead` | Read files/pages from indexed sources |
-| `NiaGrep` | Regex search within indexed sources |
-| `NiaExplore` | Browse file tree of indexed sources |
-| `NiaGitHubSearch` | Search code in GitHub repositories |
-| `NiaGitHubRead` | Read files from GitHub repos |
-| `NiaGitHubGlob` | Find files matching glob patterns |
-| `NiaGitHubTree` | Browse repo file tree |
-| `NiaContextSave` | Save context for cross-agent sharing |
-| `NiaContextSearch` | Semantic search over saved contexts |
-| `NiaDependencySubscribe` | Auto-subscribe to docs for project dependencies |
-| `NiaDependencyAnalyze` | Preview indexable dependencies from a manifest |
+| `NiaSearch` | 跨已索引的代码仓库、文档和数据源进行语义搜索 |
+| `NiaWebSearch` | 支持类别筛选和日期范围的网络搜索 |
+| `NiaDeepResearch` | 多步骤全面研究 |
+| `NiaUniversalSearch` | 同时搜索所有数据源 |
+| `NiaAdvisor` | 依据已索引文档分析代码 |
+| `NiaIndex` | 索引新数据源（仓库、文档、论文、数据集） |
+| `NiaSourceList` | 列出已索引数据源（可筛选） |
+| `NiaSourceSubscribe` | 订阅预索引的公共数据源 |
+| `NiaSourceSync` | 重新同步数据源以拉取最新更改 |
+| `NiaRead` | 从已索引源中读取文件/页面 |
+| `NiaGrep` | 在已索引源内进行正则表达式搜索 |
+| `NiaExplore` | 浏览已索引源的文件树 |
+| `NiaGitHubSearch` | 搜索 GitHub 仓库中的代码 |
+| `NiaGitHubRead` | 从 GitHub 仓库读取文件 |
+| `NiaGitHubGlob` | 查找匹配 glob 模式的文件 |
+| `NiaGitHubTree` | 浏览仓库文件树 |
+| `NiaContextSave` | 保存上下文以供跨智能体共享 |
+| `NiaContextSearch` | 对已保存的上下文进行语义搜索 |
+| `NiaDependencySubscribe` | 自动订阅项目依赖项的文档 |
+| `NiaDependencyAnalyze` | 从清单预览可索引的依赖项 |
 
-## API reference
+## API 参考
 
-For detailed documentation, see the [langchain-nia GitHub repository](https://github.com/nozomio-labs/nia-langchain).
+有关详细文档，请参阅 [langchain-nia GitHub 仓库](https://github.com/nozomio-labs/nia-langchain)。

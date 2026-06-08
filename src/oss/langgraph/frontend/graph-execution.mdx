@@ -1,65 +1,45 @@
 ---
-title: Graph execution
-description: Visualize multi-step graph pipelines with per-node status and streaming content
+title: 图形执行
+description: 可视化多步骤图管道，展示每个节点的状态和流式内容
 ---
 
-LangGraph agents aren't black boxes. Every graph is composed of **named nodes**
-that execute in sequence or in parallel: classify, research, analyze,
-synthesize. Graph execution cards make this pipeline visible by rendering a card
-for each node, showing its status, streaming its content in real time, and
-tracking completion across the entire workflow. Users see exactly what the agent
-is doing, which step it's on, and what each step produced.
+LangGraph 智能体并非黑盒。每张图由**命名节点**组成，它们按顺序或并行执行：分类、研究、分析、综合。图执行卡片通过为每个节点渲染一张卡片来让这个管道可视化——展示其状态、实时流式传输内容，并跟踪整个工作流的完成进度。用户可以清晰地看到智能体在做什么、处于哪一步以及每一步产出了什么。
 
-This pattern is especially useful for production agents because it turns graph
-structure into product UX. Instead of treating the run as a single assistant
-response, you can expose the same checkpoints, node names, state keys, and
-stream metadata that LangGraph uses internally.
+这种模式对于生产环境的智能体尤其有用，因为它将图结构转化为了产品级的用户体验。与其将一次运行视作单一的助手回复，不如直接暴露 LangGraph 内部使用的相同的检查点、节点名、状态键和流元数据。
 
 import { PatternEmbed } from "/snippets/pattern-embed.jsx"
 import UseStreamTypeInference from '/snippets/oss/use-stream-type-inference.mdx';
 
 <PatternEmbed pattern="graph-execution-cards" />
 
-## How graph nodes map to UI cards
+## 图节点如何映射到 UI 卡片
 
-A LangGraph graph defines a series of nodes, each responsible for a specific
-task. For example, a research pipeline might have:
+一个 LangGraph 图定义了一系列节点，每个节点负责一个特定的任务。例如，一个研究管道可能包含：
 
-1. **Classify**: categorize the user's query
-2. **Research**: gather relevant information
-3. **Analyze**: draw conclusions from the research
-4. **Synthesize**: produce a final, polished response
+1. **分类**：对用户的查询进行分类
+2. **研究**：收集相关信息
+3. **分析**：根据研究得出结论
+4. **综合**：生成最终的精炼回复
 
-Each node writes its output to a specific key in the graph's state. On the
-frontend, you don't need to hardcode that mapping as @[`useStream`] discovers
-each node as it runs via `stream.subgraphs` and exposes a
-@[`SubgraphDiscoverySnapshot`] for every observed step:
+每个节点将其输出写入图状态中的特定键。在前端，你不需要将这种映射关系硬编码，因为 @[`useStream`] 会在运行时通过 `stream.subgraphs` 发现每一个节点，并为每个观察到的步骤暴露一个 @[`SubgraphDiscoverySnapshot`]：
 
 ```ts
-// Nodes are discovered automatically — no hardcoded list needed
+// 节点会被自动发现 — 无需硬编码列表
 const graphNodes = [...stream.subgraphs.values()];
 
-// Each snapshot carries the node name and current status
+// 每个快照都携带节点名和当前状态
 graphNodes.forEach((node) => {
-  console.log(node.nodeName, node.status); // "classify", "running"
+  console.log(node.nodeName, node.status); // 如 "classify", "running"
 });
 ```
 
-Use `node.nodeName` for labels in the progress bar and card headers. Pass each
-snapshot to `useMessages(stream, node)` to render node-scoped streaming content
-without coupling the UI to graph state key names.
+在进度条和卡片标题中使用 `node.nodeName` 作为标签。将每个快照传递给 `useMessages(stream, node)` 来渲染节点范围内的流式内容，而无需将 UI 与图状态的键名耦合。
 
-This mapping becomes the contract between your graph and your UI. Backend
-authors can add, rename, or reorder nodes intentionally, while frontend authors
-decide how each state key should be visualized: a status badge, markdown panel,
-table, chart, trace view, or approval card.
+这种映射关系构成了你的图与 UI 之间的契约。后端作者可以有意地添加、重命名或重新排序节点，而前端作者则决定如何将每个状态键可视化：一个状态徽章、Markdown 面板、表格、图表、追踪视图或审批卡片。
 
-## Setting up `useStream`
+## 设置 `useStream`
 
-Wire up @[`useStream`] as usual. The key properties you'll use are `messages`
-(for the conversation) and `subgraphs` (for the graph nodes discovered in the
-current run). Pass each discovered subgraph snapshot to a selector to read the
-messages scoped to that node.
+像平常一样接入 @[`useStream`]。你将用到的关键属性是 `messages`（用于对话）和 `subgraphs`（用于在当前运行中发现的图节点）。将每个发现的子图快照传递给一个选择器，以读取限定在该节点范围内的消息。
 
 <UseStreamTypeInference />
 
@@ -167,11 +147,9 @@ export class PipelineChatComponent {
 ```
 </CodeGroup>
 
-## Routing streaming tokens to nodes
+## 将流式令牌路由到节点
 
-As the graph streams, each discovered subgraph snapshot identifies the node it
-belongs to. Pass that snapshot to a selector hook or composable to read the
-messages scoped to that node:
+当图进行流式传输时，每个发现的子图快照都标识了它所属的节点。将该快照传递给一个选择器钩子或可组合函数，以读取限定在该节点范围内的消息：
 
 ```tsx
 import { AIMessage } from "langchain";
@@ -192,14 +170,11 @@ function NodeCard({
 }
 ```
 
-The first mounted selector opens a scoped subscription for that node namespace.
-When the node card unmounts, the subscription is released automatically.
+第一个被挂载的选择器会为该节点命名空间打开一个限定了范围的订阅。当节点卡片卸载时，订阅会自动释放。
 
-## Determining node status
+## 确定节点状态
 
-Each discovered node carries its current status. Use `node.status` directly;
-the discovery snapshot reports `"pending"`, `"running"`, `"complete"`, or
-`"error"`:
+每个发现的节点都携带着它当前的状态。直接使用 `node.status`；发现快照会报告 `"pending"`（等待中）、`"running"`（运行中）、`"complete"`（已完成）或 `"error"`（出错）：
 
 ```ts
 type NodeStatus = SubgraphDiscoverySnapshot["status"];
@@ -207,10 +182,9 @@ type NodeStatus = SubgraphDiscoverySnapshot["status"];
 const status: NodeStatus = node.status;
 ```
 
-## Building the pipeline progress bar
+## 构建管道进度条
 
-A horizontal progress bar at the top gives users a bird's-eye view of the
-entire pipeline. Each step is a labeled segment that fills in as nodes complete:
+顶部的水平进度条为用户提供了整个管道的鸟瞰视图。每个步骤都是一个带标签的段落，随着节点的完成而填充：
 
 ```tsx
 function PipelineProgress({
@@ -257,10 +231,9 @@ function PipelineProgress({
 }
 ```
 
-## Building collapsible NodeCard components
+## 构建可折叠的节点卡片组件
 
-Each node gets its own card that shows the status badge, content (streaming or
-final), and a collapsible body for long outputs:
+每个节点都有自己的卡片，展示状态徽章、内容（流式或最终）以及一个用于长输出的可折叠主体：
 
 ```tsx
 function NodeCard({
@@ -297,7 +270,7 @@ function NodeCard({
           <div className="prose prose-sm max-w-none">
             {lastAIMessage?.text?.trim()
               ? <Markdown>{lastAIMessage.text}</Markdown>
-              : <p className="italic text-gray-500">Processing...</p>}
+              : <p className="italic text-gray-500">正在处理...</p>}
           </div>
         </div>
       )}
@@ -306,24 +279,18 @@ function NodeCard({
 }
 ```
 
-## Streaming vs. completed content
+## 流式内容与已完成内容
 
-The node card reads scoped messages for both streaming and final content. This
-avoids assuming that a graph node name matches the state key it writes to (for
-example, `do_research` writes to `research` in the playground graph):
+节点卡片读取限定范围内的消息，用于流式内容和最终内容。这避免了假设图节点名称与其写入的状态键名相匹配（例如，在示例图中 `do_research` 写入到 `research` 键）：
 
-| Source | When to use |
+| 来源 | 何时使用 |
 | --- | --- |
-| `useMessages(stream, node)` | Render node-scoped streaming and final messages |
-| `stream.values` | Read whole-graph state such as the final `synthesis` field, using the actual state key |
+| `useMessages(stream, node)` | 渲染限定在节点范围内的流式消息和最终消息 |
+| `stream.values` | 使用实际的状态键，读取整个图的状态，例如最终的 `synthesis` 字段 |
 
-The pattern is: show the most recent scoped AI message in the node card, and
-use `stream.values` only when you intentionally need a graph state field.
+模式是：在节点卡片中显示最近一条限定范围内的 AI 消息，并且**仅**在你有意需要某个图状态字段时才使用 `stream.values`。
 
-Because scoped messages are tied to the producing node, the UI can support
-parallel graph paths without guessing from message order. Each card updates from
-the stream events that belong to its node, and completed values remain available
-through `stream.values`.
+因为限定范围的消息与生成它们的节点是绑定的，所以 UI 可以支持并行的图路径，而无需从消息顺序进行猜测。每张卡片都根据属于其节点的流事件进行更新，而已完成的值则通过 `stream.values` 保持可用。
 
 ```ts
 function NodeContent({ stream, node }: { stream: AnyStream; node: SubgraphDiscoverySnapshot }) {
@@ -335,15 +302,12 @@ function NodeContent({ stream, node }: { stream: AnyStream; node: SubgraphDiscov
 ```
 
 <Tip>
-Streaming content may include partial tokens or markdown that hasn't been
-fully formed yet. If you render markdown, make sure your renderer handles
-incomplete syntax gracefully (e.g., an unclosed bold marker `**`).
+流式内容可能包含尚未完全形成的部分令牌或 markdown。如果你渲染 markdown，请确保你的渲染器能优雅地处理不完整的语法（例如，未闭合的粗体标记 `**`）。
 </Tip>
 
-## Putting it all together
+## 整合在一起
 
-Here's the full card list that combines routing, status detection, and card
-rendering:
+以下是完整的卡片列表，它结合了路由、状态检测和卡片渲染：
 
 ```tsx
 function NodeCardList({
@@ -371,56 +335,36 @@ function NodeCardList({
 }
 ```
 
-## Use cases
+## 使用场景
 
-Graph execution cards work well for any multi-step pipeline where visibility
-matters:
+图执行卡片非常适用于任何需要关注可见性的多步骤管道：
 
-- **Research pipelines**: classify → gather sources → analyze → synthesize a
-  report
-- **Content generation**: outline → draft → fact-check → edit → publish
-- **Data processing**: ingest → validate → transform → aggregate → export
-- **Code generation**: understand requirements → plan architecture → write
-  code → review → test
-- **Decision workflows**: gather context → evaluate options → score
-  alternatives → recommend
+- **研究管道**：分类 → 收集来源 → 分析 → 综合生成报告
+- **内容生成**：大纲 → 草稿 → 事实核查 → 编辑 → 发布
+- **数据处理**：接入 → 验证 → 转换 → 聚合 → 导出
+- **代码生成**：理解需求 → 规划架构 → 编写代码 → 审查 → 测试
+- **决策工作流**：收集背景信息 → 评估选项 → 为备选方案打分 → 给出推荐
 
-## Handling dynamic pipelines
+## 处理动态管道
 
-Not all graphs have a fixed set of nodes. Some pipelines add or skip nodes
-based on the input. The discovery map contains only nodes observed for the
-current thread:
+并非所有图都有一组固定的节点。有些管道会根据输入添加或跳过节点。发现映射只包含当前线程观察到的节点：
 
 ```ts
 const activeNodes = [...stream.subgraphs.values()];
 ```
 
-This ensures your UI only shows cards for nodes that are relevant to the
-current execution, avoiding empty placeholder cards.
+这确保你的 UI 只显示与当前执行相关的节点卡片，避免出现空的占位卡片。
 
 <Info>
-If your graph has conditional branching (e.g., skip "Research" for simple
-factual queries), skipped nodes will not appear in `stream.subgraphs`. Your
-pipeline progress bar can render discovered nodes only or dim expected nodes
-that have no matching snapshot.
+如果你的图有条件分支（例如，对于简单的事实性查询跳过"研究"节点），被跳过的节点将不会出现在 `stream.subgraphs` 中。你的管道进度条可以只渲染已发现的节点，或者将那些没有对应快照的预期节点显示为灰色。
 </Info>
 
-## Best practices
+## 最佳实践
 
-- **Discover nodes from the stream**. Render cards from `stream.subgraphs`
-  rather than hardcoding expected nodes; conditional or skipped steps won't
-  appear until they run.
-- **Treat state keys as UI contracts**. Decide which graph outputs should be
-  stable enough for the frontend to render, and keep those keys documented next
-  to the graph definition.
-- **Use scoped messages for node cards**. They work while a node is streaming
-  and after it completes, without coupling UI cards to state key names.
-- **Auto-collapse completed nodes**. In long pipelines, auto-collapse finished
-  cards so users can focus on the currently active step.
-- **Show estimated timing**. If you have historical data on how long each node
-  takes, display a time estimate to set user expectations.
-- **Add a global progress indicator**. Complement per-node cards with an
-  overall progress bar (e.g., "Step 2 of 4") at the top of the pipeline view.
-- **Handle errors per node**. If a node fails, show the error in its card
-  without collapsing the entire pipeline. Other nodes may still complete
-  successfully.
+- **从流中发现节点**。从 `stream.subgraphs` 渲染卡片，而不是硬编码预期的节点；条件性或跳过的步骤在运行之前不会出现。
+- **将状态键视为 UI 契约**。确定哪些图输出对于前端渲染来说足够稳定，并在图定义的旁边记录这些键。
+- **为节点卡片使用限定范围的消息**。它们在节点流式传输期间和完成后都能工作，而无需将 UI 卡片与状态键名耦合。
+- **自动折叠已完成的节点**。在长管道中，自动折叠已完成的卡片，以便用户可以专注于当前活动的步骤。
+- **显示预估时间**。如果你有每个节点所需时长的历史数据，显示一个时间预估来设定用户期望。
+- **添加全局进度指示器**。在管道视图的顶部，用一个总体的进度条（例如，"第 2 步，共 4 步"）来补充单个节点卡片。
+- **按节点处理错误**。如果某个节点失败，在其卡片中显示错误，而不要折叠整个管道。其他节点可能仍能成功完成。

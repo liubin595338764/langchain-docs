@@ -1,38 +1,37 @@
 ---
 title: Azure DocumentDB
-description: Vector store integration for Azure DocumentDB
+description: Azure DocumentDB 的向量存储集成
 ---
 
-> [Azure DocumentDB](https://learn.microsoft.com/azure/documentdb/) makes it easy to create a database with full native MongoDB support. You can apply your MongoDB experience and continue to use your favorite MongoDB drivers, SDKs, and tools by pointing your application to the connection string. Use vector search in Azure DocumentDB to seamlessly integrate your AI-based applications with your data that's stored in Azure DocumentDB.
+> [Azure DocumentDB](https://learn.microsoft.com/azure/documentdb/) 让你可以轻松创建一个完全原生支持 MongoDB 的数据库。你可以运用已有的 MongoDB 经验，并通过将应用程序指向连接字符串，继续使用你喜欢的 MongoDB 驱动程序、SDK 和工具。在 Azure DocumentDB 中使用向量搜索，可以将基于 AI 的应用程序与你存储在 Azure DocumentDB 中的数据无缝集成。
 
-Azure DocumentDB provides developers with a fully managed MongoDB-compatible database service for building modern applications with a familiar architecture.
+Azure DocumentDB 为开发者提供了一个完全托管、兼容 MongoDB 的数据库服务，用于通过熟悉的架构构建现代应用程序。
 
-Learn how to leverage the vector search capabilities of Azure DocumentDB from [this page](https://learn.microsoft.com/azure/documentdb/vector-search). If you don't have an Azure account, you can [create a free account](https://azure.microsoft.com/free/) to get started.
+你可以从[此页面](https://learn.microsoft.com/azure/documentdb/vector-search)了解如何利用 Azure DocumentDB 的向量搜索功能。如果你还没有 Azure 账户，可以[创建一个免费账户](https://azure.microsoft.com/free/)来开始使用。
 
-## Setup
+## 设置
 
-You'll first need to install the [`@langchain/azure-cosmosdb`](https://www.npmjs.com/package/@langchain/azure-cosmosdb) package:
+首先，你需要安装 [`@langchain/azure-cosmosdb`](https://www.npmjs.com/package/@langchain/azure-cosmosdb) 包：
 
 <Tip>
-See [this section for general instructions on installing LangChain packages](/oss/langchain/install).
+请参阅[本节，了解安装 LangChain 包的一般说明](/oss/langchain/install)。
 </Tip>
 
 ```bash npm
 npm install @langchain/azure-cosmosdb @langchain/core
 ```
 
-You'll also need to have an Azure DocumentDB instance running. You can deploy a free version on Azure Portal without any cost, following [this guide](https://learn.microsoft.com/azure/documentdb/quickstart-portal).
+你还需要运行一个 Azure DocumentDB 实例。你可以按照[本指南](https://learn.microsoft.com/azure/documentdb/quickstart-portal)，在 Azure Portal 上免费部署一个版本，无需任何费用。
 
-Once you have your instance running, make sure you have the connection string and the admin key. You can find them in the Azure Portal, under the "Connection strings" section of your instance. Then you need to set the following environment variables:
+实例运行后，请确保你拥有连接字符串和管理员密钥。你可以在 Azure Portal 中实例的“连接字符串”部分找到它们。然后，你需要设置以下环境变量：
 
 ```bash .env vars
 AZURE_DOCUMENTDB_CONNECTION_STRING=
 ```
 
-## Example
+## 示例
 
-Below is an example that indexes documents from a file in Azure DocumentDB, runs a vector search query, and finally uses a chain to answer a question in natural language
-based on the retrieved documents.
+下面的示例会将文件中的文档索引到 Azure DocumentDB 中，运行向量搜索查询，最后使用一个链基于检索到的文档用自然语言回答问题。
 
 ```typescript
 import {
@@ -123,6 +122,6 @@ await store.delete();
 await store.close();
 ```
 
-## Related
+## 相关
 
-- Vector store [integrations overview](/oss/integrations/vectorstores)
+- 向量存储[集成概览](/oss/integrations/vectorstores)

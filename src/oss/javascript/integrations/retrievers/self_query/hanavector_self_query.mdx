@@ -1,10 +1,10 @@
 ---
-title: Self Querying with SAP HANA Cloud Vector Engine
+title: 使用 SAP HANA Cloud Vector Engine 实现自查询
 ---
 
-For setup details of the SAP HANA vector store, see the guide at [Vector Store: SAP HANA](/oss/integrations/vectorstores/sap_hanavector).
+关于 SAP HANA 向量存储的设置详情，请参考 [Vector Store: SAP HANA](/oss/integrations/vectorstores/sap_hanavector) 指南。
 
-We use the same setup here:
+我们在此沿用相同的设置：
 
 ```typescript
 import * as dotenv from 'dotenv';
@@ -20,29 +20,28 @@ const connectionParams = {
 };
 const client = hanaClient.createConnection(connectionParams);
 
-// connect to hanaDB
+// 连接到 HANA 数据库
 await new Promise<void>((resolve, reject) => {
   client.connect((err: Error) => {
-    // Use arrow function here
+    // 这里使用箭头函数
     if (err) {
       reject(err);
     } else {
-      console.log("Connected to SAP HANA successfully.");
+      console.log("成功连接到 SAP HANA。");
       resolve();
     }
   });
 });
 ```
 
-To be able to self query with good performance we create additional metadata fields
-for our vectorstore table in HANA:
+为了能够以良好性能实现自查询，我们在 HANA 的向量存储表中创建额外的元数据字段：
 
 ```typescript
 await new Promise<void>((resolve, reject) => {
   client.exec(
     `DROP TABLE LANGCHAIN_DEMO_SELF_QUERY`,
     (dropErr: Error) => {
-      // Ignore drop errors
+      // 忽略删除时的错误
       client.exec(
         `CREATE TABLE "LANGCHAIN_DEMO_SELF_QUERY"  (
           "name" NVARCHAR(100), "is_active" BOOLEAN, "id" INTEGER, "height" DOUBLE,
@@ -63,7 +62,7 @@ await new Promise<void>((resolve, reject) => {
 });
 ```
 
-Let's add some documents.
+让我们添加一些文档。
 
 ```typescript
 import { HanaDB } from "@sap/hana-langchain";
@@ -98,9 +97,9 @@ await db.delete({ filter: {} });
 await db.addDocuments(docs);
 ```
 
-## Self querying
+## 自查询
 
-Now for the main act: here is how to construct a SelfQueryRetriever for HANA vectorstore:
+接下来是重头戏：以下展示如何为 HANA 向量存储构建一个 `SelfQueryRetriever`：
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
@@ -111,13 +110,13 @@ import { HanaTranslator } from "@sap/hana-langchain";
 const llm = new ChatOpenAI({ model: "gpt-3.5-turbo" });
 
 const metadataFieldInfo: AttributeInfo[] = [
-  { name: "name", description: "The name of the person", type: "string" },
-  { name: "is_active", description: "Whether the person is active", type: "boolean" },
-  { name: "id", description: "The ID of the person", type: "integer" },
-  { name: "height", description: "The height of the person", type: "float" },
+  { name: "name", description: "人物的姓名", type: "string" },
+  { name: "is_active", description: "人物是否活跃", type: "boolean" },
+  { name: "id", description: "人物的 ID", type: "integer" },
+  { name: "height", description: "人物的身高", type: "float" },
 ];
 
-const contentDescription = "A collection of persons";
+const contentDescription = "一组人物信息";
 
 const hanaTranslator = new HanaTranslator();
 
@@ -130,10 +129,10 @@ const retriever = await SelfQueryRetriever.fromLLM({
 });
 ```
 
-Let's use this retriever to prepare a (self) query for a person:
+让我们使用这个检索器来为一个人物准备一个（自）查询：
 
 ```typescript
-const queryPrompt = "Which person is not active?"
+const queryPrompt = "哪个人物不活跃？"
 const retrievedDocs = await retriever.invoke(queryPrompt);
 
 for (const doc of retrievedDocs){

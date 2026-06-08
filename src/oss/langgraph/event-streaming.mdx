@@ -1,11 +1,11 @@
 ---
-title: Event streaming
-description: Stream LangGraph runs with typed projections for messages, state, subgraphs, output, and extensions.
+title: 事件流
+description: 为消息、状态、子图、输出和扩展提供类型化投影，流式处理 LangGraph 运行。
 ---
 
-Event streaming is the recommended in-process streaming model for most LangGraph application code. It returns a run stream object that can be consumed in multiple ways at the same time.
+事件流是大多数 LangGraph 应用程序代码的推荐进程内流式处理模型。它会返回一个运行流对象，可以同时以多种方式消费。
 
-## Quickstart
+## 快速开始
 
 :::python
 ```py
@@ -38,73 +38,73 @@ const finalState = await stream.output;
 ```
 :::
 
-To stream against a graph deployed behind an Agent Server, see the [LangSmith Streaming API](/langsmith/streaming).
+要针对部署在 Agent Server 背后的图进行流式处理，请参阅 [LangSmith 流式 API](/langsmith/streaming)。
 
-## How the pieces fit together
+## 各组件如何协同工作
 
-The streaming stack has two main layers:
+流式处理栈有两个主要层次：
 
-1. **Streaming** emits raw graph execution events from the Pregel engine.
-2. **Event streaming** normalizes those events, runs them through stream transformers, and exposes typed projections.
+1. **流式处理** 从 Pregel 引擎发出原始的图执行事件。
+2. **事件流** 对这些事件进行规范化，将它们通过流转换器运行，并暴露类型化投影。
 
 <div className="my-6 rounded-xl border bg-gray-50 p-4 dark:bg-gray-900">
   <div className="mx-auto max-w-2xl space-y-2 text-sm">
     <div className="rounded-lg border border-slate-300 bg-white p-3 text-center dark:border-slate-700 dark:bg-slate-950">
-      <div className="font-semibold text-slate-900 dark:text-slate-100">Pregel engine</div>
-      <div className="mt-1 text-xs text-slate-600 dark:text-slate-300">Runs graph steps</div>
+      <div className="font-semibold text-slate-900 dark:text-slate-100">Pregel 引擎</div>
+      <div className="mt-1 text-xs text-slate-600 dark:text-slate-300">运行图的各个步骤</div>
     </div>
-    <div className="text-center text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">emits</div>
+    <div className="text-center text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">发出</div>
     <div className="rounded-lg border border-orange-300 bg-orange-50 p-3 text-center dark:border-orange-800 dark:bg-orange-950">
-      <div className="font-semibold text-orange-900 dark:text-orange-100">Raw Pregel events</div>
-      <div className="mt-1 text-xs text-orange-700 dark:text-orange-300"><code>updates</code>, <code>values</code>, <code>messages</code>, <code>custom</code>, <code>checkpoints</code>, <code>tasks</code>, <code>debug</code></div>
+      <div className="font-semibold text-orange-900 dark:text-orange-100">原始 Pregel 事件</div>
+      <div className="mt-1 text-xs text-orange-700 dark:text-orange-300"><code>updates</code>、<code>values</code>、<code>messages</code>、<code>custom</code>、<code>checkpoints</code>、<code>tasks</code>、<code>debug</code></div>
     </div>
-    <div className="text-center text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">sent to</div>
+    <div className="text-center text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">发送到</div>
     <div className="rounded-lg border border-blue-300 bg-blue-50 p-3 text-center dark:border-blue-800 dark:bg-blue-950">
-      <div className="font-semibold text-blue-900 dark:text-blue-100">Event router</div>
-      <div className="mt-1 text-xs text-blue-700 dark:text-blue-300">Routes each event through the transformer pipeline</div>
+      <div className="font-semibold text-blue-900 dark:text-blue-100">事件路由器</div>
+      <div className="mt-1 text-xs text-blue-700 dark:text-blue-300">将每个事件通过转换器管道进行路由</div>
     </div>
-    <div className="text-center text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">cascades through</div>
+    <div className="text-center text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">级联通过</div>
     <div className="rounded-lg border border-green-300 bg-green-50 p-3 dark:border-green-800 dark:bg-green-950">
-      <div className="font-semibold text-green-900 dark:text-green-100">Stream transformers</div>
+      <div className="font-semibold text-green-900 dark:text-green-100">流转换器</div>
       <div className="mt-2 grid gap-2 text-xs text-green-800 dark:text-green-200 sm:grid-cols-4">
         <div className="rounded border border-green-200 bg-white px-2 py-1 dark:border-green-800 dark:bg-green-950">ValuesTransformer</div>
         <div className="rounded border border-green-200 bg-white px-2 py-1 dark:border-green-800 dark:bg-green-950">MessagesTransformer</div>
         <div className="px-2 py-1 text-center text-green-600 dark:text-green-300">...</div>
-        <div className="rounded border border-green-200 bg-white px-2 py-1 dark:border-green-800 dark:bg-green-950">Custom transformers</div>
+        <div className="rounded border border-green-200 bg-white px-2 py-1 dark:border-green-800 dark:bg-green-950">自定义转换器</div>
       </div>
     </div>
-    <div className="text-center text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">produces</div>
+    <div className="text-center text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">产生</div>
     <div className="rounded-lg border border-purple-300 bg-purple-50 p-3 text-center dark:border-purple-800 dark:bg-purple-950">
-      <div className="font-semibold text-purple-900 dark:text-purple-100">Event Stream</div>
-      <div className="mt-1 text-xs text-purple-700 dark:text-purple-300">Projected events for application code</div>
+      <div className="font-semibold text-purple-900 dark:text-purple-100">事件流</div>
+      <div className="mt-1 text-xs text-purple-700 dark:text-purple-300">为应用程序代码投影的事件</div>
     </div>
   </div>
 </div>
 
-The event router is the bridge between the two layers. It receives normalized Pregel events and passes each event through the registered stream transformers. Built-in transformers create standard projections such as `stream.messages`, `stream.values`, `stream.subgraphs`, and `stream.output`. Custom transformers can add application-specific projections under `stream.extensions`.
+事件路由器是两层之间的桥梁。它接收规范化后的 Pregel 事件，并将每个事件传递给已注册的流转换器。内置转换器会创建标准投影，如 `stream.messages`、`stream.values`、`stream.subgraphs` 和 `stream.output`。自定义转换器可以在 `stream.extensions` 下添加特定于应用程序的投影。
 
-## What event streaming provides
+## 事件流提供的功能
 
-The run stream exposes typed projections over one underlying event flow:
+运行流在底层事件流之上暴露了类型化投影：
 
-| Projection | Use |
+| 投影 | 用途 |
 | ---------- | --- |
-| `stream` | Iterate every protocol event. |
-| `stream.messages` | Stream chat model messages and token deltas. |
-| `stream.values` | Iterate state snapshots and await the final value. |
-| `stream.output` | Await the final output. |
-| `stream.subgraphs` | Discover and observe nested graph executions. |
-| `stream.interrupts` | Inspect human-in-the-loop interrupt payloads. |
-| `stream.interrupted` | Check whether the run paused for human input. |
-| `stream.extensions` | Consume custom stream transformer projections. |
+| `stream` | 迭代每个协议事件。 |
+| `stream.messages` | 流式传输聊天模型消息和 token 增量。 |
+| `stream.values` | 迭代状态快照并等待最终值。 |
+| `stream.output` | 等待最终输出。 |
+| `stream.subgraphs` | 发现并观察嵌套图的执行。 |
+| `stream.interrupts` | 检查人机交互中断的有效载荷。 |
+| `stream.interrupted` | 检查运行是否因等待人工输入而暂停。 |
+| `stream.extensions` | 消费自定义流转换器投影。 |
 
-Multiple consumers can read these projections concurrently. Reading `stream.messages` does not consume events needed by `stream.values`, `stream.subgraphs`, or `stream.output`.
+多个消费者可以并发读取这些投影。读取 `stream.messages` 不会消耗 `stream.values`、`stream.subgraphs` 或 `stream.output` 所需的事件。
 
-Event streaming sits one level above [streaming](/oss/langgraph/streaming), which exposes raw graph execution events through `stream_mode` modes such as `updates`, `values`, `messages`, `custom`, `checkpoints`, `tasks`, and `debug`. Use streaming when you need low-level access to those modes; use event streaming when application code benefits from typed projections.
+事件流位于 [streaming](/oss/langgraph/streaming) 之上，后者通过 `stream_mode` 模式（如 `updates`、`values`、`messages`、`custom`、`checkpoints`、`tasks` 和 `debug`）暴露原始的图执行事件。当你需要底层访问这些模式时，使用 streaming；当应用程序代码能从类型化投影中受益时，使用事件流。
 
-## Stream messages
+## 流式传输消息
 
-Use `stream.messages` for chat model output:
+使用 `stream.messages` 来获取聊天模型输出：
 
 :::python
 ```py
@@ -134,18 +134,18 @@ for await (const message of stream.messages) {
 :::
 
 :::python
-`message.text` is iterable in synchronous code. Iterate it for token-by-token output, or call `str(message.text)` for the complete text.
+在同步代码中，`message.text` 是可迭代的。迭代它可以逐 token 输出，或者调用 `str(message.text)` 获取完整文本。
 
-`message.reasoning` exposes reasoning deltas, and `message.tool_calls` exposes tool-call argument chunks. If you need text, reasoning, and tool-call chunks in exact arrival order, iterate the message stream's raw events instead of each projection separately.
+`message.reasoning` 会暴露推理增量，`message.tool_calls` 会暴露工具调用参数片段。如果你需要文本、推理和工具调用片段按照确切的到达顺序，可以迭代消息流的原始事件，而不是分别迭代每个投影。
 :::
 
 :::js
-`message.text` is both an async iterable and a promise-like value. Iterate it for token-by-token output, or await it for the complete text.
+`message.text` 既是异步可迭代对象，也是一个类似 promise 的值。迭代它可以逐 token 输出，或者用 await 获取完整文本。
 :::
 
-## Stream subgraphs
+## 流式传输子图
 
-Use `stream.subgraphs` to observe nested graph work without parsing namespace strings:
+使用 `stream.subgraphs` 来观察嵌套图的工作，无需解析命名空间字符串：
 
 :::python
 ```py
@@ -173,13 +173,13 @@ for await (const subgraph of stream.subgraphs) {
 ```
 :::
 
-`subgraph.graph_name` is the `name` of the compiled graph or agent. A named agent dispatched from a tool (for example, a `create_agent(name=...)` invoked through the Deep Agents `task` tool) surfaces here under that name, and the `lifecycle` event that opens the scope carries a `cause` linking back to the dispatching tool call. See [Lifecycle](#lifecycle) for more information.
+`subgraph.graph_name` 是已编译图或代理的 `name`。一个从工具中调度的命名代理（例如，通过 Deep Agents 的 `task` 工具调用的 `create_agent(name=...)`）会在此处按该名称呈现，并且打开该作用域的 `lifecycle` 事件会携带一个 `cause`，链接回调度的工具调用。更多信息请参阅 [Lifecycle](#lifecycle)。
 
-For product-specific streams, see [Deep Agents streaming](/oss/deepagents/event-streaming) for subagent streams and [LangChain agent streaming](/oss/langchain/streaming) for tool calls and middleware events.
+对于特定产品的流式处理，请参阅 [Deep Agents 流式处理](/oss/deepagents/event-streaming)（针对子代理流），以及 [LangChain 代理流式处理](/oss/langchain/streaming)（针对工具调用和中间件事件）。
 
-## Stream state
+## 流式传输状态
 
-Use `stream.values` to stream full state snapshots after each step:
+使用 `stream.values` 在每一步后流式传输完整的状态快照：
 
 :::python
 ```py
@@ -204,10 +204,10 @@ const finalState = await stream.output;
 ```
 :::
 
-## Stream multiple projections
+## 流式传输多个投影
 
 :::python
-For concurrent consumption in async code, use `astream_events` with `asyncio.gather`:
+在异步代码中并发消费时，将 `astream_events` 与 `asyncio.gather` 结合使用：
 
 ```py
 import asyncio
@@ -225,7 +225,7 @@ async def consume_subgraphs():
 await asyncio.gather(consume_messages(), consume_subgraphs())
 ```
 
-For synchronous code, use `stream.interleave(...)` to consume multiple projections in strict arrival order:
+对于同步代码，使用 `stream.interleave(...)` 以严格的到达顺序消费多个投影：
 
 ```py
 stream = graph.stream_events(input, version="v3")
@@ -241,7 +241,7 @@ for name, item in stream.interleave("values", "messages", "subgraphs"):
 :::
 
 :::js
-Use concurrent consumers when you need multiple projections in JavaScript:
+在 JavaScript 中需要多个投影时，使用并发消费者：
 
 ```ts
 await Promise.all([
@@ -259,11 +259,11 @@ await Promise.all([
 ```
 :::
 
-## Resume after an interrupt
+## 中断后恢复
 
-When a graph pauses for human input, inspect `stream.interrupted` and `stream.interrupts`, then resume by calling `stream_events(..., version="v3")` again with `Command`.
+当图因等待人工输入而暂停时，检查 `stream.interrupted` 和 `stream.interrupts`，然后再次调用 `stream_events(..., version="v3")` 并传入 `Command` 来恢复运行。
 
-Resume requires a graph compiled with a checkpointer and a config carrying a thread ID — see [persistence](/oss/langgraph/persistence).
+恢复需要一个使用检查点存储器编译的图，以及一个携带线程 ID 的配置——请参阅 [持久化](/oss/langgraph/persistence)。
 
 :::python
 ```py
@@ -307,9 +307,9 @@ const finalState = await stream.output;
 ```
 :::
 
-## Stream all protocol events
+## 流式传输所有协议事件
 
-Use the run object itself when you want the raw protocol event stream:
+当你需要原始协议事件流时，直接使用运行对象本身：
 
 :::python
 ```py
@@ -337,62 +337,62 @@ for await (const event of stream) {
 ```
 :::
 
-Each event is a `ProtocolEvent` envelope wrapping a channel-specific payload. The same shape is what a transformer's `process(event)` receives.
+每个事件都是一个 `ProtocolEvent` 信封，包装了特定于通道的有效载荷。转换器的 `process(event)` 接收的正是相同的形状。
 
 :::python
 ```py
 class ProtocolEvent(TypedDict):
-    seq: int                    # strictly increasing within a run; use for ordering
-    method: str                 # channel name: "messages", "values", "updates", "custom", "tools", "lifecycle", ...
+    seq: int                    # 在一次运行中严格递增；用于排序
+    method: str                 # 通道名称："messages"、"values"、"updates"、"custom"、"tools"、"lifecycle"、...
     params: ProtocolEventParams
 
 
 class ProtocolEventParams(TypedDict):
-    namespace: list[str]        # path of "<name>:<runtime_id>" segments from the root graph; [] is the root
-    timestamp: int              # wall-clock milliseconds; can drift, don't rely on for ordering
-    data: Any                   # channel-specific payload; shape depends on `method`
+    namespace: list[str]        # 从根图开始的 "<name>:<runtime_id>" 段路径；[] 表示根
+    timestamp: int              # 挂钟时间毫秒；可能漂移，不要依赖它来排序
+    data: Any                   # 特定于通道的有效载荷；形状取决于 `method`
 ```
 :::
 
 :::js
 ```ts
 interface ProtocolEvent {
-  readonly seq: number;         // strictly increasing within a run; use for ordering
-  readonly method: string;      // channel name: "messages", "values", "updates", "custom", "tools", "lifecycle", ...
+  readonly seq: number;         // 在一次运行中严格递增；用于排序
+  readonly method: string;      // 通道名称："messages"、"values"、"updates"、"custom"、"tools"、"lifecycle"、...
   readonly params: {
-    readonly namespace: string[];  // path of "<name>:<runtime_id>" segments from the root graph; [] is the root
-    readonly timestamp: number;    // wall-clock milliseconds; can drift, don't rely on for ordering
-    readonly node?: string;        // graph node that emitted this event, when applicable
-    readonly data: unknown;        // channel-specific payload; shape depends on `method`
+    readonly namespace: string[];  // 从根图开始的 "<name>:<runtime_id>" 段路径；[] 表示根
+    readonly timestamp: number;    // 挂钟时间毫秒；可能漂移，不要依赖它来排序
+    readonly node?: string;        // 发出此事件的图节点（如果适用）
+    readonly data: unknown;        // 特定于通道的有效载荷；形状取决于 `method`
   };
 }
 ```
 :::
 
-The `namespace` is a path from the root graph to the scope that emitted the event. The root is the empty array `[]`. Each child execution adds one `"name:runtime_id"` segment, so a nested tool call inside a subgraph looks like `["researcher:6f4d", "tools:91ac"]`. The name before `:` is the stable graph or node name; the suffix is a per-invocation runtime ID. Filter raw events by namespace yourself when you only care about a specific subtree — `stream.subgraphs` already does this for nested graph executions.
+`namespace` 是从根图到发出事件的作用域的路径。根是空数组 `[]`。每个子执行会增加一个 `"name:runtime_id"` 段，因此子图中嵌套的工具调用看起来像 `["researcher:6f4d", "tools:91ac"]`。`:` 之前的部分是稳定的图或节点名称；后缀是每次调用的运行时 ID。当你只关心特定子树时，可以自己按命名空间过滤原始事件——`stream.subgraphs` 已经为嵌套图执行完成了这项工作。
 
-## Channels and event lifecycle
+## 通道和事件生命周期
 
-Raw events flow on channels. The channel name appears as the event's `method`; each channel emits a specific event shape.
+原始事件在通道上流动。通道名称作为事件的 `method` 出现；每个通道发出特定形状的事件。
 
-| Channel | Purpose |
+| 通道 | 用途 |
 | ------- | ------- |
-| `values` | Full graph state snapshots. |
-| `updates` | Per-node state deltas. |
-| `messages` | Content-block-centric chat model output. |
-| `tools` | Tool call start, streamed output, finish, and error events. |
-| `lifecycle` | Run, subgraph, and subagent status changes. |
-| `checkpoints` | Lightweight checkpoint envelopes for branching and time travel. |
-| `input` | Human-in-the-loop input requests and responses. |
-| `tasks` | Pregel task creation and result events. |
-| `custom` | User-defined payloads from graph code. |
-| `custom:<name>` | Application-defined stream transformer output. |
+| `values` | 完整的图状态快照。 |
+| `updates` | 每个节点的状态增量。 |
+| `messages` | 以内容块为中心的聊天模型输出。 |
+| `tools` | 工具调用开始、流式输出、完成和错误事件。 |
+| `lifecycle` | 运行、子图和子代理的状态变化。 |
+| `checkpoints` | 用于分支和时间旅行的轻量级检查点信封。 |
+| `input` | 人机交互输入请求和响应。 |
+| `tasks` | Pregel 任务创建和结果事件。 |
+| `custom` | 来自图代码的用户定义有效载荷。 |
+| `custom:<name>` | 应用程序定义的流转换器输出。 |
 
-The typed projections (`stream.messages`, `stream.values`, etc.) are built from these channels. The channel name appears as the `method` field on raw events when you iterate the run object directly.
+类型化投影（`stream.messages`、`stream.values` 等）正是基于这些通道构建的。当你直接迭代运行对象时，通道名称会作为原始事件上的 `method` 字段出现。
 
-### Messages
+### 消息
 
-The `messages` channel models output as content blocks. The data's `event` field is one of:
+`messages` 通道将输出建模为内容块。数据的 `event` 字段是以下之一：
 
 - `message-start`
 - `content-block-start`
@@ -400,9 +400,9 @@ The `messages` channel models output as content blocks. The data's `event` field
 - `content-block-finish`
 - `message-finish`
 
-Content blocks have explicit boundaries: a block starts, emits zero or more deltas, and finishes before the next block in the same message starts. This makes token streaming, reasoning blocks, tool-call blocks, and multimodal content explicit without requiring provider-specific formats. `message-finish` may include token usage; unrecoverable model-call failures arrive as message error events.
+内容块有明确的边界：一个块开始，发出零个或多个增量，然后完成，之后同一消息中的下一个块才开始。这使得 token 流式传输、推理块、工具调用块和多模态内容显式化，无需依赖特定于提供商的格式。`message-finish` 可能包含 token 使用量；无法恢复的模型调用失败会作为消息错误事件到达。
 
-To consume raw content-block events directly instead of using the `stream.messages` projection:
+要直接消费原始的内容块事件，而不使用 `stream.messages` 投影：
 
 :::python
 ```py
@@ -442,20 +442,20 @@ for await (const event of stream) {
 ```
 :::
 
-### Tools
+### 工具
 
-The `tools` channel exposes tool execution. The data's `event` field is one of:
+`tools` 通道暴露工具的执行情况。数据的 `event` 字段是以下之一：
 
 - `tool-started`
 - `tool-output-delta`
 - `tool-finished`
 - `tool-error`
 
-Tool events are correlated by tool call ID, so a tool execution can be joined back to its originating tool-call content block on the `messages` channel.
+工具事件通过工具调用 ID 进行关联，因此可以将一次工具执行与其在 `messages` 通道上的原始工具调用内容块关联起来。
 
-### Lifecycle
+### 生命周期
 
-The `lifecycle` channel tracks root run, subgraph, and subagent status. The data's `event` field is one of:
+`lifecycle` 通道跟踪根运行、子图和子代理的状态。数据的 `event` 字段是以下之一：
 
 - `started`
 - `running`
@@ -463,40 +463,40 @@ The `lifecycle` channel tracks root run, subgraph, and subagent status. The data
 - `failed`
 - `interrupted`
 
-Beyond `event`, lifecycle data may include an optional `graph_name`, `error`, and `cause` describing why a child scope started (parent tool call, fan-out send, edge transition).
+除了 `event` 之外，生命周期数据还可能包含可选的 `graph_name`、`error` 和 `cause`，用于描述子作用域启动的原因（父工具调用、扇出发送、边转换）。
 
-## Build your own projection
+## 构建自己的投影
 
-Stream transformers are the projection layer in event streaming. They observe protocol events, keep their own state, and expose derived views of a run — things like tool activity, token totals, progress events, artifacts, or messages for another protocol. `StreamChannel` is the projection primitive transformers use to publish those views.
+流转换器是事件流中的投影层。它们观察协议事件，维护自己的状态，并暴露运行的派生视图——例如工具活动、token 总数、进度事件、工件或用于另一个协议的消息。`StreamChannel` 是转换器用于发布这些视图的投影原语。
 
-Built-in projections (`stream.messages`, `stream.values`, `stream.subgraphs`, `stream.output`) and product-specific projections (LangChain's `stream.tool_calls`, Deep Agents' `stream.subagents`) are themselves transformers using this same contract. User transformers stack on top via compile-time or call-time registration, and their projections appear under `stream.extensions`.
+内置投影（`stream.messages`、`stream.values`、`stream.subgraphs`、`stream.output`）和特定于产品的投影（LangChain 的 `stream.tool_calls`，Deep Agents 的 `stream.subagents`）本身就是使用相同契约的转换器。用户转换器通过编译时或调用时注册叠加在其上，它们的投影会出现在 `stream.extensions` 下。
 
-Write one when the existing projections don't match the shape an application needs.
+当现有投影与应用程序所需的形状不匹配时，就可以编写一个。
 
-### How transformers work
+### 转换器的工作原理
 
-Event streaming starts with streaming output from the LangGraph Pregel engine. The runtime normalizes those chunks into protocol events, then a stream handler routes each event through a stack of stream transformers.
+事件流从 LangGraph Pregel 引擎的流式输出开始。运行时会将这些数据块规范化为协议事件，然后流处理器将每个事件通过一个流转换器栈进行路由。
 
 ```mermaid
 flowchart TD
-    A[Pregel modes] --> B[Events]
-    B --> C[Built-in projections]
-    C --> D[User transformers]
-    D --> E[Run projections]
+    A[Pregel 模式] --> B[事件]
+    B --> C[内置投影]
+    C --> D[用户转换器]
+    D --> E[运行投影]
 ```
 
-The stream handler is the central dispatcher for one stream. For every protocol event, it:
+流处理器是一次流中的中央调度器。对于每个协议事件，它会：
 
-1. Calls each registered transformer's `process(event)` hook in order.
-2. Wires named `StreamChannel` pushes back onto the protocol event stream.
-3. Stores the event in the run stream unless a transformer suppresses it.
-4. Calls `finalize()` or `fail()` on every transformer when the run ends.
+1. 按顺序调用每个已注册转换器的 `process(event)` 钩子。
+2. 将命名的 `StreamChannel` 推送重新连接到协议事件流上。
+3. 将事件存储在运行流中，除非转换器抑制了它。
+4. 在运行结束时，对每个转换器调用 `finalize()` 或 `fail()`。
 
-Transformers are observational. They do not call back into the graph runtime. Instead, they consume events and push derived values into `StreamChannel`, promises, or other projection objects.
+转换器是观察性的。它们不会回调到图运行时。相反，它们消费事件并将派生值推入 `StreamChannel`、Promise 或其他投影对象中。
 
-### Transformer shape
+### 转换器形状
 
-A transformer implements the `StreamTransformer` interface:
+转换器实现 `StreamTransformer` 接口：
 
 :::python
 ```py
@@ -529,14 +529,14 @@ interface StreamTransformer<TProjection = unknown> {
 ```
 :::
 
-- `init()` creates the projection object. User transformer projections appear under `stream.extensions`.
-- `process()` observes each protocol event. See [Stream all protocol events](#stream-all-protocol-events) for the `ProtocolEvent` shape. Return `false` only when you intentionally want to suppress the original event.
-- `finalize()` closes or resolves non-channel projections after a successful stream.
-- `fail()` propagates errors to non-channel projections.
+- `init()` 创建投影对象。用户转换器投影会出现在 `stream.extensions` 下。
+- `process()` 观察每个协议事件。关于 `ProtocolEvent` 的形状，请参阅 [流式传输所有协议事件](#stream-all-protocol-events)。仅当你故意想要抑制原始事件时才返回 `false`。
+- `finalize()` 在流成功结束后关闭或解析非通道投影。
+- `fail()` 将错误传播到非通道投影。
 
-### Declaring required stream modes
+### 声明所需的流模式
 
-`required_stream_modes` controls which Pregel stream modes the underlying graph emits during the stream. The runtime takes the union of every registered transformer's `required_stream_modes` and passes that union as the `stream_mode` argument to the graph's `.stream()` call. **Modes that no transformer requests are never emitted** — declaring `("custom",)` is what causes `custom` events to flow through the run at all.
+`required_stream_modes` 控制底层图在流式传输期间发出哪些 Pregel 流模式。运行时会取所有已注册转换器的 `required_stream_modes` 的并集，并将该并集作为 `stream_mode` 参数传递给图的 `.stream()` 调用。**没有转换器请求的模式永远不会被发出**——声明 `("custom",)` 是使 `custom` 事件在运行中流动的原因。
 
 :::python
 ```py
@@ -550,33 +550,33 @@ class CustomTransformer(StreamTransformer):
 ```
 :::
 
-`process()` receives every event the graph emits and is responsible for filtering by `event["method"]`. The declaration turns on upstream emission; it does not narrow what `process()` sees. Valid values are the Pregel stream modes: `"messages"`, `"tools"`, `"custom"`, `"values"`, `"updates"`, `"checkpoints"`, `"tasks"`, `"debug"`. Each transformer must declare every mode it acts on — an omitted mode is not emitted by the graph and never reaches `process()`.
+`process()` 接收图发出的每个事件，并负责根据 `event["method"]` 进行过滤。声明会打开上游发出；它不会缩小 `process()` 看到的内容。有效值是 Pregel 流模式：`"messages"`、`"tools"`、`"custom"`、`"values"`、`"updates"`、`"checkpoints"`、`"tasks"`、`"debug"`。每个转换器都必须声明它所作用的每个模式——遗漏的模式不会被图发出，也永远不会到达 `process()`。
 
 ### StreamChannel
 
-`StreamChannel` is the projection primitive a transformer uses for streaming values. It always exposes an iterable stream on `stream.extensions.<name>`. The constructor argument decides whether each `push()` also flows into the run's main event stream as a `custom:<name>` event—that is, whether the projection's values show up when iterating raw protocol events.
+`StreamChannel` 是转换器用于流式传输值的投影原语。它始终在 `stream.extensions.<name>` 上暴露一个可迭代流。构造函数参数决定每次 `push()` 是否也作为 `custom:<name>` 事件流入运行的主事件流——也就是说，投影的值在迭代原始协议事件时是否会显示。
 
 :::js
-| Need | Use |
+| 需求 | 用法 |
 | ---- | --- |
-| Side-channel projection only | `new StreamChannel<T>()` |
-| Also flow each push into the main event stream | `new StreamChannel<T>(name)` |
+| 仅侧通道投影 | `new StreamChannel<T>()` |
+| 同时将每次推送流入主事件流 | `new StreamChannel<T>(name)` |
 :::
 
 :::python
-| Need | Use |
+| 需求 | 用法 |
 | ---- | --- |
-| Side-channel projection only | `StreamChannel()` |
-| Also flow each push into the main event stream | `StreamChannel(name)` |
+| 仅侧通道投影 | `StreamChannel()` |
+| 同时将每次推送流入主事件流 | `StreamChannel(name)` |
 :::
 
-Named channel payloads must be serializable, because each pushed value also becomes a `custom:<name>` protocol event in the main stream. Keep promises, async iterables, class instances, and other in-process handles in unnamed channels.
+命名通道的有效载荷必须是可序列化的，因为每次推送的值也会成为主流中的 `custom:<name>` 协议事件。将 Promise、异步可迭代对象、类实例和其他进程内句柄保留在未命名通道中。
 
-The stream handler owns channel lifecycle. Once `init()` returns a channel, the handler closes or fails it for you when the run ends. Transformers only push values.
+流处理器拥有通道的生命周期。一旦 `init()` 返回一个通道，处理器会在运行结束时为你关闭或标记失败。转换器只负责推送值。
 
-### Example: named channel
+### 示例：命名通道
 
-Pass a string name to `StreamChannel` to expose a streaming projection through `stream.extensions` *and* forward each pushed value into the run's main event stream as a `custom:<name>` protocol event:
+将字符串名称传递给 `StreamChannel`，可以通过 `stream.extensions` 暴露流式投影，*并且* 将每次推送的值作为 `custom:<name>` 协议事件转发到运行的主事件流中：
 
 :::python
 ```py
@@ -641,11 +641,11 @@ const toolActivityTransformer = () => {
 ```
 :::
 
-### Example: unnamed channel
+### 示例：未命名通道
 
-Without a name, the channel is a side-channel projection only — accessible on `stream.extensions` but not visible to consumers iterating raw events. This is the right choice for projections that hold in-process handles (promises, async iterables, class instances) that can't be serialized onto the main event stream.
+没有名称时，该通道仅是一个侧通道投影——可在 `stream.extensions` 上访问，但对迭代原始事件的消费者不可见。对于持有无法序列化到主事件流的进程内句柄（Promise、异步可迭代对象、类实例）的投影，这是正确的选择。
 
-The example below pairs an unnamed channel with `get_stream_writer`, which lets graph nodes emit `custom`-channel events that the transformer then drains into the projection:
+下面的示例将一个未命名通道与 `get_stream_writer` 配对使用，后者允许图节点发出 `custom` 通道事件，然后转换器将这些事件排入投影中：
 
 :::python
 ```py
@@ -702,9 +702,9 @@ const customTransformer = () => {
 ```
 :::
 
-### Example: final-value projection
+### 示例：最终值投影
 
-Use unnamed streams, promises, or other in-process objects when the projection should not flow into the main event stream:
+当投影不应流入主事件流时，使用未命名流、Promise 或其他进程内对象：
 
 :::python
 ```py
@@ -759,9 +759,9 @@ const statsTransformer = () => {
 ```
 :::
 
-### Register at call time or compile time
+### 在调用时或编译时注册
 
-Pass transformers at call time for local experimentation:
+在调用时传递转换器以进行本地实验：
 
 :::python
 ```py
@@ -782,7 +782,7 @@ const stream = await graph.streamEvents(input, {
 ```
 :::
 
-Compile transformers into the graph when every run of that graph should produce the projection:
+当图的每次运行都应生成该投影时，将转换器编译到图中：
 
 :::python
 ```py
@@ -800,10 +800,10 @@ const graph = builder.compile({
 ```
 :::
 
-### Built-in: `ToolCallTransformer`
+### 内置：`ToolCallTransformer`
 
 :::python
-LangGraph ships `ToolCallTransformer` as a built-in. Register it to expose `stream.tool_calls` on a plain `StateGraph`:
+LangGraph 内置了 `ToolCallTransformer`。注册它可以在普通的 `StateGraph` 上暴露 `stream.tool_calls`：
 
 ```py
 from langgraph.prebuilt import ToolCallTransformer
@@ -815,13 +815,13 @@ for tool_call in stream.tool_calls:
 ```
 :::
 
-## Related
+## 相关
 
-LangGraph defines the streaming primitives. For using streaming with LangChain or Deep Agents, review the relevant product docs:
+LangGraph 定义了流式处理原语。要将流式处理与 LangChain 或 Deep Agents 结合使用，请查看相关产品文档：
 
-- [LangChain agent streaming](/oss/langchain/event-streaming) covers ReAct-style agent messages, tool calls, and middleware updates.
-- [Deep Agents streaming](/oss/deepagents/event-streaming) covers subagents, nested messages, and subagent tool calls.
-- [LangChain frontend patterns](/oss/langchain/frontend/overview) and [LangGraph frontend patterns](/oss/langgraph/frontend/overview) show UI use cases built on top of streamed state.
-- [LangSmith Streaming API](/langsmith/streaming) covers streaming against a graph deployed behind an Agent Server.
+- [LangChain 代理流式处理](/oss/langchain/event-streaming) 涵盖了 ReAct 风格的代理消息、工具调用和中间件更新。
+- [Deep Agents 流式处理](/oss/deepagents/event-streaming) 涵盖了子代理、嵌套消息和子代理工具调用。
+- [LangChain 前端模式](/oss/langchain/frontend/overview) 和 [LangGraph 前端模式](/oss/langgraph/frontend/overview) 展示了基于流式状态构建的 UI 用例。
+- [LangSmith 流式 API](/langsmith/streaming) 涵盖了针对部署在 Agent Server 背后的图进行流式处理。
 
-The wire-level event and command formats are defined in the [Agent Protocol](https://github.com/langchain-ai/agent-protocol) repository and consumable as [`langchain-protocol`](https://pypi.org/project/langchain-protocol/) on PyPI and [`@langchain/protocol`](https://www.npmjs.com/package/@langchain/protocol) on npm.
+线级事件和命令格式在 [Agent Protocol](https://github.com/langchain-ai/agent-protocol) 仓库中定义，并可作为 [`langchain-protocol`](https://pypi.org/project/langchain-protocol/)（PyPI）和 [`@langchain/protocol`](https://www.npmjs.com/package/@langchain/protocol)（npm）来使用。

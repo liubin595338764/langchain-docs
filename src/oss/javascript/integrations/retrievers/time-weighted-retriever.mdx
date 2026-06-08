@@ -1,24 +1,23 @@
 ---
-title: "Time-weighted integration"
-description: "Integrate with the Time-weighted retriever using LangChain JavaScript."
+title: "时间加权集成"
+description: "使用 LangChain JavaScript 与时间加权检索器集成。"
 ---
 
-A Time-Weighted Retriever is a retriever that takes into account recency in addition to similarity. The scoring algorithm is:
+时间加权检索器（Time-Weighted Retriever）是一种除了相似度外还考虑近因（recency）的检索器。其评分算法如下：
 
 ```typescript
 let score = (1.0 - this.decayRate) ** hoursPassed + vectorRelevance;
 ```
 
-Notably, `hoursPassed` above refers to the time since the object in the retriever was last accessed, not since it was created. This means that frequently accessed objects remain "fresh" and score higher.
+值得注意的是，上述 `hoursPassed` 指的是检索器中的对象**上次被访问**以来经过的时间，而非自创建以来。这意味着被频繁访问的对象保持“新鲜”且得分更高。
 
-`this.decayRate` is a configurable decimal number between 0 and 1. A lower number means that documents will be "remembered" for longer, while a higher number strongly weights more recently accessed documents.
+`this.decayRate` 是一个介于 0 到 1 之间、可配置的十进制数。数值越低，文档被“记忆”的时间越长；数值越高，则越偏向最近访问过的文档。
 
-Note that setting a decay rate of exactly 0 or 1 makes `hoursPassed` irrelevant and makes this retriever equivalent to a standard vector lookup.
+请注意，将衰减率设置为精确的 0 或 1 会使 `hoursPassed` 不产生影响，并使该检索器等同于标准向量搜索。
 
-## Usage
+## 用法
 
-This example shows how to initialize a `TimeWeightedVectorStoreRetriever` with a vector store.
-It is important to note that due to required metadata, all documents must be added to the backing vector store using the `addDocuments` method on the **retriever**, not the vector store itself.
+本示例展示如何使用向量存储初始化 `TimeWeightedVectorStoreRetriever`。需要特别注意的是，由于所需的元数据，所有文档都必须通过**检索器**上的 `addDocuments` 方法添加到后端向量存储，而不是直接在向量存储本身上操作。
 
 ```typescript
 import { TimeWeightedVectorStoreRetriever } from "@langchain/classic/retrievers/time_weighted";
@@ -66,6 +65,6 @@ console.log(results2);
  */
 ```
 
-## Related
+## 相关
 
-- [Retrieval guide](/oss/langchain/retrieval)
+- [检索指南](/oss/langchain/retrieval)

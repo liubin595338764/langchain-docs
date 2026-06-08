@@ -1,58 +1,58 @@
 ---
-title: "PGVectorStore integration"
-description: "Integrate with the PGVectorStore using LangChain JavaScript."
+title: "PGVectorStore 集成"
+description: "使用 LangChain JavaScript 集成 PGVectorStore"
 ---
 
 <Tip>
-**Compatibility**: Only available on Node.js.
+**兼容性**：仅可在 Node.js 上使用。
 </Tip>
 
-To enable vector search in generic PostgreSQL databases, LangChain.js supports using the [`pgvector`](https://github.com/pgvector/pgvector) Postgres extension.
+为了在通用的 PostgreSQL 数据库中启用向量搜索，LangChain.js 支持使用 [`pgvector`](https://github.com/pgvector/pgvector) Postgres 扩展。
 
-This guide provides a quick overview for getting started with PGVector [vector stores](/oss/integrations/vectorstores). For detailed documentation of all `PGVectorStore` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-pgvector/PGVectorStore).
+本指南提供了 PGVector [向量存储](/oss/integrations/vectorstores) 的快速入门概述。有关所有 `PGVectorStore` 功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-pgvector/PGVectorStore)。
 
-## PGVectorStore vs PGVector: Which one to use?
+## PGVectorStore 与 PGVector：应该使用哪一个？
 
-LangChain has two Postgres vector store integrations. Here's how to choose the right one:
+LangChain 提供了两种 Postgres 向量存储集成。以下是选择指南：
 
-| Feature | PGVector (Legacy) | PGVectorStore (Modern) |
+| 功能 | PGVector (旧版) | PGVectorStore (现代版) |
 |---|---|---|
-| Package | `langchain-community` | `langchain-postgres` (Python) / `@langchain/community` (JS) |
-| Maintenance | Community-maintained | Official Partner Package |
-| Connection | Simple connection string | `PGEngine` (better connection pooling) |
-| Search Types | Standard Vector Search | Hybrid Search (Vector + BM25) |
-| Async Support | Limited | Full Native Async |
-| Schema | Fixed table structure | Customizable columns and schemas |
+| 包 | `langchain-community` | `langchain-postgres` (Python) / `@langchain/community` (JS) |
+| 维护 | 社区维护 | 官方合作包 |
+| 连接 | 简单连接字符串 | `PGEngine` (更好的连接池) |
+| 搜索类型 | 标准向量搜索 | 混合搜索 (向量 + BM25) |
+| 异步支持 | 有限 | 完全原生异步 |
+| Schema | 固定表结构 | 可自定义列和模式 |
 
-**Use `PGVectorStore` (Modern—recommended) when:**
-- Starting any new project
-- You need Hybrid Search (vector + keyword combined)
-- You want better performance via connection pooling
-- You are building async applications (e.g., FastAPI, async Node.js)
+**在以下情况使用 `PGVectorStore`（现代版——推荐）：**
+- 开始任何新项目
+- 需要混合搜索（向量 + 关键词组合）
+- 希望通过连接池获得更好的性能
+- 正在构建异步应用（例如，FastAPI、异步 Node.js）
 
-**Use `PGVector` (Legacy) only when:**
-- Maintaining an existing codebase that already uses it
-- Following an older tutorial that has not been updated yet
+**仅在以下情况使用 `PGVector`（旧版）：**
+- 维护已经使用它的现有代码库
+- 遵循尚未更新的旧教程
 
 <Note>
-For all new projects, we recommend using `PGVectorStore` from `langchain-postgres` (Python) or `@langchain/community` (JavaScript).
+对于所有新项目，我们推荐使用来自 `langchain-postgres` (Python) 或 `@langchain/community` (JavaScript) 的 `PGVectorStore`。
 </Note>
 
 ---
 
-## Overview
+## 概述
 
-### Integration details
+### 集成细节
 
-| Class | Package | [PY support](https://python.langchain.com/docs/integrations/vectorstores/pgvector/) | Downloads | Version |
+| 类 | 包 | [PY 支持](https://python.langchain.com/docs/integrations/vectorstores/pgvector/) | 下载量 | 版本 |
 | :--- | :--- | :---: | :---: | :---: |
 | [`PGVectorStore`](https://reference.langchain.com/javascript/langchain-pgvector/PGVectorStore) | [`@langchain/pgvector`](https://www.npmjs.com/package/@langchain/pgvector) | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/pgvector?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/pgvector?style=flat-square&label=%20&) |
 
-## Setup
+## 设置
 
-To use PGVector vector stores, set up a Postgres instance with the [`pgvector`](https://github.com/pgvector/pgvector) extension enabled, then install `@langchain/pgvector`, the [`pg`](https://www.npmjs.com/package/pg) driver, and `@langchain/core`.
+要使用 PGVector 向量存储，需要设置一个启用了 [`pgvector`](https://github.com/pgvector/pgvector) 扩展的 Postgres 实例，然后安装 `@langchain/pgvector`、[`pg`](https://www.npmjs.com/package/pg) 驱动程序和 `@langchain/core`。
 
-This guide uses [OpenAI embeddings](/oss/integrations/embeddings/openai) as an example. You can use [other supported embeddings models](/oss/integrations/embeddings) instead.
+本指南以 [OpenAI 嵌入模型](/oss/integrations/embeddings/openai) 为例。您也可以使用 [其他受支持的嵌入模型](/oss/integrations/embeddings)。
 
 <CodeGroup>
 ```bash npm
@@ -66,11 +66,11 @@ pnpm add @langchain/pgvector @langchain/openai @langchain/core pg
 ```
 </CodeGroup>
 
-### Setting up an instance
+### 设置实例
 
-There are many ways to connect to Postgres depending on how you've set up your instance. Here's one example of a local setup using a prebuilt Docker image provided by the `pgvector` team.
+根据您的实例设置方式，有多种方式连接到 Postgres。以下示例使用 `pgvector` 团队提供的预构建 Docker 镜像进行本地设置。
 
-Create a file with the below content named docker-compose.yml:
+创建名为 docker-compose.yml 的文件，内容如下：
 
 ```yaml
 # Run this command to start the database:
@@ -88,34 +88,34 @@ services:
       - POSTGRES_PASSWORD=ChangeMe
 ```
 
-And then in the same directory, run `docker compose up` to start the container.
+然后在同一目录下运行 `docker compose up` 启动容器。
 
-You can find more information on how to setup pgvector in the [official repository](https://github.com/pgvector/pgvector/).
+您可以在 [官方仓库](https://github.com/pgvector/pgvector/) 中了解更多关于设置 pgvector 的信息。
 
-### Credentials
+### 凭据
 
-To connect to your Postgres instance, you'll need corresponding credentials. For a full list of supported options, see the [`node-postgres` docs](https://node-postgres.com/apis/client).
+要连接到您的 Postgres 实例，您需要相应的凭据。有关支持的完整选项列表，请参阅 [`node-postgres` 文档](https://node-postgres.com/apis/client)。
 
-If you are using OpenAI embeddings for this guide, you'll need to set your OpenAI key as well:
+如果您在本指南中使用 OpenAI 嵌入模型，还需要设置您的 OpenAI 密钥：
 
 ```typescript
 process.env.OPENAI_API_KEY = "YOUR_API_KEY";
 ```
 
-If you want to get automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果您希望自动追踪模型调用，还可以通过取消注释以下内容来设置 [LangSmith](/langsmith/home) API 密钥：
 
 ```typescript
 // process.env.LANGSMITH_TRACING="true"
 // process.env.LANGSMITH_API_KEY="your-api-key"
 ```
 
-## Instantiation
+## 实例化
 
-To instantiate the vector store, call the `.initialize()` static method. This will automatically check for the presence of a table, given by `tableName` in the passed `config`. If it is not there, it will create it with the required columns.
+要实例化向量存储，请调用 `.initialize()` 静态方法。这将自动检查传入的 `config` 中由 `tableName` 指定的表是否存在。如果不存在，将使用所需的列创建它。
 
 <Warning>
-**Security**: User-generated data such as usernames should not be used as input for table and column names.
-**This may lead to SQL Injection!**
+**安全**：用户生成的数据（例如用户名）不应用作表和列名的输入。
+**这可能导致 SQL 注入！**
 </Warning>
 
 ```typescript
@@ -128,7 +128,7 @@ const embeddings = new OpenAIEmbeddings({
   model: "text-embedding-3-small",
 });
 
-// Sample config
+// 示例配置
 const config = {
   postgresConnectionOptions: {
     type: "postgres",
@@ -145,7 +145,7 @@ const config = {
     contentColumnName: "content",
     metadataColumnName: "metadata",
   },
-  // supported distance strategies: cosine (default), innerProduct, or euclidean
+  // 支持的距离策略：cosine (默认)、innerProduct 或 euclidean
   distanceStrategy: "cosine" as DistanceStrategy,
 };
 
@@ -155,30 +155,30 @@ const vectorStore = await PGVectorStore.initialize(
 );
 ```
 
-## Manage vector store
+## 管理向量存储
 
-### Add items to vector store
+### 向向量存储添加项目
 
 ```typescript
 import type { Document } from "@langchain/core/documents";
 
 const document1: Document = {
-  pageContent: "The powerhouse of the cell is the mitochondria",
+  pageContent: "细胞的动力源是线粒体",
   metadata: { source: "https://example.com" }
 };
 
 const document2: Document = {
-  pageContent: "Buildings are made out of brick",
+  pageContent: "建筑物由砖块建造",
   metadata: { source: "https://example.com" }
 };
 
 const document3: Document = {
-  pageContent: "Mitochondria are made out of lipids",
+  pageContent: "线粒体由脂质构成",
   metadata: { source: "https://example.com" }
 };
 
 const document4: Document = {
-  pageContent: "The 2024 Olympics are in Paris",
+  pageContent: "2024年奥运会在巴黎举行",
   metadata: { source: "https://example.com" }
 }
 
@@ -189,7 +189,7 @@ const ids = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID(), cryp
 await vectorStore.addDocuments(documents, { ids: ids });
 ```
 
-### Delete items from vector store
+### 从向量存储中删除项目
 
 ```typescript
 const id4 = ids[ids.length - 1];
@@ -197,13 +197,13 @@ const id4 = ids[ids.length - 1];
 await vectorStore.delete({ ids: [id4] });
 ```
 
-## Query vector store
+## 查询向量存储
 
-Once your vector store has been created and the relevant documents have been added you will most likely wish to query it during the running of your chain or agent.
+一旦创建了向量存储并添加了相关文档，您很可能希望在运行链或代理时进行查询。
 
-### Query directly
+### 直接查询
 
-Performing a simple similarity search can be done as follows:
+执行简单的相似性搜索如下所示：
 
 ```typescript
 const filter = { source: "https://example.com" };
@@ -216,13 +216,13 @@ for (const doc of similaritySearchResults) {
 ```
 
 ```text
-* The powerhouse of the cell is the mitochondria [{"source":"https://example.com"}]
-* Mitochondria are made out of lipids [{"source":"https://example.com"}]
+* 细胞的动力源是线粒体 [{"source":"https://example.com"}]
+* 线粒体由脂质构成 [{"source":"https://example.com"}]
 ```
 
-The above filter syntax supports exact match, but the following are also supported:
+上述过滤器语法支持精确匹配，但也支持以下方式：
 
-#### Using the `in` operator
+#### 使用 `in` 操作符
 
 ```json
 {
@@ -232,7 +232,7 @@ The above filter syntax supports exact match, but the following are also support
 }
 ```
 
-#### Using the `notIn` operator
+#### 使用 `notIn` 操作符
 
 ```json
 {
@@ -242,7 +242,7 @@ The above filter syntax supports exact match, but the following are also support
 }
 ```
 
-#### Using the `arrayContains` operator
+#### 使用 `arrayContains` 操作符
 
 ```json
 {
@@ -252,7 +252,7 @@ The above filter syntax supports exact match, but the following are also support
 }
 ```
 
-If you want to execute a similarity search and receive the corresponding scores you can run:
+如果您想执行相似性搜索并接收相应的分数，可以运行：
 
 ```typescript
 const similaritySearchWithScoreResults = await vectorStore.similaritySearchWithScore("biology", 2, filter)
@@ -263,17 +263,17 @@ for (const [doc, score] of similaritySearchWithScoreResults) {
 ```
 
 ```text
-* [SIM=0.835] The powerhouse of the cell is the mitochondria [{"source":"https://example.com"}]
-* [SIM=0.852] Mitochondria are made out of lipids [{"source":"https://example.com"}]
+* [SIM=0.835] 细胞的动力源是线粒体 [{"source":"https://example.com"}]
+* [SIM=0.852] 线粒体由脂质构成 [{"source":"https://example.com"}]
 ```
 
-### Query by turning into retriever
+### 通过转换为检索器进行查询
 
-You can also transform the vector store into a [retriever](/oss/langchain/retrieval) for easier usage in your chains.
+您也可以将向量存储转换为 [检索器](/oss/langchain/retrieval)，以便在链中更轻松地使用。
 
 ```typescript
 const retriever = vectorStore.asRetriever({
-  // Optional filter
+  // 可选过滤器
   filter: filter,
   k: 2,
 });
@@ -283,31 +283,31 @@ await retriever.invoke("biology");
 ```javascript
 [
   Document {
-    pageContent: 'The powerhouse of the cell is the mitochondria',
+    pageContent: '细胞的动力源是线粒体',
     metadata: { source: 'https://example.com' },
     id: undefined
   },
   Document {
-    pageContent: 'Mitochondria are made out of lipids',
+    pageContent: '线粒体由脂质构成',
     metadata: { source: 'https://example.com' },
     id: undefined
   }
 ]
 ```
 
-### Usage for retrieval-augmented generation
+### 用于检索增强生成
 
-For guides on how to use this vector store for retrieval-augmented generation (RAG), see the following sections:
+有关如何使用此向量存储进行检索增强生成 (RAG) 的指南，请参阅以下部分：
 
-- [Build a RAG app with LangChain](/oss/langchain/rag).
+- [使用 LangChain 构建 RAG 应用](/oss/langchain/rag)。
 - [Agentic RAG](/oss/langgraph/agentic-rag)
-- [Retrieval docs](/oss/langchain/retrieval)
+- [检索文档](/oss/langchain/retrieval)
 
-## Advanced: reusing connections
+## 高级：重用连接
 
-You can reuse connections by creating a pool, then creating new `PGVectorStore` instances directly via the constructor.
+您可以通过创建连接池，然后通过构造函数直接创建新的 `PGVectorStore` 实例来重用连接。
 
-Note that you should call `.initialize()` to set up your database at least once to set up your tables properly before using the constructor.
+注意，在使用构造函数之前，您应该至少调用一次 `.initialize()` 来正确设置数据库表。
 
 ```typescript
 import { OpenAIEmbeddings } from "@langchain/openai";
@@ -335,14 +335,14 @@ const originalConfig = {
   },
 };
 
-// Set up the DB.
-// Can skip this step if you've already initialized the DB.
+// 设置数据库。
+// 如果已经初始化过数据库，可以跳过此步骤。
 // await PGVectorStore.initialize(new OpenAIEmbeddings(), originalConfig);
 const pgvectorStore = new PGVectorStore(new OpenAIEmbeddings(), originalConfig);
 
 await pgvectorStore.addDocuments([
-  { pageContent: "what's this", metadata: { a: 2 } },
-  { pageContent: "Cat drinks milk", metadata: { a: 1 } },
+  { pageContent: "这是什么", metadata: { a: 2 } },
+  { pageContent: "猫喝牛奶", metadata: { a: 1 } },
 ]);
 
 const results = await pgvectorStore.similaritySearch("water", 1);
@@ -350,7 +350,7 @@ const results = await pgvectorStore.similaritySearch("water", 1);
 console.log(results);
 
 /*
-  [ Document { pageContent: 'Cat drinks milk', metadata: { a: 1 } } ]
+  [ Document { pageContent: '猫喝牛奶', metadata: { a: 1 } } ]
 */
 
 const pgvectorStore2 = new PGVectorStore(new OpenAIEmbeddings(), {
@@ -377,21 +377,21 @@ console.log(results2);
 await reusablePool.end();
 ```
 
-## Create HNSW index
+## 创建 HNSW 索引
 
-By default, the extension performs a sequential scan search, with 100% recall. You might consider creating an HNSW index for approximate nearest neighbor (ANN) search to speed up `similaritySearchVectorWithScore` execution time. To create the HNSW index on your vector column, use the `createHnswIndex()` method.
+默认情况下，扩展执行顺序扫描搜索，召回率达到 100%。您可以考虑创建 HNSW 索引以进行近似最近邻 (ANN) 搜索，从而加快 `similaritySearchVectorWithScore` 的执行时间。要在向量列上创建 HNSW 索引，请使用 `createHnswIndex()` 方法。
 
-The method parameters include:
+该方法参数包括：
 
-- `dimensions`: Defines the number of dimensions in your vector data type, up to 2000. For example, use 1536 for OpenAI's text-embedding-ada-002 and Amazon's amazon.titan-embed-text-v1 models.
+- `dimensions`：定义向量数据类型的维度数，最大为 2000。例如，对于 OpenAI 的 text-embedding-ada-002 和 Amazon 的 amazon.titan-embed-text-v1 模型，使用 1536。
 
-- `m?`: The max number of connections per layer (16 by default). Index build time improves with smaller values, while higher values can speed up search queries.
+- `m?`：每层的最大连接数（默认为 16）。较小的值可提高索引构建速度，而较大的值可以加快搜索查询速度。
 
-- `efConstruction?`: The size of the dynamic candidate list for constructing the graph (64 by default). A higher value can potentially improve the index quality at the cost of index build time.
+- `efConstruction?`：构建图时动态候选列表的大小（默认为 64）。较高的值可能提高索引质量，但会牺牲索引构建时间。
 
-- `distanceFunction?`: The distance function name you want to use, is automatically selected based on the distanceStrategy.
+- `distanceFunction?`：您想要使用的距离函数名称，会根据 distanceStrategy 自动选择。
 
-For more info, see the [Pgvector GitHub repo](https://github.com/pgvector/pgvector?tab=readme-ov-file#hnsw) and the [HNSW paper from Malkov Yu A. and Yashunin D. A.. 2020. Efficient and robust approximate nearest neighbor search using hierarchical navigable small world graphs](https://arxiv.org/pdf/1603.09320)
+更多信息，请参阅 [Pgvector GitHub 仓库](https://github.com/pgvector/pgvector?tab=readme-ov-file#hnsw) 和 [Malkov Yu A. 与 Yashunin D. A. 于 2020 年发表的 HNSW 论文：Efficient and robust approximate nearest neighbor search using hierarchical navigable small world graphs](https://arxiv.org/pdf/1603.09320)。
 
 ```typescript
 import { OpenAIEmbeddings } from "@langchain/openai";
@@ -416,7 +416,7 @@ const hnswConfig = {
     contentColumnName: "content",
     metadataColumnName: "metadata",
   },
-  // supported distance strategies: cosine (default), innerProduct, or euclidean
+  // 支持的距离策略：cosine (默认)、innerProduct 或 euclidean
   distanceStrategy: "cosine" as DistanceStrategy,
 };
 
@@ -425,7 +425,7 @@ const hnswPgVectorStore = await PGVectorStore.initialize(
   hnswConfig
 );
 
-// create the index
+// 创建索引
 await hnswPgVectorStore.createHnswIndex({
   dimensions: 1536,
   efConstruction: 64,
@@ -433,8 +433,8 @@ await hnswPgVectorStore.createHnswIndex({
 });
 
 await hnswPgVectorStore.addDocuments([
-  { pageContent: "what's this", metadata: { a: 2, b: ["tag1", "tag2"] } },
-  { pageContent: "Cat drinks milk", metadata: { a: 1, b: ["tag2"] } },
+  { pageContent: "这是什么", metadata: { a: 2, b: ["tag1", "tag2"] } },
+  { pageContent: "猫喝牛奶", metadata: { a: 1, b: ["tag2"] } },
 ]);
 
 const model = new OpenAIEmbeddings();
@@ -446,9 +446,9 @@ console.log(hnswResults);
 await hnswPgVectorStore.end();
 ```
 
-## Closing connections
+## 关闭连接
 
-Make sure you close the connection when you are finished to avoid excessive resource consumption:
+使用完毕后请确保关闭连接，以避免过度消耗资源：
 
 ```typescript
 await vectorStore.end();
@@ -456,6 +456,6 @@ await vectorStore.end();
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `PGVectorStore` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-pgvector/PGVectorStore).
+有关所有 `PGVectorStore` 功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-pgvector/PGVectorStore)。

@@ -1,27 +1,27 @@
 ---
-title: "Tavily search integration"
-description: "Integrate with the Tavily search tool using LangChain JavaScript."
+title: "Tavily 搜索集成"
+description: "使用 LangChain JavaScript 集成 Tavily 搜索工具。"
 ---
 
-[Tavily's Search API](https://tavily.com/) is a search engine built specifically for AI agents (LLMs), delivering real-time, accurate, and factual results at speed.
+[Tavily 搜索 API](https://tavily.com/) 是专为 AI 智能体（LLM）打造的搜索引擎，能够快速提供实时、准确且基于事实的结果。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | [PY support](https://python.langchain.com/docs/integrations/tools/tavily_search) | Downloads | Version |
+| 类 | 包 | [Python 支持](https://python.langchain.com/docs/integrations/tools/tavily_search) | 下载量 | 版本 |
 | :--- | :--- | :---: | :---: | :---: |
 | [`TavilySearch`](https://reference.langchain.com/javascript/langchain-tavily/TavilySearch) | [`@langchain/tavily`](https://www.npmjs.com/package/@langchain/tavily) | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/tavily?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/tavily?style=flat-square&label=%20&) |
 
-### Tool features
+### 工具功能
 
-| [Returns artifact](/oss/langchain/tools) | Native async |                       Return data                        | Pricing |
+| [返回 artifact](/oss/langchain/tools) | 原生异步 |                        返回数据                        | 定价 |
 | :---: | :---: |:--------------------------------------------------------:| :---: |
-| ❌ | ✅ | title, URL, content snippet, raw_content, answer, images | 1,000 free searches / month |
+| ❌ | ✅ | 标题、URL、内容摘要、原始内容、答案、图片 | 每月 1,000 次免费搜索 |
 
-## Setup
+## 安装配置
 
-The integration lives in the `@langchain/tavily` package, which you can install as shown below:
+该集成位于 `@langchain/tavily` 包中，你可以通过以下方式安装：
 
 <CodeGroup>
 ```bash npm
@@ -35,37 +35,37 @@ pnpm add @langchain/tavily @langchain/core
 ```
 </CodeGroup>
 
-### Credentials
+### 凭证
 
-[Set up a Tavily API key](https://app.tavily.com) and set it as an environment variable named `TAVILY_API_KEY`.
+[设置 Tavily API 密钥](https://app.tavily.com) 并将其设为名为 `TAVILY_API_KEY` 的环境变量。
 
 ```typescript
 process.env.TAVILY_API_KEY = "YOUR_API_KEY"
 ```
 
-It's also helpful (but not needed) to set up [LangSmith](https://smith.langchain.com) for best-in-class observability:
+为了获得最佳的观测能力，建议（但并非必需）配置 [LangSmith](https://smith.langchain.com)：
 
 ```typescript
 process.env.LANGSMITH_TRACING="true"
 process.env.LANGSMITH_API_KEY="your-api-key"
 ```
 
-## Instantiation
+## 实例化
 
-The tool accepts various parameters during instantiation:
+该工具在实例化时支持以下参数：
 
-- `maxResults` (optional, number): Maximum number of search results to return. Default is `5`.
-- `topic` (optional, string): Category of the search. Can be `"general"`, `"news"`, or `"finance"`. Default is `"general"`.
-- `includeAnswer` (optional, boolean): Include an answer to the original query in the results. Default is `false`.
-- `includeRawContent` (optional, boolean | `"markdown"` | `"text"`): Include cleaned and parsed content of each search result. Default is `false`.
-- `includeImages` (optional, boolean): Include a list of query-related images in the response. Default is `false`.
-- `includeImageDescriptions` (optional, boolean): Include descriptive text for each image. Default is `false`.
-- `searchDepth` (optional, string): Depth of the search, either `"basic"` or `"advanced"`. Default is `"basic"`.
-- `timeRange` (optional, string): Time range from the current date to filter results — `"day"`, `"week"`, `"month"`, or `"year"`. Default is `undefined`.
-- `includeDomains` (optional, string[]): Domains to specifically include. Default is `[]`.
-- `excludeDomains` (optional, string[]): Domains to specifically exclude. Default is `[]`.
+- `maxResults`（可选，数字）：返回搜索结果的最大数量，默认为 `5`。
+- `topic`（可选，字符串）：搜索类别。可选值为 `"general"`（通用）、`"news"`（新闻）或 `"finance"`（金融），默认为 `"general"`。
+- `includeAnswer`（可选，布尔值）：是否在结果中包含对原始查询的答案，默认为 `false`。
+- `includeRawContent`（可选，布尔值 | `"markdown"` | `"text"`）：是否包含每条搜索结果的清洗和解析后的内容，默认为 `false`。
+- `includeImages`（可选，布尔值）：是否在响应中包含与查询相关的图片列表，默认为 `false`。
+- `includeImageDescriptions`（可选，布尔值）：是否包含每张图片的描述文本，默认为 `false`。
+- `searchDepth`（可选，字符串）：搜索深度，可选 `"basic"`（基础）或 `"advanced"`（高级），默认为 `"basic"`。
+- `timeRange`（可选，字符串）：从当前日期起筛选结果的时间范围，可选 `"day"`（天）、`"week"`（周）、`"month"`（月）或 `"year"`（年），默认为 `undefined`。
+- `includeDomains`（可选，字符串数组）：要特别包含的域名，默认为 `[]`。
+- `excludeDomains`（可选，字符串数组）：要特别排除的域名，默认为 `[]`。
 
-For a comprehensive overview of the available parameters, refer to the [Tavily Search API documentation](https://docs.tavily.com/documentation/api-reference/endpoint/search).
+关于所有可用参数的详细介绍，请参阅 [Tavily 搜索 API 文档](https://docs.tavily.com/documentation/api-reference/endpoint/search)。
 
 ```typescript
 import { TavilySearch } from "@langchain/tavily";
@@ -84,28 +84,28 @@ const tool = new TavilySearch({
 });
 ```
 
-## Invocation
+## 调用
 
-### [Invoke directly with args](/oss/langchain/tools)
+### [直接使用参数调用](/oss/langchain/tools)
 
-The Tavily search tool accepts the following arguments during invocation:
+Tavily 搜索工具在调用时接受以下参数：
 
-- `query` (required): A natural language search query.
-- The following arguments can also be set during invocation: `includeImages`, `searchDepth`, `timeRange`, `includeDomains`, `excludeDomains`.
-- For reliability and performance reasons, certain parameters that affect response size cannot be modified during invocation: `includeAnswer` and `includeRawContent`. These limitations prevent unexpected context window issues and ensure consistent results.
+- `query`（必需）：自然语言搜索查询。
+- 以下参数也可以在调用时设置：`includeImages`、`searchDepth`、`timeRange`、`includeDomains`、`excludeDomains`。
+- 出于可靠性和性能考虑，某些影响响应大小的参数在调用时不可修改：`includeAnswer` 和 `includeRawContent`。这些限制可以防止出现意外的上下文窗口问题，并确保结果的一致性。
 
-NOTE: The optional arguments are available for agents to dynamically set. If you set an argument during instantiation and then invoke the tool with a different value, the tool will use the value you passed during invocation.
+注意：智能体可以动态设置可选参数。如果你在实例化时设置了某个参数，然后在调用工具时传入了不同的值，工具会使用调用时传入的值。
 
 ```typescript
 await tool.invoke({ query: "What happened at the last wimbledon" });
 ```
 
-### [Invoke with ToolCall](/oss/langchain/tools)
+### [使用 ToolCall 调用](/oss/langchain/tools)
 
-We can also invoke the tool with a model-generated `ToolCall`, in which case a @[`ToolMessage`] will be returned:
+我们也可以使用模型生成的 `ToolCall` 来调用该工具，此时会返回一个 @[`ToolMessage`]：
 
 ```typescript
-// This is usually generated by a model, but we'll create a tool call directly for demo purposes.
+// 这通常由模型生成，但这里我们直接创建一个工具调用来演示。
 const modelGeneratedToolCall = {
   args: { query: "euro 2024 host nation" },
   id: "1",
@@ -115,7 +115,7 @@ const modelGeneratedToolCall = {
 
 const toolMsg = await tool.invoke(modelGeneratedToolCall);
 
-// The content is a JSON string of results
+// 返回的内容是 JSON 格式的结果字符串
 console.log(toolMsg.content.slice(0, 400));
 ```
 
@@ -123,11 +123,11 @@ console.log(toolMsg.content.slice(0, 400));
 {"query": "euro 2024 host nation", "follow_up_questions": null, "answer": null, "images": [], "results": [{"title": "UEFA Euro 2024 - Wikipedia", "url": "https://en.wikipedia.org/wiki/UEFA_Euro_2024", "content": "Tournament details Host country Germany Dates 14 June – 14 July Teams 24 Venue(s) 10 (in 10 host cities) Final positions Champions Spain (4th title) Runners-up England Tournament statisti
 ```
 
-## Use within an agent
+## 在智能体中使用
 
-We can use the search tool directly with a LangChain agent by passing it to `createAgent`. The agent can dynamically set parameters like `includeDomains`, `searchDepth`, and `timeRange` as part of its tool call.
+我们可以直接将搜索工具与 LangChain 智能体结合使用，只需将其传递给 `createAgent`。智能体可以在工具调用时动态设置 `includeDomains`、`searchDepth` 和 `timeRange` 等参数。
 
-In the example below, when we ask the agent to find "What nation hosted Euro 2024? Include only wikipedia sources." the agent will dynamically set the arguments and invoke the Tavily search tool with `{ query: "Euro 2024 host nation", includeDomains: ["wikipedia.org"] }`.
+在下面的例子中，当我们要求智能体查找“哪个国家举办了 2024 欧洲杯？只包含维基百科来源。”时，智能体会动态设置参数，并以 `{ query: "Euro 2024 host nation", includeDomains: ["wikipedia.org"] }` 调用 Tavily 搜索工具。
 
 ```typescript
 // @lc-docs-hide-cell
@@ -143,7 +143,7 @@ const llm = new ChatOpenAI({
 import { TavilySearch } from "@langchain/tavily";
 import { createAgent } from "langchain";
 
-// Initialize Tavily Search Tool
+// 初始化 Tavily 搜索工具
 const tavilySearchTool = new TavilySearch({
   maxResults: 5,
   topic: "general",
@@ -173,6 +173,6 @@ for await (const event of events) {
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all Tavily Search API features and configurations head to the API reference: [docs.tavily.com/documentation/api-reference/endpoint/search](https://docs.tavily.com/documentation/api-reference/endpoint/search)
+有关所有 Tavily 搜索 API 功能和配置的详细文档，请访问 API 参考：[docs.tavily.com/documentation/api-reference/endpoint/search](https://docs.tavily.com/documentation/api-reference/endpoint/search)

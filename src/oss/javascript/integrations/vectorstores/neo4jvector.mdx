@@ -1,26 +1,26 @@
 ---
-title: "Neo4j vector index integration"
-description: "Integrate with the Neo4j vector index vector store using LangChain JavaScript."
+title: "Neo4j 向量索引集成"
+description: "使用 LangChain JavaScript 与 Neo4j 向量索引向量存储集成。"
 ---
 
-[Neo4j](https://neo4j.com/) is an open-source graph database with integrated support for vector similarity search. It supports approximate nearest neighbor search, Euclidean and cosine similarity, and hybrid search that combines vector and keyword retrieval.
+[Neo4j](https://neo4j.com/) 是一个开源图数据库，内置向量相似性搜索支持。它支持近似最近邻搜索、欧几里得相似度和余弦相似度，以及结合向量和关键词检索的混合搜索。
 
-This guide helps you get started with the Neo4j [vector store](/oss/integrations/vectorstores). For detailed documentation of all `Neo4jVectorStore` features and configurations, see the [API reference](https://reference.langchain.com/javascript/langchain-neo4j/Neo4jVectorStore).
+本指南帮助你快速上手 Neo4j [向量存储](/oss/integrations/vectorstores)。有关 `Neo4jVectorStore` 所有功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-neo4j/Neo4jVectorStore)。
 
-## Overview
+## 概述
 
-### Integration details
+### 集成详情
 
-| Class | Package | [PY support](https://python.langchain.com/docs/integrations/vectorstores/neo4jvector/) | Downloads | Version |
+| 类 | 包 | [Python 支持](https://python.langchain.com/docs/integrations/vectorstores/neo4jvector/) | 下载量 | 版本 |
 | :--- | :--- | :---: | :---: | :---: |
-| [`Neo4jVectorStore`](https://reference.langchain.com/javascript/langchain-neo4j/Neo4jVectorStore) | [`@langchain/neo4j`](https://www.npmjs.com/package/@langchain/neo4j) | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/neo4j?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/neo4j?style=flat-square&label=%20&) |
+| [`Neo4jVectorStore`](https://reference.langchain.com/javascript/langchain-neo4j/Neo4jVectorStore) | [`@langchain/neo4j`](https://www.npmjs.com/package/@langchain/neo4j) | ✅ | ![NPM - 下载量](https://img.shields.io/npm/dm/@langchain/neo4j?style=flat-square&label=%20&) | ![NPM - 版本](https://img.shields.io/npm/v/@langchain/neo4j?style=flat-square&label=%20&) |
 
-## Setup
+## 设置
 
-Install `@langchain/neo4j`, the MongoDB-compatible `neo4j-driver`, `@langchain/core`, and an embeddings provider (this guide uses [OpenAI embeddings](/oss/integrations/embeddings/openai)):
+安装 `@langchain/neo4j`、与 MongoDB 兼容的 `neo4j-driver`、`@langchain/core` 以及一个嵌入提供程序（本指南使用 [OpenAI 嵌入](/oss/integrations/embeddings/openai)）：
 
 <Tip>
-See [this section for general instructions on installing LangChain packages](/oss/langchain/install).
+有关安装 LangChain 包的通用说明，请参阅[本部分](/oss/langchain/install)。
 </Tip>
 
 <CodeGroup>
@@ -35,10 +35,10 @@ pnpm add @langchain/neo4j @langchain/core neo4j-driver @langchain/openai
 ```
 </CodeGroup>
 
-### Setup a `Neo4j` self hosted instance with `docker-compose`
+### 使用 `docker-compose` 搭建自托管 `Neo4j` 实例
 
-`Neo4j` provides a prebuilt Docker image that can be used to quickly setup a self-hosted Neo4j database instance.
-Create a file below named `docker-compose.yml`:
+`Neo4j` 提供了一个预构建的 Docker 镜像，可用于快速搭建自托管 Neo4j 数据库实例。
+创建以下名为 `docker-compose.yml` 的文件：
 
 ```yml docker-compose.yml
 services:
@@ -51,11 +51,11 @@ services:
       - NEO4J_AUTH=neo4j/pleaseletmein
 ```
 
-And then in the same directory, run `docker compose up` to start the container.
+然后在同一目录下运行 `docker compose up` 启动容器。
 
-You can find more information on how to setup `Neo4j` on their [website](https://neo4j.com/docs/operations-manual/current/installation/).
+你可以在其[网站](https://neo4j.com/docs/operations-manual/current/installation/)上找到有关如何设置 `Neo4j` 的更多信息。
 
-## Usage
+## 用法
 
 ```typescript
 import { OpenAIEmbeddings } from "@langchain/openai";
@@ -96,7 +96,7 @@ console.log(results);
 await neo4jVectorIndex.close();
 ```
 
-### Use retrievalQuery parameter to customize responses
+### 使用 retrievalQuery 参数自定义响应
 
 ```typescript
 import { OpenAIEmbeddings } from "@langchain/openai";
@@ -160,7 +160,7 @@ console.log(results);
 await neo4jVectorIndex.close();
 ```
 
-### Instantiate Neo4jVectorStore from existing graph
+### 从现有图实例化 Neo4jVectorStore
 
 ```typescript
 import { OpenAIEmbeddings } from "@langchain/openai";
@@ -200,7 +200,7 @@ const neo4jVectorIndex = await Neo4jVectorStore.fromExistingGraph(
 await neo4jVectorIndex.close();
 ```
 
-### Metadata filtering
+### 元数据过滤
 
 ```typescript
 import { OpenAIEmbeddings } from "@langchain/openai";
@@ -271,24 +271,15 @@ console.log(results);
 await neo4jVectorIndex.close();
 ```
 
-## Security
+## 安全
 
-Make sure that the database connection uses credentials
-that are narrowly-scoped to only include necessary permissions.
-Failure to do so may result in data corruption or loss, since the calling
-code may attempt commands that would result in deletion, mutation
-of data if appropriately prompted or reading sensitive data if such
-data is present in the database.
-The best way to guard against such negative outcomes is to (as appropriate)
-limit the permissions granted to the credentials used with this tool.
-For example, creating read only users for the database is a good way to
-ensure that the calling code cannot mutate or delete data.
+确保数据库连接使用的凭据仅具备必要的最低权限。否则可能会导致数据损坏或丢失，因为调用代码可能会尝试执行导致数据删除、篡改的命令（如果被适当提示），或者读取数据库中的敏感数据（如果存在此类数据）。防范此类负面后果的最佳方法是（视情况而定）限制与此工具一起使用的凭据的权限。例如，为数据库创建只读用户是确保调用代码无法更改或删除数据的好方法。
 
-## API reference
+## API 参考
 
-For detailed documentation of all `Neo4jVectorStore` features and configurations, see the [API reference](https://reference.langchain.com/javascript/langchain-neo4j/Neo4jVectorStore).
+有关 `Neo4jVectorStore` 所有功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-neo4j/Neo4jVectorStore)。
 
-## Related
+## 相关
 
-- Vector store [conceptual guide](/oss/integrations/vectorstores)
-- Vector store [how-to guides](/oss/integrations/vectorstores)
+- 向量存储 [概念指南](/oss/integrations/vectorstores)
+- 向量存储 [操作指南](/oss/integrations/vectorstores)

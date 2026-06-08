@@ -1,42 +1,42 @@
 ---
-title: Choosing between Graph and Functional APIs
-sidebarTitle: Choosing APIs
+title: 在图 API 和函数式 API 之间进行选择
+sidebarTitle: 选择 API
 ---
 
-LangGraph provides two different APIs to build agent workflows: the **Graph API** and the **Functional API**. Both APIs share the same underlying runtime and can be used together in the same application, but they are designed for different use cases and development preferences.
+LangGraph 提供了两种不同的 API 来构建智能体工作流：**图 API** 和**函数式 API**。两种 API 共享相同的底层运行时，并且可以在同一个应用里一起使用，但它们分别适用于不同的使用场景和开发偏好。
 
-This guide will help you understand when to use each API based on your specific requirements.
+本指南将帮助你根据自己的具体需求，决定何时使用哪种 API。
 
-## Quick decision guide
+## 快速决策指南
 
-Use the **Graph API** when you need:
-- **Complex workflow visualization** for debugging and documentation
-- **Explicit state management** with shared data across multiple nodes
-- **Conditional branching** with multiple decision points
-- **Parallel execution paths** that need to merge later
-- **Team collaboration** where visual representation aids understanding
+在以下情况下使用**图 API**：
+- 需要**复杂的工作流可视化**以进行调试和文档编写
+- 需要**显式的状态管理**，在多个节点间共享数据
+- 包含多个决策点的**条件分支**
+- 存在稍后需要合并的**并行执行路径**
+- **团队协作**场景，可视化表示有助于理解
 
-Use the **Functional API** when you want:
-- **Minimal code changes** to existing procedural code
-- **Standard control flow** (if/else, loops, function calls)
-- **Function-scoped state** without explicit state management
-- **Rapid prototyping** with less boilerplate
-- **Linear workflows** with simple branching logic
+在以下情况下使用**函数式 API**：
+- 希望对现有过程式代码进行**最小的代码改动**
+- 采用**标准控制流**（if/else、循环、函数调用）
+- 需要**函数作用域的状态**，无需显式的状态管理
+- **快速原型开发**，减少样板代码
+- 具有简单分支逻辑的**线性工作流**
 
-## Detailed comparison
+## 详细对比
 
-### When to use the Graph API
+### 何时使用图 API
 
-The [Graph API](/oss/langgraph/graph-api) uses a declarative approach where you define nodes, edges, and shared state to create a visual graph structure.
+[图 API](/oss/langgraph/graph-api) 采用声明式方法，你需要定义节点、边和共享状态来创建可视化的图结构。
 
-**1. Complex decision trees and branching logic**
+**1. 复杂的决策树和分支逻辑**
 
-When your workflow has multiple decision points that depend on various conditions, the Graph API makes these branches explicit and easy to visualize.
+当你的工作流有多个依赖于不同条件的决策点时，图 API 能让这些分支变得明确且易于可视化。
 
 :::python
 
 ```python
-# Graph API: Clear visualization of decision paths
+# Graph API: 清晰展示决策路径
 from langgraph.graph import StateGraph
 from typing import TypedDict
 
@@ -75,7 +75,7 @@ import {
   type ConditionalEdgeRouter,
 } from "@langchain/langgraph";
 
-// Graph API: Clear visualization of decision paths
+// Graph API: 清晰展示决策路径
 const AgentState = new StateSchema({
   messages: MessagesValue,
   currentTool: z.string(),
@@ -100,14 +100,14 @@ const workflow = new StateGraph(AgentState)
 
 :::
 
-**2. State management across multiple components**
+**2. 跨多个组件的状态管理**
 
-When you need to share and coordinate state between different parts of your workflow, the Graph API's explicit state management is beneficial.
+当你需要在工作流的不同部分之间共享和协调状态时，图 API 显式的状态管理会很有帮助。
 
 :::python
 
 ```python
-# Multiple nodes can access and modify shared state
+# 多个节点可以访问和修改共享状态
 class WorkflowState(TypedDict):
     user_input: str
     search_results: list
@@ -115,12 +115,12 @@ class WorkflowState(TypedDict):
     validation_status: str
 
 def search_node(state):
-    # Access shared state
+    # 访问共享状态
     results = search(state["user_input"])
     return {"search_results": results}
 
 def validation_node(state):
-    # Access results from previous node
+    # 访问上一个节点的结果
     is_valid = validate(state["generated_response"])
     return {"validation_status": "valid" if is_valid else "invalid"}
 ```
@@ -133,7 +133,7 @@ def validation_node(state):
 import * as z from "zod";
 import { StateSchema, type GraphNode } from "@langchain/langgraph";
 
-// Multiple nodes can access and modify shared state
+// 多个节点可以访问和修改共享状态
 const WorkflowState = new StateSchema({
   userInput: z.string(),
   searchResults: z.array(z.string()).default([]),
@@ -142,13 +142,13 @@ const WorkflowState = new StateSchema({
 });
 
 const searchNode: GraphNode<typeof WorkflowState> = async (state) => {
-  // Access shared state
+  // 访问共享状态
   const results = await search(state.userInput);
   return { searchResults: results };
 };
 
 const validationNode: GraphNode<typeof WorkflowState> = async (state) => {
-  // Access results from previous node
+  // 访问上一个节点的结果
   const isValid = await validate(state.generatedResponse);
   return { validationStatus: isValid ? "valid" : "invalid" };
 };
@@ -156,25 +156,25 @@ const validationNode: GraphNode<typeof WorkflowState> = async (state) => {
 
 :::
 
-**3. Parallel processing with synchronization**
+**3. 带同步的并行处理**
 
-When you need to run multiple operations in parallel and then combine their results, the Graph API handles this naturally.
+当你需要并行运行多个操作然后合并它们的结果时，图 API 可以自然地处理这种情况。
 
 :::python
 
 ```python
-# Parallel processing of multiple data sources
+# 并行处理多个数据源
 workflow.add_node("fetch_news", fetch_news)
 workflow.add_node("fetch_weather", fetch_weather)
 workflow.add_node("fetch_stocks", fetch_stocks)
 workflow.add_node("combine_data", combine_all_data)
 
-# All fetch operations run in parallel
+# 所有获取操作并行运行
 workflow.add_edge(START, "fetch_news")
 workflow.add_edge(START, "fetch_weather")
 workflow.add_edge(START, "fetch_stocks")
 
-# Combine waits for all parallel operations to complete
+# 合并操作等待所有并行操作完成
 workflow.add_edge("fetch_news", "combine_data")
 workflow.add_edge("fetch_weather", "combine_data")
 workflow.add_edge("fetch_stocks", "combine_data")
@@ -187,17 +187,17 @@ workflow.add_edge("fetch_stocks", "combine_data")
 ```typescript
 import { START } from "@langchain/langgraph";
 
-// Parallel processing of multiple data sources
+// 并行处理多个数据源
 workflow
   .addNode("fetchNews", fetchNews)
   .addNode("fetchWeather", fetchWeather)
   .addNode("fetchStocks", fetchStocks)
   .addNode("combineData", combineAllData)
-  // All fetch operations run in parallel
+  // 所有获取操作并行运行
   .addEdge(START, "fetchNews")
   .addEdge(START, "fetchWeather")
   .addEdge(START, "fetchStocks")
-  // Combine waits for all parallel operations to complete
+  // 合并操作等待所有并行操作完成
   .addEdge("fetchNews", "combineData")
   .addEdge("fetchWeather", "combineData")
   .addEdge("fetchStocks", "combineData");
@@ -205,14 +205,14 @@ workflow
 
 :::
 
-**4. Team development and documentation**
+**4. 团队开发与文档**
 
-The visual nature of the Graph API makes it easier for teams to understand, document, and maintain complex workflows.
+图 API 的可视化特性使团队更容易理解、记录和维护复杂的工作流。
 
 :::python
 
 ```python
-# Clear separation of concerns - each team member can work on different nodes
+# 清晰的关注点分离——每个团队成员可以负责不同的节点
 workflow.add_node("data_ingestion", data_team_function)
 workflow.add_node("ml_processing", ml_team_function)
 workflow.add_node("business_logic", product_team_function)
@@ -224,7 +224,7 @@ workflow.add_node("output_formatting", frontend_team_function)
 :::js
 
 ```typescript
-// Clear separation of concerns - each team member can work on different nodes
+// 清晰的关注点分离——每个团队成员可以负责不同的节点
 workflow
   .addNode("dataIngestion", dataTeamFunction)
   .addNode("mlProcessing", mlTeamFunction)
@@ -234,28 +234,28 @@ workflow
 
 :::
 
-### When to use the Functional API
+### 何时使用函数式 API
 
-The [Functional API](/oss/langgraph/functional-api) uses an imperative approach that integrates LangGraph features into standard procedural code.
+[函数式 API](/oss/langgraph/functional-api) 采用命令式方法，将 LangGraph 的功能集成到标准的过程式代码中。
 
-**1. Existing procedural code**
+**1. 现有的过程式代码**
 
-When you have existing code that uses standard control flow and want to add LangGraph features with minimal refactoring.
+当你已有使用标准控制流的代码，并希望以最小的重构代价添加 LangGraph 功能时。
 
 :::python
 
 ```python
-# Functional API: Minimal changes to existing code
+# 函数式 API：对现有代码的改动最小
 from langgraph.func import entrypoint, task
 
 @task
 def process_user_input(user_input: str) -> dict:
-    # Existing function with minimal changes
+    # 现有函数，改动极小
     return {"processed": user_input.lower().strip()}
 
 @entrypoint(checkpointer=checkpointer)
 def workflow(user_input: str) -> str:
-    # Standard Python control flow
+    # 标准的 Python 控制流
     processed = process_user_input(user_input).result()
 
     if "urgent" in processed["processed"]:
@@ -273,11 +273,11 @@ def workflow(user_input: str) -> str:
 ```typescript
 import { task, entrypoint } from "@langchain/langgraph";
 
-// Functional API: Minimal changes to existing code
+// 函数式 API：对现有代码的改动最小
 const processUserInput = task(
   "processUserInput",
   async (userInput: string) => {
-    // Existing function with minimal changes
+    // 现有函数，改动极小
     return { processed: userInput.toLowerCase().trim() };
   }
 );
@@ -285,7 +285,7 @@ const processUserInput = task(
 const workflow = entrypoint(
   { checkpointer },
   async (userInput: string) => {
-    // Standard control flow
+    // 标准控制流
     const processed = await processUserInput(userInput);
 
     let response: string;
@@ -302,16 +302,16 @@ const workflow = entrypoint(
 
 :::
 
-**2. Linear workflows with simple logic**
+**2. 逻辑简单的线性工作流**
 
-When your workflow is primarily sequential with straightforward conditional logic.
+当你的工作流主要是顺序执行且只包含简单的条件逻辑时。
 
 :::python
 
 ```python
 @entrypoint(checkpointer=checkpointer)
 def essay_workflow(topic: str) -> dict:
-    # Linear flow with simple branching
+    # 带有简单分支的线性流程
     outline = create_outline(topic).result()
 
     if len(outline["points"]) < 3:
@@ -319,7 +319,7 @@ def essay_workflow(topic: str) -> dict:
 
     draft = write_draft(outline).result()
 
-    # Human review checkpoint
+    # 人工审核检查点
     feedback = interrupt({"draft": draft, "action": "Please review"})
 
     if feedback == "approve":
@@ -340,7 +340,7 @@ import { entrypoint, interrupt } from "@langchain/langgraph";
 const essayWorkflow = entrypoint(
   { checkpointer },
   async (topic: string) => {
-    // Linear flow with simple branching
+    // 带有简单分支的线性流程
     let outline = await createOutline(topic);
 
     if (outline.points.length < 3) {
@@ -349,7 +349,7 @@ const essayWorkflow = entrypoint(
 
     const draft = await writeDraft(outline);
 
-    // Human review checkpoint
+    // 人工审核检查点
     const feedback = interrupt({ draft, action: "Please review" });
 
     let finalEssay: string;
@@ -366,16 +366,16 @@ const essayWorkflow = entrypoint(
 
 :::
 
-**3. Rapid prototyping**
+**3. 快速原型开发**
 
-When you want to quickly test ideas without the overhead of defining state schemas and graph structures.
+当你希望快速测试想法，而不需要定义状态模式和图形结构等额外开销时。
 
 :::python
 
 ```python
 @entrypoint(checkpointer=checkpointer)
 def quick_prototype(data: dict) -> dict:
-    # Fast iteration - no state schema needed
+    # 快速迭代——无需定义状态模式
     step1_result = process_step1(data).result()
     step2_result = process_step2(step1_result).result()
 
@@ -392,7 +392,7 @@ import { entrypoint } from "@langchain/langgraph";
 const quickPrototype = entrypoint(
   { checkpointer },
   async (data: Record<string, unknown>) => {
-    // Fast iteration - no state schema needed
+    // 快速迭代——无需定义状态模式
     const step1Result = await processStep1(data);
     const step2Result = await processStep2(step1Result);
 
@@ -403,16 +403,16 @@ const quickPrototype = entrypoint(
 
 :::
 
-**4. Function-scoped state management**
+**4. 函数作用域的状态管理**
 
-When your state is naturally scoped to individual functions and doesn't need to be shared broadly.
+当你的状态自然地局限在各个函数内，不需要广泛共享时。
 
 :::python
 
 ```python
 @task
 def analyze_document(document: str) -> dict:
-    # Local state management within function
+    # 函数内部的局部状态管理
     sections = extract_sections(document)
     summaries = [summarize(section) for section in sections]
     key_points = extract_key_points(summaries)
@@ -426,7 +426,7 @@ def analyze_document(document: str) -> dict:
 @entrypoint(checkpointer=checkpointer)
 def document_processor(document: str) -> dict:
     analysis = analyze_document(document).result()
-    # State is passed between functions as needed
+    # 状态按需在函数之间传递
     return generate_report(analysis).result()
 ```
 
@@ -438,7 +438,7 @@ def document_processor(document: str) -> dict:
 import { task, entrypoint } from "@langchain/langgraph";
 
 const analyzeDocument = task("analyzeDocument", async (document: string) => {
-  // Local state management within function
+  // 函数内部的局部状态管理
   const sections = extractSections(document);
   const summaries = await Promise.all(sections.map(summarize));
   const keyPoints = extractKeyPoints(summaries);
@@ -454,7 +454,7 @@ const documentProcessor = entrypoint(
   { checkpointer },
   async (document: string) => {
     const analysis = await analyzeDocument(document);
-    // State is passed between functions as needed
+    // 状态按需在函数之间传递
     return await generateReport(analysis);
   }
 );
@@ -462,9 +462,9 @@ const documentProcessor = entrypoint(
 
 :::
 
-## Combining both APIs
+## 结合使用两种 API
 
-You can use both APIs together in the same application. This is useful when different parts of your system have different requirements.
+你可以在同一个应用中同时使用这两种 API。当系统的不同部分有不同的需求时，这会非常有用。
 
 :::python
 
@@ -472,20 +472,20 @@ You can use both APIs together in the same application. This is useful when diff
 from langgraph.graph import StateGraph
 from langgraph.func import entrypoint
 
-# Complex multi-agent coordination using Graph API
+# 使用图 API 进行复杂的多智能体协调
 coordination_graph = StateGraph(CoordinationState)
 coordination_graph.add_node("orchestrator", orchestrator_node)
 coordination_graph.add_node("agent_a", agent_a_node)
 coordination_graph.add_node("agent_b", agent_b_node)
 
-# Simple data processing using Functional API
+# 使用函数式 API 进行简单的数据处理
 @entrypoint()
 def data_processor(raw_data: dict) -> dict:
     cleaned = clean_data(raw_data).result()
     transformed = transform_data(cleaned).result()
     return transformed
 
-# Use the functional API result in the graph
+# 在图节点中使用函数式 API 的结果
 def orchestrator_node(state):
     processed_data = data_processor.invoke(state["raw_data"])
     return {"processed_data": processed_data}
@@ -504,26 +504,26 @@ import {
   type GraphNode,
 } from "@langchain/langgraph";
 
-// Define state for complex multi-agent coordination
+// 为复杂的多智能体协调定义状态
 const CoordinationState = new StateSchema({
   rawData: z.record(z.string(), z.unknown()),
   processedData: z.record(z.string(), z.unknown()).optional(),
 });
 
-// Simple data processing using Functional API
+// 使用函数式 API 进行简单的数据处理
 const dataProcessor = entrypoint({}, async (rawData: Record<string, unknown>) => {
   const cleaned = await cleanData(rawData);
   const transformed = await transformData(cleaned);
   return transformed;
 });
 
-// Use the functional API result in the graph
+// 在图节点中使用函数式 API 的结果
 const orchestratorNode: GraphNode<typeof CoordinationState> = async (state) => {
   const processedData = await dataProcessor.invoke(state.rawData);
   return { processedData };
 };
 
-// Complex multi-agent coordination using Graph API
+// 使用图 API 进行复杂的多智能体协调
 const coordinationGraph = new StateGraph(CoordinationState)
   .addNode("orchestrator", orchestratorNode)
   .addNode("agentA", agentANode)
@@ -532,16 +532,16 @@ const coordinationGraph = new StateGraph(CoordinationState)
 
 :::
 
-## Migration between APIs
+## API 之间的迁移
 
-### From Functional to Graph API
+### 从函数式 API 迁移到图 API
 
-When your functional workflow grows complex, you can migrate to the Graph API:
+当你的函数式工作流变得复杂时，可以迁移到图 API：
 
 :::python
 
 ```python
-# Before: Functional API
+# 迁移前：函数式 API
 @entrypoint(checkpointer=checkpointer)
 def complex_workflow(input_data: dict) -> dict:
     step1 = process_step1(input_data).result()
@@ -557,7 +557,7 @@ def complex_workflow(input_data: dict) -> dict:
 
     return result
 
-# After: Graph API
+# 迁移后：图 API
 class WorkflowState(TypedDict):
     input_data: dict
     step1_result: dict
@@ -575,7 +575,7 @@ workflow.add_node("step1", process_step1_node)
 workflow.add_conditional_edges("step1", should_analyze)
 workflow.add_node("analyze", analyze_data_node)
 workflow.add_conditional_edges("analyze", confidence_check)
-# ... add remaining nodes and edges
+# ... 添加剩余的节点和边
 ```
 
 :::
@@ -586,7 +586,7 @@ workflow.add_conditional_edges("analyze", confidence_check)
 import * as z from "zod";
 import { entrypoint } from "@langchain/langgraph";
 
-// Before: Functional API
+// 迁移前：函数式 API
 const complexWorkflow = entrypoint(
   { checkpointer },
   async (inputData: Record<string, unknown>) => {
@@ -608,7 +608,7 @@ const complexWorkflow = entrypoint(
   }
 );
 
-// After: Graph API
+// 迁移后：图 API
 import {
   StateGraph,
   StateSchema,
@@ -638,26 +638,26 @@ const workflow = new StateGraph(WorkflowState)
   .addConditionalEdges("step1", shouldAnalyze)
   .addNode("analyze", analyzeDataNode)
   .addConditionalEdges("analyze", confidenceCheck);
-// ... add remaining nodes and edges
+// ... 添加剩余的节点和边
 ```
 
 :::
 
-### From Graph to Functional API
+### 从图 API 迁移到函数式 API
 
-When your graph becomes overly complex for simple linear processes:
+当你的图对于简单的线性流程来说过于复杂时：
 
 :::python
 
 ```python
-# Before: Over-engineered Graph API
+# 迁移前：过度设计的图 API
 class SimpleState(TypedDict):
     input: str
     step1: str
     step2: str
     result: str
 
-# After: Simplified Functional API
+# 迁移后：简化的函数式 API
 @entrypoint(checkpointer=checkpointer)
 def simple_workflow(input_data: str) -> str:
     step1 = process_step1(input_data).result()
@@ -673,7 +673,7 @@ def simple_workflow(input_data: str) -> str:
 import { z } from "zod/v4";
 import { StateGraph, StateSchema, entrypoint } from "@langchain/langgraph";
 
-// Before: Over-engineered Graph API
+// 迁移前：过度设计的图 API
 const SimpleState = new StateSchema({
   input: z.string(),
   step1: z.string().optional(),
@@ -681,7 +681,7 @@ const SimpleState = new StateSchema({
   result: z.string().optional(),
 });
 
-// After: Simplified Functional API
+// 迁移后：简化的函数式 API
 const simpleWorkflow = entrypoint(
   { checkpointer },
   async (inputData: string) => {
@@ -694,10 +694,10 @@ const simpleWorkflow = entrypoint(
 
 :::
 
-## Summary
+## 总结
 
-Choose the **Graph API** when you need explicit control over workflow structure, complex branching, parallel processing, or team collaboration benefits.
+当你需要对工作流结构进行显式控制、需要复杂的分支、并行处理或团队协作时，请选择**图 API**。
 
-Choose the **Functional API** when you want to add LangGraph features to existing code with minimal changes, have simple linear workflows, or need rapid prototyping capabilities.
+当你希望以最小的改动为现有代码添加 LangGraph 功能、工作流较为简单线性或需要快速原型开发时，请选择**函数式 API**。
 
-Both APIs provide the same core LangGraph features (persistence, streaming, human-in-the-loop, memory) but package them in different paradigms to suit different development styles and use cases.
+这两种 API 都提供了相同的 LangGraph 核心功能（持久化、流式传输、人在回路、记忆），只是将它们封装在不同的编程范式中，以适应不同的开发风格和使用场景。

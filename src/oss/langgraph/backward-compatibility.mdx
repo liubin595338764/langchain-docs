@@ -1,39 +1,39 @@
 ---
-title: Backward compatibility
-description: Update LangGraph graph code in production without breaking in-flight runs.
+title: 向后兼容性
+description: 在生产环境中更新 LangGraph 图代码，同时不中断正在进行的运行。
 ---
 
-Software needs to change in production. New requirements, bug fixes, and refactors all eventually land in your graph code. Because LangGraph runs the latest deployed graph against state that has been [persisted](/oss/langgraph/persistence) for existing threads, every change you ship is effectively a backward-compatible API change with respect to your existing checkpoints.
+生产环境中的软件需要不断变更。新需求、Bug 修复和重构最终都会落到你的图代码中。由于 LangGraph 会针对现有线程中[持久化](/oss/langgraph/persistence)的状态运行最新部署的图，因此你每次发布的变更，相对于已有的检查点，实际上都是一次向后兼容的 API 变更。
 
-Unlike workflow engines that pin a run to the version of code it started with, LangGraph applies the latest graph immediately to *every* thread, both new threads and threads that resume from a checkpoint. This is convenient: bug fixes propagate to in-flight conversations and agents without ceremony. It also means you must reason about how each change interacts with runs that started under the previous version of the code.
+与那些将一次运行固定到启动时代码版本的工作流引擎不同，LangGraph 会将最新图立即应用到**每一个**线程上，无论是新线程还是从检查点恢复的线程。这非常方便：Bug 修复会毫无障碍地传播到正在进行的对话和智能体中。但这也意味着，你必须仔细考虑每一次变更会如何与在旧版本代码下启动的运行交互。
 
-There are three categories of compatibility issues to watch for, in roughly the order you will encounter them:
+需要留意的兼容性问题主要有三类，大致按你遇到它们的顺序排列：
 
-1. [Technical compatibility](#technical-compatibility): The most common; the new code must still load and execute against existing State.
-2. [Business compatibility](#business-compatibility): Less common; existing runs should keep following the old business logic even though the code has changed.
-3. [Non-determinism](#non-determinism): Only applies to the [Functional API](/oss/langgraph/functional-api).
+1. [技术兼容性](#technical-compatibility)：最常见；新代码必须仍然能针对现有状态加载和执行。
+2. [业务兼容性](#business-compatibility)：不太常见；即使代码已经改变，现有运行也应继续遵循旧的业务逻辑。
+3. [非确定性](#non-determinism)：仅适用于[函数式 API](/oss/langgraph/functional-api)。
 
 <Tip>
-For a short summary of which graph topology and state changes the runtime supports by default, see [Graph migrations](/oss/langgraph/graph-api#graph-migrations). The rest of this page covers the patterns you can apply when a change falls outside that supported set.
+关于运行时默认支持哪些图拓扑和状态变更的简短总结，请参阅[图迁移](/oss/langgraph/graph-api#graph-migrations)。本页其余内容涵盖当变更超出该支持范围时，你可以采用的模式。
 </Tip>
 
-## Technical compatibility
+## 技术兼容性
 
-Technical compatibility is the equivalent of an API breaking change in a microservice. The "API" here is the contract between your graph code and the data already persisted by the [checkpointer](/oss/langgraph/persistence#checkpointer-libraries) for existing threads. When a thread resumes, LangGraph deserializes the saved state, dispatches it to a node by name, and expects the node to return values that fit the state schema.
+技术兼容性就相当于微服务中的 API 破坏性变更。这里的“API”是指你的图代码与[检查点存储器](/oss/langgraph/persistence#checkpointer-libraries)为现有线程所持久化数据之间的约定。当线程恢复时，LangGraph 会反序列化已保存的状态，按名称将其分派到某个节点，并期望该节点返回符合状态模式的值。
 
-Common technical breakages:
+常见的技术破坏情况：
 
-- **Renaming or removing a node** while threads are paused at or about to enter that node, for example at an @[`interrupt`] or via a checkpointed conditional edge that still routes to the old name. On resume, LangGraph cannot find the node by its saved name and the run fails. The starting point for resuming a run is the beginning of the node where execution stopped, so a missing node has nowhere to resume from.
-- **Renaming or removing a State key** that older checkpoints still contain or that downstream nodes still read.
-- **Tightening a State field**, such as making an `Optional` field required, narrowing a type, or adding a new required field with no default. Existing checkpoints will not satisfy the new schema.
+- **重命名或移除节点**，而线程正暂停在该节点或即将进入该节点，例如在 @[`interrupt`] 处，或者通过仍指向旧名称的检查点条件边。恢复时，LangGraph 无法通过已保存的名称找到该节点，运行就会失败。恢复运行的起点是执行停止时所在节点的开头，因此缺失的节点没有可以恢复的位置。
+- **重命名或移除状态键**，而旧检查点中仍然包含该键，或者下游节点仍在读取它。
+- **收紧状态字段**，例如将一个 `Optional` 字段改为必填、收窄类型，或者新增一个没有默认值的必填字段。现有检查点将无法满足新模式。
 
-Edge topology itself is *not* persisted in the checkpoint. Adding, removing, or rerouting edges between nodes that still exist is safe for in-flight threads. Per the [Graph migrations](/oss/langgraph/graph-api#graph-migrations) summary, the only topology change that can break an interrupted thread is renaming or removing a node.
+边拓扑本身*不会*持久化在检查点中。在仍然存在的节点之间添加、移除或重新路由边，对正在进行的线程是安全的。根据[图迁移](/oss/langgraph/graph-api#graph-migrations)的总结，唯一能破坏已中断线程的拓扑变更就是重命名或移除节点。
 
-### Recommended patterns
+### 推荐的模式
 
 :::python
 
-- Add new state fields as `NotRequired` (or `Optional[...] = None`) so old checkpoints still validate:
+- 将新状态字段添加为 `NotRequired`（或 `Optional[...] = None`），这样旧检查点仍然能通过校验：
 
   ```python
   from typing import NotRequired
@@ -44,58 +44,58 @@ Edge topology itself is *not* persisted in the checkpoint. Adding, removing, or 
       summary: NotRequired[str]  # [!code ++]
   ```
 
-- Treat removals as deprecations. Keep the field defined on the state for at least one drain cycle, even if no node reads it, so existing checkpoints continue to load.
-- Rename through *add-then-remove*. Add the new field or node alongside the old one, dual-write or route to both for a deprecation window, then remove the old one once you have confirmed no in-flight thread depends on it.
-- Keep node functions tolerant of unknown keys. `TypedDict` ignores extra keys at runtime, so leftover state from an older code version will not raise unless a node explicitly reads a missing key.
-- Use [time travel](/oss/langgraph/use-time-travel) and @[`graph.get_state`][get_state] to spot-check existing threads against the new code in a staging deployment before rolling out.
+- 将移除视为弃用。至少在一个清空周期内，将字段保留在状态定义中，即使没有节点读取它，以确保现有检查点仍然可以加载。
+- 通过*先添加后移除*的方式进行重命名。在旧字段或节点旁边添加新的，在弃用窗口期内双写或同时路由到两者，等到确认没有任何进行中的线程依赖旧项时，再将其移除。
+- 保持节点函数对未知键的容忍度。`TypedDict` 在运行时会忽略多余的键，因此来自旧代码版本的残留状态不会引发错误，除非节点显式读取了缺失的键。
+- 使用[时间旅行](/oss/langgraph/use-time-travel)和 @[`graph.get_state`][get_state] 在灰度部署时，对现有线程进行抽查，以验证它们在新代码下的表现。
 
 :::
 
 :::js
 
-- Mark new state fields as optional (`z.string().optional()` or `.nullish()`) so old checkpoints still validate.
-- Treat removals as deprecations: keep the field on the schema for at least one drain cycle so existing checkpoints continue to load.
-- Rename via add-then-remove: add the new field or node alongside the old one, dual-write or route to both for a deprecation window, then remove the old one once no in-flight thread depends on it.
-- Use [time travel](/oss/langgraph/use-time-travel) and @[`graph.getState`][get_state] to spot-check existing threads against the new code in a staging deployment before rolling out.
+- 将新状态字段标记为可选（`z.string().optional()` 或 `.nullish()`），这样旧检查点仍然能通过校验。
+- 将移除视为弃用：至少在一个清空周期内，将字段保留在模式中，以确保现有检查点仍然可以加载。
+- 通过先添加后移除进行重命名：在旧字段或节点旁边添加新的，在弃用窗口期内双写或同时路由到两者，等到确认没有任何进行中的线程依赖旧项时，再将其移除。
+- 使用[时间旅行](/oss/langgraph/use-time-travel)和 @[`graph.getState`][get_state] 在灰度部署时，对现有线程进行抽查，以验证它们在新代码下的表现。
 
 :::
 
-### Detecting in-flight threads
+### 检测进行中的线程
 
-Before you remove a node, rename a State key, or otherwise make a change that older threads cannot tolerate, you want to know whether any threads are currently parked on the version of the code you are about to drop. LangGraph itself does not maintain a search index over thread state, so the answer depends on where your graph runs.
+在移除节点、重命名状态键，或进行其他旧线程无法容忍的变更之前，你需要知道是否有任何线程正停留在你即将丢弃的代码版本上。LangGraph 本身不维护线程状态的搜索索引，因此答案取决于你的图在哪里运行。
 
-**If you deploy to [LangSmith](/langsmith/deployment).** Use the Agent Server's thread search to filter by status. The `status` field accepts `idle`, `busy`, `interrupted`, and `error`, so you can bulk-query for `interrupted` or `busy` threads, optionally narrowed with metadata filters. See [Filter by thread status](/langsmith/use-threads#filter-by-thread-status) and [List threads](/langsmith/use-threads#list-threads).
+**如果你部署到 [LangSmith](/langsmith/deployment)。** 可以使用 Agent Server 的线程搜索按状态筛选。`status` 字段接受 `idle`、`busy`、`interrupted` 和 `error`，因此你可以批量查询 `interrupted` 或 `busy` 的线程，还可选地使用元数据过滤器缩小范围。请参阅[按线程状态筛选](/langsmith/use-threads#filter-by-thread-status)和[列出线程](/langsmith/use-threads#list-threads)。
 
-**Anywhere LangGraph runs.** Use [LangSmith tracing](/oss/langgraph/observability) to monitor which nodes are being entered and exited in production. This is the most reliable signal that a node or state field is no longer reachable in any active code path.
+**在任何运行 LangGraph 的地方。** 使用 [LangSmith 追踪](/oss/langgraph/observability)来监控生产环境中哪些节点正在被进入和退出。这是判断某个节点或状态字段在任何活跃代码路径中是否不再可达的最可靠信号。
 
-**When you already have a `thread_id`.** Inspect that single thread directly:
+**当你已经拥有 `thread_id` 时。** 直接检查该单个线程：
 
 :::python
 
-- @[`graph.get_state(config)`][get_state] returns the latest checkpoint, including which node the thread is paused at and any pending interrupts.
-- @[`graph.get_state_history(config)`][get_state_history] returns the full chronological list of checkpoints for the thread.
+- @[`graph.get_state(config)`][get_state] 返回最新的检查点，包括线程暂停在哪个节点以及所有待处理的中断。
+- @[`graph.get_state_history(config)`][get_state_history] 返回该线程检查点的完整时间顺序列表。
 
 :::
 
 :::js
 
-- @[`graph.getState(config)`][get_state] returns the latest checkpoint, including which node the thread is paused at and any pending interrupts.
-- @[`graph.getStateHistory(config)`][get_state_history] returns the full chronological list of checkpoints for the thread.
+- @[`graph.getState(config)`][get_state] 返回最新的检查点，包括线程暂停在哪个节点以及所有待处理的中断。
+- @[`graph.getStateHistory(config)`][get_state_history] 返回该线程检查点的完整时间顺序列表。
 
 :::
 
-When in doubt, keep the deprecated node or field in place until both the Agent Server thread list and tracing show no further activity on it.
+如有疑问，请保留已弃用的节点或字段，直到 Agent Server 的线程列表和追踪都显示不再有相关活动为止。
 
-## Business compatibility
+## 业务兼容性
 
-Sometimes a change is technically valid (every existing checkpoint still loads and every node still resolves), but the *meaning* of the new graph differs from the old one. The new behavior is correct for new threads, and you do not want to retroactively apply it to threads that started under the old logic.
+有时，某项变更在技术上是有效的（每个现有检查点仍能加载，每个节点仍能解析），但新图的*含义*却与旧图不同。新行为对新线程是正确的，而你不希望将其追溯应用到在旧逻辑下启动的线程上。
 
-For example, suppose your graph runs `intake → triage → respond`, and you decide to insert a new `policy_check` step between `triage` and `respond`:
+例如，假设你的图运行 `intake → triage → respond`，而你决定在 `triage` 和 `respond` 之间插入一个新的 `policy_check` 步骤：
 
-- Threads that have already passed `triage` should continue straight to `respond` (the old flow).
-- New threads should run the full new flow.
+- 已经通过 `triage` 的线程应继续直接进入 `respond`（旧流程）。
+- 新线程应运行完整的新流程。
 
-The recommended pattern is to record the relevant *behavioral version* on the state at thread start, then branch on it with a [conditional edge](/oss/langgraph/graph-api#conditional-edges):
+推荐的模式是在线程启动时将相关的*行为版本*记录在状态中，然后通过[条件边](/oss/langgraph/graph-api#conditional-edges)进行分支：
 
 :::python
 
@@ -113,8 +113,8 @@ class State(TypedDict):
 
 
 def intake(state: State) -> dict:
-    # Stamp new threads with the current flow version. Existing threads
-    # that resume past `intake` keep whatever value was already saved.
+    # 为新线程打上当前流程版本标记。在 `intake` 之后恢复的现有线程
+    # 会保留已保存的任何值。
     return {"flow_version": state.get("flow_version", 2)}
 
 
@@ -145,23 +145,23 @@ graph = builder.compile()
 
 :::
 
-Old threads that resume after `triage` read `flow_version` from their saved state (or fall through to the v1 default) and skip `policy_check`. New threads start at `intake`, are stamped with `flow_version=2`, and run the new path. Once all v1 threads have completed, you can remove the version flag and the conditional edge.
+在 `triage` 之后恢复的旧线程，会从其保存的状态中读取 `flow_version`（或回退到 v1 的默认值），从而跳过 `policy_check`。新线程从 `intake` 开始，被打上 `flow_version=2` 的标记，并运行新路径。一旦所有 v1 线程都已完成，你就可以移除版本标志和条件边。
 
-This pattern only works if you set the version *at thread start*, before any branch that needs to be versioned. Setting it later means existing threads will not have it set when they need it.
+此模式仅在**线程启动时**、在任何需要版本控制的分支之前设置版本才有效。如果之后才设置，现有线程在需要时就不会拥有该设置。
 
-## Non-determinism
+## 非确定性
 
-This category only applies to the [Functional API](/oss/langgraph/functional-api) and to [**tasks**](/oss/langgraph/functional-api#task) or @[`interrupt`] calls inside a [Graph API](/oss/langgraph/graph-api) **node**. Plain Graph API **nodes** [re-run from the start of the node function](/oss/langgraph/graph-api#re-execution-and-idempotency) on resume; design side effects to be idempotent, but you do not need to preserve task call order unless you use **tasks** or @[`interrupt`] in that **node**.
+此类别仅适用于[函数式 API](/oss/langgraph/functional-api)，以及在 [Graph API](/oss/langgraph/graph-api) **节点**内部使用[**任务**](/oss/langgraph/functional-api#task)或 @[`interrupt`] 调用的情况。普通的 Graph API **节点**在恢复时会[从节点函数的开头重新运行](/oss/langgraph/graph-api#re-execution-and-idempotency)；请将副作用设计为幂等的，但除非在**节点**中使用了**任务**或 @[`interrupt`]，否则无需保留任务调用顺序。
 
-A Functional API **entrypoint** compiles to a single **node** that replays the entrypoint body from the beginning when a run resumes, using cached @[`@task`][task] results to skip work that has already been done. Two kinds of changes break this model:
+一个函数式 API **入口点**会被编译为一个单一的**节点**，该节点在运行恢复时，会从头开始重放入口点主体，并使用缓存的 @[`@task`][task] 结果来跳过已经完成的工作。有两类变更会破坏此模型：
 
-- **Adding, removing, or reordering `@task` calls or @[`interrupt`] calls** that come *before* the resume point. LangGraph matches cached results and resume values to calls by their position in the replay, so shifting that position can cause the wrong cached value to be replayed against a different call.
-- **Introducing non-deterministic operations outside of a `@task`**, such as `time.time()`, `random.random()`, or a network call inlined in the entrypoint body. On replay these produce different values than they did on the first run, which can change the control flow.
+- **在恢复点*之前***添加、移除或重新排序 `@task` 调用或 @[`interrupt`] 调用。LangGraph 会根据缓存在重放中的位置将缓存结果和恢复值匹配到调用上，因此改变位置可能会导致错误的缓存值被重放到不同的调用中。
+- **在 `@task` 之外引入非确定性操作**，例如 `time.time()`、`random.random()`，或直接内联在入口点主体中的网络调用。在重放时，这些操作产生的值会与首次运行时不同，这可能会改变控制流。
 
-For a deeper treatment with examples, see [Determinism](/oss/langgraph/functional-api#determinism) and [Common pitfalls](/oss/langgraph/functional-api#common-pitfalls) in the Functional API guide.
+有关更深入的讲解和示例，请参阅函数式 API 指南中的[确定性](/oss/langgraph/functional-api#determinism)和[常见陷阱](/oss/langgraph/functional-api#common-pitfalls)。
 
-If you need to make non-trivial code changes to an `@entrypoint` that has in-flight runs, the safest options are:
+如果你需要对存在进行中运行的 `@entrypoint` 进行非平凡的代码变更，最安全的选择是：
 
-- Let in-flight runs drain before deploying the change.
-- Wrap any new logic in a new `@task` so its results are checkpointed independently.
-- Register a new entrypoint under a new graph name in `langgraph.json` for the new behavior, and route new threads to it.
+- 在进行变更之前，让进行中的运行自然结束。
+- 将任何新逻辑包装在一个新的 `@task` 中，这样其结果会被独立地设置检查点。
+- 在 `langgraph.json` 中以新的图名称注册一个新的入口点来实现新行为，并将新线程路由到它。

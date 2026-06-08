@@ -1,25 +1,25 @@
 ---
-title: "PineconeStore integration"
-description: "Integrate with the PineconeStore using LangChain JavaScript."
+title: "PineconeStore 集成"
+description: "使用 LangChain JavaScript 与 PineconeStore 集成。"
 ---
 
-[Pinecone](https://www.pinecone.io/) is a vector database that helps power AI for some of the world’s best companies.
+[Pinecone](https://www.pinecone.io/) 是一个向量数据库，为全球一些顶尖公司的 AI 提供支持。
 
-This guide provides a quick overview for getting started with Pinecone [vector stores](/oss/integrations/vectorstores). For detailed documentation of all `PineconeStore` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-pinecone/PineconeStore).
+本指南将快速介绍如何开始使用 Pinecone [向量存储](/oss/integrations/vectorstores)。有关所有 `PineconeStore` 功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-pinecone/PineconeStore)。
 
-## Overview
+## 概述
 
-### Integration details
+### 集成详情
 
-| Class | Package | [PY support](https://python.langchain.com/docs/integrations/vectorstores/pinecone/) | Downloads | Version |
+| 类 | 包 | [Python 支持](https://python.langchain.com/docs/integrations/vectorstores/pinecone/) | 下载量 | 版本 |
 | :--- | :--- | :---: | :---: | :---: |
-| [`PineconeStore`](https://reference.langchain.com/javascript/langchain-pinecone/PineconeStore) | [`@langchain/pinecone`](https://www.npmjs.com/package/@langchain/pinecone) | ✅ | ![NPM - Downloads](https://img.shields.io/npm/dm/@langchain/pinecone?style=flat-square&label=%20&) | ![NPM - Version](https://img.shields.io/npm/v/@langchain/pinecone?style=flat-square&label=%20&) |
+| [`PineconeStore`](https://reference.langchain.com/javascript/langchain-pinecone/PineconeStore) | [`@langchain/pinecone`](https://www.npmjs.com/package/@langchain/pinecone) | ✅ | ![NPM - 下载量](https://img.shields.io/npm/dm/@langchain/pinecone?style=flat-square&label=%20&) | ![NPM - 版本](https://img.shields.io/npm/v/@langchain/pinecone?style=flat-square&label=%20&) |
 
-## Setup
+## 设置
 
-To use Pinecone vector stores, create a Pinecone account, initialize an index, and install `@langchain/pinecone`, `@langchain/core`, and the [official Pinecone SDK](https://www.npmjs.com/package/@pinecone-database/pinecone) (`@pinecone-database/pinecone` v5.x) to initialize a client for `PineconeStore`.
+要使用 Pinecone 向量存储，你需要创建一个 Pinecone 账户，初始化一个索引，并安装 `@langchain/pinecone`、`@langchain/core` 以及[官方 Pinecone SDK](https://www.npmjs.com/package/@pinecone-database/pinecone)（`@pinecone-database/pinecone` v5.x）来初始化 `PineconeStore` 的客户端。
 
-This guide uses [OpenAI embeddings](/oss/integrations/embeddings/openai) as an example. You can use [other supported embeddings models](/oss/integrations/embeddings) instead.
+本指南以 [OpenAI 嵌入模型](/oss/integrations/embeddings/openai)为例。你可以改用[其他受支持的嵌入模型](/oss/integrations/embeddings)。
 
 <CodeGroup>
 ```bash npm
@@ -33,32 +33,32 @@ pnpm add @langchain/pinecone @langchain/openai @langchain/core @pinecone-databas
 ```
 </CodeGroup>
 
-### Credentials
+### 凭证
 
-Sign up for a [Pinecone](https://www.pinecone.io/) account and create an index. Make sure the dimensions match those of the embeddings you want to use (the default is 1536 for OpenAI's `text-embedding-3-small`). Once you've done this set the `PINECONE_INDEX`, `PINECONE_API_KEY`, and (optionally) `PINECONE_ENVIRONMENT` environment variables:
+注册一个 [Pinecone](https://www.pinecone.io/) 账户并创建一个索引。确保索引的维度与你打算使用的嵌入模型维度相匹配（OpenAI 的 `text-embedding-3-small` 默认维度为 1536）。完成上述操作后，设置 `PINECONE_INDEX`、`PINECONE_API_KEY` 以及（可选）`PINECONE_ENVIRONMENT` 环境变量：
 
 ```typescript
 process.env.PINECONE_API_KEY = "your-pinecone-api-key";
 process.env.PINECONE_INDEX = "your-pinecone-index";
 
-// Optional
+// 可选
 process.env.PINECONE_ENVIRONMENT = "your-pinecone-environment";
 ```
 
-If you are using OpenAI embeddings for this guide, set your OpenAI key as well:
+如果你在本指南中使用 OpenAI 嵌入模型，也请设置你的 OpenAI 密钥：
 
 ```typescript
 process.env.OPENAI_API_KEY = "YOUR_API_KEY";
 ```
 
-If you want to get automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果你想自动追踪模型调用，还可以通过取消下面代码的注释来设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```typescript
 // process.env.LANGSMITH_TRACING="true"
 // process.env.LANGSMITH_API_KEY="your-api-key"
 ```
 
-## Instantiation
+## 实例化
 
 ```typescript
 import { PineconeStore } from "@langchain/pinecone";
@@ -71,24 +71,24 @@ const embeddings = new OpenAIEmbeddings({
 });
 
 const pinecone = new PineconeClient();
-// Will automatically read the PINECONE_API_KEY and PINECONE_ENVIRONMENT env vars
+// 将自动读取 PINECONE_API_KEY 和 PINECONE_ENVIRONMENT 环境变量
 const pineconeIndex = pinecone.Index(process.env.PINECONE_INDEX!);
 
 const vectorStore = await PineconeStore.fromExistingIndex(
   embeddings,
   {
     pineconeIndex,
-    // Maximum number of batch requests to allow at once. Each batch is 1000 vectors.
+    // 一次允许的最大批量请求数。每批包含 1000 个向量。
     maxConcurrency: 5,
-    // You can pass a namespace here too
+    // 你也可以在这里传入命名空间
     // namespace: "foo",
   }
 );
 ```
 
-## Manage vector store
+## 管理向量存储
 
-### Add items to vector store
+### 向向量存储添加条目
 
 ```typescript
 import type { Document } from "@langchain/core/documents";
@@ -122,24 +122,24 @@ await vectorStore.addDocuments(documents, { ids: ["1", "2", "3", "4"] });
 [ '1', '2', '3', '4' ]
 ```
 
-**Note:** After adding documents, there is a slight delay before they become queryable.
+**注意：** 添加文档后，在文档可被查询之前会有短暂延迟。
 
-### Delete items from vector store
+### 从向量存储中删除条目
 
 ```typescript
 await vectorStore.delete({ ids: ["4"] });
 ```
 
-## Query vector store
+## 查询向量存储
 
-Once your vector store has been created and the relevant documents have been added you will most likely wish to query it during the running of your chain or agent.
+向量存储创建完成且相关文档添加完毕后，你很可能希望在运行链或智能体时查询它。
 
-### Query directly
+### 直接查询
 
-Performing a simple similarity search can be done as follows:
+可以按如下方式执行简单的相似性搜索：
 
 ```typescript
-// Optional filter
+// 可选过滤器
 const filter = { source: "https://example.com" };
 
 const similaritySearchResults = await vectorStore.similaritySearch("biology", 2, filter);
@@ -154,7 +154,7 @@ for (const doc of similaritySearchResults) {
 * Mitochondria are made out of lipids [{"source":"https://example.com"}]
 ```
 
-If you want to execute a similarity search and receive the corresponding scores you can run:
+如果你想要执行相似性搜索并接收对应的分数，可以运行：
 
 ```typescript
 const similaritySearchWithScoreResults = await vectorStore.similaritySearchWithScore("biology", 2, filter)
@@ -169,13 +169,13 @@ for (const [doc, score] of similaritySearchWithScoreResults) {
 * [SIM=0.148] Mitochondria are made out of lipids [{"source":"https://example.com"}]
 ```
 
-### Query by turning into retriever
+### 通过转换为检索器进行查询
 
-You can also transform the vector store into a [retriever](/oss/langchain/retrieval) for easier usage in your chains.
+你也可以将向量存储转换为[检索器](/oss/langchain/retrieval)，以便在你的链中更方便地使用。
 
 ```typescript
 const retriever = vectorStore.asRetriever({
-  // Optional filter
+  // 可选过滤器
   filter: filter,
   k: 2,
 });
@@ -198,16 +198,16 @@ await retriever.invoke("biology");
 ]
 ```
 
-### Usage for retrieval-augmented generation
+### 用于检索增强生成
 
-For guides on how to use this vector store for retrieval-augmented generation (RAG), see the following sections:
+关于如何使用此向量存储进行检索增强生成（RAG）的指南，请参阅以下章节：
 
-- [Build a RAG app with LangChain](/oss/langchain/rag).
+- [使用 LangChain 构建 RAG 应用](/oss/langchain/rag)。
 - [Agentic RAG](/oss/langgraph/agentic-rag)
-- [Retrieval docs](/oss/langchain/retrieval)
+- [检索文档](/oss/langchain/retrieval)
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `PineconeStore` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-pinecone/PineconeStore).
+有关所有 `PineconeStore` 功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-pinecone/PineconeStore)。

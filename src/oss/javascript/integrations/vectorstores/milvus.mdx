@@ -1,31 +1,31 @@
 ---
-title: "Milvus integration"
-description: "Integrate with the Milvus vector store using LangChain JavaScript."
+title: "Milvus 集成"
+description: "使用 LangChain JavaScript 与 Milvus 向量存储集成。"
 ---
 
-[Milvus](https://milvus.io/) is a vector database built for embeddings similarity search and AI applications.
+[Milvus](https://milvus.io/) 是一个专为嵌入向量相似性搜索和 AI 应用而构建的向量数据库。
 
 <Tip>
-**Compatibility**
+**兼容性**
 
-Only available on Node.js.
+仅适用于 Node.js。
 </Tip>
 
-## Setup
+## 环境配置
 
-1. Run Milvus instance with Docker on your computer [docs](https://milvus.io/docs/v2.1.x/install_standalone-docker.md)
-2. Install the Milvus Node.js SDK.
+1. 使用 Docker 在本地运行 Milvus 实例 [文档](https://milvus.io/docs/v2.1.x/install_standalone-docker.md)
+2. 安装 Milvus Node.js SDK。
 
    ```bash npm
    npm install -S @zilliz/milvus2-sdk-node
    ```
-3. Setup Env variables for Milvus before running the code
+3. 运行代码前设置 Milvus 的环境变量
 
    3.1 OpenAI
 
    ```bash
    export OPENAI_API_KEY=YOUR_OPENAI_API_KEY_HERE
-   export MILVUS_URL=YOUR_MILVUS_URL_HERE # for example http://localhost:19530
+   export MILVUS_URL=YOUR_MILVUS_URL_HERE # 例如 http://localhost:19530
    ```
 
    3.2 Azure OpenAI
@@ -38,13 +38,13 @@ Only available on Node.js.
    export AZURE_OPENAI_API_EMBEDDINGS_DEPLOYMENT_NAME=YOUR_AZURE_OPENAI_EMBEDDINGS_DEPLOYMENT_NAME_HERE
    export AZURE_OPENAI_API_VERSION=YOUR_AZURE_OPENAI_API_VERSION_HERE
    export AZURE_OPENAI_BASE_PATH=YOUR_AZURE_OPENAI_BASE_PATH_HERE
-   export MILVUS_URL=YOUR_MILVUS_URL_HERE # for example http://localhost:19530
+   export MILVUS_URL=YOUR_MILVUS_URL_HERE # 例如 http://localhost:19530
    ```
 
-## Index and query docs
+## 索引与查询文档
 
 <Tip>
-See [this section for general instructions on installing LangChain packages](/oss/langchain/install).
+请参阅 [此部分了解安装 LangChain 包的通用说明](/oss/langchain/install)。
 </Tip>
 
 ```bash npm
@@ -54,7 +54,7 @@ npm install @langchain/openai @langchain/core
 import { Milvus } from "@langchain/classic/vectorstores/milvus";
 import { OpenAIEmbeddings } from "@langchain/openai";
 
-// text sample from Godel, Escher, Bach
+// 来自《哥德尔、埃舍尔、巴赫》的文本示例
 const vectorStore = await Milvus.fromTexts(
   [
     "Tortoise: Labyrinth? Labyrinth? Could it Are we in the notorious Little\
@@ -75,7 +75,7 @@ const vectorStore = await Milvus.fromTexts(
   }
 );
 
-// or alternatively from docs
+// 或者也可以从文档创建
 const vectorStore = await Milvus.fromDocuments(docs, new OpenAIEmbeddings(), {
   collectionName: "goldel_escher_bach",
 });
@@ -83,7 +83,7 @@ const vectorStore = await Milvus.fromDocuments(docs, new OpenAIEmbeddings(), {
 const response = await vectorStore.similaritySearch("scared", 2);
 ```
 
-## Query docs from existing collection
+## 从已有集合中查询文档
 
 ```typescript
 import { Milvus } from "@langchain/classic/vectorstores/milvus";
@@ -99,7 +99,7 @@ const vectorStore = await Milvus.fromExistingCollection(
 const response = await vectorStore.similaritySearch("scared", 2);
 ```
 
-## Related
+## 相关资源
 
-- Vector store [conceptual guide](/oss/integrations/vectorstores)
-- Vector store [how-to guides](/oss/integrations/vectorstores)
+- 向量存储 [概念指南](/oss/integrations/vectorstores)
+- 向量存储 [操作指南](/oss/integrations/vectorstores)

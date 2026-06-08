@@ -1,24 +1,24 @@
 ---
-title: "VectorStoreToolkit integration"
-description: "Integrate with the VectorStoreToolkit tool using LangChain JavaScript."
+title: "VectorStoreToolkit 集成"
+description: "使用 LangChain JavaScript 与 VectorStoreToolkit 工具进行集成。"
 ---
 
-This will help you getting started with `VectorStoreToolkit` [toolkits](/oss/langchain/tools#prebuilt-tools). For detailed documentation of all `VectorStoreToolkit` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-core/vectorstores/VectorStore).
+本文将帮助您快速上手 `VectorStoreToolkit` [工具包](/oss/langchain/tools#prebuilt-tools)。有关 `VectorStoreToolkit` 所有功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-core/vectorstores/VectorStore)。
 
-The `VectorStoreToolkit` is a toolkit which takes in a vector store, and converts it to a tool which can then be invoked, passed to LLMs, agents and more.
+`VectorStoreToolkit` 是一个工具包，它接受一个向量存储（vector store），并将其转换成一个工具，该工具可以被调用、传递给 LLM、代理（agents）等。
 
-## Setup
+## 设置
 
-If you want to get automated tracing from runs of individual tools, you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果您希望从单个工具的运行中获得自动跟踪，您也可以通过取消下面一行的注释来设置您的 [LangSmith](/langsmith/home) API 密钥：
 
 ```typescript
 process.env.LANGSMITH_TRACING="true"
 process.env.LANGSMITH_API_KEY="your-api-key"
 ```
 
-### Installation
+### 安装
 
-This toolkit lives in the `langchain` package:
+此工具包位于 `langchain` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -32,9 +32,9 @@ pnpm add langchain @langchain/core
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our toolkit. First, we need to define the LLM we'll use in the toolkit.
+现在我们可以实例化我们的工具包。首先，我们需要定义将在工具包中使用的 LLM。
 
 ```typescript
 // @lc-docs-hide-cell
@@ -54,10 +54,10 @@ import { MemoryVectorStore } from "@langchain/classic/vectorstores/memory"
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import fs from "fs";
 
-// Load a text file to use as our data source.
+// 加载一个文本文件作为我们的数据源。
 const text = fs.readFileSync("../../../../../examples/state_of_the_union.txt", "utf8");
 
-// Split the text into chunks before inserting to our store
+// 在插入存储之前将文本分割成块
 const textSplitter = new RecursiveCharacterTextSplitter({ chunkSize: 1000 });
 const docs = await textSplitter.createDocuments([text]);
 
@@ -65,16 +65,16 @@ const vectorStore = await MemoryVectorStore.fromDocuments(docs, new OpenAIEmbedd
 
 const vectorStoreInfo: VectorStoreInfo = {
   name: "state_of_union_address",
-  description: "the most recent state of the Union address",
+  description: "最近的国情咨文演讲",
   vectorStore,
 };
 
 const toolkit = new VectorStoreToolkit(vectorStoreInfo, llm);
 ```
 
-## Tools
+## 工具
 
-Here, we can see it converts our vector store into a tool:
+在这里，我们可以看到它将我们的向量存储转换成了一个工具：
 
 ```typescript
 const tools = toolkit.getTools();
@@ -89,15 +89,14 @@ console.log(tools.map((tool) => ({
 [
   {
     name: 'state_of_union_address',
-    description: 'Useful for when you need to answer questions about state_of_union_address. Whenever you need information about the most recent state of the Union address you should ALWAYS use this. Input should be a fully formed question.'
+    description: '当你需要回答关于state_of_union_address的问题时很有用。每当你需要关于最近的国情咨文演讲的信息时，你应始终使用此工具。输入应为一个完整的问题。'
   }
 ]
 ```
 
-## Use within an agent
+## 在代理中使用
 
-First, ensure you have LangGraph installed:
-
+首先，确保您已安装 LangGraph：
 
 <CodeGroup>
 ```bash npm
@@ -111,8 +110,7 @@ pnpm add @langchain/langgraph
 ```
 </CodeGroup>
 
-
-Then, instantiate the agent:
+然后，实例化代理：
 
 ```typescript
 import { createAgent } from "@langchain/classic"
@@ -121,7 +119,7 @@ const agentExecutor = createAgent({ llm, tools });
 ```
 
 ```typescript
-const exampleQuery = "What did biden say about Ketanji Brown Jackson is the state of the union address?"
+const exampleQuery = "拜登在国情咨文中关于Ketanji Brown Jackson说了什么？"
 
 const events = await agentExecutor.stream(
   { messages: [["user", exampleQuery]]},
@@ -143,18 +141,18 @@ for await (const event of events) {
   {
     name: 'state_of_union_address',
     args: {
-      input: 'What did Biden say about Ketanji Brown Jackson in the State of the Union address?'
+      input: '拜登在国情咨文中关于Ketanji Brown Jackson说了什么？'
     },
     type: 'tool_call',
     id: 'call_glJSWLNrftKHa92A6j8x4jhd'
   }
 ]
-In the State of the Union address, Biden mentioned that he nominated Circuit Court of Appeals Judge Ketanji Brown Jackson, describing her as one of the nation’s top legal minds who will continue Justice Breyer’s legacy of excellence. He highlighted her background as a former top litigator in private practice, a former federal public defender, and noted that she comes from a family of public school educators and police officers. He also pointed out that she has received a broad range of support since her nomination.
-In the State of the Union address, President Biden spoke about Ketanji Brown Jackson, stating that he nominated her as one of the nation’s top legal minds who will continue Justice Breyer’s legacy of excellence. He highlighted her experience as a former top litigator in private practice and a federal public defender, as well as her background coming from a family of public school educators and police officers. Biden also noted that she has received a broad range of support since her nomination.
+在国情咨文演讲中，拜登提到他提名了巡回上诉法院法官Ketanji Brown Jackson，称她是美国顶尖的法律人才之一，将继续布雷耶大法官的卓越传统。他强调了她曾担任私人执业顶级诉讼律师、前联邦公设辩护人的背景，并指出她来自一个公立学校教育工作者和警察的家庭。他还指出，自提名以来，她获得了广泛的支持。
+在国情咨文演讲中，拜登总统谈到了Ketanji Brown Jackson，表示他提名她作为美国顶尖的法律人才之一，将继续布雷耶大法官的卓越传统。他强调了她在私人执业中担任顶级诉讼律师和联邦公设辩护人的经历，以及她来自一个公立学校教育工作者和警察的家庭背景。拜登还指出，自提名以来，她获得了广泛的支持。
 ```
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `VectorStoreToolkit` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-core/vectorstores/VectorStore).
+有关 `VectorStoreToolkit` 所有功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-core/vectorstores/VectorStore)。

@@ -1,35 +1,35 @@
 ---
-title: "SQLToolkit integration"
-description: "Integrate with the SQLToolkit tool using LangChain JavaScript."
+title: "SQLToolkit 集成"
+description: "使用 LangChain JavaScript 集成 SQLToolkit 工具。"
 ---
 
-This will help you getting started with `SqlToolkit` [toolkits](/oss/langchain/tools#prebuilt-tools). For more information, you can also review the [Python SQL toolkit documentation](https://python.langchain.com/docs/integrations/toolkits/sql_database/).
+本文将帮助你快速上手 `SqlToolkit` [工具集](/oss/langchain/tools#prebuilt-tools)。更多信息请参考 [Python SQL toolkit 文档](https://python.langchain.com/docs/integrations/toolkits/sql_database/)。
 
-This toolkit contains a the following tools:
+该工具集包含以下工具：
 
-| Name              | Description                                                                                                                                                                                                                               |
+| 名称              | 描述                                                                                                                                                                                                                               |
 |-------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `query-sql`       | Input to this tool is a detailed and correct SQL query, output is a result from the database. If the query is not correct, an error message will be returned. If an error is returned, rewrite the query, check the query, and try again. |
-| `info-sql`        | Input to this tool is a comma-separated list of tables, output is the schema and sample rows for those tables. Be sure that the tables actually exist by calling list-tables-sql first! Example Input: "table1, table2, table3".          |
-| `list-tables-sql` | Input is an empty string, output is a comma-separated list of tables in the database.                                                                                                                                                     |
-| `query-checker`   | Use this tool to double check if your query is correct before executing it. Always use this tool before executing a query with query-sql!                                                                                                 |
+| `query-sql`       | 该工具的输入是一个详细且正确的 SQL 查询，输出是数据库返回的结果。如果查询不正确，将返回错误消息。若收到错误，需重写并检查查询，然后重试。 |
+| `info-sql`        | 输入为逗号分隔的表名列表，输出这些表的模式信息及示例行。请务必先调用 list-tables-sql 确认表确实存在！示例输入："table1, table2, table3"。          |
+| `list-tables-sql` | 输入为空字符串，输出为数据库中所有表的逗号分隔列表。                                                                                                                                                     |
+| `query-checker`   | 在执行查询前，使用此工具双重检查你的查询是否正确。在使用 query-sql 执行查询前，务必先使用此工具！                                                                                                 |
 
-This toolkit is useful for asking questions, performing queries, validating queries and more on a SQL database.
+该工具集适用于在 SQL 数据库上提问、执行查询、验证查询等场景。
 
-## Setup
+## 准备工作
 
-This example uses Chinook database, which is a sample database available for SQL Server, Oracle, MySQL, etc. To set it up, follow [these instructions](https://database.guide/2-sample-databases-sqlite/), placing the `.db` file in the directory where your code lives.
+本示例使用 Chinook 数据库，这是一个适用于 SQL Server、Oracle、MySQL 等系统的示例数据库。请按照[这些说明](https://database.guide/2-sample-databases-sqlite/)进行设置，并将 `.db` 文件放置在你的代码所在目录。
 
-If you want to get automated tracing from runs of individual tools, you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果你希望自动跟踪单个工具的调用过程，也可以取消下面代码的注释，设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```typescript
 process.env.LANGSMITH_TRACING="true"
 process.env.LANGSMITH_API_KEY="your-api-key"
 ```
 
-### Installation
+### 安装
 
-This toolkit lives in the `langchain` package. You'll also need to install the `typeorm` peer dependency.
+该工具集位于 `langchain` 包中。你还需要安装 `typeorm` 对等依赖。
 
 <CodeGroup>
 ```bash npm
@@ -43,9 +43,9 @@ pnpm add langchain @langchain/core typeorm
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-First, we need to define our LLM to be used in the toolkit.
+首先，我们需要定义工具集要使用的 LLM。
 
 ```typescript
 // @lc-docs-hide-cell
@@ -65,7 +65,7 @@ import { SqlDatabase } from "@langchain/classic/sql_db";
 
 const datasource = new DataSource({
   type: "sqlite",
-  database: "../../../../../../Chinook.db", // Replace with the link to your database
+  database: "../../../../../../Chinook.db", // 替换为你数据库的路径
 });
 const db = await SqlDatabase.fromDataSourceParams({
   appDataSource: datasource,
@@ -74,9 +74,9 @@ const db = await SqlDatabase.fromDataSourceParams({
 const toolkit = new SqlToolkit(db, llm);
 ```
 
-## Tools
+## 工具
 
-View available tools:
+查看可用的工具：
 
 ```typescript
 const tools = toolkit.getTools();
@@ -114,10 +114,9 @@ console.log(tools.map((tool) => ({
 ]
 ```
 
-## Use within an agent
+## 在 Agent 中使用
 
-First, ensure you have LangGraph installed:
-
+首先，确保已安装 LangGraph：
 
 <CodeGroup>
 ```bash npm
@@ -209,5 +208,3 @@ Here are 10 artists from your database:
 9. BackBeat
 10. Billy Cobham
 ```
-
----

@@ -1,38 +1,38 @@
 ---
-title: "PerplexitySearchRetriever integration"
-description: "Integrate with the PerplexitySearchRetriever retriever using LangChain JavaScript."
+title: "PerplexitySearchRetriever 集成"
+description: "使用 LangChain JavaScript 集成 PerplexitySearchRetriever 检索器。"
 ---
 
-The [Perplexity Search API](https://docs.perplexity.ai/docs/search/quickstart) returns real-time, grounded web search results that you can drop directly into a retrieval pipeline.
+[Perplexity 搜索 API](https://docs.perplexity.ai/docs/search/quickstart) 返回实时的、有据可查的网页搜索结果，你可以直接将其接入检索流程。
 
-## Overview
+## 概述
 
-This will help you get started with `PerplexitySearchRetriever` [retrieval](/oss/langchain/retrieval). For detailed documentation of all `PerplexitySearchRetriever` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-perplexity/PerplexitySearchRetriever).
+本文将帮助你快速上手 `PerplexitySearchRetriever` [检索功能](/oss/langchain/retrieval)。有关所有 `PerplexitySearchRetriever` 功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-perplexity/PerplexitySearchRetriever)。
 
-### Integration details
+### 集成详情
 
-| Retriever | Source | Package | [PY support](https://python.langchain.com/docs/integrations/retrievers/perplexity_search/) |
+| 检索器 | 来源 | 软件包 | [Python 支持](https://python.langchain.com/docs/integrations/retrievers/perplexity_search/) |
 | :--- | :--- | :---: | :---: |
-| [`PerplexitySearchRetriever`](https://reference.langchain.com/javascript/langchain-perplexity/PerplexitySearchRetriever) | The web, via the Perplexity Search API. | [`@langchain/perplexity`](https://www.npmjs.com/package/@langchain/perplexity) | ✅ |
+| [`PerplexitySearchRetriever`](https://reference.langchain.com/javascript/langchain-perplexity/PerplexitySearchRetriever) | 通过 Perplexity 搜索 API 访问的互联网。 | [`@langchain/perplexity`](https://www.npmjs.com/package/@langchain/perplexity) | ✅ |
 
-## Setup
+## 设置
 
-You will need to populate a `PERPLEXITY_API_KEY` environment variable with your Perplexity API key, or pass it into the constructor as `apiKey`. Get a key from the [Perplexity API key dashboard](https://www.perplexity.ai/account/api/keys).
+你需要将 Perplexity API 密钥填入环境变量 `PERPLEXITY_API_KEY`，或者通过构造函数的 `apiKey` 参数传入。密钥可在此获取：[Perplexity API 密钥管理页面](https://www.perplexity.ai/account/api/keys)。
 
 ```typescript
 process.env.PERPLEXITY_API_KEY = "your-api-key";
 ```
 
-If you want to get automated tracing from individual queries, you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果你希望获取单个查询的自动追踪，也可以取消下面的注释来设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```typescript
 // process.env.LANGSMITH_API_KEY = "<YOUR API KEY HERE>";
 // process.env.LANGSMITH_TRACING = "true";
 ```
 
-### Installation
+### 安装
 
-This retriever lives in the `@langchain/perplexity` package:
+该检索器位于 `@langchain/perplexity` 包中：
 
 <CodeGroup>
 ```bash npm
@@ -46,7 +46,7 @@ pnpm add @langchain/perplexity @langchain/core
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
 ```typescript
 import { PerplexitySearchRetriever } from "@langchain/perplexity";
@@ -58,21 +58,21 @@ const retriever = new PerplexitySearchRetriever({
 });
 ```
 
-Constructor options include `maxResults`, `country`, `searchDomainFilter`, `searchRecencyFilter`, `searchAfterDate`, and `searchBeforeDate`. See the [Perplexity Search API parameters](https://docs.perplexity.ai/docs/search/quickstart) for details.
+构造函数选项包括 `maxResults`、`country`、`searchDomainFilter`、`searchRecencyFilter`、`searchAfterDate` 和 `searchBeforeDate`。详情请参阅 [Perplexity 搜索 API 参数](https://docs.perplexity.ai/docs/search/quickstart)。
 
-## Usage
+## 使用方式
 
 ```typescript
-const query = "Who won the most recent FIFA World Cup?";
+const query = "最近一届世界杯足球赛的冠军是谁？";
 
 const docs = await retriever.invoke(query);
 ```
 
-Each returned `Document` has the search result snippet as `pageContent` and `{ title, url, date, lastUpdated }` in `metadata`.
+每个返回的 `Document` 对象中，`pageContent` 为搜索结果的摘要片段，`metadata` 包含 `{ title, url, date, lastUpdated }` 字段。
 
-## Use within a chain
+## 在链中使用
 
-Like other retrievers, `PerplexitySearchRetriever` can be incorporated into LLM applications via [chains](/oss/langchain/retrieval).
+与其他检索器一样，`PerplexitySearchRetriever` 可以通过[链](/oss/langchain/retrieval)集成到 LLM 应用中。
 
 ```typescript
 import { ChatPromptTemplate } from "@langchain/core/prompts";
@@ -85,11 +85,11 @@ import { StringOutputParser } from "@langchain/core/output_parsers";
 import { Document } from "@langchain/core/documents";
 
 const prompt = ChatPromptTemplate.fromTemplate(`
-Answer the question based only on the context provided.
+仅根据提供的上下文回答问题。
 
-Context: {context}
+上下文：{context}
 
-Question: {question}`);
+问题：{question}`);
 
 const llm = new ChatAnthropic({ model: "claude-3-5-haiku-latest" });
 
@@ -106,9 +106,9 @@ const ragChain = RunnableSequence.from([
   new StringOutputParser(),
 ]);
 
-await ragChain.invoke("Who won the most recent FIFA World Cup?");
+await ragChain.invoke("最近一届世界杯足球赛的冠军是谁？");
 ```
 
-## API reference
+## API 参考
 
-For detailed documentation of all `PerplexitySearchRetriever` features and configurations head to the [API reference](https://reference.langchain.com/javascript/langchain-perplexity/PerplexitySearchRetriever).
+有关所有 `PerplexitySearchRetriever` 功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/javascript/langchain-perplexity/PerplexitySearchRetriever)。

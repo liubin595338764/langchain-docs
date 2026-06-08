@@ -1,13 +1,13 @@
 ---
-title: "You.com search tools"
-description: "Integrate with the You.com search tools using LangChain JavaScript."
+title: "You.com 搜索工具"
+description: "使用 LangChain JavaScript 集成 You.com 搜索工具。"
 ---
 
-The `@youdotcom-oss/langchain` package provides three `DynamicStructuredTool` instances for web search and content extraction, built for LangChain.js agents.
+`@youdotcom-oss/langchain` 包提供了三个用于网页搜索和内容提取的 `DynamicStructuredTool` 实例，专为 LangChain.js 代理构建。
 
-## Setup
+## 安装
 
-Install the package with your preferred package manager:
+使用你喜欢的包管理器安装此包：
 
 <CodeGroup>
     ```bash npm
@@ -23,39 +23,39 @@ Install the package with your preferred package manager:
     ```
 </CodeGroup>
 
-Set your You.com API key. Get your API key at [you.com/platform](https://you.com/platform).
+设置你的 You.com API 密钥。可以在 [you.com/platform](https://you.com/platform) 获取 API 密钥。
 
 ```typescript
-process.env.YDC_API_KEY = "your-api-key";
+process.env.YDC_API_KEY = "你的 API 密钥";
 ```
 
-## Available tools
+## 可用工具
 
 ### `youSearch`
 
-Web and news search with advanced filtering (dates, sites, file types).
+支持高级过滤（日期、站点、文件类型）的网页和新闻搜索。
 
 ```typescript
 import { youSearch } from "@youdotcom-oss/langchain";
 
 const searchTool = youSearch({ apiKey: process.env.YDC_API_KEY });
-const result = await searchTool.invoke({ query: "latest AI developments", count: 5 });
+const result = await searchTool.invoke({ query: "最新 AI 发展", count: 5 });
 ```
 
 ### `youResearch`
 
-Comprehensive answers with cited sources. Supports configurable effort levels: `lite`, `standard`, `deep`, and `exhaustive`.
+提供带有引用来源的全面答案。支持可配置的深入程度级别：`lite`（轻量）、`standard`（标准）、`deep`（深入）和 `exhaustive`（详尽）。
 
 ```typescript
 import { youResearch } from "@youdotcom-oss/langchain";
 
 const researchTool = youResearch({ apiKey: process.env.YDC_API_KEY });
-const result = await researchTool.invoke({ query: "WebAssembly vs JavaScript performance" });
+const result = await researchTool.invoke({ query: "WebAssembly 与 JavaScript 性能对比" });
 ```
 
 ### `youContents`
 
-Extract full page content from URLs in markdown or HTML format.
+以 Markdown 或 HTML 格式提取 URL 的完整页面内容。
 
 ```typescript
 import { youContents } from "@youdotcom-oss/langchain";
@@ -64,7 +64,7 @@ const contentsTool = youContents({ apiKey: process.env.YDC_API_KEY });
 const result = await contentsTool.invoke({ urls: ["https://example.com/article"] });
 ```
 
-## Use with an agent
+## 与代理一起使用
 
 ```typescript
 import { createAgent, initChatModel } from "langchain";
@@ -79,12 +79,12 @@ const agent = createAgent({
     youResearch(),
     youContents(),
   ],
-  systemPrompt: "You are a helpful research assistant. Always cite your sources.",
+  systemPrompt: "你是一名乐于助人的研究助手。请始终引用你的信息来源。",
 });
 
 const result = await agent.invoke({
-  messages: [{ role: "user", content: "What are the latest developments in AI?" }],
+  messages: [{ role: "user", content: "AI 领域有哪些最新发展？" }],
 });
 ```
 
-For more details, see the [You.com LangChain package README](https://github.com/youdotcom-oss/dx-toolkit/tree/main/packages/langchain#readme).
+更多详细信息，请参阅 [You.com LangChain 包 README](https://github.com/youdotcom-oss/dx-toolkit/tree/main/packages/langchain#readme)。

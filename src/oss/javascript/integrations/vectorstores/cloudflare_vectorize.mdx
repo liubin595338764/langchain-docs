@@ -1,29 +1,29 @@
 ---
-title: "Cloudflare vectorize integration"
-description: "Integrate with the Cloudflare vectorize vector store using LangChain JavaScript."
+title: "Cloudflare vectorize 集成"
+description: "使用 LangChain JavaScript 与 Cloudflare vectorize 向量存储集成。"
 ---
 
-If you're deploying your project in a Cloudflare worker, you can use [Cloudflare Vectorize](https://developers.cloudflare.com/vectorize/) with LangChain.js.
-It's a powerful and convenient option that's built directly into Cloudflare.
+如果你在 Cloudflare worker 中部署项目，可以将 [Cloudflare Vectorize](https://developers.cloudflare.com/vectorize/) 与 LangChain.js 一起使用。
+这是一个强大且便捷的选项，并且直接内置于 Cloudflare 中。
 
-## Setup
+## 设置
 
 <Tip>
-**Compatibility**
+**兼容性**
 
-Cloudflare Vectorize is currently in open beta, and requires a Cloudflare account on a paid plan to use.
+Cloudflare Vectorize 目前处于公开测试阶段，并且需要付费套餐的 Cloudflare 账户才能使用。
 </Tip>
 
-After [setting up your project](https://developers.cloudflare.com/vectorize/get-started/intro/#prerequisites),
-create an index by running the following Wrangler command:
+在[设置好你的项目](https://developers.cloudflare.com/vectorize/get-started/intro/#prerequisites)之后，
+通过运行以下 Wrangler 命令创建一个索引：
 
 ```bash
 $ npx wrangler vectorize create <index_name> --preset @cf/baai/bge-small-en-v1.5
 ```
 
-You can see a full list of options for the `vectorize` command [in the official documentation](https://developers.cloudflare.com/workers/wrangler/commands/#vectorize).
+你可以在[官方文档](https://developers.cloudflare.com/workers/wrangler/commands/#vectorize)中查看 `vectorize` 命令的完整选项列表。
 
-You'll then need to update your `wrangler.toml` file to include an entry for `[[vectorize]]`:
+接下来，你需要更新 `wrangler.toml` 文件，添加一个 `[[vectorize]]` 条目：
 
 ```toml
 [[vectorize]]
@@ -31,10 +31,10 @@ binding = "VECTORIZE_INDEX"
 index_name = "<index_name>"
 ```
 
-Finally, you'll need to install the LangChain Cloudflare integration package:
+最后，你需要安装 LangChain Cloudflare 集成包：
 
 <Tip>
-See [this section for general instructions on installing LangChain packages](/oss/langchain/install).
+请参阅[本节，了解安装 LangChain 包的一般说明](/oss/langchain/install)。
 </Tip>
 
 <CodeGroup>
@@ -49,12 +49,12 @@ pnpm add @langchain/cloudflare @langchain/core
 ```
 </CodeGroup>
 
-## Usage
+## 用法
 
-Below is an example worker that adds documents to a vectorstore, queries it, or clears it depending on the path used. It also uses [Cloudflare Workers AI Embeddings](/oss/integrations/embeddings/cloudflare_ai).
+下面是一个示例 worker，它会根据所使用的路径向向量存储添加文档、查询向量存储，或清空向量存储。它还使用了 [Cloudflare Workers AI Embeddings](/oss/integrations/embeddings/cloudflare_ai)。
 
 <Note>
-If running locally, be sure to run wrangler as `npx wrangler dev --remote`!
+如果在本地运行，请务必以 `npx wrangler dev --remote` 的方式运行 wrangler！
 </Note>
 
 ```toml
@@ -133,11 +133,10 @@ export default {
 };
 ```
 
-You can also pass a `filter` parameter to filter by previously loaded metadata.
-See [the official documentation](https://developers.cloudflare.com/vectorize/learning/metadata-filtering/)
-for information on the required format.
+你也可以传入 `filter` 参数，根据之前加载的元数据进行过滤。
+有关所需格式的信息，请参阅[官方文档](https://developers.cloudflare.com/vectorize/learning/metadata-filtering/)。
 
-## Related
+## 相关
 
-- Vector store [conceptual guide](/oss/integrations/vectorstores)
-- Vector store [how-to guides](/oss/integrations/vectorstores)
+- 向量存储[概念指南](/oss/integrations/vectorstores)
+- 向量存储[操作指南](/oss/integrations/vectorstores)

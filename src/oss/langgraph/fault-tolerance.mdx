@@ -1,37 +1,37 @@
 ---
-title: Fault tolerance
-description: Configure per-node timeouts, retries, and error handlers in LangGraph.
+title: 容错
+description: 在 LangGraph 中配置每个节点的超时、重试和错误处理程序。
 ---
 
 :::python
 
-When a node fails—from a slow external API, a transient network error, or an unhandled exception—LangGraph gives you three composable mechanisms to respond:
+当节点因外部 API 响应缓慢、短暂的网络错误或未处理的异常而失败时，LangGraph 为您提供三种可组合的响应机制：
 
-- [**Retries**](#retries) — automatically re-run failed attempts based on exception type and backoff settings
-- [**Timeouts**](#timeouts) — cap how long a single attempt may run
-- [**Error handling**](#error-handling) — run a recovery function after all retries are exhausted
+- [**重试**](#retries) — 根据异常类型和退避设置自动重新运行失败的尝试
+- [**超时**](#timeouts) — 限制单次尝试的最长运行时间
+- [**错误处理**](#error-handling) — 在重试次数耗尽后运行恢复函数
 
-Use [**`set_node_defaults`**](#graph-defaults) to configure these mechanisms once for all nodes instead of repeating them on every `add_node` call.
+使用 [**`set_node_defaults`**](#graph-defaults) 可一次性为所有节点配置这些机制，无需在每个 `add_node` 调用中重复设置。
 
-These compose in a fixed order: when a node attempt raises any exception (including @[`NodeTimeoutError`] from a timeout), the retry policy decides whether to retry. Only after retries are exhausted does the error handler run.
+这些机制按固定顺序组合：当节点尝试抛出任何异常时（包括超时引发的 @[`NodeTimeoutError`]），重试策略决定是否重试。只有在重试次数耗尽之后，错误处理程序才会执行。
 
-For stopping a run cleanly at a superstep boundary and resuming later, see [Graceful shutdown](#graceful-shutdown).
+如需在超步边界干净地停止运行并在之后恢复，请参阅 [优雅关闭](#graceful-shutdown)。
 
 <Note>
-Per-node timeouts and node-level error handlers require `langgraph>=1.2`.
+每个节点的超时和节点级错误处理程序需要 `langgraph>=1.2`。
 </Note>
 
 ```mermaid
 %%{init:{'theme':'base','themeVariables':{'lineColor':'#40668D','primaryColor':'#E5F4FF','primaryTextColor':'#030710','primaryBorderColor':'#006DDD'}}}%%
 flowchart LR
-    start([Attempt starts]) --> exec[Run node]
-    exec -->|"success"| done([Continue graph])
-    exec -->|"any exception<br/>including NodeTimeoutError"| retry{retry_policy<br/>matches?}
-    retry -->|"yes, attempts left"| exec
-    retry -->|"exhausted or absent"| handler{error_handler?}
-    handler -->|"yes"| run_handler["Invoke handler<br/>with NodeError"]
-    run_handler --> route([Update state +<br/>Command goto])
-    handler -->|"no"| bubble([Exception<br/>bubbles up])
+    start([尝试开始]) --> exec[运行节点]
+    exec -->|"成功"| done([继续图执行])
+    exec -->|"任何异常<br/>包括 NodeTimeoutError"| retry{retry_policy<br/>是否匹配？}
+    retry -->|"是，还有剩余尝试次数"| exec
+    retry -->|"已耗尽或未配置"| handler{是否有 error_handler?}
+    handler -->|"是"| run_handler["调用处理程序<br/>并传入 NodeError"]
+    run_handler --> route([更新状态 +<br/>Command goto])
+    handler -->|"否"| bubble([异常<br/>向上冒泡])
 
     classDef process fill:#E5F4FF,stroke:#006DDD,stroke-width:2px,color:#030710
     classDef decision fill:#FDF3FF,stroke:#7E65AE,stroke-width:2px,color:#504B5F
@@ -44,9 +44,9 @@ flowchart LR
     class done,route,start output
 ```
 
-## Retries
+## 重试
 
-A retry policy automatically re-runs a failed node attempt based on exception type and backoff settings. Pass `retry_policy=` to @[`add_node`]:
+重试策略会根据异常类型和退避设置自动重新运行失败的节点尝试。将 `retry_policy=` 传递给 @[`add_node`]：
 
 ```python
 from langgraph.types import RetryPolicy
@@ -58,9 +58,9 @@ builder.add_node(
 )
 ```
 
-### Default behavior
+### 默认行为
 
-By default, `retry_on` uses `default_retry_on`, which retries on **any** exception except the following (and their subclasses):
+默认情况下，`retry_on` 使用 `default_retry_on`，它会对 **任何** 异常进行重试，但以下异常（及其子类）除外：
 
 - `ValueError`
 - `TypeError`
@@ -75,22 +75,22 @@ By default, `retry_on` uses `default_retry_on`, which retries on **any** excepti
 - `StopAsyncIteration`
 - `OSError`
 
-For exceptions from popular HTTP libraries such as `requests` and `httpx`, it only retries on 5xx status codes. @[`NodeTimeoutError`] is retryable by default.
+对于来自常用 HTTP 库（如 `requests` 和 `httpx`）的异常，它只对 5xx 状态码进行重试。默认情况下，@[`NodeTimeoutError`] 是可重试的。
 
-### Parameters
+### 参数
 
-| Parameter | Type | Default | Description |
+| 参数 | 类型 | 默认值 | 描述 |
 | --------- | ---- | ------- | ----------- |
-| `max_attempts` | `int` | `3` | Maximum number of attempts, including the first. |
-| `initial_interval` | `float` | `0.5` | Seconds before the first retry. |
-| `backoff_factor` | `float` | `2.0` | Multiplier applied to the interval after each retry. |
-| `max_interval` | `float` | `128.0` | Maximum seconds between retries. |
-| `jitter` | `bool` | `True` | Add random jitter to the interval. |
-| `retry_on` | `type[Exception] \| Sequence[type[Exception]] \| Callable[[Exception], bool]` | `default_retry_on` | Exceptions to retry on, or a callable returning `True` for retryable exceptions. |
+| `max_attempts` | `int` | `3` | 最大尝试次数，包括首次尝试。 |
+| `initial_interval` | `float` | `0.5` | 首次重试前的等待秒数。 |
+| `backoff_factor` | `float` | `2.0` | 每次重试后间隔时间的乘数。 |
+| `max_interval` | `float` | `128.0` | 重试之间的最大秒数。 |
+| `jitter` | `bool` | `True` | 是否在间隔中添加随机抖动。 |
+| `retry_on` | `type[Exception] \| Sequence[type[Exception]] \| Callable[[Exception], bool]` | `default_retry_on` | 要重试的异常，或一个对可重试异常返回 `True` 的可调用对象。 |
 
-### Custom retry logic
+### 自定义重试逻辑
 
-Pass a callable or exception type to `retry_on`. Import `default_retry_on` to extend the default behavior:
+向 `retry_on` 传递一个可调用对象或异常类型。导入 `default_retry_on` 可扩展默认行为：
 
 ```python
 from langgraph.types import RetryPolicy, default_retry_on
@@ -107,9 +107,9 @@ builder.add_node(
 )
 ```
 
-### Inspect retry state
+### 检查重试状态
 
-Use `runtime.execution_info` inside a node to inspect the current attempt number. This is useful for switching to a fallback when the primary call keeps failing:
+在节点内部使用 `runtime.execution_info` 查看当前尝试次数。当主调用持续失败时，这对于切换到备选方案非常有用：
 
 ```python
 from langgraph.graph import StateGraph, START, END
@@ -131,36 +131,36 @@ builder.add_edge(START, "my_node")
 builder.add_edge("my_node", END)
 ```
 
-`execution_info` exposes the following fields:
+`execution_info` 包含以下字段：
 
-| Attribute | Type | Description |
+| 属性 | 类型 | 描述 |
 | --------- | ---- | ----------- |
-| `node_attempt` | `int` | Current attempt number (1-indexed). `1` on the first try, `2` on the first retry, etc. |
-| `node_first_attempt_time` | `float \| None` | Unix timestamp of when the first attempt started. Constant across retries. |
-| `thread_id` | `str \| None` | Thread ID for the current execution. `None` without a checkpointer. |
-| `run_id` | `str \| None` | Run ID for the current execution. `None` when not provided in config. |
-| `checkpoint_id` | `str` | Checkpoint ID for the current execution. |
-| `task_id` | `str` | Task ID for the current execution. |
+| `node_attempt` | `int` | 当前尝试次数（从 1 开始）。首次尝试为 `1`，首次重试为 `2`，依此类推。 |
+| `node_first_attempt_time` | `float \| None` | 首次尝试开始时的 Unix 时间戳。重试期间保持不变。 |
+| `thread_id` | `str \| None` | 当前执行的线程 ID。若无检查点器则为 `None`。 |
+| `run_id` | `str \| None` | 当前执行的运行 ID。若配置中未提供则为 `None`。 |
+| `checkpoint_id` | `str` | 当前执行的检查点 ID。 |
+| `task_id` | `str` | 当前执行的任务 ID。 |
 
-`execution_info` is available even without a retry policy—`node_attempt` defaults to `1`.
+即使没有重试策略，`execution_info` 也可用——`node_attempt` 默认为 `1`。
 
-## Timeouts
+## 超时
 
 <Note>
-Requires `langgraph>=1.2`.
+需要 `langgraph>=1.2`。
 </Note>
 
-The `timeout=` parameter on @[`add_node`] caps how long a single node attempt may run. Pass a number (seconds), a `timedelta`, or a @[`TimeoutPolicy`] for separate run and idle limits:
+@[`add_node`] 上的 `timeout=` 参数限制了单次节点尝试的最长运行时间。可以传入一个数字（秒）、一个 `timedelta` 对象，或一个 @[`TimeoutPolicy`] 来分别设置运行超时和空闲超时：
 
 ```python
 from datetime import timedelta
 from langgraph.types import TimeoutPolicy
 
-# Simple wall-clock cap
+# 简单的墙钟时间限制
 builder.add_node("call_model", call_model, timeout=60)
 builder.add_node("call_model", call_model, timeout=timedelta(minutes=2))
 
-# Separate run and idle limits
+# 分别设置运行和空闲限制
 builder.add_node(
     "call_model",
     call_model,
@@ -169,12 +169,12 @@ builder.add_node(
 ```
 
 <Warning>
-Node timeouts only apply to **async** nodes. Sync nodes with a `timeout` are rejected at compile time. To wrap blocking I/O, use `asyncio.to_thread` inside an async node.
+节点超时仅适用于 **异步** 节点。带有 `timeout` 的同步节点在编译时会被拒绝。若要包装阻塞 I/O，可在异步节点内使用 `asyncio.to_thread`。
 </Warning>
 
-### Run timeout
+### 运行超时
 
-`run_timeout` is a hard wall-clock cap on a single attempt. It is never refreshed, regardless of node activity:
+`run_timeout` 是对单次尝试的硬性墙钟时间限制，无论节点活动如何，它都不会刷新：
 
 ```python
 from langgraph.types import TimeoutPolicy
@@ -186,11 +186,11 @@ builder.add_node(
 )
 ```
 
-When the limit is exceeded, LangGraph raises @[`NodeTimeoutError`], clears any writes from the failed attempt, and lets the retry policy decide whether to retry.
+当超出限制时，LangGraph 会抛出 @[`NodeTimeoutError`]，清除该次失败尝试的所有写入，并让重试策略决定是否重试。
 
-### Idle timeout
+### 空闲超时
 
-`idle_timeout` is a progress-resetting cap. It fires only when the node stops making observable progress for the specified duration—unlike `run_timeout`, the clock resets whenever the node produces a progress signal:
+`idle_timeout` 是一个进度重置型限制。仅当节点在指定时长内停止产生可观测的进展时才会触发——与 `run_timeout` 不同，每当节点产生进度信号时，时钟就会重置：
 
 ```python
 builder.add_node(
@@ -200,21 +200,21 @@ builder.add_node(
 )
 ```
 
-You can set `run_timeout` and `idle_timeout` together. Whichever fires first cancels the attempt.
+可以同时设置 `run_timeout` 和 `idle_timeout`。哪个先触发，就会取消当前尝试。
 
-#### Progress signals
+#### 进度信号
 
-Under the default `refresh_on="auto"`, the idle clock resets on any of the following:
+在默认的 `refresh_on="auto"` 模式下，以下任意事件都会重置空闲时钟：
 
-- State writes via `CONFIG_KEY_SEND`
-- Stream output (yielded async stream chunks)
-- Child-task scheduling
-- Runtime stream-writer calls
-- Any LangChain callback event from the node or its descendants (LLM tokens, tool calls, chain start/end, etc.)
+- 通过 `CONFIG_KEY_SEND` 写入状态
+- 流式输出（产生的异步流块）
+- 子任务调度
+- 运行时流写入器调用
+- 来自节点或其下游节点的任何 LangChain 回调事件（LLM 令牌、工具调用、链开始/结束等）
 
-#### Heartbeat mode
+#### 心跳模式
 
-Set `refresh_on="heartbeat"` to narrow the refresh source to explicit `runtime.heartbeat()` calls only. This is useful when you want a strict idle definition that isn't reset by chatty subordinates:
+设置 `refresh_on="heartbeat"` 可将刷新源限制为仅显式的 `runtime.heartbeat()` 调用。当您希望一个严格的空闲定义，且不被多话的下游组件重置时，这会很有用：
 
 ```python
 builder.add_node(
@@ -224,9 +224,9 @@ builder.add_node(
 )
 ```
 
-#### Manual heartbeats
+#### 手动心跳
 
-For long-running async work that doesn't naturally emit progress signals, call `runtime.heartbeat()` to manually reset the idle clock:
+对于长时间运行的异步工作，若其自身不会自然产生进度信号，可调用 `runtime.heartbeat()` 手动重置空闲时钟：
 
 ```python
 from langgraph.graph import StateGraph, START, END
@@ -253,21 +253,21 @@ builder.add_edge(START, "long_running_node")
 builder.add_edge("long_running_node", END)
 ```
 
-`runtime.heartbeat()` is a no-op outside an idle-timed attempt, so you can call it unconditionally.
+在空闲计时尝试之外，`runtime.heartbeat()` 是无操作的，因此您可以无条件地调用它。
 
 ### NodeTimeoutError
 
-When a timeout fires, LangGraph raises @[`NodeTimeoutError`] with structured context about which limit was hit:
+当超时触发时，LangGraph 会抛出 @[`NodeTimeoutError`]，其中包含关于触发哪个限制的结构化上下文：
 
-| Attribute | Type | Description |
+| 属性 | 类型 | 描述 |
 | --------- | ---- | ----------- |
-| `node` | `str` | Name of the node whose execution timed out. |
-| `elapsed` | `float` | Seconds elapsed before the timeout fired. |
-| `kind` | `Literal["idle", "run"]` | Which timeout fired. |
-| `idle_timeout` | `float \| None` | The configured idle timeout (seconds), if any. |
-| `run_timeout` | `float \| None` | The configured run timeout (seconds), if any. |
+| `node` | `str` | 执行超时的节点名称。 |
+| `elapsed` | `float` | 超时触发前已过去的秒数。 |
+| `kind` | `Literal["idle", "run"]` | 触发了哪个超时。 |
+| `idle_timeout` | `float \| None` | 配置的空闲超时（秒），如有。 |
+| `run_timeout` | `float \| None` | 配置的运行超时（秒），如有。 |
 
-`NodeTimeoutError` is retryable by default. Combining `timeout=` with `retry_policy=` works out of the box—the timeout clock resets on each new attempt, and writes from a timed-out attempt are cleared before the next retry:
+默认情况下，`NodeTimeoutError` 是可重试的。将 `timeout=` 与 `retry_policy=` 结合使用可直接开箱即用——每次新尝试都会重置超时时钟，且在下次重试前会清除超时尝试的写入：
 
 ```python
 from langgraph.types import RetryPolicy, TimeoutPolicy
@@ -280,9 +280,9 @@ builder.add_node(
 )
 ```
 
-### Dynamic timeouts with Send
+### 使用 Send 的动态超时
 
-When using @[`Send`] to dispatch nodes dynamically (for example, in map-reduce patterns), you can pass a `timeout=` directly on the `Send` to override the target node's static timeout for that specific push:
+当使用 @[`Send`] 动态调度节点时（例如，在 map-reduce 模式中），可以直接在 `Send` 上传递 `timeout=`，以覆盖该次特定推送的目标节点静态超时：
 
 ```python
 from langgraph.types import Send, TimeoutPolicy
@@ -294,17 +294,17 @@ def fan_out(state: OverallState):
     ]
 ```
 
-If `timeout=` is omitted on the `Send`, the target node's timeout (set at `add_node` time) applies. This lets you set a default timeout on the node and tighten it for individual calls.
+如果 `Send` 上省略了 `timeout=`，则应用目标节点的超时设置（在 `add_node` 时设置）。这允许您在节点上设置默认超时，并针对个别调用收紧它。
 
-## Error handling
+## 错误处理
 
 <Note>
-Requires `langgraph>=1.2`.
+需要 `langgraph>=1.2`。
 </Note>
 
-An error handler runs after a node fails and all retries are exhausted. It receives the current state and can update it or route to a different node using @[`Command`]. This is useful for compensation flows (Saga patterns) where you want to recover gracefully rather than abort the entire graph.
+错误处理程序在节点失败且所有重试次数耗尽后运行。它接收当前状态，并可通过 @[`Command`] 更新状态或路由到其他节点。这对于补偿流（Saga 模式）非常有用，您希望优雅地恢复而不是中止整个图。
 
-Pass `error_handler=` to @[`add_node`]:
+将 `error_handler=` 传递给 @[`add_node`]：
 
 ```python
 from langgraph.errors import NodeError
@@ -341,11 +341,11 @@ graph = (
 )
 ```
 
-The handler fires only after `retry_policy` is exhausted, or immediately if no retry policy is configured. The retry policy and the error handler stay decoupled: configure when to retry and when to compensate independently.
+处理程序仅在 `retry_policy` 耗尽后触发，或者在未配置重试策略时立即触发。重试策略和错误处理程序保持解耦：独立配置何时重试以及何时进行补偿。
 
 ### NodeError
 
-Error handlers receive failure context through a typed `error: NodeError` parameter, injected by type annotation (the same pattern as `runtime: Runtime`):
+错误处理程序通过类型化参数 `error: NodeError` 接收故障上下文，该参数通过类型注解注入（与 `runtime: Runtime` 的模式相同）：
 
 ```python
 from langgraph.errors import NodeError
@@ -355,18 +355,18 @@ def my_handler(state: State, error: NodeError) -> Command:
     return Command(update={"status": "recovered"}, goto="next_step")
 ```
 
-@[`NodeError`] is a frozen dataclass with two fields:
+@[`NodeError`] 是一个冻结的数据类，包含两个字段：
 
-| Attribute | Type | Description |
+| 属性 | 类型 | 描述 |
 | --------- | ---- | ----------- |
-| `node` | `str` | Name of the node whose execution failed. |
-| `error` | `BaseException` | The exception raised by the failed node. |
+| `node` | `str` | 执行失败的节点名称。 |
+| `error` | `BaseException` | 失败节点抛出的异常。 |
 
-The `error: NodeError` parameter is opt-in. Handlers that don't need failure context can use simpler signatures like `(state)` or `(state, runtime)`.
+`error: NodeError` 参数是可选的。不需要故障上下文的处理程序可以使用更简单的签名，如 `(state)` 或 `(state, runtime)`。
 
-### Route with Command
+### 使用 Command 进行路由
 
-Error handlers can return a @[`Command`] to update state and route to a specific node, enabling Saga / compensation patterns:
+错误处理程序可以返回一个 @[`Command`] 来更新状态并路由到特定节点，从而实现 Saga / 补偿模式：
 
 ```python
 from langgraph.errors import NodeError
@@ -408,31 +408,31 @@ graph = (
 )
 ```
 
-`charge_payment` retries on `ConnectionError` up to 3 times. If retries are exhausted (or the error isn't a `ConnectionError`), the handler compensates by updating state and routing to `finalize` instead of aborting the graph.
+`charge_payment` 对 `ConnectionError` 重试最多 3 次。如果重试耗尽（或错误不是 `ConnectionError`），处理程序通过更新状态并路由到 `finalize` 来进行补偿，而不是中止图。
 
-### Resume-safe failures
+### 支持恢复的故障
 
 <Note>
-Failure provenance is checkpointed. If the graph is interrupted or the process crashes after a node fails but before the handler completes, the handler sees the same `NodeError` context when the graph resumes from its checkpoint.
+故障来源会被记录在检查点中。如果图在节点失败后、处理程序完成前中断或进程崩溃，当图从其检查点恢复时，处理程序会看到相同的 `NodeError` 上下文。
 </Note>
 
-### Behavior with `interrupt()`
+### 与 `interrupt()` 的行为
 
 <Warning>
-`interrupt()` raised inside a node is **not** routed to the error handler. Interrupts use the `GraphBubbleUp` mechanism to pause graph execution for human-in-the-loop workflows, bypassing both retry policies and error handlers. The graph pauses as usual.
+节点内引发的 `interrupt()` **不会** 路由到错误处理程序。中断使用 `GraphBubbleUp` 机制暂停图执行以进行人机协同工作流，绕过重试策略和错误处理程序。图会照常暂停。
 </Warning>
 
-### Subgraph failures
+### 子图故障
 
-If a node wraps a subgraph and the subgraph raises an unhandled exception, that exception surfaces to the parent node. If the parent node has an `error_handler`, the handler fires with the subgraph's exception in `error.error`.
+如果某个节点包装了一个子图，且该子图抛出了未处理的异常，该异常会冒泡到父节点。如果父节点有 `error_handler`，处理程序会以 `error.error` 中的子图异常触发。
 
-## Graph defaults
+## 图默认值
 
 <Note>
-Requires `langgraph>=1.2`.
+需要 `langgraph>=1.2`。
 </Note>
 
-Instead of repeating the same `retry_policy=`, `error_handler=`, `timeout=`, or `cache_policy=` on every `add_node` call, use `set_node_defaults()` to configure graph-wide defaults in one place:
+无需在每次 `add_node` 调用时重复相同的 `retry_policy=`、`error_handler=`、`timeout=` 或 `cache_policy=`，您可以使用 `set_node_defaults()` 在全局范围内配置图的默认值：
 
 ```python
 from langgraph.errors import NodeError
@@ -460,26 +460,26 @@ graph = (
 )
 ```
 
-Both `step_a` and `step_b` now share the same retry policy, error handler, and timeout without any duplication.
+现在，`step_a` 和 `step_b` 共享相同的重试策略、错误处理程序和超时，没有任何重复。
 
-### Precedence
+### 优先级
 
-Per-node values passed directly to `add_node()` always override the defaults set by `set_node_defaults()`. Defaults are resolved at `compile()` time, so you can call `set_node_defaults()` before or after `add_node()` in any order:
+直接传递给 `add_node()` 的每个节点的值始终覆盖 `set_node_defaults()` 设置的默认值。默认值在 `compile()` 时解析，因此您可以按任意顺序在 `add_node()` 之前或之后调用 `set_node_defaults()`：
 
 ```python
 graph = (
     StateGraph(State)
     .set_node_defaults(error_handler=default_error_handler)
-    .add_node("step_a", step_a)                                     # uses default_error_handler
-    .add_node("step_b", step_b, error_handler=custom_error_handler) # uses custom_error_handler
+    .add_node("step_a", step_a)                                     # 使用 default_error_handler
+    .add_node("step_b", step_b, error_handler=custom_error_handler) # 使用 custom_error_handler
     .add_edge(START, "step_a")
     .compile()
 )
 ```
 
-### Default error handler
+### 默认错误处理程序
 
-The `error_handler` default is particularly valuable when you want a single catch-all recovery function for any node that fails without its own handler. The handler accepts the same `(state, error: NodeError)` signature described in [Error handling](#error-handling):
+当您希望对任何没有自身处理程序的失败节点使用单一的兜底恢复函数时，`error_handler` 默认值特别有价值。处理程序接受在 [错误处理](#error-handling) 中描述的相同的 `(state, error: NodeError)` 签名：
 
 ```python
 from langgraph.errors import NodeError
@@ -508,7 +508,7 @@ graph = (
 )
 ```
 
-The node is retried twice, then `default_handler` runs. The default handler also accepts `RunnableConfig` as an optional third argument if you need access to config values such as `thread_id`:
+节点被重试两次，然后运行 `default_handler`。默认处理程序也接受 `RunnableConfig` 作为可选的第三个参数，如果您需要访问配置值（如 `thread_id`）：
 
 ```python
 from langchain_core.runnables import RunnableConfig
@@ -518,24 +518,24 @@ def default_handler(state: State, error: NodeError, config: RunnableConfig) -> S
     return {"status": f"handled on thread {thread_id}"}
 ```
 
-### Applicability matrix
+### 适用性矩阵
 
-Not all defaults apply to all node types. Error-handler nodes (those registered via `add_node(error_handler=...)`) are excluded from certain defaults to prevent unsafe behavior:
+并非所有默认值都适用于所有节点类型。错误处理程序节点（通过 `add_node(error_handler=...)` 注册的节点）被排除在某些默认值之外，以防止不安全的行为：
 
-| `set_node_defaults` parameter | Applies to regular nodes | Applies to error-handler nodes | Reason |
+| `set_node_defaults` 参数 | 适用于常规节点 | 适用于错误处理程序节点 | 原因 |
 | ----------------------------- | ------------------------ | ------------------------------ | ------ |
-| `retry_policy` | ✅ | ✅ | Handlers should be retried on transient failures |
-| `timeout` | ✅ | ✅ | Stuck handlers should be cancelled like stuck regular nodes |
-| `error_handler` | ✅ | ❌ | Handlers must never catch themselves |
-| `cache_policy` | ✅ | ❌ | Caching handler results is unsafe |
+| `retry_policy` | ✅ | ✅ | 处理程序应在暂时性故障时进行重试 |
+| `timeout` | ✅ | ✅ | 卡住的处理程序应像卡住的常规节点一样被取消 |
+| `error_handler` | ✅ | ❌ | 处理程序绝不能捕获自身 |
+| `cache_policy` | ✅ | ❌ | 缓存处理程序结果是不安全的 |
 
-### Scope
+### 作用域
 
-Defaults set on a parent graph are **not** inherited by subgraphs. Each graph maintains its own defaults.
+在父图上设置的默认值 **不会** 被子图继承。每个图维护自己的默认值。
 
-## Functional API
+## 函数式 API
 
-The same `timeout=` and `retry_policy=` parameters are available on `@task` and `@entrypoint` in the functional API:
+在函数式 API 中，`@task` 和 `@entrypoint` 也提供了相同的 `timeout=` 和 `retry_policy=` 参数：
 
 ```python
 from langgraph.func import entrypoint, task
@@ -555,17 +555,17 @@ async def my_workflow(inputs: dict) -> str:
     return result
 ```
 
-The behavior is identical to `add_node`: `NodeTimeoutError` is raised on timeout, buffered writes are cleared, and the retry policy decides whether to retry.
+其行为与 `add_node` 相同：超时时抛出 `NodeTimeoutError`，清除缓冲的写入，并由重试策略决定是否重试。
 
-## Graceful shutdown
+## 优雅关闭
 
 <Note>
-Requires `langgraph>=1.2`.
+需要 `langgraph>=1.2`。
 </Note>
 
-Graceful shutdown lets you stop an in-flight graph run cooperatively—after the current superstep completes—and save a resumable checkpoint. This is useful for handling SIGTERM signals or any external supervisor that needs to reclaim resources without losing work.
+优雅关闭允许您协作式地停止正在运行的图（在当前超步完成后），并保存一个可恢复的检查点。这对于处理 SIGTERM 信号或任何需要回收资源而不丢失工作的外部监督程序很有用。
 
-Create a @[`RunControl`] and pass it as `control=` to `invoke` or `stream`. Call `request_drain()` from any thread to signal that the run should stop:
+创建一个 @[`RunControl`] 并将其作为 `control=` 传递给 `invoke` 或 `stream`。从任何线程调用 `request_drain()` 来发出运行应停止的信号：
 
 ```python
 from langgraph.runtime import RunControl
@@ -573,54 +573,54 @@ from langgraph.errors import GraphDrained
 
 control = RunControl()
 
-# In a signal handler or supervisor:
+# 在信号处理程序或监督程序中：
 # control.request_drain("sigterm")
 
 try:
     result = graph.invoke(inputs, config, control=control)
 except GraphDrained as e:
-    # The graph stopped early and saved a checkpoint.
-    # Resume later with the same config.
+    # 图提前停止并保存了一个检查点。
+    # 后续可使用相同的配置恢复。
     print(f"Drained: {e.reason}")
 ```
 
-### Semantics
+### 语义
 
-Drain is cooperative and operates between supersteps, never preempting work that is already running:
+Drain 是协作式的，在超步之间生效，绝不抢占正在运行的工作：
 
-| Scenario | Behavior |
+| 场景 | 行为 |
 | -------- | -------- |
-| Node mid-execution | Runs to completion. Drain takes effect on the next superstep. |
-| Node with a retry policy currently retrying | Retry loop runs to exhaustion or success. Drain takes effect after. |
-| Graph finishes naturally on the same tick as drain | Returns normally. Inspect `control.drain_requested` to distinguish from a normal run. |
-| More supersteps remain | Raises `GraphDrained(reason)`. Checkpoint is saved and resumable. |
-| Subgraph requests drain | `GraphDrained` bubbles up through the parent and stops it at its own next superstep boundary. |
+| 节点正在执行 | 运行至完成。Drain 在下一个超步生效。 |
+| 节点当前正在重试 | 重试循环运行至耗尽或成功。Drain 之后生效。 |
+| 图在与 drain 同一时刻自然完成 | 正常返回。检查 `control.drain_requested` 以区分正常运行。 |
+| 还有更多超步 | 抛出 `GraphDrained(reason)`。检查点已保存且可恢复。 |
+| 子图请求 drain | `GraphDrained` 冒泡到父图，并在其自身的下一个超步边界处停止父图。 |
 
-### Resume after drain
+### Drain 后恢复
 
-Resume a drained run with `invoke(None, config)` using the same `thread_id`:
+使用相同的 `thread_id` 通过 `invoke(None, config)` 恢复已排空的运行：
 
 ```python
 result = graph.invoke(None, config)
 ```
 
-### Read drain state inside a node
+### 在节点内读取 drain 状态
 
-Access drain state through the `runtime` parameter to adjust node behavior before the superstep boundary is reached:
+通过 `runtime` 参数访问 drain 状态，以在达到超步边界之前调整节点行为：
 
 ```python
 from langgraph.runtime import Runtime
 
 async def my_node(state: State, runtime: Runtime) -> State:
     if runtime.drain_requested:
-        # Skip expensive work and return a minimal result
+        # 跳过耗时工作并返回最小结果
         return {"status": "skipped", "reason": runtime.drain_reason}
     return {"status": await do_work()}
 ```
 
-### SIGTERM hook pattern
+### SIGTERM 钩子模式
 
-The recommended pattern for handling process shutdown:
+处理进程关闭的推荐模式：
 
 ```python
 import signal
@@ -634,19 +634,19 @@ try:
     result = graph.invoke(inputs, config, control=control)
 except GraphDrained as e:
     log.info("graph drained: %s", e.reason)
-    # Resume on next startup with the same config
+    # 下次启动时使用相同的配置恢复
 ```
 
 <Note>
-`request_drain()` does not cancel running asyncio tasks or kill threads. For a hard upper bound, pair drain with a graceful timeout and task cancellation.
+`request_drain()` 不会取消正在运行的 asyncio 任务或终止线程。如需硬性上限，请将 drain 与优雅超时和任务取消结合使用。
 </Note>
 
-## Limitations
+## 限制
 
-- **Python only**: timeouts and error handlers are not available in the JavaScript/TypeScript SDK. Retry policies work in both Python and TypeScript.
-- **Timeouts are async-only**: sync nodes with a `timeout` are rejected at compile time.
-- **One handler per node**: each node can have at most one `error_handler`.
-- **Handler failures bubble up**: if the error handler itself raises, that exception propagates as if the node had no handler.
-- **`set_node_defaults` is not inherited by subgraphs**: each graph manages its own defaults independently.
+- **仅限 Python**：超时和错误处理程序在 JavaScript/TypeScript SDK 中不可用。重试策略在 Python 和 TypeScript 中均可使用。
+- **超时仅限异步**：带有 `timeout` 的同步节点在编译时被拒绝。
+- **每个节点一个处理程序**：每个节点最多只能有一个 `error_handler`。
+- **处理程序失败会冒泡**：如果错误处理程序自身抛出异常，该异常会像节点没有处理程序一样传播。
+- **`set_node_defaults` 不被子图继承**：每个图独立管理自己的默认值。
 
 :::

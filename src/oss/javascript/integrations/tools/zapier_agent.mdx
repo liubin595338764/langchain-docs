@@ -1,34 +1,34 @@
 ---
-title: "Agent with Zapier nla integration"
-description: "Integrate with the Agent with Zapier nla tool using LangChain JavaScript."
+title: "集成 Zapier NLA 的 Agent"
+description: "使用 LangChain JavaScript 集成 Zapier NLA 工具的 Agent。"
 ---
 
 <Warning>
-This module has been deprecated and is no longer supported. The documentation below will not work in versions 0.2.0 or later.
+此模块已弃用，不再受支持。以下文档在 0.2.0 或更高版本中将无法使用。
 </Warning>
 
-Full docs here: https://nla.zapier.com/start/
+完整文档参见：https://nla.zapier.com/start/
 
-**Zapier Natural Language Actions** gives you access to the 5k+ apps and 20k+ actions on Zapier's platform through a natural language API interface.
+**Zapier 自然语言操作** 通过自然语言 API 接口，让你能够访问 Zapier 平台上超过 5,000 个应用和 20,000 余个操作。
 
-NLA supports apps like Gmail, Salesforce, Trello, Slack, Asana, HubSpot, Google Sheets, Microsoft Teams, and thousands more apps: https://zapier.com/apps
+NLA 支持 Gmail、Salesforce、Trello、Slack、Asana、HubSpot、Google Sheets、Microsoft Teams 以及成千上万个其他应用：https://zapier.com/apps
 
-Zapier NLA handles ALL the underlying API auth and translation from natural language --> underlying API call --> return simplified output for LLMs. The key idea is you, or your users, expose a set of actions via an oauth-like setup window, which you can then query and execute via a REST API.
+Zapier NLA 负责处理所有底层 API 的身份验证，以及从自然语言转换为底层 API 调用，再返回供 LLM 使用的简化输出。核心思路是，你或你的用户通过类似 OAuth 的设置窗口暴露一组操作，然后你可以通过 REST API 进行查询和执行。
 
-NLA offers both API Key and OAuth for signing NLA API requests.
+NLA 提供 API 密钥和 OAuth 两种方式来签署 NLA API 请求。
 
-Server-side (API Key): for quickly getting started, testing, and production scenarios where LangChain will only use actions exposed in the developer's Zapier account (and will use the developer's connected accounts on Zapier.com)
+服务器端（API 密钥）：适用于快速上手、测试以及生产环境。在这种场景下，LangChain 仅使用开发者的 Zapier 帐户中暴露的操作（并使用开发者在 Zapier.com 上关联的帐户）。
 
-User-facing (Oauth): for production scenarios where you are deploying an end-user facing application and LangChain needs access to end-user's exposed actions and connected accounts on Zapier.com
+面向用户（OAuth）：适用于部署面向最终用户的应用程序的生产环境。LangChain 需要访问最终用户在 Zapier.com 上暴露的操作和关联的帐户。
 
-Attach NLA credentials via either an environment variable (`ZAPIER_NLA_OAUTH_ACCESS_TOKEN` or `ZAPIER_NLA_API_KEY`) or refer to the params argument in the API reference for `ZapierNLAWrapper`.
+可以通过环境变量（`ZAPIER_NLA_OAUTH_ACCESS_TOKEN` 或 `ZAPIER_NLA_API_KEY`）或在 `ZapierNLAWrapper` 的 API 参考中查阅参数来附加 NLA 凭据。
 
-Review [auth docs](https://docs.zapier.com/platform/build/auth) for more details.
+更多详情，请查看 [身份验证文档](https://docs.zapier.com/platform/build/auth)。
 
-The example below demonstrates how to use the Zapier integration as an Agent:
+以下示例演示了如何使用 Zapier 集成为一个 Agent：
 
 <Tip>
-See [this section for general instructions on installing LangChain packages](/oss/langchain/install).
+关于安装 LangChain 包的一般说明，请参见 [此章节](/oss/langchain/install)。
 </Tip>
 
 ```bash npm
@@ -65,7 +65,7 @@ const result = await executor.invoke({ input });
 console.log(`Got output ${result.output}`);
 ```
 
-## Related
+## 相关
 
-- Tool [conceptual guide](/oss/langchain/tools)
-- Tool [how-to guides](/oss/langchain/tools)
+- Tool [概念指南](/oss/langchain/tools)
+- Tool [操作指南](/oss/langchain/tools)

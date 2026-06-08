@@ -1,29 +1,29 @@
 ---
-title: "Web browser integration"
-description: "Integrate with the Web browser tool using LangChain JavaScript."
+title: "网页浏览器集成"
+description: "使用 LangChain JavaScript 与网页浏览器工具进行集成。"
 ---
 
 import LangchainCommunityUnmaintainedJs from '/snippets/oss/langchain-community-unmaintained-js.mdx';
 
-The Webbrowser Tool gives your agent the ability to visit a website and extract information. It is described to the agent as
+网页浏览器工具使你的代理能够访问网站并提取信息。它向代理描述为：
 
 ```
-useful for when you need to find something on or summarize a webpage. input should be a comma separated list of "valid URL including protocol","what you want to find on the page or empty string for a summary".
+当需要在网页上查找信息或总结网页内容时非常有用。输入应该是一个用逗号分隔的列表，包含"包含协议的有效URL"和"你想在页面上查找的内容或用于获取摘要的空字符串"。
 ```
 
-It exposes two modes of operation:
+它提供了两种操作模式：
 
-- when called by the Agent with only a URL it produces a summary of the website contents
-- when called by the Agent with a URL and a description of what to find it will instead use an in-memory Vector Store to find the most relevant snippets and summarise those
+- 当代理只传入 URL 调用它时，它会生成网站内容的摘要
+- 当代理传入 URL 和需要查找内容的描述调用它时，它将使用内存向量存储来查找最相关的片段，并对其进行总结
 
-## Setup
+## 安装
 
-To use the Webbrowser Tool you need to install the dependencies:
+要使用网页浏览器工具，你需要安装相关依赖：
 
 ```bash npm
 npm install cheerio axios
 ```
-## Usage, standalone
+## 用法，独立使用
 
 ```typescript
 import { WebBrowser } from "@langchain/classic/tools/webbrowser";
@@ -41,19 +41,19 @@ export async function run() {
 
   console.log(result);
   /*
-  Joseph Campbell was a mythologist and writer who discussed spirituality, psychological archetypes, cultural myths, and the mythology of self. He sat down with Bill Moyers for a lengthy conversation at George Lucas’s Skywalker Ranch in California, which continued the following year at the American Museum of Natural History in New York. The resulting 24 hours of raw footage were edited down to six one-hour episodes and broadcast on PBS in 1988, shortly after Campbell’s death, in what became one of the most popular in the history of public television.
+  约瑟夫·坎贝尔是一位神话学家和作家，他探讨了灵性、心理原型、文化神话以及自我神话学。他与比尔·莫耶斯在加利福尼亚州乔治·卢卡斯的天行者庄园进行了一次长谈，并于次年在纽约的美国自然历史博物馆继续了这次对话。最终得到的 24 小时原始素材被剪辑成六个一小时的剧集，并于 1988 年在 PBS 播出，那时坎贝尔刚去世不久，该剧集成为了公共电视史上最受欢迎的节目之一。
 
-  Relevant Links:
-  - [The Holstee Manifesto](http://holstee.com/manifesto-bp)
-  - [The Silent Music of the Mind: Remembering Oliver Sacks](https://www.themarginalian.org/2015/08/31/remembering-oliver-sacks)
-  - [Joseph Campbell series](http://billmoyers.com/spotlight/download-joseph-campbell-and-the-power-of-myth-audio/)
-  - [Bill Moyers](https://www.themarginalian.org/tag/bill-moyers/)
-  - [books](https://www.themarginalian.org/tag/books/)
+  相关链接：
+  - [霍尔斯特宣言](http://holstee.com/manifesto-bp)
+  - [心灵的无声音乐：纪念奥利弗·萨克斯](https://www.themarginalian.org/2015/08/31/remembering-oliver-sacks)
+  - [约瑟夫·坎贝尔系列](http://billmoyers.com/spotlight/download-joseph-campbell-and-the-power-of-myth-audio/)
+  - [比尔·莫耶斯](https://www.themarginalian.org/tag/bill-moyers/)
+  - [书籍](https://www.themarginalian.org/tag/books/)
   */
 }
 ```
 
-## Usage, in an Agent
+## 用法，在代理中
 
 <LangchainCommunityUnmaintainedJs />
 
@@ -81,55 +81,55 @@ export const run = async () => {
     agentType: "zero-shot-react-description",
     verbose: true,
   });
-  console.log("Loaded agent.");
+  console.log("代理已加载。");
 
-  const input = `What is the word of the day on merriam webster. What is the top result on google for that word`;
+  const input = `韦氏词典的每日一词是什么。这个词在谷歌上的第一条搜索结果是什么`;
 
-  console.log(`Executing with input "${input}"...`);
+  console.log(`正在执行输入："${input}"...`);
 
   const result = await executor.invoke({ input });
   /*
-  Entering new agent_executor chain...
-  I need to find the word of the day on Merriam Webster and then search for it on Google
-  Action: web-browser
-  Action Input: "https://www.merriam-webster.com/word-of-the-day", ""
+  进入新的 agent_executor 链...
+  我需要先找到韦氏词典上的每日一词，然后用谷歌搜索这个词
+  操作：web-browser
+  操作输入："https://www.merriam-webster.com/word-of-the-day", ""
 
 
-  Summary: Merriam-Webster is a website that provides users with a variety of resources, including a dictionary, thesaurus, word finder, word of the day, games and quizzes, and more. The website also allows users to log in and save words, view recents, and access their account settings. The Word of the Day for April 14, 2023 is "lackadaisical", which means lacking in life, spirit, or zest. The website also provides quizzes and games to help users build their vocabulary.
+  摘要： Merriam-Webster 是一个为用户提供多种资源的网站，包括词典、同义词库、单词查找器、每日一词、游戏和测验等。该网站还允许用户登录并保存单词、查看近期记录以及访问账户设置。2023 年 4 月 14 日的每日一词是 "lackadaisical"，意为缺乏活力、精神或热情。该网站还提供测验和游戏，帮助用户积累词汇。
 
-  Relevant Links:
-  - [Test Your Vocabulary](https://www.merriam-webster.com/games)
-  - [Thesaurus](https://www.merriam-webster.com/thesaurus)
-  - [Word Finder](https://www.merriam-webster.com/wordfinder)
-  - [Word of the Day](https://www.merriam-webster.com/word-of-the-day)
-  - [Shop](https://shop.merriam-webster.com/?utm_source=mwsite&utm_medium=nav&utm_content=
-  I now need to search for the word of the day on Google
-  Action: search
-  Action Input: "lackadaisical"
-  lackadaisical implies a carefree indifference marked by half-hearted efforts. lackadaisical college seniors pretending to study. listless suggests a lack of ...
-  Finished chain.
+  相关链接：
+  - [测试你的词汇量](https://www.merriam-webster.com/games)
+  - [同义词库](https://www.merriam-webster.com/thesaurus)
+  - [单词查找器](https://www.merriam-webster.com/wordfinder)
+  - [每日一词](https://www.merriam-webster.com/word-of-the-day)
+  - [商店](https://shop.merriam-webster.com/?utm_source=mwsite&utm_medium=nav&utm_content=
+  我现在需要在谷歌上搜索这个每日一词
+  操作：search
+  操作输入："lackadaisical"
+  lackadaisical 暗示一种漫不经心的漠然，表现为三心二意的努力。假装在学习的 lackadaisical 大四学生。listless 暗示缺乏...
+  链完成。
   */
 
-  console.log(`Got output ${JSON.stringify(result, null, 2)}`);
+  console.log(`获得输出 ${JSON.stringify(result, null, 2)}`);
   /*
-  Got output {
-    "output": "The word of the day on Merriam Webster is \"lackadaisical\", which implies a carefree indifference marked by half-hearted efforts.",
+  获得输出 {
+    "output": "韦氏词典的每日一词是 \"lackadaisical\"，它暗示一种漫不经心的漠然，表现为三心二意的努力。",
     "intermediateSteps": [
       {
         "action": {
           "tool": "web-browser",
           "toolInput": "https://www.merriam-webster.com/word-of-the-day\", ",
-          "log": " I need to find the word of the day on Merriam Webster and then search for it on Google\nAction: web-browser\nAction Input: \"https://www.merriam-webster.com/word-of-the-day\", \"\""
+          "log": " 我需要先找到韦氏词典上的每日一词，然后用谷歌搜索这个词\n操作：web-browser\n操作输入：\"https://www.merriam-webster.com/word-of-the-day\", \"\""
         },
-        "observation": "\n\nSummary: Merriam-Webster is a website that provides users with a variety of resources, including a dictionary, thesaurus, word finder, word of the day, games and quizzes, and more. The website also allows users to log in and save words, view recents, and access their account settings. The Word of the Day for April 14, 2023 is \"lackadaisical\", which means lacking in life, spirit, or zest. The website also provides quizzes and games to help users build their vocabulary.\n\nRelevant Links: \n- [Test Your Vocabulary](https://www.merriam-webster.com/games)\n- [Thesaurus](https://www.merriam-webster.com/thesaurus)\n- [Word Finder](https://www.merriam-webster.com/wordfinder)\n- [Word of the Day](https://www.merriam-webster.com/word-of-the-day)\n- [Shop](https://shop.merriam-webster.com/?utm_source=mwsite&utm_medium=nav&utm_content="
+        "observation": "\n\n摘要： Merriam-Webster 是一个为用户提供多种资源的网站，包括词典、同义词库、单词查找器、每日一词、游戏和测验等。该网站还允许用户登录并保存单词、查看近期记录以及访问账户设置。2023 年 4 月 14 日的每日一词是 \"lackadaisical\"，意为缺乏活力、精神或热情。该网站还提供测验和游戏，帮助用户积累词汇。\n\n相关链接：\n- [测试你的词汇量](https://www.merriam-webster.com/games)\n- [同义词库](https://www.merriam-webster.com/thesaurus)\n- [单词查找器](https://www.merriam-webster.com/wordfinder)\n- [每日一词](https://www.merriam-webster.com/word-of-the-day)\n- [商店](https://shop.merriam-webster.com/?utm_source=mwsite&utm_medium=nav&utm_content="
       },
       {
         "action": {
           "tool": "search",
           "toolInput": "lackadaisical",
-          "log": " I now need to search for the word of the day on Google\nAction: search\nAction Input: \"lackadaisical\""
+          "log": " 我现在需要在谷歌上搜索这个每日一词\n操作：search\n操作输入：\"lackadaisical\""
         },
-        "observation": "lackadaisical implies a carefree indifference marked by half-hearted efforts. lackadaisical college seniors pretending to study. listless suggests a lack of ..."
+        "observation": "lackadaisical 暗示一种漫不经心的漠然，表现为三心二意的努力。假装在学习的 lackadaisical 大四学生。listless 暗示缺乏..."
       }
     ]
   }
@@ -137,7 +137,7 @@ export const run = async () => {
 };
 ```
 
-## Related
+## 相关文档
 
-- Tool [conceptual guide](/oss/langchain/tools)
-- Tool [how-to guides](/oss/langchain/tools)
+- 工具 [概念指南](/oss/langchain/tools)
+- 工具 [操作指南](/oss/langchain/tools)
