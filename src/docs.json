@@ -69,13 +69,13 @@
   },
   "integrations": {
     "gtm": {
-      "tagId": "GTM-MBBX68ST"
+      "tagId": "GTM-TK282FXQ"
     }
   },
   "seo": {
     "metatags": {
-        "canonical": "https://docs.langchain.com",
-        "google-site-verification": "9_2KHeJwmEdwgncBRk1MsKxriZz7Sc21EJdbfCxkTEo"
+        "canonical": "https://www.langchain-cn.com",
+        "google-site-verification": "sv6saJ7sLKI0KmdfMPVZVelGIV9dj3LCUK1exl0lEhA"
     }
   },
   "head": [

@@ -92,106 +92,106 @@
 - [x] `src/oss/integrations/providers/cala.mdx`
 - [x] `src/oss/integrations/splitters/character_text_splitter.mdx`
 - [x] `src/oss/integrations/splitters/code_splitter.mdx`
-- [ ] `src/oss/integrations/splitters/index.mdx`
-- [ ] `src/oss/integrations/splitters/recursive_text_splitter.mdx`
-- [ ] `src/oss/integrations/splitters/split_by_token.mdx`
-- [ ] `src/oss/javascript/integrations/chains/sap_hana_sparql_qa_chain.mdx`
-- [ ] `src/oss/javascript/integrations/chat/TEMPLATE.mdx`
-- [ ] `src/oss/javascript/integrations/chat/anthropic.mdx`
-- [ ] `src/oss/javascript/integrations/chat/azure.mdx`
-- [ ] `src/oss/javascript/integrations/chat/baidu_qianfan.mdx`
-- [ ] `src/oss/javascript/integrations/chat/bedrock_converse.mdx`
-- [ ] `src/oss/javascript/integrations/chat/cerebras.mdx`
-- [ ] `src/oss/javascript/integrations/chat/cloudflare_workersai.mdx`
-- [ ] `src/oss/javascript/integrations/chat/cohere.mdx`
-- [ ] `src/oss/javascript/integrations/chat/deepseek.mdx`
-- [ ] `src/oss/javascript/integrations/chat/fake.mdx`
-- [ ] `src/oss/javascript/integrations/chat/fireworks.mdx`
-- [ ] `src/oss/javascript/integrations/chat/google.mdx`
-- [ ] `src/oss/javascript/integrations/chat/google_generative_ai.mdx`
-- [ ] `src/oss/javascript/integrations/chat/google_vertex_ai.mdx`
-- [ ] `src/oss/javascript/integrations/chat/groq.mdx`
-- [ ] `src/oss/javascript/integrations/chat/ibm.mdx`
-- [ ] `src/oss/javascript/integrations/chat/index.mdx`
-- [ ] `src/oss/javascript/integrations/chat/mistral.mdx`
-- [ ] `src/oss/javascript/integrations/chat/ni_bittensor.mdx`
-- [ ] `src/oss/javascript/integrations/chat/ollama.mdx`
-- [ ] `src/oss/javascript/integrations/chat/ollama_functions.mdx`
-- [ ] `src/oss/javascript/integrations/chat/openai.mdx`
-- [ ] `src/oss/javascript/integrations/chat/openrouter.mdx`
-- [ ] `src/oss/javascript/integrations/chat/perplexity.mdx`
-- [ ] `src/oss/javascript/integrations/chat/prompt_layer_openai.mdx`
-- [ ] `src/oss/javascript/integrations/chat/togetherai.mdx`
-- [ ] `src/oss/javascript/integrations/chat/xai.mdx`
-- [ ] `src/oss/javascript/integrations/chat/yandex.mdx`
-- [ ] `src/oss/javascript/integrations/document_compressors/cohere_rerank.mdx`
-- [ ] `src/oss/javascript/integrations/document_compressors/ibm.mdx`
-- [ ] `src/oss/javascript/integrations/document_compressors/mixedbread_ai.mdx`
-- [ ] `src/oss/javascript/integrations/document_loaders/file_loaders/directory.mdx`
-- [ ] `src/oss/javascript/integrations/document_loaders/file_loaders/index.mdx`
-- [ ] `src/oss/javascript/integrations/document_loaders/file_loaders/json.mdx`
-- [ ] `src/oss/javascript/integrations/document_loaders/file_loaders/jsonlines.mdx`
-- [ ] `src/oss/javascript/integrations/document_loaders/file_loaders/multi_file.mdx`
-- [ ] `src/oss/javascript/integrations/document_loaders/file_loaders/oracleai.mdx`
-- [ ] `src/oss/javascript/integrations/document_loaders/file_loaders/text.mdx`
-- [ ] `src/oss/javascript/integrations/document_loaders/index.mdx`
-- [ ] `src/oss/javascript/integrations/document_loaders/web_loaders/google_cloudsql_pg.mdx`
-- [ ] `src/oss/javascript/integrations/document_loaders/web_loaders/index.mdx`
-- [ ] `src/oss/javascript/integrations/document_loaders/web_loaders/langsmith.mdx`
-- [ ] `src/oss/javascript/integrations/document_loaders/web_loaders/soniox.mdx`
-- [ ] `src/oss/javascript/integrations/document_transformers/index.mdx`
-- [ ] `src/oss/javascript/integrations/document_transformers/openai_metadata_tagger.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/TEMPLATE.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/azure_openai.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/baidu_qianfan.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/bedrock.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/cloudflare_ai.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/cohere.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/fireworks.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/google_generative_ai.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/google_vertex_ai.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/ibm.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/index.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/minimax.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/mistralai.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/mixedbread_ai.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/nomic.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/ollama.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/openai.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/oracleai.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/pinecone.mdx`
-- [ ] `src/oss/javascript/integrations/embeddings/togetherai.mdx`
-- [ ] `src/oss/javascript/integrations/graphs/sap_hana_rdf_graph.mdx`
-- [ ] `src/oss/javascript/integrations/llm_caching/azure_cosmosdb_nosql.mdx`
-- [ ] `src/oss/javascript/integrations/llm_caching/index.mdx`
-- [ ] `src/oss/javascript/integrations/llms/azure.mdx`
-- [ ] `src/oss/javascript/integrations/llms/cloudflare_workersai.mdx`
-- [ ] `src/oss/javascript/integrations/llms/cohere.mdx`
-- [ ] `src/oss/javascript/integrations/llms/fireworks.mdx`
-- [ ] `src/oss/javascript/integrations/llms/google_vertex_ai.mdx`
-- [ ] `src/oss/javascript/integrations/llms/ibm.mdx`
-- [ ] `src/oss/javascript/integrations/llms/index.mdx`
-- [ ] `src/oss/javascript/integrations/llms/jigsawstack.mdx`
-- [ ] `src/oss/javascript/integrations/llms/mistral.mdx`
-- [ ] `src/oss/javascript/integrations/llms/ni_bittensor.mdx`
-- [ ] `src/oss/javascript/integrations/llms/ollama.mdx`
-- [ ] `src/oss/javascript/integrations/llms/openai.mdx`
-- [ ] `src/oss/javascript/integrations/llms/prompt_layer_openai.mdx`
-- [ ] `src/oss/javascript/integrations/llms/together.mdx`
-- [ ] `src/oss/javascript/integrations/llms/yandex.mdx`
-- [ ] `src/oss/javascript/integrations/middleware/anthropic.mdx`
-- [ ] `src/oss/javascript/integrations/middleware/aws.mdx`
-- [ ] `src/oss/javascript/integrations/middleware/index.mdx`
-- [ ] `src/oss/javascript/integrations/providers/all_providers.mdx`
-- [ ] `src/oss/javascript/integrations/providers/anthropic.mdx`
-- [ ] `src/oss/javascript/integrations/providers/aws.mdx`
-- [ ] `src/oss/javascript/integrations/providers/daytona.mdx`
-- [ ] `src/oss/javascript/integrations/providers/deno.mdx`
-- [ ] `src/oss/javascript/integrations/providers/google.mdx`
-- [ ] `src/oss/javascript/integrations/providers/microsoft.mdx`
-- [ ] `src/oss/javascript/integrations/providers/modal.mdx`
-- [ ] `src/oss/javascript/integrations/providers/node-vfs.mdx`
-- [ ] `src/oss/javascript/integrations/providers/openai.mdx`
+- [x] `src/oss/integrations/splitters/index.mdx`
+- [x] `src/oss/integrations/splitters/recursive_text_splitter.mdx`
+- [x] `src/oss/integrations/splitters/split_by_token.mdx`
+- [x] `src/oss/javascript/integrations/chains/sap_hana_sparql_qa_chain.mdx`
+- [x] `src/oss/javascript/integrations/chat/TEMPLATE.mdx`
+- [x] `src/oss/javascript/integrations/chat/anthropic.mdx`
+- [x] `src/oss/javascript/integrations/chat/azure.mdx`
+- [x] `src/oss/javascript/integrations/chat/baidu_qianfan.mdx`
+- [x] `src/oss/javascript/integrations/chat/bedrock_converse.mdx`
+- [x] `src/oss/javascript/integrations/chat/cerebras.mdx`
+- [x] `src/oss/javascript/integrations/chat/cloudflare_workersai.mdx`
+- [x] `src/oss/javascript/integrations/chat/cohere.mdx`
+- [x] `src/oss/javascript/integrations/chat/deepseek.mdx`
+- [x] `src/oss/javascript/integrations/chat/fake.mdx`
+- [x] `src/oss/javascript/integrations/chat/fireworks.mdx`
+- [x] `src/oss/javascript/integrations/chat/google.mdx`
+- [x] `src/oss/javascript/integrations/chat/google_generative_ai.mdx`
+- [x] `src/oss/javascript/integrations/chat/google_vertex_ai.mdx`
+- [x] `src/oss/javascript/integrations/chat/groq.mdx`
+- [x] `src/oss/javascript/integrations/chat/ibm.mdx`
+- [x] `src/oss/javascript/integrations/chat/index.mdx`
+- [x] `src/oss/javascript/integrations/chat/mistral.mdx`
+- [x] `src/oss/javascript/integrations/chat/ni_bittensor.mdx`
+- [x] `src/oss/javascript/integrations/chat/ollama.mdx`
+- [x] `src/oss/javascript/integrations/chat/ollama_functions.mdx`
+- [x] `src/oss/javascript/integrations/chat/openai.mdx`
+- [x] `src/oss/javascript/integrations/chat/openrouter.mdx`
+- [x] `src/oss/javascript/integrations/chat/perplexity.mdx`
+- [x] `src/oss/javascript/integrations/chat/prompt_layer_openai.mdx`
+- [x] `src/oss/javascript/integrations/chat/togetherai.mdx`
+- [x] `src/oss/javascript/integrations/chat/xai.mdx`
+- [x] `src/oss/javascript/integrations/chat/yandex.mdx`
+- [x] `src/oss/javascript/integrations/document_compressors/cohere_rerank.mdx`
+- [x] `src/oss/javascript/integrations/document_compressors/ibm.mdx`
+- [x] `src/oss/javascript/integrations/document_compressors/mixedbread_ai.mdx`
+- [x] `src/oss/javascript/integrations/document_loaders/file_loaders/directory.mdx`
+- [x] `src/oss/javascript/integrations/document_loaders/file_loaders/index.mdx`
+- [x] `src/oss/javascript/integrations/document_loaders/file_loaders/json.mdx`
+- [x] `src/oss/javascript/integrations/document_loaders/file_loaders/jsonlines.mdx`
+- [x] `src/oss/javascript/integrations/document_loaders/file_loaders/multi_file.mdx`
+- [x] `src/oss/javascript/integrations/document_loaders/file_loaders/oracleai.mdx`
+- [x] `src/oss/javascript/integrations/document_loaders/file_loaders/text.mdx`
+- [x] `src/oss/javascript/integrations/document_loaders/index.mdx`
+- [x] `src/oss/javascript/integrations/document_loaders/web_loaders/google_cloudsql_pg.mdx`
+- [x] `src/oss/javascript/integrations/document_loaders/web_loaders/index.mdx`
+- [x] `src/oss/javascript/integrations/document_loaders/web_loaders/langsmith.mdx`
+- [x] `src/oss/javascript/integrations/document_loaders/web_loaders/soniox.mdx`
+- [x] `src/oss/javascript/integrations/document_transformers/index.mdx`
+- [x] `src/oss/javascript/integrations/document_transformers/openai_metadata_tagger.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/TEMPLATE.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/azure_openai.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/baidu_qianfan.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/bedrock.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/cloudflare_ai.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/cohere.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/fireworks.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/google_generative_ai.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/google_vertex_ai.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/ibm.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/index.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/minimax.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/mistralai.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/mixedbread_ai.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/nomic.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/ollama.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/openai.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/oracleai.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/pinecone.mdx`
+- [x] `src/oss/javascript/integrations/embeddings/togetherai.mdx`
+- [x] `src/oss/javascript/integrations/graphs/sap_hana_rdf_graph.mdx`
+- [x] `src/oss/javascript/integrations/llm_caching/azure_cosmosdb_nosql.mdx`
+- [x] `src/oss/javascript/integrations/llm_caching/index.mdx`
+- [x] `src/oss/javascript/integrations/llms/azure.mdx`
+- [x] `src/oss/javascript/integrations/llms/cloudflare_workersai.mdx`
+- [x] `src/oss/javascript/integrations/llms/cohere.mdx`
+- [x] `src/oss/javascript/integrations/llms/fireworks.mdx`
+- [x] `src/oss/javascript/integrations/llms/google_vertex_ai.mdx`
+- [x] `src/oss/javascript/integrations/llms/ibm.mdx`
+- [x] `src/oss/javascript/integrations/llms/index.mdx`
+- [x] `src/oss/javascript/integrations/llms/jigsawstack.mdx`
+- [x] `src/oss/javascript/integrations/llms/mistral.mdx`
+- [x] `src/oss/javascript/integrations/llms/ni_bittensor.mdx`
+- [x] `src/oss/javascript/integrations/llms/ollama.mdx`
+- [x] `src/oss/javascript/integrations/llms/openai.mdx`
+- [x] `src/oss/javascript/integrations/llms/prompt_layer_openai.mdx`
+- [x] `src/oss/javascript/integrations/llms/together.mdx`
+- [x] `src/oss/javascript/integrations/llms/yandex.mdx`
+- [x] `src/oss/javascript/integrations/middleware/anthropic.mdx`
+- [x] `src/oss/javascript/integrations/middleware/aws.mdx`
+- [x] `src/oss/javascript/integrations/middleware/index.mdx`
+- [x] `src/oss/javascript/integrations/providers/all_providers.mdx`
+- [x] `src/oss/javascript/integrations/providers/anthropic.mdx`
+- [x] `src/oss/javascript/integrations/providers/aws.mdx`
+- [x] `src/oss/javascript/integrations/providers/daytona.mdx`
+- [x] `src/oss/javascript/integrations/providers/deno.mdx`
+- [x] `src/oss/javascript/integrations/providers/google.mdx`
+- [x] `src/oss/javascript/integrations/providers/microsoft.mdx`
+- [x] `src/oss/javascript/integrations/providers/modal.mdx`
+- [x] `src/oss/javascript/integrations/providers/node-vfs.mdx`
+- [x] `src/oss/javascript/integrations/providers/openai.mdx`
 - [ ] `src/oss/javascript/integrations/providers/openrouter.mdx`
 - [ ] `src/oss/javascript/integrations/providers/overview.mdx`
 - [ ] `src/oss/javascript/integrations/providers/perplexity.mdx`
