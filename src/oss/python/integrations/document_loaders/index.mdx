@@ -1,25 +1,25 @@
 ---
-title: "Document loader integrations"
+title: "文档加载器集成"
 sidebar_position: 0
-sidebarTitle: "Document loaders"
-description: "Integrate with document loaders using LangChain Python."
+sidebarTitle: "文档加载器"
+description: "使用 LangChain Python 与文档加载器集成。"
 ---
 
-Document loaders provide a **standard interface** for reading data from different sources (such as Slack, Notion, or Google Drive) into LangChain’s @[Document] format.
-This ensures that data can be handled consistently regardless of the source.
+文档加载器提供了一个**标准接口**，用于将来自不同来源（例如 Slack、Notion 或 Google Drive）的数据读取到 LangChain 的 @[Document] 格式中。
+这可以确保无论数据来源是什么，都能以一致的方式进行处理。
 
-All document loaders implement the @[`BaseLoader`] interface.
+所有文档加载器都实现了 @[`BaseLoader`] 接口。
 
 <Warning>
-Community document loaders are user-contributed and unverified. LangChain does not review or endorse these integrations; use them at your own risk.
+社区文档加载器由用户贡献，未经验证。LangChain 不会审核或认可这些集成；请自行承担使用风险。
 </Warning>
 
-## Interface
+## 接口
 
-Each document loader may define its own parameters, but they share a common API:
+每个文档加载器都可以定义自己的参数，但它们共享一套通用 API：
 
-* `load()` – Loads all documents at once.
-* `lazy_load()` – Streams documents lazily, useful for large datasets.
+* `load()` – 一次性加载所有文档。
+* `lazy_load()` – 以惰性方式流式加载文档，适用于大型数据集。
 
 ```python
 from langchain_docling.loader import DoclingLoader
@@ -28,70 +28,70 @@ FILE_PATH = "https://arxiv.org/pdf/2408.09869"
 
 loader = DoclingLoader(file_path=FILE_PATH)
 
-# Load all documents
+# 加载所有文档
 documents = loader.load()
 
-# For large datasets, lazily load documents
+# 对于大型数据集，以惰性方式加载文档
 for document in loader.lazy_load():
     print(document)
 ```
 
-## By category
+## 按类别
 
-### Productivity tools
+### 生产力工具
 
-The below document loaders allow you to load data from commonly used productivity tools.
+下面的文档加载器允许你从常用的生产力工具中加载数据。
 
-| Document Loader | API reference |
+| 文档加载器 | API 参考 |
 |----------------|---------------|
 | [AgentMail](/oss/integrations/document_loaders/agentmail) | [`AgentMailLoader`](https://github.com/agentmail-to/langchain-agentmail) |
 
-### Webpages
+### 网页
 
-The below document loaders allow you to load webpages.
+下面的文档加载器允许你加载网页。
 
-| Document Loader | Description | Package/API |
+| 文档加载器 | 描述 | 包/API |
 |----------------|-------------|-------------|
-| [Unstructured](/oss/integrations/document_loaders/unstructured_file) | Uses Unstructured to load and parse web pages | Package |
-| [Apify Dataset](/oss/integrations/document_loaders/apify_dataset) | Load documents from Apify datasets | API |
-| [Docling](/oss/integrations/document_loaders/docling) | Uses Docling to load and parse web pages | Package |
-| [Hyperbrowser](/oss/integrations/document_loaders/hyperbrowser) | Platform for running and scaling headless browsers, can be used to scrape/crawl any site | API |
-| [AgentQL](/oss/integrations/document_loaders/agentql) | Web interaction and structured data extraction from any web page using an AgentQL query or a Natural Language prompt | API |
-| [Browserbase](/oss/integrations/document_loaders/browserbase) | Load webpages using managed headless browsers with stealth mode | API |
+| [Unstructured](/oss/integrations/document_loaders/unstructured_file) | 使用 Unstructured 加载和解析网页 | 包 |
+| [Apify Dataset](/oss/integrations/document_loaders/apify_dataset) | 从 Apify 数据集中加载文档 | API |
+| [Docling](/oss/integrations/document_loaders/docling) | 使用 Docling 加载和解析网页 | 包 |
+| [Hyperbrowser](/oss/integrations/document_loaders/hyperbrowser) | 用于运行和扩展无头浏览器的平台，可用于抓取/爬取任何网站 | API |
+| [AgentQL](/oss/integrations/document_loaders/agentql) | 使用 AgentQL 查询或自然语言提示，从任意网页进行网页交互和结构化数据提取 | API |
+| [Browserbase](/oss/integrations/document_loaders/browserbase) | 使用带隐身模式的托管无头浏览器加载网页 | API |
 
-### PDFs
+### PDF
 
-The below document loaders allow you to load PDF documents.
+下面的文档加载器允许你加载 PDF 文档。
 
-| Document Loader | Description | Package/API |
+| 文档加载器 | 描述 | 包/API |
 |----------------|-------------|-------------|
-| [Unstructured](/oss/integrations/document_loaders/unstructured_file) | Uses Unstructured's open source library to load PDFs | Package |
-| [Upstage Document Parse Loader](/oss/integrations/document_loaders/upstage) | Load PDF files using UpstageDocumentParseLoader | Package |
-| [Docling](/oss/integrations/document_loaders/docling) | Load PDF files using Docling | Package |
-| [UnDatasIO](/oss/integrations/document_loaders/undatasio) | Load PDF files using UnDatasIO | Package |
-| [OpenDataLoader PDF](/oss/integrations/document_loaders/opendataloader_pdf) | Load PDF files using OpenDataLoader PDF | Package |
+| [Unstructured](/oss/integrations/document_loaders/unstructured_file) | 使用 Unstructured 的开源库加载 PDF | 包 |
+| [Upstage Document Parse Loader](/oss/integrations/document_loaders/upstage) | 使用 UpstageDocumentParseLoader 加载 PDF 文件 | 包 |
+| [Docling](/oss/integrations/document_loaders/docling) | 使用 Docling 加载 PDF 文件 | 包 |
+| [UnDatasIO](/oss/integrations/document_loaders/undatasio) | 使用 UnDatasIO 加载 PDF 文件 | 包 |
+| [OpenDataLoader PDF](/oss/integrations/document_loaders/opendataloader_pdf) | 使用 OpenDataLoader PDF 加载 PDF 文件 | 包 |
 
-### Cloud providers
+### 云服务提供商
 
-The below document loaders allow you to load documents from your favorite cloud providers.
+下面的文档加载器允许你从常用的云服务提供商中加载文档。
 
-| Document Loader | Description | Partner Package | API reference |
+| 文档加载器 | 描述 | 合作伙伴包 | API 参考 |
 |----------------|-------------|----------------|---------------|
-| [Google Cloud Storage Directory](/oss/integrations/document_loaders/google_cloud_storage_directory) | Load documents from GCS bucket | ✅ | [`GCSDirectoryLoader`](https://reference.langchain.com/python/langchain-google-community/gcs_directory/GCSDirectoryLoader) |
-| [Google Cloud Storage File](/oss/integrations/document_loaders/google_cloud_storage_file) | Load documents from GCS file object | ✅ | [`GCSFileLoader`](https://reference.langchain.com/python/langchain-google-community/gcs_file/GCSFileLoader) |
-| [Google Drive](/oss/integrations/document_loaders/google_drive) | Load documents from Google Drive (Google Docs only) | ✅ | [`GoogleDriveLoader`](https://reference.langchain.com/python/langchain-google-community/drive/GoogleDriveLoader) |
+| [Google Cloud Storage Directory](/oss/integrations/document_loaders/google_cloud_storage_directory) | 从 GCS 存储桶加载文档 | ✅ | [`GCSDirectoryLoader`](https://reference.langchain.com/python/langchain-google-community/gcs_directory/GCSDirectoryLoader) |
+| [Google Cloud Storage File](/oss/integrations/document_loaders/google_cloud_storage_file) | 从 GCS 文件对象加载文档 | ✅ | [`GCSFileLoader`](https://reference.langchain.com/python/langchain-google-community/gcs_file/GCSFileLoader) |
+| [Google Drive](/oss/integrations/document_loaders/google_drive) | 从 Google Drive 加载文档（仅限 Google Docs） | ✅ | [`GoogleDriveLoader`](https://reference.langchain.com/python/langchain-google-community/drive/GoogleDriveLoader) |
 
-### Common file types
+### 常见文件类型
 
-The below document loaders allow you to load data from common data formats.
+下面的文档加载器允许你从常见数据格式中加载数据。
 
-| Document Loader | Data Type |
+| 文档加载器 | 数据类型 |
 |----------------|-----------|
-| [`Unstructured`](/oss/integrations/document_loaders/unstructured_file) | Many file types (see https://docs.unstructured.io/platform/supported-file-types) |
-| [`DoclingLoader`](/oss/integrations/document_loaders/docling) | Various file types (see https://ds4sd.github.io/docling/) |
-| [`PolarisAIDataInsightLoader`](/oss/integrations/document_loaders/polaris_ai_datainsight) | Various file types (see https://datainsight.polarisoffice.com/documentation?docType=doc_extract) |
+| [`Unstructured`](/oss/integrations/document_loaders/unstructured_file) | 多种文件类型（见 https://docs.unstructured.io/platform/supported-file-types） |
+| [`DoclingLoader`](/oss/integrations/document_loaders/docling) | 多种文件类型（见 https://ds4sd.github.io/docling/） |
+| [`PolarisAIDataInsightLoader`](/oss/integrations/document_loaders/polaris_ai_datainsight) | 多种文件类型（见 https://datainsight.polarisoffice.com/documentation?docType=doc_extract） |
 
-## All document loaders
+## 所有文档加载器
 
 <Columns cols={3}>
 <Card title="AgentMail" icon="link" href="/oss/integrations/document_loaders/agentmail" arrow="true" cta="View guide" />

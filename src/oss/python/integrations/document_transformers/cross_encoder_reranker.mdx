@@ -1,23 +1,23 @@
 ---
-title: "Cross encoder reranker integration"
-description: "Rerank retrieved documents with open-source cross-encoder models using LangChain Python."
+title: "Cross encoder 重排序器集成"
+description: "使用 LangChain Python 通过开源 cross-encoder 模型对检索到的文档进行重新排序。"
 ---
 
 import LangchainCommunityUnmaintained from '/snippets/oss/langchain-community-unmaintained.mdx';
 
-A cross-encoder scores each `(query, document)` pair directly rather than comparing independent embeddings, which produces more accurate ordering at the cost of one extra inference per document. Applying a reranker on top of vector search (retrieve top-20 via embeddings, rerank down to top-5) is one of the highest-impact quality improvements for a RAG pipeline, and it runs locally on CPU for free when you use a small cross-encoder from Hugging Face.
+Cross-encoder 会直接为每个 `(query, document)` 对打分，而不是比较彼此独立的嵌入向量。这样能得到更准确的排序，但代价是每个文档需要多进行一次推理。在向量搜索之上应用重排序器（通过嵌入检索 top-20，再重排序为 top-5）是提升 RAG 流水线质量最有效的改进之一；当你使用 Hugging Face 上的小型 cross-encoder 时，它还可以在本地 CPU 上免费运行。
 
-This guide shows how to combine `HuggingFaceCrossEncoder` with LangChain's `CrossEncoderReranker` and `ContextualCompressionRetriever`. The pattern works with any [cross-encoder model on Hugging Face](https://huggingface.co/models?pipeline_tag=text-ranking), including `BAAI/bge-reranker-*`, `mixedbread-ai/mxbai-rerank-*`, `Alibaba-NLP/gte-multilingual-reranker-*`, `Qwen/Qwen3-Reranker-*`, and the classic `cross-encoder/ms-marco-*` family.
+本指南展示如何将 `HuggingFaceCrossEncoder` 与 LangChain 的 `CrossEncoderReranker` 和 `ContextualCompressionRetriever` 结合使用。该模式适用于 Hugging Face 上的任何 [cross-encoder 模型](https://huggingface.co/models?pipeline_tag=text-ranking)，包括 `BAAI/bge-reranker-*`、`mixedbread-ai/mxbai-rerank-*`、`Alibaba-NLP/gte-multilingual-reranker-*`、`Qwen/Qwen3-Reranker-*`，以及经典的 `cross-encoder/ms-marco-*` 系列。
 
-## Setup
+## 设置
 
 ```shell
 pip install -qU langchain-huggingface langchain-community langchain-classic faiss-cpu
 ```
 
-## Build a base retriever
+## 构建基础检索器
 
-Start with a standard vector store retriever. Retrieve a relatively large `k`; the reranker will narrow it down.
+从标准向量存储检索器开始。检索相对较大的 `k`；重排器会将结果缩小范围。
 
 <LangchainCommunityUnmaintained />
 
@@ -40,9 +40,9 @@ retriever = FAISS.from_documents(texts, embeddings).as_retriever(
 )
 ```
 
-## Rerank with a cross-encoder
+## 使用交叉编码器重排
 
-`CrossEncoderReranker` wraps any cross-encoder and plugs into `ContextualCompressionRetriever`.
+`CrossEncoderReranker` 会包装任意交叉编码器，并接入 `ContextualCompressionRetriever`。
 
 ```python
 from langchain_classic.retrievers.contextual_compression import ContextualCompressionRetriever
@@ -57,26 +57,26 @@ compression_retriever = ContextualCompressionRetriever(
     base_retriever=retriever,
 )
 
-compressed_docs = compression_retriever.invoke("What is the plan for the economy?")
+compressed_docs = compression_retriever.invoke("经济计划是什么？")
 for i, doc in enumerate(compressed_docs, 1):
-    print(f"Document {i}:\n{doc.page_content}\n")
+    print(f"文档 {i}:\n{doc.page_content}\n")
 ```
 
-## Picking a cross-encoder
+## 选择交叉编码器
 
-| Model | Size | Notes |
+| 模型 | 大小 | 说明 |
 |---|---|---|
-| `cross-encoder/ms-marco-MiniLM-L6-v2` | 22M | Fastest; English only, 2022-era baseline |
-| `BAAI/bge-reranker-v2-m3` | 568M | Multilingual, strong default for most workloads |
-| `mixedbread-ai/mxbai-rerank-large-v2` | 1.5B | Top-tier English quality, GPU recommended |
-| `Alibaba-NLP/gte-multilingual-reranker-base` | 306M | Multilingual, 8192-token context |
-| `Qwen/Qwen3-Reranker-0.6B` | 595M | Instruction-aware, multilingual |
+| `cross-encoder/ms-marco-MiniLM-L6-v2` | 22M | 速度最快；仅支持英语，2022 年左右的基线模型 |
+| `BAAI/bge-reranker-v2-m3` | 568M | 多语言，适合大多数工作负载的强力默认选择 |
+| `mixedbread-ai/mxbai-rerank-large-v2` | 1.5B | 顶级英语质量，建议使用 GPU |
+| `Alibaba-NLP/gte-multilingual-reranker-base` | 306M | 多语言，8192 token 上下文 |
+| `Qwen/Qwen3-Reranker-0.6B` | 595M | 支持指令感知，多语言 |
 
-`HuggingFaceCrossEncoder` auto-selects the best available device (CUDA > MPS > CPU). To pin to a specific device, pass `model_kwargs={"device": "cpu"}` or similar.
+`HuggingFaceCrossEncoder` 会自动选择最佳可用设备（CUDA > MPS > CPU）。如果要固定使用特定设备，请传入 `model_kwargs={"device": "cpu"}` 或类似参数。
 
-## Deploying to SageMaker
+## 部署到 SageMaker
 
-You can also host a cross-encoder on a SageMaker endpoint and use `SagemakerEndpointCrossEncoder`. Here is a sample `inference.py` that loads the model on the fly (no `model.tar.gz` artifacts required). See [this walkthrough](https://huggingface.co/blog/kchoe/deploy-any-huggingface-model-to-sagemaker) for step-by-step guidance.
+你也可以将交叉编码器托管在 SageMaker 端点上，并使用 `SagemakerEndpointCrossEncoder`。下面是一个示例 `inference.py`，它会动态加载模型（不需要 `model.tar.gz` 构件）。请参阅[此演练](https://huggingface.co/blog/kchoe/deploy-any-huggingface-model-to-sagemaker)获取分步指导。
 
 ```python
 import json
@@ -96,7 +96,7 @@ class CrossEncoder:
         self.device = (
             torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
         )
-        logging.info(f"Using device: {self.device}")
+        logging.info(f"使用设备: {self.device}")
         model_name = "BAAI/bge-reranker-v2-m3"
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         self.model = AutoModelForSequenceClassification.from_pretrained(model_name)
@@ -127,7 +127,7 @@ def model_fn(model_dir: str) -> CrossEncoder:
     try:
         return CrossEncoder()
     except Exception:
-        logging.exception(f"Failed to load model from: {model_dir}")
+        logging.exception(f"从以下位置加载模型失败: {model_dir}")
         raise
 
 

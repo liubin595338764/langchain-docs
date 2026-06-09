@@ -1,24 +1,24 @@
 ---
-title: "Oracle AI vector search document processing integration"
-description: "Integrate with the Oracle AI vector search document processing document loader using LangChain Python."
+title: "Oracle AI 向量搜索文档处理集成"
+description: "使用 LangChain Python 与 Oracle AI 向量搜索文档处理文档加载器集成。"
 ---
 
-Oracle AI Database supports document-centric AI workflows by combining semantic search over unstructured content with relational queries over business data in a single system. This makes it easier to build retrieval workflows (like RAG) without splitting data and vectors across multiple databases.
+Oracle AI Database 通过在单一系统中将非结构化内容的语义搜索与业务数据的关系查询结合起来，支持以文档为中心的 AI 工作流。这样可以更轻松地构建检索工作流（例如 RAG），而无需将数据和向量拆分到多个数据库中。
 
-In this guide, you’ll learn how to:
+在本指南中，你将学习如何：
 
-- Connect to Oracle Database from Python
-- Load documents using `OracleDocLoader` (from database tables, files, or directories)
-- Chunk content with `OracleTextSplitter` to prepare for embeddings and retrieval
+- 从 Python 连接到 Oracle Database
+- 使用 `OracleDocLoader` 加载文档（从数据库表、文件或目录）
+- 使用 `OracleTextSplitter` 对内容进行分块，为嵌入和检索做准备
 
-> **Why in-database document processing?**
-> You can apply Oracle Database capabilities—security, transactions, scalability, and high availability—to the same pipeline that loads, chunks, and stores content for AI search and retrieval.
+> **为什么要在数据库内进行文档处理？**
+> 你可以将 Oracle Database 的能力——安全性、事务、可扩展性和高可用性——应用到同一个管道中，用于为 AI 搜索和检索加载、分块并存储内容。
 
-If you are just starting with Oracle Database, consider exploring the [free Oracle 26 AI](https://www.oracle.com/database/free/#resources), which provides a simple way to get set up. While working with the database, it’s often advisable to avoid using the `SYSTEM` user for application workloads; instead, create a dedicated user with the minimum required privileges. For an end-to-end setup walkthrough, see the [Oracle AI Vector Search demo notebook](https://github.com/langchain-ai/langchain/blob/v0.3/cookbook/oracleai_demo.ipynb). For background on user administration, refer to the official [Oracle guide](https://docs.oracle.com/en/database/oracle/oracle-database/19/admqs/administering-user-accounts-and-security.html#GUID-36B21D72-1BBB-46C9-A0C9-F0D2A8591B8D).
+如果你刚开始使用 Oracle Database，可以考虑探索 [免费的 Oracle 26 AI](https://www.oracle.com/database/free/#resources)，它提供了一种简单的方式来完成设置。在使用数据库时，通常建议避免将 `SYSTEM` 用户用于应用程序工作负载；相反，应创建一个具有最低所需权限的专用用户。有关端到端设置演练，请参阅 [Oracle AI Vector Search 演示笔记本](https://github.com/langchain-ai/langchain/blob/v0.3/cookbook/oracleai_demo.ipynb)。有关用户管理的背景信息，请参考官方 [Oracle 指南](https://docs.oracle.com/en/database/oracle/oracle-database/19/admqs/administering-user-accounts-and-security.html#GUID-36B21D72-1BBB-46C9-A0C9-F0D2A8591B8D)。
 
-### Prerequisites
+### 先决条件
 
-Install `langchain-oracledb`. The `python-oracledb` driver will be installed automatically as a dependency.
+安装 `langchain-oracledb`。`python-oracledb` 驱动程序会作为依赖项自动安装。
 
 <CodeGroup>
 ```bash pip
@@ -29,25 +29,25 @@ uv add langchain-oracledb
 ```
 </CodeGroup>
 
-### Connect to Oracle Database
+### 连接到 Oracle Database
 
-The following sample code will show how to connect to Oracle Database. By default, python-oracledb runs in a ‘Thin’ mode which connects directly to Oracle Database. This mode does not need Oracle Client libraries. However, some additional functionality is available when python-oracledb uses them. Python-oracledb is said to be in ‘Thick’ mode when Oracle Client libraries are used. Both modes have comprehensive functionality supporting the Python Database API v2.0 Specification. See the following [guide](https://python-oracledb.readthedocs.io/en/latest/user_guide/appendix_a.html#featuresummary) that talks about features supported in each mode. You might want to switch to thick-mode if you are unable to use thin-mode.
+下面的示例代码将展示如何连接到 Oracle Database。默认情况下，python-oracledb 以 “Thin” 模式运行，会直接连接到 Oracle Database。此模式不需要 Oracle Client 库。不过，当 python-oracledb 使用这些库时，可以获得一些额外功能。使用 Oracle Client 库时，Python-oracledb 被称为处于 “Thick” 模式。这两种模式都提供了完整功能，支持 Python Database API v2.0 规范。请参阅下面这份[指南](https://python-oracledb.readthedocs.io/en/latest/user_guide/appendix_a.html#featuresummary)，其中介绍了每种模式支持的功能。如果你无法使用 thin 模式，可能需要切换到 thick 模式。
 
 ```python
 import sys
 
 import oracledb
 
-# Please update with your username, password, hostname, port and service_name
+# 请更新为你的用户名、密码、主机名、端口和 service_name
 username = "<username>"
 password = "<password>"
 dsn = "<hostname>:<port>/<service_name>"
 
 connection = oracledb.connect(user=username, password=password, dsn=dsn)
-print("Connection successful!")
+print("连接成功！")
 ```
 
-Now let's create a table and insert some sample docs to test.
+现在我们创建一个表并插入一些示例文档用于测试。
 
 ```python
 try:
@@ -63,94 +63,94 @@ try:
     rows_to_insert = [
         (
             1,
-            "If the answer to any preceding questions is yes, then the database stops the search and allocates space from the specified tablespace; otherwise, space is allocated from the database default shared temporary tablespace.",
+            "如果前面任何问题的答案为是，则数据库会停止搜索，并从指定表空间分配空间；否则，将从数据库默认的共享临时表空间分配空间。",
         ),
         (
             2,
-            "A tablespace can be online (accessible) or offline (not accessible) whenever the database is open.\nA tablespace is usually online so that its data is available to users. The SYSTEM tablespace and temporary tablespaces cannot be taken offline.",
+            "只要数据库处于打开状态，表空间可以是在线（可访问）或离线（不可访问）。\n表空间通常是在线的，这样其数据才能对用户可用。SYSTEM 表空间和临时表空间不能被置为离线。",
         ),
         (
             3,
-            "The database stores LOBs differently from other data types. Creating a LOB column implicitly creates a LOB segment and a LOB index. The tablespace containing the LOB segment and LOB index, which are always stored together, may be different from the tablespace containing the table.\nSometimes the database can store small amounts of LOB data in the table itself rather than in a separate LOB segment.",
+            "数据库存储 LOB 的方式不同于其他数据类型。创建 LOB 列会隐式创建一个 LOB 段和一个 LOB 索引。包含 LOB 段和 LOB 索引的表空间（它们始终存储在一起）可能不同于包含该表的表空间。\n有时，数据库可以将少量 LOB 数据存储在表本身中，而不是存储在单独的 LOB 段中。",
         ),
     ]
     cursor.executemany(insert_row_sql, rows_to_insert)
 
     conn.commit()
 
-    print("Table created and populated.")
+    print("表已创建并填充数据。")
     cursor.close()
 except Exception as e:
-    print("Table creation failed.")
+    print("表创建失败。")
     cursor.close()
     conn.close()
     sys.exit(1)
 ```
 
-### Load documents
+### 加载文档
 
-Users have the flexibility to load documents from either the Oracle Database, a file system, or both, by appropriately configuring the loader parameters. For comprehensive details on these parameters, please consult the [Oracle AI Vector Search Guide](https://docs.oracle.com/en/database/oracle/oracle-database/23/arpls/dbms_vector_chain1.html#GUID-73397E89-92FB-48ED-94BB-1AD960C4EA1F).
+用户可以通过适当配置加载器参数，灵活地从 Oracle Database、文件系统或两者同时加载文档。有关这些参数的完整详细信息，请参阅 [Oracle AI Vector Search 指南](https://docs.oracle.com/en/database/oracle/oracle-database/23/arpls/dbms_vector_chain1.html#GUID-73397E89-92FB-48ED-94BB-1AD960C4EA1F)。
 
-A significant advantage of utilizing OracleDocLoader is its capability to process over 150 distinct file formats, eliminating the need for multiple loaders for different document types. For a complete list of the supported formats, please refer to the [Oracle Text Supported Document Formats](https://docs.oracle.com/en/database/oracle/oracle-database/23/ccref/oracle-text-supported-document-formats.html).
+使用 OracleDocLoader 的一个重要优势是，它能够处理超过 150 种不同的文件格式，从而无需针对不同文档类型使用多个加载器。有关支持格式的完整列表，请参阅 [Oracle Text 支持的文档格式](https://docs.oracle.com/en/database/oracle/oracle-database/23/ccref/oracle-text-supported-document-formats.html)。
 
-Below is a sample code snippet that demonstrates how to use `OracleDocLoader`:
+下面是一个示例代码片段，演示如何使用 `OracleDocLoader`：
 
 ```python
 from langchain_oracledb.document_loaders.oracleai import OracleDocLoader
 from langchain_core.documents import Document
 
 """
-# loading a local file
+# 加载本地文件
 loader_params = {}
 loader_params["file"] = "<file>"
 
-# loading from a local directory
+# 从本地目录加载
 loader_params = {}
 loader_params["dir"] = "<directory>"
 """
 
-# loading from Oracle Database table
+# 从 Oracle Database 表加载
 loader_params = {
     "owner": "<owner>",
     "tablename": "demo_tab",
     "colname": "data",
 }
 
-""" load the docs """
+""" 加载文档 """
 loader = OracleDocLoader(conn=conn, params=loader_params)
 docs = loader.load()
 
-""" verify """
-print(f"Number of docs loaded: {len(docs)}")
-# print(f"Document-0: {docs[0].page_content}") # content
+""" 验证 """
+print(f"已加载的文档数量：{len(docs)}")
+# print(f"Document-0: {docs[0].page_content}") # 内容
 ```
 
-### Split documents
+### 拆分文档
 
-The documents may vary in size, ranging from small to very large. Users often prefer to chunk their documents into smaller sections to facilitate the generation of embeddings. A wide array of customization options is available for this splitting process. For comprehensive details regarding these parameters, please consult the [Oracle AI Vector Search Guide](https://docs.oracle.com/en/database/oracle/oracle-database/23/arpls/dbms_vector_chain1.html#GUID-4E145629-7098-4C7C-804F-FC85D1F24240).
+文档的大小可能不同，从很小到非常大都有。用户通常希望将文档切分成更小的片段，以便生成嵌入。此拆分过程提供了丰富的自定义选项。有关这些参数的完整详细信息，请参阅 [Oracle AI Vector Search 指南](https://docs.oracle.com/en/database/oracle/oracle-database/23/arpls/dbms_vector_chain1.html#GUID-4E145629-7098-4C7C-804F-FC85D1F24240)。
 
-Below is a sample code illustrating how to implement this:
+下面是一个示例代码，说明如何实现这一点：
 
 ```python
 from langchain_oracledb.document_loaders.oracleai import OracleTextSplitter
 from langchain_core.documents import Document
 
 """
-# Some examples
-# split by chars, max 500 chars
+# 一些示例
+# 按字符拆分，最多 500 个字符
 splitter_params = {"split": "chars", "max": 500, "normalize": "all"}
 
-# split by words, max 100 words
+# 按单词拆分，最多 100 个单词
 splitter_params = {"split": "words", "max": 100, "normalize": "all"}
 
-# split by sentence, max 20 sentences
+# 按句子拆分，最多 20 个句子
 splitter_params = {"split": "sentence", "max": 20, "normalize": "all"}
 """
 
-# split by default parameters
+# 使用默认参数拆分
 splitter_params = {"normalize": "all"}
 
-# get the splitter instance
+# 获取 splitter 实例
 splitter = OracleTextSplitter(conn=conn, params=splitter_params)
 
 list_chunks = []
@@ -158,11 +158,11 @@ for doc in docs:
     chunks = splitter.split_text(doc.page_content)
     list_chunks.extend(chunks)
 
-""" verify """
-print(f"Number of Chunks: {len(list_chunks)}")
-# print(f"Chunk-0: {list_chunks[0]}") # content
+""" 验证 """
+print(f"分块数量：{len(list_chunks)}")
+# print(f"Chunk-0: {list_chunks[0]}") # 内容
 ```
 
-### End to end demo
+### 端到端演示
 
-Please refer to our complete demo guide [Oracle AI Vector Search End-to-End Demo Guide](https://github.com/langchain-ai/langchain/blob/v0.3/cookbook/oracleai_demo.ipynb) to build an end to end RAG pipeline with the help of Oracle AI Vector Search.
+请参阅我们完整的演示指南 [Oracle AI Vector Search 端到端演示指南](https://github.com/langchain-ai/langchain/blob/v0.3/cookbook/oracleai_demo.ipynb)，借助 Oracle AI Vector Search 构建端到端 RAG 流水线。

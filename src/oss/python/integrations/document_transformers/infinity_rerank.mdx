@@ -1,16 +1,16 @@
 ---
-title: "Infinity reranker integration"
-description: "Integrate with the Infinity reranker document transformer using LangChain Python."
+title: "Infinity 重排序器集成"
+description: "使用 LangChain Python 与 Infinity 重排序器文档转换器集成。"
 ---
 
 import LangchainCommunityUnmaintained from '/snippets/oss/langchain-community-unmaintained.mdx';
 
-`Infinity` is a high-throughput, low-latency REST API for serving text-embeddings, reranking models and clip.
-For more info, please visit [the Infinity reranking documentation](https://github.com/michaelfeil/infinity?tab=readme-ov-file#reranking).
+`Infinity` 是一个高吞吐、低延迟的 REST API，用于提供文本嵌入、重排序模型和 CLIP 服务。
+更多信息，请访问 [Infinity 重排序文档](https://github.com/michaelfeil/infinity?tab=readme-ov-file#reranking)。
 
-This notebook shows how to use Infinity Reranker for document compression and retrieval.
+本 notebook 展示了如何使用 Infinity Reranker 进行文档压缩和检索。
 
-You can launch an Infinity Server with a reranker model in CLI:
+你可以在 CLI 中使用重排序模型启动一个 Infinity Server：
 
 ```bash
 pip install "infinity-emb[all]"
@@ -24,24 +24,24 @@ pip install -qU  infinity_client
 ```python
 pip install -qU  faiss
 
-# OR  (depending on Python version)
+# 或（取决于 Python 版本）
 
 pip install -qU  faiss-cpu
 ```
 
 ```python
-# Helper function for printing docs
+# 用于打印文档的辅助函数
 def pretty_print_docs(docs):
     print(
         f"\n{'-' * 100}\n".join(
-            [f"Document {i + 1}:\n\n" + d.page_content for i, d in enumerate(docs)]
+            [f"文档 {i + 1}:\n\n" + d.page_content for i, d in enumerate(docs)]
         )
     )
 ```
 
-## Set up the base vector store retriever
+## 设置基础向量存储检索器
 
-Let's start by initializing a simple vector store retriever and storing the 2023 State of the Union speech (in chunks). We can set up the retriever to retrieve a high number (20) of docs.
+我们先初始化一个简单的向量存储检索器，并存储 2023 年国情咨文演讲（以分块形式）。我们可以将检索器设置为检索较多数量（20）的文档。
 
 <LangchainCommunityUnmaintained />
 
@@ -62,7 +62,7 @@ retriever = FAISS.from_documents(texts, embeddings).as_retriever(
     search_kwargs={"k": 20}
 )
 
-query = "What did the president say about Ketanji Brown Jackson"
+query = "总统是如何评价 Ketanji Brown Jackson 的"
 docs = retriever.invoke(query)
 pretty_print_docs(docs)
 ```
@@ -283,9 +283,9 @@ My fellow Americans—tonight , we have gathered in a sacred space—the citadel
 In this Capitol, generation after generation, Americans have debated great questions amid great strife, and have done great things.
 ```
 
-## Reranking with InfinityRerank
+## 使用 InfinityRerank 进行重排序
 
-Now let's wrap our base retriever with a `ContextualCompressionRetriever`. We'll use the `InfinityRerank` to rerank the returned results.
+现在让我们用 `ContextualCompressionRetriever` 封装基础检索器。我们将使用 `InfinityRerank` 对返回的结果进行重排序。
 
 <LangchainCommunityUnmaintained />
 
@@ -302,7 +302,7 @@ compression_retriever = ContextualCompressionRetriever(
 )
 
 compressed_docs = compression_retriever.invoke(
-    "What did the president say about Ketanji Jackson Brown"
+    "总统对 Ketanji Jackson Brown 说了什么"
 )
 pretty_print_docs(compressed_docs)
 ```

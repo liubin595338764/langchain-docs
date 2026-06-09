@@ -1,24 +1,24 @@
 ---
-title: "Amazon neptune with cypher integration"
-description: "Integrate with the Amazon neptune with cypher graph using LangChain Python."
+title: "Amazon Neptune 与 Cypher 集成"
+description: "使用 LangChain Python 与采用 Cypher 的 Amazon Neptune 图集成。"
 ---
 
->[Amazon Neptune](https://aws.amazon.com/neptune/) is a high-performance graph analytics and serverless database for superior scalability and availability.
+>[Amazon Neptune](https://aws.amazon.com/neptune/) 是一个高性能图分析和无服务器数据库，具有出色的可扩展性和可用性。
 >
->This example shows the QA chain that queries the `Neptune` graph database using `openCypher` and returns a human-readable response.
+>本示例展示了一个 QA 链，它使用 `openCypher` 查询 `Neptune` 图数据库，并返回人类可读的响应。
 >
->[Cypher](https://en.wikipedia.org/wiki/Cypher_(query_language)) is a declarative graph query language that allows for expressive and efficient data querying in a property graph.
+>[Cypher](https://en.wikipedia.org/wiki/Cypher_(query_language)) 是一种声明式图查询语言，可以在属性图中进行表达力强且高效的数据查询。
 >
->[openCypher](https://opencypher.org/) is an open-source implementation of Cypher.# Neptune Open Cypher QA Chain
-This QA chain queries Amazon Neptune using openCypher and returns human readable response
+>[openCypher](https://opencypher.org/) 是 Cypher 的开源实现。# Neptune Open Cypher QA 链
+这个 QA 链使用 openCypher 查询 Amazon Neptune，并返回人类可读的响应
 
-LangChain supports both [Neptune Database](https://docs.aws.amazon.com/neptune/latest/userguide/intro.html) and [Neptune Analytics](https://docs.aws.amazon.com/neptune-analytics/latest/userguide/what-is-neptune-analytics.html) with `create_neptune_opencypher_qa_chain`.
+LangChain 通过 `create_neptune_opencypher_qa_chain` 同时支持 [Neptune Database](https://docs.aws.amazon.com/neptune/latest/userguide/intro.html) 和 [Neptune Analytics](https://docs.aws.amazon.com/neptune-analytics/latest/userguide/what-is-neptune-analytics.html)。
 
-Neptune Database is a serverless graph database designed for optimal scalability and availability. It provides a solution for graph database workloads that need to scale to 100,000 queries per second, Multi-AZ high availability, and multi-Region deployments. You can use Neptune Database for social networking, fraud alerting, and Customer 360 applications.
+Neptune Database 是一个无服务器图数据库，专为最佳可扩展性和可用性而设计。它为需要扩展到每秒 100,000 次查询、多可用区高可用以及多区域部署的图数据库工作负载提供了解决方案。你可以将 Neptune Database 用于社交网络、欺诈警报和 Customer 360 应用。
 
-Neptune Analytics is an analytics database engine that can quickly analyze large amounts of graph data in memory to get insights and find trends. Neptune Analytics is a solution for quickly analyzing existing graph databases or graph datasets stored in a data lake. It uses popular graph analytic algorithms and low-latency analytic queries.
+Neptune Analytics 是一个分析数据库引擎，可以在内存中快速分析大量图数据，以获取洞察并发现趋势。Neptune Analytics 是一种用于快速分析现有图数据库或存储在数据湖中的图数据集的解决方案。它使用流行的图分析算法和低延迟分析查询。
 
-## Using neptune Database
+## 使用 Neptune Database
 
 ```python
 from langchain_aws.graphs import NeptuneGraph
@@ -30,7 +30,7 @@ use_https = True
 graph = NeptuneGraph(host=host, port=port, use_https=use_https)
 ```
 
-### Using neptune analytics
+### 使用 Neptune Analytics
 
 ```python
 from langchain_aws.graphs import NeptuneAnalyticsGraph
@@ -38,9 +38,9 @@ from langchain_aws.graphs import NeptuneAnalyticsGraph
 graph = NeptuneAnalyticsGraph(graph_identifier="<neptune-analytics-graph-id>")
 ```
 
-## Using the neptune openCypher QA chain
+## 使用 Neptune openCypher QA 链
 
-This QA chain queries the Neptune graph database using openCypher and returns a human-readable response.
+这个 QA 链使用 openCypher 查询 Neptune 图数据库，并返回人类可读的响应。
 
 ```python
 from langchain_aws import ChatBedrockConverse
@@ -62,13 +62,13 @@ print(result["result"].content)
 Austin airport has 98 outgoing routes.
 ```
 
-### Adding message history
+### 添加消息历史
 
-The Neptune openCypher QA chain has the ability to be wrapped by [`RunnableWithMessageHistory`](https://python.langchain.com/v0.2/api_reference/core/runnables/langchain_core.runnables.history.RunnableWithMessageHistory.html#langchain_core.runnables.history.RunnableWithMessageHistory). This adds message history to the chain, allowing us to create a chatbot that retains conversation state across multiple invocations.
+Neptune openCypher QA 链可以用 [`RunnableWithMessageHistory`](https://python.langchain.com/v0.2/api_reference/core/runnables/langchain_core.runnables.history.RunnableWithMessageHistory.html#langchain_core.runnables.history.RunnableWithMessageHistory) 进行封装。这样会为链添加消息历史，让我们能够创建一个在多次调用之间保留对话状态的聊天机器人。
 
-To start, we need a way to store and load the message history. For this purpose, each thread will be created as an instance of [`InMemoryChatMessageHistory`](https://reference.langchain.com/python/langchain-core/chat_history/InMemoryChatMessageHistory), and stored into a dictionary for repeated access.
+首先，我们需要一种存储和加载消息历史的方式。为此，每个线程都会创建为 [`InMemoryChatMessageHistory`](https://reference.langchain.com/python/langchain-core/chat_history/InMemoryChatMessageHistory) 的一个实例，并存储到字典中以便重复访问。
 
-(Also see: [python.langchain.com/docs/versions/migrating_memory/chat_history/#chatmessagehistory](https://python.langchain.com/docs/versions/migrating_memory/chat_history/#chatmessagehistory))
+（另请参阅：[python.langchain.com/docs/versions/migrating_memory/chat_history/#chatmessagehistory](https://python.langchain.com/docs/versions/migrating_memory/chat_history/#chatmessagehistory)）
 
 ```python
 from langchain_core.chat_history import InMemoryChatMessageHistory
@@ -84,7 +84,7 @@ def get_chat_history(session_id: str) -> InMemoryChatMessageHistory:
     return chat_history
 ```
 
-Now, the QA chain and message history storage can be used to create the new `RunnableWithMessageHistory`. Note that we must set `query` as the input key to match the format expected by the base chain.
+现在，可以使用 QA 链和消息历史存储来创建新的 `RunnableWithMessageHistory`。请注意，我们必须将 `query` 设置为输入键，以匹配基础链所期望的格式。
 
 ```python
 from langchain_core.runnables.history import RunnableWithMessageHistory
@@ -96,7 +96,7 @@ runnable_with_history = RunnableWithMessageHistory(
 )
 ```
 
-Before invoking the chain, a unique `session_id` needs to be generated for the conversation that the new `InMemoryChatMessageHistory` will remember.
+在调用链之前，需要为这次对话生成一个唯一的 `session_id`，新的 `InMemoryChatMessageHistory` 将用它来记住对话内容。
 
 ```python
 import uuid
@@ -104,11 +104,11 @@ import uuid
 session_id = uuid.uuid4()
 ```
 
-Finally, invoke the message history enabled chain with the `session_id`.
+最后，使用 `session_id` 调用启用了消息历史的链。
 
 ```python
 result = runnable_with_history.invoke(
-    {"query": "How many destinations can I fly to directly from Austin airport?"},
+    {"query": "从奥斯汀机场出发，我可以直飞多少个目的地？"},
     config={"configurable": {"session_id": session_id}},
 )
 print(result["result"].content)
@@ -118,7 +118,7 @@ print(result["result"].content)
 You can fly directly to 98 destinations from Austin airport.
 ```
 
-As the chain continues to be invoked with the same `session_id`, responses will be returned in the context of previous queries in the conversation.
+随着链继续使用相同的 `session_id` 调用，返回的响应会基于对话中之前查询的上下文。
 
 ```python
 result = runnable_with_history.invoke(
@@ -134,7 +134,7 @@ You can fly directly to 4 destinations in Europe from Austin airport.
 
 ```python
 result = runnable_with_history.invoke(
-    {"query": "Give me the codes and names of those airports."},
+    {"query": "给我这些机场的代码和名称。"},
     config={"configurable": {"session_id": session_id}},
 )
 print(result["result"].content)

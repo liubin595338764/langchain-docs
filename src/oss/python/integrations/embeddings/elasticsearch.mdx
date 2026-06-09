@@ -1,14 +1,14 @@
 ---
-title: "Elasticsearch integration"
-description: "Integrate with the Elasticsearch embedding model using LangChain Python."
+title: "Elasticsearch 集成"
+description: "使用 LangChain Python 与 Elasticsearch 嵌入模型集成。"
 ---
 
-Walkthrough of how to generate embeddings using a hosted embedding model in Elasticsearch
+演示如何使用 Elasticsearch 中托管的嵌入模型生成嵌入
 
-The easiest way to instantiate the `ElasticsearchEmbeddings` class it either
+实例化 `ElasticsearchEmbeddings` 类最简单的方式是
 
-- using the `from_credentials` constructor if you are using Elastic Cloud
-- or using the `from_es_connection` constructor with any Elasticsearch cluster
+- 如果你使用的是 Elastic Cloud，则使用 `from_credentials` 构造函数
+- 或者对任意 Elasticsearch 集群使用 `from_es_connection` 构造函数
 
 ```python
 !pip -q install langchain-elasticsearch
@@ -19,16 +19,16 @@ from langchain_elasticsearch import ElasticsearchEmbeddings
 ```
 
 ```python
-# Define the model ID
+# 定义模型 ID
 model_id = "your_model_id"
 ```
 
-## Testing with `from_credentials`
+## 使用 `from_credentials` 进行测试
 
-This required an Elastic Cloud `cloud_id`
+这需要一个 Elastic Cloud `cloud_id`
 
 ```python
-# Instantiate ElasticsearchEmbeddings using credentials
+# 使用凭据实例化 ElasticsearchEmbeddings
 embeddings = ElasticsearchEmbeddings.from_credentials(
     model_id,
     es_cloud_id="your_cloud_id",
@@ -38,37 +38,37 @@ embeddings = ElasticsearchEmbeddings.from_credentials(
 ```
 
 ```python
-# Create embeddings for multiple documents
+# 为多个文档创建嵌入
 documents = [
-    "This is an example document.",
-    "Another example document to generate embeddings for.",
+    "这是一个示例文档。",
+    "另一个用于生成嵌入的示例文档。",
 ]
 document_embeddings = embeddings.embed_documents(documents)
 ```
 
 ```python
-# Print document embeddings
+# 打印文档嵌入
 for i, embedding in enumerate(document_embeddings):
-    print(f"Embedding for document {i + 1}: {embedding}")
+    print(f"文档 {i + 1} 的嵌入：{embedding}")
 ```
 
 ```python
-# Create an embedding for a single query
-query = "This is a single query."
+# 为单个查询创建嵌入
+query = "这是一个单独的查询。"
 query_embedding = embeddings.embed_query(query)
 ```
 
 ```python
-# Print query embedding
-print(f"Embedding for query: {query_embedding}")
+# 打印查询嵌入
+print(f"查询的嵌入：{query_embedding}")
 ```
 
-## Testing with existing Elasticsearch client connection
+## 使用现有 Elasticsearch 客户端连接进行测试
 
-This can be used with any Elasticsearch deployment
+这可用于任何 Elasticsearch 部署
 
 ```python
-# Create Elasticsearch connection
+# 创建 Elasticsearch 连接
 from elasticsearch import Elasticsearch
 
 es_connection = Elasticsearch(
@@ -77,7 +77,7 @@ es_connection = Elasticsearch(
 ```
 
 ```python
-# Instantiate ElasticsearchEmbeddings using es_connection
+# 使用 es_connection 实例化 ElasticsearchEmbeddings
 embeddings = ElasticsearchEmbeddings.from_es_connection(
     model_id,
     es_connection,
@@ -85,27 +85,27 @@ embeddings = ElasticsearchEmbeddings.from_es_connection(
 ```
 
 ```python
-# Create embeddings for multiple documents
+# 为多个文档创建嵌入
 documents = [
-    "This is an example document.",
-    "Another example document to generate embeddings for.",
+    "这是一个示例文档。",
+    "另一个用于生成嵌入的示例文档。",
 ]
 document_embeddings = embeddings.embed_documents(documents)
 ```
 
 ```python
-# Print document embeddings
+# 打印文档嵌入
 for i, embedding in enumerate(document_embeddings):
-    print(f"Embedding for document {i + 1}: {embedding}")
+    print(f"文档 {i + 1} 的嵌入：{embedding}")
 ```
 
 ```python
-# Create an embedding for a single query
-query = "This is a single query."
+# 为单个查询创建嵌入
+query = "这是一个单独的查询。"
 query_embedding = embeddings.embed_query(query)
 ```
 
 ```python
-# Print query embedding
-print(f"Embedding for query: {query_embedding}")
+# 打印查询嵌入
+print(f"查询的嵌入：{query_embedding}")
 ```

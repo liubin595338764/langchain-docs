@@ -1,35 +1,35 @@
 ---
-title: "Embedding model integrations"
-sidebarTitle: "Embedding models"
-description: "Integrate with embedding models using LangChain Python."
+title: "嵌入模型集成"
+sidebarTitle: "嵌入模型"
+description: "使用 LangChain Python 集成嵌入模型。"
 ---
 
-## Overview
+## 概览
 
 <Note>
-This overview covers **text-based embedding models**. LangChain does not currently support multimodal embeddings.
+本概览介绍的是**基于文本的嵌入模型**。LangChain 目前不支持多模态嵌入。
 
-See [top embedding models](#top-integrations).
+请参阅[热门嵌入模型](#top-integrations)。
 </Note>
 
-Embedding models transform raw text—such as a sentence, paragraph, or tweet—into a fixed-length vector of numbers that captures its **semantic meaning**. These vectors allow machines to compare and search text based on meaning rather than exact words.
+嵌入模型会将原始文本（例如句子、段落或推文）转换为固定长度的数字向量，用来捕捉其**语义含义**。这些向量让机器可以基于含义而不是完全相同的词语来比较和搜索文本。
 
-In practice, this means that texts with similar ideas are placed close together in the vector space. For example, instead of matching only the phrase *"machine learning"*, embeddings can surface documents that discuss related concepts even when different wording is used.
+在实践中，这意味着表达相似想法的文本会在向量空间中彼此靠近。例如，嵌入不只是匹配短语 *"machine learning"*，还可以找出讨论相关概念的文档，即使这些文档使用了不同的措辞。
 
-### How it works
+### 工作原理
 
-1. **Vectorization** — The model encodes each input string as a high-dimensional vector.
-2. **Similarity scoring** — Vectors are compared using mathematical metrics to measure how closely related the underlying texts are.
+1. **向量化** — 模型将每个输入字符串编码为高维向量。
+2. **相似度评分** — 使用数学指标比较向量，以衡量底层文本之间的相关程度。
 
-### Similarity metrics
+### 相似度指标
 
-Several metrics are commonly used to compare embeddings:
+常用来比较嵌入的指标有几种：
 
-* **Cosine similarity** — measures the angle between two vectors.
-* **Euclidean distance** — measures the straight-line distance between points.
-* **Dot product** — measures how much one vector projects onto another.
+* **余弦相似度** — 衡量两个向量之间的夹角。
+* **欧几里得距离** — 衡量点与点之间的直线距离。
+* **点积** — 衡量一个向量在另一个向量上的投影程度。
 
-Here's an example of computing cosine similarity between two vectors:
+下面是计算两个向量之间余弦相似度的示例：
 
 ```python
 import numpy as np
@@ -39,25 +39,25 @@ def cosine_similarity(vec1, vec2):
     return dot / (np.linalg.norm(vec1) * np.linalg.norm(vec2))
 
 similarity = cosine_similarity(query_embedding, document_embedding)
-print("Cosine Similarity:", similarity)
+print("余弦相似度：", similarity)
 ```
 
-## Interface
+## 接口
 
-LangChain provides a standard interface for text embedding models (e.g., OpenAI, Cohere, Hugging Face) via the @[Embeddings] interface.
+LangChain 通过 @[Embeddings] 接口，为文本嵌入模型（例如 OpenAI、Cohere、Hugging Face）提供了标准接口。
 
-Two main methods are available:
+主要有两个可用方法：
 
-* `embed_documents(texts: List[str]) → List[List[float]]`: Embeds a list of documents.
-* `embed_query(text: str) → List[float]`: Embeds a single query.
+* `embed_documents(texts: List[str]) → List[List[float]]`：嵌入一组文档。
+* `embed_query(text: str) → List[float]`：嵌入单个查询。
 
 <Note>
-The interface allows queries and documents to be embedded with different strategies, though most providers handle them the same way in practice.
+该接口允许使用不同策略来嵌入查询和文档，不过在实践中，大多数提供商会用相同方式处理它们。
 </Note>
 
-## Top integrations
+## 热门集成
 
-| Model                                                               | Package                                                                                                                                                            |
+| 模型                                                               | 包                                                                                                                                                            |
 |------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`OpenAIEmbeddings`](/oss/integrations/embeddings/openai)                      | [`langchain-openai`](https://reference.langchain.com/python/langchain-openai)                              |
 | [`AzureOpenAIEmbeddings`](/oss/integrations/embeddings/azure_openai)       | [`langchain-openai`](https://reference.langchain.com/python/langchain-openai/embeddings/azure/AzureOpenAIEmbeddings)                    |
@@ -73,70 +73,70 @@ The interface allows queries and documents to be embedded with different strateg
 | [`AIMLAPIEmbeddings`](/oss/integrations/embeddings/aimlapi)                  | `langchain-aimlapi`                         |
 | [`PerplexityEmbeddings`](/oss/integrations/embeddings/perplexity)              | [`langchain-perplexity`](https://reference.langchain.com/python/langchain-perplexity/embeddings/PerplexityEmbeddings) |
 
-### Common deployment patterns
+### 常见部署模式
 
-In practice, most teams converge on one of four patterns:
+在实践中，大多数团队最终会采用以下四种模式之一：
 
-1. Hosted, flagship: OpenAI `text-embedding-3-large`, Cohere `embed-english-v3`, Google `gemini-embedding-001`, Voyage `voyage-3`. One API call, best-in-class quality out of the box, no local infrastructure. Per-call cost and a data-egress dependency.
-2. Local, open-source: `BAAI/bge-*`, `mixedbread-ai/mxbai-embed-*`, `Qwen/Qwen3-Embedding-*`, `nomic-ai/modernbert-embed-*`, `sentence-transformers/all-*`. Download once, run anywhere. No per-call cost, data never leaves your environment. Likely slower on CPU than a hosted API at small scale; competitive or faster with a GPU.
-3. Local, open-source, specialist: a fine-tuned model targeting your specific domain, language, or task. Starting from a strong open base (e.g. `BAAI/bge-m3`) and fine-tuning on even a few thousand in-domain query/document pairs often beats hosted flagships on retrieval accuracy for that domain.
-4. Self-hosted at production scale: the same open models (base or fine-tuned) served via [Text Embeddings Inference (TEI)](https://github.com/huggingface/text-embeddings-inference) or Ollama. Gives you the economics of local inference with the horizontal scaling and API ergonomics of a hosted provider.
+1. 托管式旗舰模型：OpenAI `text-embedding-3-large`、Cohere `embed-english-v3`、Google `gemini-embedding-001`、Voyage `voyage-3`。一次 API 调用即可开箱即用地获得一流质量，无需本地基础设施。缺点是按调用计费，并依赖数据出站。
+2. 本地开源模型：`BAAI/bge-*`、`mixedbread-ai/mxbai-embed-*`、`Qwen/Qwen3-Embedding-*`、`nomic-ai/modernbert-embed-*`、`sentence-transformers/all-*`。下载一次即可在任何地方运行。没有按调用计费，数据不会离开你的环境。在小规模下，CPU 上运行可能比托管 API 更慢；如果使用 GPU，则可以具有竞争力甚至更快。
+3. 本地开源专用模型：针对你的特定领域、语言或任务微调的模型。从强大的开源基础模型（例如 `BAAI/bge-m3`）开始，即使用几千对领域内查询/文档样本进行微调，通常也能在该领域的检索准确率上超过托管旗舰模型。
+4. 生产规模自托管：使用相同的开源模型（基础模型或微调模型），通过 [Text Embeddings Inference (TEI)](https://github.com/huggingface/text-embeddings-inference) 或 Ollama 提供服务。这让你既能获得本地推理的成本优势，又能拥有托管提供商那样的横向扩展能力和 API 使用体验。
 
-LangChain treats all four the same: you instantiate an `Embeddings` subclass and hand it to your vector store or retriever. Patterns (2) and (3) use `HuggingFaceEmbeddings`; pattern (4) uses `HuggingFaceEndpointEmbeddings` or `OllamaEmbeddings`.
+LangChain 对这四种模式一视同仁：你实例化一个 `Embeddings` 子类，然后将其交给向量存储或检索器。模式 (2) 和 (3) 使用 `HuggingFaceEmbeddings`；模式 (4) 使用 `HuggingFaceEndpointEmbeddings` 或 `OllamaEmbeddings`。
 
-### Factors to weigh
+### 需要权衡的因素
 
-#### Quality
+#### 质量
 
-Start from the [MTEB leaderboard](https://huggingface.co/spaces/mteb/leaderboard). MTEB benchmarks embedding models across retrieval, clustering, classification, and reranking tasks, and is the de-facto industry reference. Filter by your language(s) and by task (retrieval is the most common for RAG).
+可以从 [MTEB 排行榜](https://huggingface.co/spaces/mteb/leaderboard) 开始。MTEB 会在检索、聚类、分类和重排序任务上对嵌入模型进行基准测试，是事实上的行业参考。按你的语言和任务筛选（检索是 RAG 中最常见的任务）。
 
-Leaderboard numbers don't always transfer, so run a small evaluation on your own data before committing. LangSmith has tooling for this; see the [evaluation guides](/langsmith/evaluation-concepts).
+排行榜数字并不总是能迁移到你的场景，因此在最终采用前，请先用你自己的数据做一次小规模评估。LangSmith 提供了相关工具；请参阅[评估指南](/langsmith/evaluation-concepts)。
 
-#### Cost
+#### 成本
 
-Hosted embeddings typically price in the range of a few cents to ~$0.15 per million tokens. For a corpus embedded once and queried thousands of times a day, cost is often dominated by the query side.
+托管嵌入服务的价格通常在每百万 token 几美分到约 0.15 美元之间。对于一个只嵌入一次、但每天被查询数千次的语料库，成本通常主要来自查询侧。
 
-Local inference has zero per-call cost but requires CPU (slow) or GPU (capital or cloud cost). The crossover is workload-dependent: low-volume personal projects are essentially free on CPU; for mid-volume production, a single GPU serving a local model via TEI often beats hosted on unit economics.
+本地推理没有按调用计费，但需要 CPU（较慢）或 GPU（硬件投入或云成本）。盈亏平衡点取决于工作负载：低流量个人项目在 CPU 上基本免费；对于中等流量的生产场景，单块 GPU 通过 TEI 提供本地模型服务，通常在单位经济性上优于托管服务。
 
-#### Latency
+#### 延迟
 
-Hosted embedding APIs add roughly 50-200ms of network latency per request. Local models on CPU take 10-100ms for a short query with a small model (`all-MiniLM-L6-v2`-class), and 50-500ms for larger models. On GPU, local inference is typically faster than a round-trip to a hosted API.
+托管嵌入 API 每次请求大约会增加 50-200ms 的网络延迟。小模型（`all-MiniLM-L6-v2` 级别）在 CPU 上处理短查询通常需要 10-100ms，较大模型则需要 50-500ms。在 GPU 上，本地推理通常比往返一次托管 API 更快。
 
-For batch indexing, latency per request matters less than throughput. TEI and multi-process local inference batch aggressively. Consider e.g. `encode_kwargs={"batch_size": 64}` or higher on `HuggingFaceEmbeddings` when running on GPU.
+对于批量索引来说，单次请求延迟不如吞吐量重要。TEI 和多进程本地推理会积极进行批处理。在 GPU 上运行 `HuggingFaceEmbeddings` 时，可以考虑使用例如 `encode_kwargs={"batch_size": 64}` 或更高的 batch size。
 
-#### Dimensionality
+#### 维度
 
-Embedding dimension affects vector store storage and query compute. Typical sizes:
+嵌入维度会影响向量存储的存储空间和查询计算量。典型大小包括：
 
-- 384 (small Sentence Transformers models, `all-MiniLM-L6-v2`)
-- 768 (mid-size ST models, `all-mpnet-base-v2`, `bge-base`)
-- 1024 (`bge-large`, Cohere v3, Voyage)
-- 1536 (OpenAI `text-embedding-3-small`, Qwen3-Embedding-0.6B)
-- 3072+ (OpenAI `text-embedding-3-large`, Qwen3-Embedding-4B/8B)
+- 384（小型 Sentence Transformers 模型，`all-MiniLM-L6-v2`）
+- 768（中等规模 ST 模型，`all-mpnet-base-v2`、`bge-base`）
+- 1024（`bge-large`、Cohere v3、Voyage）
+- 1536（OpenAI `text-embedding-3-small`、Qwen3-Embedding-0.6B）
+- 3072+（OpenAI `text-embedding-3-large`、Qwen3-Embedding-4B/8B）
 
-Larger vectors are usually more accurate but consume more storage and query compute. Several modern models (OpenAI `text-embedding-3-*`, `mixedbread-ai/mxbai-embed-large-v1`, Matryoshka-trained ST models, Qwen3-Embedding) support **truncation**: slice the vector to a smaller dimension with graceful quality degradation. Useful for fitting more vectors into a smaller index.
+更大的向量通常更准确，但会消耗更多存储空间和查询计算量。一些现代模型（OpenAI `text-embedding-3-*`、`mixedbread-ai/mxbai-embed-large-v1`、经过 Matryoshka 训练的 ST 模型、Qwen3-Embedding）支持**截断**：将向量裁剪到更小维度，同时质量只会平滑下降。这有助于在更小的索引中容纳更多向量。
 
-#### Context length
+#### 上下文长度
 
-Most classic embedding models cap out at 512 tokens (`all-mpnet-base-v2`, classic BGE). Newer models support longer contexts:
+大多数经典嵌入模型的上限是 512 个 token（`all-mpnet-base-v2`、经典 BGE）。较新的模型支持更长上下文：
 
-- `nomic-ai/modernbert-embed-base`: 8192 tokens
-- `Alibaba-NLP/gte-multilingual-base`: 8192 tokens
-- `BAAI/bge-m3`: 8192 tokens
-- OpenAI `text-embedding-3-*`: 8191 tokens
+- `nomic-ai/modernbert-embed-base`：8192 个 token
+- `Alibaba-NLP/gte-multilingual-base`：8192 个 token
+- `BAAI/bge-m3`：8192 个 token
+- OpenAI `text-embedding-3-*`：8191 个 token
 
-If your chunks are long (full-page technical docs, legal paragraphs), prefer long-context models. For short chunks the 512-token limit is rarely binding.
+如果你的分块较长（整页技术文档、法律段落），优先选择长上下文模型。对于短分块，512 token 的限制通常很少成为问题。
 
-#### Multilingual support
+#### 多语言支持
 
-For multilingual retrieval, pick a model trained on your languages. Strong defaults:
+对于多语言检索，请选择在你的目标语言上训练过的模型。强力默认选择包括：
 
-- Open: `BAAI/bge-m3`, `intfloat/multilingual-e5-*`, `Alibaba-NLP/gte-multilingual-*`, `Qwen/Qwen3-Embedding-*` (via `HuggingFaceEmbeddings`)
-- Hosted: Cohere `embed-multilingual-v3`, OpenAI `text-embedding-3-*`
+- 开源：`BAAI/bge-m3`、`intfloat/multilingual-e5-*`、`Alibaba-NLP/gte-multilingual-*`、`Qwen/Qwen3-Embedding-*`（通过 `HuggingFaceEmbeddings`）
+- 托管：Cohere `embed-multilingual-v3`、OpenAI `text-embedding-3-*`
 
-#### Query and document prompts
+#### 查询和文档提示词
 
-Several modern open models (E5, BGE, Qwen3-Embedding, GTE) are trained with different text prefixes for queries versus documents. Using the wrong prefix at query time is a common quality regression. When using `HuggingFaceEmbeddings`, pass prompts explicitly:
+一些现代开源模型（E5、BGE、Qwen3-Embedding、GTE）在训练时会为查询和文档使用不同的文本前缀。查询时使用错误前缀是常见的质量退化原因。使用 `HuggingFaceEmbeddings` 时，请显式传入提示词：
 
 ```python
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -148,53 +148,53 @@ embeddings = HuggingFaceEmbeddings(
 )
 ```
 
-Check each model's card on Hugging Face for the recommended prompt strings.
+请查看 Hugging Face 上每个模型的模型卡，了解推荐的提示词字符串。
 
-#### Licensing
+#### 许可证
 
-Most popular open embedding models are permissively licensed (Apache 2.0, MIT). A few recent specialist models require a commercial license for production use. Check each model's license before shipping.
+大多数流行的开源嵌入模型都采用宽松许可证（Apache 2.0、MIT）。少数近期的专用模型在生产使用时需要商业许可证。发布前请检查每个模型的许可证。
 
-### Beyond single-vector dense embeddings
+### 超越单向量稠密嵌入
 
-A single dense vector per chunk is the default, but not the only option.
+每个分块对应一个稠密向量是默认做法，但不是唯一选择。
 
-#### Sparse and hybrid retrieval
+#### 稀疏检索和混合检索
 
-Dense embeddings don't handle exact-match queries (product codes, named entities, code identifiers) as well as keyword-based indexes. Hybrid retrieval combines a dense index with BM25 or a sparse neural index (SPLADE, `BAAI/bge-m3`'s sparse output) to cover both cases.
+稠密嵌入对精确匹配查询（产品代码、命名实体、代码标识符）的处理不如基于关键词的索引。混合检索会将稠密索引与 BM25 或稀疏神经索引（SPLADE、`BAAI/bge-m3` 的稀疏输出）结合起来，以覆盖两类场景。
 
-#### Late-interaction and multi-vector
+#### 后期交互和多向量
 
-ColBERT-style models produce a vector per token rather than per chunk, then score queries against documents via late interaction. This is typically more accurate than single-vector dense retrieval on complex queries, at the cost of higher storage and more complex indexing. Current open models in this space include `jinaai/jina-colbert-v2`, `answerdotai/answerai-colbert-small-v1`, and newer late-interaction variants such as `lightonai/LateOn`. LangChain's built-in retrievers target single-vector embeddings; late interaction typically requires a specialist index (Vespa, Qdrant's multi-vector support, or PyLate).
+ColBERT 风格的模型会为每个 token 生成一个向量，而不是为每个分块生成一个向量，然后通过后期交互对查询和文档进行评分。对于复杂查询，这通常比单向量稠密检索更准确，代价是更高的存储需求和更复杂的索引。当前这一领域的开源模型包括 `jinaai/jina-colbert-v2`、`answerdotai/answerai-colbert-small-v1`，以及较新的后期交互变体，例如 `lightonai/LateOn`。LangChain 内置检索器面向单向量嵌入；后期交互通常需要专用索引（Vespa、Qdrant 的多向量支持或 PyLate）。
 
-### Starting points
+### 起步建议
 
-If you just want a working starting point:
+如果你只是想要一个可用的起点：
 
-- Quick prototype, hosted: `OpenAIEmbeddings(model="text-embedding-3-small")`
-- Quick prototype, local, no API key: `HuggingFaceEmbeddings(model_name="sentence-transformers/all-mpnet-base-v2", encode_kwargs={"normalize_embeddings": True})`
-- Production, hosted, quality-first: `VoyageAIEmbeddings(model="voyage-3")` or `OpenAIEmbeddings(model="text-embedding-3-large")`
-- Production, open, quality-first: `HuggingFaceEmbeddings(model_name="BAAI/bge-m3", encode_kwargs={"normalize_embeddings": True})` served via TEI
-- Multilingual, open: `HuggingFaceEmbeddings(model_name="intfloat/multilingual-e5-large")` with query and document prompts configured
+- 快速原型，托管式：`OpenAIEmbeddings(model="text-embedding-3-small")`
+- 快速原型，本地，无需 API key：`HuggingFaceEmbeddings(model_name="sentence-transformers/all-mpnet-base-v2", encode_kwargs={"normalize_embeddings": True})`
+- 生产环境，托管式，质量优先：`VoyageAIEmbeddings(model="voyage-3")` 或 `OpenAIEmbeddings(model="text-embedding-3-large")`
+- 生产环境，开源，质量优先：通过 TEI 提供服务的 `HuggingFaceEmbeddings(model_name="BAAI/bge-m3", encode_kwargs={"normalize_embeddings": True})`
+- 多语言，开源：配置了查询和文档提示词的 `HuggingFaceEmbeddings(model_name="intfloat/multilingual-e5-large")`
 
-Measure retrieval quality on your own data, then iterate.
+请在你自己的数据上衡量检索质量，然后不断迭代。
 
-## Caching
+## 缓存
 
-Embeddings can be stored or temporarily cached to avoid needing to recompute them.
+嵌入可以被存储或临时缓存，以避免重复计算。
 
-Caching embeddings can be done using a `CacheBackedEmbeddings`. This wrapper stores embeddings in a key-value store, where the text is hashed and the hash is used as the key in the cache.
+可以使用 `CacheBackedEmbeddings` 来缓存嵌入。这个包装器会将嵌入存储在键值存储中，其中文本会被哈希处理，并将哈希值作为缓存中的键。
 
-The main supported way to initialize a `CacheBackedEmbeddings` is `from_bytes_store`. It takes the following parameters:
+初始化 `CacheBackedEmbeddings` 的主要受支持方式是 `from_bytes_store`。它接受以下参数：
 
-- **`underlying_embedder`**: The embedder to use for embedding.
-- **`document_embedding_cache`**: Any [`ByteStore`](/oss/integrations/stores/) for caching document embeddings.
-- **`batch_size`**: (optional, defaults to `None`) The number of documents to embed between store updates.
-- **`namespace`**: (optional, defaults to `""`) The namespace to use for the document cache. Helps avoid collisions (e.g., set it to the embedding model name).
-- **`query_embedding_cache`**: (optional, defaults to `None`) A [`ByteStore`](/oss/integrations/stores/) for caching query embeddings, or `True` to reuse the same store as `document_embedding_cache`.
+- **`underlying_embedder`**：用于生成嵌入的嵌入器。
+- **`document_embedding_cache`**：任意用于缓存文档嵌入的 [`ByteStore`](/oss/integrations/stores/)。
+- **`batch_size`**：（可选，默认为 `None`）两次存储更新之间要嵌入的文档数量。
+- **`namespace`**：（可选，默认为 `""`）用于文档缓存的命名空间。它有助于避免冲突（例如，将其设置为嵌入模型名称）。
+- **`query_embedding_cache`**：（可选，默认为 `None`）用于缓存查询嵌入的 [`ByteStore`](/oss/integrations/stores/)，或者设置为 `True` 以复用与 `document_embedding_cache` 相同的存储。
 
 <Important>
-- Always set the `namespace` parameter to avoid collisions when using different embedding models.
-- `CacheBackedEmbeddings` does not cache query embeddings by default. To enable this, specify a `query_embedding_cache`.
+- 使用不同嵌入模型时，请始终设置 `namespace` 参数以避免冲突。
+- `CacheBackedEmbeddings` 默认不会缓存查询嵌入。要启用此功能，请指定 `query_embedding_cache`。
 </Important>
 
 ```python
@@ -203,11 +203,11 @@ from langchain_classic.embeddings import CacheBackedEmbeddings  # [!code highlig
 from langchain_classic.storage import LocalFileStore # [!code highlight]
 from langchain_core.vectorstores import InMemoryVectorStore
 
-# Create your underlying embeddings model
-underlying_embeddings = ... # e.g., OpenAIEmbeddings(), HuggingFaceEmbeddings(), etc.
+# 创建你的底层嵌入模型
+underlying_embeddings = ... # 例如，OpenAIEmbeddings()、HuggingFaceEmbeddings() 等。
 
-# Store persists embeddings to the local filesystem
-# This isn't for production use, but is useful for local
+# 存储会将嵌入持久化到本地文件系统
+# 这不适合生产环境，但对本地开发很有用
 store = LocalFileStore("./cache/") # [!code highlight]
 
 cached_embedder = CacheBackedEmbeddings.from_bytes_store(
@@ -216,20 +216,20 @@ cached_embedder = CacheBackedEmbeddings.from_bytes_store(
     namespace=underlying_embeddings.model
 )
 
-# Example: caching a query embedding
+# 示例：缓存查询嵌入
 tic = time.time()
-print(cached_embedder.embed_query("Hello, world!"))
-print(f"First call took: {time.time() - tic:.2f} seconds")
+print(cached_embedder.embed_query("你好，世界！"))
+print(f"第一次调用耗时：{time.time() - tic:.2f} 秒")
 
-# Subsequent calls use the cache
+# 后续调用会使用缓存
 tic = time.time()
-print(cached_embedder.embed_query("Hello, world!"))
-print(f"Second call took: {time.time() - tic:.2f} seconds")
+print(cached_embedder.embed_query("你好，世界！"))
+print(f"第二次调用耗时：{time.time() - tic:.2f} 秒")
 ```
 
-In production, you would typically use a more robust persistent store, such as a database or cloud storage. Please see [stores integrations](/oss/integrations/stores/) for options.
+在生产环境中，你通常会使用更稳健的持久化存储，例如数据库或云存储。可用选项请参阅[存储集成](/oss/integrations/stores/)。
 
-## All embedding models
+## 所有嵌入模型
 
 <Columns cols={3}>
 <Card title="AI/ML API" icon="link" href="/oss/integrations/embeddings/aimlapi" arrow="true" cta="View guide" />

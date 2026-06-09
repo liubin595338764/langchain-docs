@@ -1,50 +1,50 @@
 ---
-title: "FireworksEmbeddings integration"
-description: "Integrate with the FireworksEmbeddings embedding model using LangChain Python."
+title: "FireworksEmbeddings 集成"
+description: "使用 LangChain Python 与 FireworksEmbeddings 嵌入模型集成。"
 ---
 
-This will help you get started with Fireworks embedding models using LangChain. For detailed documentation on `FireworksEmbeddings` features and configuration options, please refer to the [API reference](https://reference.langchain.com/python/langchain-fireworks/embeddings/FireworksEmbeddings).
+这将帮助你开始在 LangChain 中使用 Fireworks 嵌入模型。有关 `FireworksEmbeddings` 功能和配置选项的详细文档，请参阅 [API 参考](https://reference.langchain.com/python/langchain-fireworks/embeddings/FireworksEmbeddings)。
 
-## Overview
+## 概述
 
-### Integration details
+### 集成详情
 
 <ItemTable category="embeddings" item="Fireworks" />
 
-## Setup
+## 设置
 
-To access Fireworks embedding models you'll need to create a Fireworks account, get an API key, and install the `langchain-fireworks` integration package.
+要访问 Fireworks 嵌入模型，你需要创建一个 Fireworks 账户，获取 API 密钥，并安装 `langchain-fireworks` 集成包。
 
-### Credentials
+### 凭据
 
-Head to [fireworks.ai](https://fireworks.ai/) to sign up to Fireworks and generate an API key. Once you’ve done this set the FIREWORKS_API_KEY environment variable:
+前往 [fireworks.ai](https://fireworks.ai/) 注册 Fireworks 并生成 API 密钥。完成后，设置 FIREWORKS_API_KEY 环境变量：
 
 ```python
 import getpass
 import os
 
 if not os.getenv("FIREWORKS_API_KEY"):
-    os.environ["FIREWORKS_API_KEY"] = getpass.getpass("Enter your Fireworks API key: ")
+    os.environ["FIREWORKS_API_KEY"] = getpass.getpass("输入你的 Fireworks API 密钥：")
 ```
 
-To enable automated tracing of your model calls, set your [LangSmith](/langsmith/home) API key:
+要为你的模型调用启用自动追踪，请设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```python
 os.environ["LANGSMITH_TRACING"] = "true"
-os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
+os.environ["LANGSMITH_API_KEY"] = getpass.getpass("输入你的 LangSmith API 密钥：")
 ```
 
-### Installation
+### 安装
 
-The LangChain Fireworks integration lives in the `langchain-fireworks` package:
+LangChain Fireworks 集成位于 `langchain-fireworks` 包中：
 
 ```python
 pip install -qU langchain-fireworks
 ```
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and generate chat completions:
+现在我们可以实例化模型对象并生成聊天补全：
 
 ```python
 from langchain_fireworks import FireworksEmbeddings
@@ -54,30 +54,30 @@ embeddings = FireworksEmbeddings(
 )
 ```
 
-## Indexing and retrieval
+## 索引和检索
 
-Embedding models are often used in retrieval-augmented generation (RAG) flows, both as part of indexing data as well as later retrieving it. For more detailed instructions, please see our [RAG tutorials](/oss/langchain/rag).
+嵌入模型常用于检索增强生成（RAG）流程中，既用于索引数据，也用于之后的检索。有关更详细的说明，请参阅我们的 [RAG 教程](/oss/langchain/rag)。
 
-Below, see how to index and retrieve data using the `embeddings` object we initialized above. In this example, we will index and retrieve a sample document in the `InMemoryVectorStore`.
+下面展示了如何使用上面初始化的 `embeddings` 对象来索引和检索数据。在这个示例中，我们将在 `InMemoryVectorStore` 中索引并检索一个示例文档。
 
 ```python
-# Create a vector store with a sample text
+# 使用示例文本创建一个向量存储
 from langchain_core.vectorstores import InMemoryVectorStore
 
-text = "LangChain is the framework for building context-aware reasoning applications"
+text = "LangChain 是用于构建上下文感知推理应用的框架"
 
 vectorstore = InMemoryVectorStore.from_texts(
     [text],
     embedding=embeddings,
 )
 
-# Use the vectorstore as a retriever
+# 将 vectorstore 用作检索器
 retriever = vectorstore.as_retriever()
 
-# Retrieve the most similar text
-retrieved_documents = retriever.invoke("What is LangChain?")
+# 检索最相似的文本
+retrieved_documents = retriever.invoke("什么是 LangChain？")
 
-# show the retrieved document's content
+# 显示检索到的文档内容
 retrieved_documents[0].page_content
 ```
 
@@ -85,36 +85,36 @@ retrieved_documents[0].page_content
 'LangChain is the framework for building context-aware reasoning applications'
 ```
 
-## Direct usage
+## 直接使用
 
-Under the hood, the vectorstore and retriever implementations are calling `embeddings.embed_documents(...)` and `embeddings.embed_query(...)` to create embeddings for the text(s) used in `from_texts` and retrieval `invoke` operations, respectively.
+在底层，vectorstore 和 retriever 的实现会分别调用 `embeddings.embed_documents(...)` 和 `embeddings.embed_query(...)`，为 `from_texts` 和检索 `invoke` 操作中使用的文本创建嵌入。
 
-You can directly call these methods to get embeddings for your own use cases.
+你可以直接调用这些方法，为自己的使用场景获取嵌入。
 
-### Embed single texts
+### 嵌入单个文本
 
-You can embed single texts or documents with `embed_query`:
+你可以使用 `embed_query` 嵌入单个文本或文档：
 
 ```python
 single_vector = embeddings.embed_query(text)
-print(str(single_vector)[:100])  # Show the first 100 characters of the vector
+print(str(single_vector)[:100])  # 显示向量的前 100 个字符
 ```
 
 ```text
 [0.01666259765625, 0.011688232421875, -0.1181640625, -0.10205078125, 0.05438232421875, -0.0890502929
 ```
 
-### Embed multiple texts
+### 嵌入多段文本
 
-You can embed multiple texts with `embed_documents`:
+你可以使用 `embed_documents` 嵌入多段文本：
 
 ```python
 text2 = (
-    "LangGraph is a library for building stateful, multi-actor applications with LLMs"
+    "LangGraph 是一个用于使用 LLM 构建有状态、多参与者应用程序的库"
 )
 two_vectors = embeddings.embed_documents([text, text2])
 for vector in two_vectors:
-    print(str(vector)[:100])  # Show the first 100 characters of the vector
+    print(str(vector)[:100])  # 显示向量的前 100 个字符
 ```
 
 ```text
@@ -124,6 +124,6 @@ for vector in two_vectors:
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `FireworksEmbeddings` features and configurations head to the [API reference](https://reference.langchain.com/python/langchain-fireworks/embeddings/FireworksEmbeddings).
+有关所有 `FireworksEmbeddings` 功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/python/langchain-fireworks/embeddings/FireworksEmbeddings)。

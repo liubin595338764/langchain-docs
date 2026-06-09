@@ -1,15 +1,15 @@
 ---
-title: "BGE on Hugging Face integration"
-description: "Integrate with BGE embedding models on Hugging Face using LangChain Python."
+title: "Hugging Face 上的 BGE 集成"
+description: "使用 LangChain Python 集成 Hugging Face 上的 BGE 嵌入模型。"
 ---
 
->[BGE models on Hugging Face](https://huggingface.co/BAAI) are a family of open-source embedding and reranking models published by the [Beijing Academy of Artificial Intelligence (BAAI)](https://en.wikipedia.org/wiki/Beijing_Academy_of_Artificial_Intelligence). BGE was one of the leading open-source embedding families in 2023 and 2024, and while newer models on the [MTEB leaderboard](https://huggingface.co/spaces/mteb/leaderboard) have since surpassed them on raw retrieval scores, BGE (and `BAAI/bge-m3` in particular) remains a widely used, well-balanced default for multilingual retrieval.
+>[Hugging Face 上的 BGE 模型](https://huggingface.co/BAAI) 是由[北京智源人工智能研究院（BAAI）](https://en.wikipedia.org/wiki/Beijing_Academy_of_Artificial_Intelligence)发布的一系列开源嵌入和重排序模型。BGE 是 2023 年和 2024 年领先的开源嵌入模型系列之一。虽然之后 [MTEB 排行榜](https://huggingface.co/spaces/mteb/leaderboard)上的一些新模型在原始检索分数上已经超过了它们，但 BGE（尤其是 `BAAI/bge-m3`）仍然是多语言检索中广泛使用、表现均衡的默认选择。
 
-LangChain provides two ways to use BGE models:
+LangChain 提供了两种使用 BGE 模型的方式：
 
-- `HuggingFaceEmbeddings` from `langchain-huggingface`: the generic Sentence Transformers class. Covers every BGE variant and is the **recommended** choice for new projects.
+- 来自 `langchain-huggingface` 的 `HuggingFaceEmbeddings`：通用的 Sentence Transformers 类。覆盖所有 BGE 变体，是新项目的**推荐**选择。
 
-## `BAAI/bge-m3` and newer
+## `BAAI/bge-m3` 及更新模型
 
 ```shell
 pip install -qU langchain-huggingface
@@ -24,9 +24,9 @@ embeddings = HuggingFaceEmbeddings(
 )
 ```
 
-`BAAI/bge-m3` is trained without a query prompt, so no extra configuration is needed. `normalize_embeddings=True` is recommended for cosine similarity, per the model authors.
+`BAAI/bge-m3` 训练时没有使用查询提示词，因此不需要额外配置。根据模型作者的建议，使用余弦相似度时推荐设置 `normalize_embeddings=True`。
 
-## `BAAI/bge-*-en-v1.5` (quick path)
+## `BAAI/bge-*-en-v1.5`（快速路径）
 
 ```python
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -41,18 +41,18 @@ embeddings = HuggingFaceEmbeddings(
 )
 ```
 
-Different BGE variants use different prompts; check each model card on Hugging Face for the exact string.
+不同的 BGE 变体使用不同的提示词；请查看 Hugging Face 上每个模型卡片，获取准确的字符串。
 
-## Picking a BGE model
+## 选择 BGE 模型
 
-| Model | Size | Notes |
+| 模型 | 规模 | 备注 |
 |---|---|---|
-| `BAAI/bge-small-en-v1.5` | 33M | Smallest English model, CPU-friendly |
-| `BAAI/bge-large-en-v1.5` | 335M | Stronger English, widely used baseline |
-| `BAAI/bge-m3` | 570M | Multilingual; dense, sparse, and multi-vector in one model |
+| `BAAI/bge-small-en-v1.5` | 33M | 最小的英文模型，适合在 CPU 上运行 |
+| `BAAI/bge-large-en-v1.5` | 335M | 更强的英文模型，广泛使用的基线 |
+| `BAAI/bge-m3` | 570M | 多语言；一个模型同时支持密集、稀疏和多向量 |
 
-For reranking (not embedding), see [`BAAI/bge-reranker-v2-m3`](https://huggingface.co/BAAI/bge-reranker-v2-m3) via the [Cross Encoder Reranker guide](/oss/integrations/document_transformers/cross_encoder_reranker).
+如需重排序（不是嵌入），请通过 [Cross Encoder Reranker guide](/oss/integrations/document_transformers/cross_encoder_reranker) 查看 [`BAAI/bge-reranker-v2-m3`](https://huggingface.co/BAAI/bge-reranker-v2-m3)。
 
-## More
+## 更多
 
-See the [Sentence Transformers integration page](/oss/integrations/embeddings/sentence_transformers) for GPU configuration, batch sizes, query/document prompts, and deployment options.
+请参阅 [Sentence Transformers 集成页面](/oss/integrations/embeddings/sentence_transformers)，了解 GPU 配置、批量大小、查询/文档提示词以及部署选项。

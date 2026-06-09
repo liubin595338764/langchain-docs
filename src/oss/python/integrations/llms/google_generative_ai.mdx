@@ -1,19 +1,19 @@
 ---
-title: "GoogleGenerativeAI integration"
-description: Get started using legacy Gemini LLMs in LangChain.
+title: "GoogleGenerativeAI 集成"
+description: 开始在 LangChain 中使用旧版 Gemini LLM。
 ---
 
 <Warning>
-**You are currently on a page documenting the use of Google models as text completion models. Many popular Google models are [chat completion models](/oss/langchain/models).**
+**你当前所在的页面介绍的是如何将 Google 模型用作文本补全模型。许多热门的 Google 模型都是[聊天补全模型](/oss/langchain/models)。**
 
-You may be looking for [this page instead](/oss/integrations/chat/google_generative_ai/).
+你可能要找的是[这个页面](/oss/integrations/chat/google_generative_ai/)。
 </Warning>
 
-A guide on using [Google Generative AI](https://developers.generativeai.google/) models with LangChain. Note: It's separate from Google Cloud Vertex AI [integration](/oss/integrations/llms/google_vertex_ai).
+这是一份在 LangChain 中使用 [Google Generative AI](https://developers.generativeai.google/) 模型的指南。注意：它不同于 Google Cloud Vertex AI 的[集成](/oss/integrations/llms/google_vertex_ai)。
 
-## Setting up
+## 设置
 
-To use Google Generative AI you must install the `langchain-google-genai` Python package and generate an API key. [Read more details](https://developers.generativeai.google/).
+要使用 Google Generative AI，你必须安装 `langchain-google-genai` Python 包并生成 API 密钥。[阅读更多详情](https://developers.generativeai.google/)。
 
 ```python
 pip install -qU  langchain-google-genai
@@ -33,7 +33,7 @@ api_key = getpass()
 llm = GoogleGenerativeAI(model="models/text-bison-001", google_api_key=api_key)
 print(
     llm.invoke(
-        "What are some of the pros and cons of Python as a programming language?"
+        "Python 作为一门编程语言有哪些优点和缺点？"
     )
 )
 ```
@@ -61,7 +61,7 @@ Overall, Python is a very good programming language for beginners. It's easy to 
 llm = GoogleGenerativeAI(model="gemini-pro", google_api_key=api_key)
 print(
     llm.invoke(
-        "What are some of the pros and cons of Python as a programming language?"
+        "Python 作为一种编程语言有哪些优点和缺点？"
     )
 )
 ```
@@ -92,21 +92,21 @@ print(
 * **Package Management:** While Python has a vast ecosystem of libraries and packages, managing dependencies and package versions can be challenging. The Python Package Index (PyPI) is the official repository for Python packages, but it can be difficult to ensure compatibility and avoid conflicts between different versions of packages.
 ```
 
-## Using in a chain
+## 在链中使用
 
 ```python
 from langchain_core.prompts import PromptTemplate
 ```
 
 ```python
-template = """Question: {question}
+template = """问题：{question}
 
-Answer: Let's think step by step."""
+答案：让我们一步一步思考。"""
 prompt = PromptTemplate.from_template(template)
 
 chain = prompt | llm
 
-question = "How much is 2+2?"
+question = "2+2 等于多少？"
 print(chain.invoke({"question": question}))
 ```
 
@@ -114,12 +114,12 @@ print(chain.invoke({"question": question}))
 4
 ```
 
-## Streaming calls
+## 流式调用
 
 ```python
 import sys
 
-for chunk in llm.stream("Tell me a short poem about snow"):
+for chunk in llm.stream("给我讲一首关于雪的短诗"):
     sys.stdout.write(chunk)
     sys.stdout.flush()
 ```
@@ -151,9 +151,9 @@ For in their embrace, we find a peace profound,
 A frozen world, with magic all around.
 ```
 
-### Safety settings
+### 安全设置
 
-Gemini models have default safety settings that can be overridden. If you are receiving lots of "Safety Warnings" from your models, you can try tweaking the `safety_settings` attribute of the model. For example, to turn off safety blocking for dangerous content, you can construct your LLM as follows:
+Gemini 模型有默认的安全设置，并且可以被覆盖。如果你从模型中收到了大量 “Safety Warnings”，可以尝试调整模型的 `safety_settings` 属性。例如，如果想关闭对危险内容的安全拦截，可以按如下方式构造你的 LLM：
 
 ```python
 from langchain_google_genai import GoogleGenerativeAI, HarmBlockThreshold, HarmCategory
@@ -167,4 +167,4 @@ llm = GoogleGenerativeAI(
 )
 ```
 
-For an enumeration of the categories and thresholds available, see Google's [safety setting types](https://ai.google.dev/api/python/google/generativeai/types/SafetySettingDict).
+如需查看可用类别和阈值的枚举，请参阅 Google 的 [安全设置类型](https://ai.google.dev/api/python/google/generativeai/types/SafetySettingDict)。

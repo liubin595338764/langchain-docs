@@ -1,90 +1,90 @@
 ---
-title: "PerplexityEmbeddings integration"
-description: "Integrate with Perplexity's embedding models using LangChain Python."
+title: "PerplexityEmbeddings 集成"
+description: "使用 LangChain Python 集成 Perplexity 的嵌入模型。"
 ---
 
-This will help you get started with Perplexity embedding models using LangChain. For detailed documentation on `PerplexityEmbeddings` features and configuration options, please refer to the [API reference](https://reference.langchain.com/python/langchain-perplexity/embeddings/PerplexityEmbeddings).
+这将帮助你开始使用 LangChain 的 Perplexity 嵌入模型。有关 `PerplexityEmbeddings` 功能和配置选项的详细文档，请参阅 [API 参考](https://reference.langchain.com/python/langchain-perplexity/embeddings/PerplexityEmbeddings)。
 
-## Overview
+## 概述
 
-### Integration details
+### 集成详情
 
-| Class | Package | Local | Py support | Package downloads | Package latest |
+| 类 | 包 | 本地 | Python 支持 | 包下载量 | 包最新版本 |
 |:---|:---|:---:|:---:|:---:|:---:|
-| [`PerplexityEmbeddings`](https://reference.langchain.com/python/langchain-perplexity/embeddings/PerplexityEmbeddings) | [`langchain-perplexity`](https://github.com/langchain-ai/langchain/tree/master/libs/partners/perplexity) | ❌ | ✅ | ![PyPI - Downloads](https://img.shields.io/pypi/dm/langchain-perplexity?style=flat-square&label=%20) | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-perplexity?style=flat-square&label=%20) |
+| [`PerplexityEmbeddings`](https://reference.langchain.com/python/langchain-perplexity/embeddings/PerplexityEmbeddings) | [`langchain-perplexity`](https://github.com/langchain-ai/langchain/tree/master/libs/partners/perplexity) | ❌ | ✅ | ![PyPI - 下载量](https://img.shields.io/pypi/dm/langchain-perplexity?style=flat-square&label=%20) | ![PyPI - 版本](https://img.shields.io/pypi/v/langchain-perplexity?style=flat-square&label=%20) |
 
-## Setup
+## 设置
 
-To access Perplexity embedding models you'll need to create a Perplexity account, get an API key, and install the `langchain-perplexity` integration package.
+要访问 Perplexity 嵌入模型，你需要创建一个 Perplexity 账户，获取 API 密钥，并安装 `langchain-perplexity` 集成包。
 
-### Credentials
+### 凭证
 
-Head to [https://www.perplexity.ai/account/api/keys](https://www.perplexity.ai/account/api/keys) to sign up for the Perplexity API and generate an API key. Once you've done this, set the `PPLX_API_KEY` (or `PERPLEXITY_API_KEY`) environment variable:
+前往 [https://www.perplexity.ai/account/api/keys](https://www.perplexity.ai/account/api/keys) 注册 Perplexity API 并生成 API 密钥。完成后，设置 `PPLX_API_KEY`（或 `PERPLEXITY_API_KEY`）环境变量：
 
 ```python
 import getpass
 import os
 
 if not os.getenv("PPLX_API_KEY"):
-    os.environ["PPLX_API_KEY"] = getpass.getpass("Enter your Perplexity API key: ")
+    os.environ["PPLX_API_KEY"] = getpass.getpass("请输入你的 Perplexity API 密钥：")
 ```
 
-To enable automated tracing of your model calls, set your [LangSmith](/langsmith/home) API key:
+要启用对模型调用的自动追踪，请设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```python
 os.environ["LANGSMITH_TRACING"] = "true"
-os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
+os.environ["LANGSMITH_API_KEY"] = getpass.getpass("请输入你的 LangSmith API 密钥：")
 ```
 
-### Installation
+### 安装
 
-The LangChain Perplexity integration lives in the `langchain-perplexity` package:
+LangChain Perplexity 集成位于 `langchain-perplexity` 包中：
 
 ```python
 pip install -qU langchain-perplexity
 ```
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our embedding model object and generate embeddings:
+现在我们可以实例化嵌入模型对象并生成嵌入：
 
 ```python
 from langchain_perplexity import PerplexityEmbeddings
 
 embeddings = PerplexityEmbeddings(
     model="pplx-embed-v1-4b",
-    # api_key="...",       # if you prefer to pass the key explicitly
+    # api_key="...",       # 如果你更喜欢显式传入密钥
     # request_timeout=60,
     # max_retries=6,
 )
 ```
 
-Available models include `pplx-embed-v1-4b` (default) and `pplx-embed-v1-0.6b`. See the [Perplexity Embeddings API reference](https://docs.perplexity.ai/api-reference/embeddings-post) for the current list and dimensions.
+可用模型包括 `pplx-embed-v1-4b`（默认）和 `pplx-embed-v1-0.6b`。请参阅 [Perplexity Embeddings API 参考](https://docs.perplexity.ai/api-reference/embeddings-post)以获取当前列表和维度信息。
 
-## Indexing and retrieval
+## 索引和检索
 
-Embedding models are often used in retrieval-augmented generation (RAG) flows, both as part of indexing data as well as later retrieving it. For more detailed instructions, please see our [RAG tutorials](/oss/langchain/rag).
+嵌入模型通常用于检索增强生成（RAG）流程中，既用于索引数据，也用于之后检索数据。如需更详细的说明，请参阅我们的 [RAG 教程](/oss/langchain/rag)。
 
-Below, see how to index and retrieve data using the `embeddings` object we initialized above. In this example, we will index and retrieve a sample document in the `InMemoryVectorStore`.
+下面展示如何使用上面初始化的 `embeddings` 对象来索引和检索数据。在这个示例中，我们将在 `InMemoryVectorStore` 中索引并检索一个示例文档。
 
 ```python
-# Create a vector store with a sample text
+# 使用示例文本创建一个向量存储
 from langchain_core.vectorstores import InMemoryVectorStore
 
-text = "LangChain is the framework for building context-aware reasoning applications"
+text = "LangChain 是用于构建上下文感知推理应用的框架"
 
 vectorstore = InMemoryVectorStore.from_texts(
     [text],
     embedding=embeddings,
 )
 
-# Use the vectorstore as a retriever
+# 将 vectorstore 用作检索器
 retriever = vectorstore.as_retriever()
 
-# Retrieve the most similar text
-retrieved_documents = retriever.invoke("What is LangChain?")
+# 检索最相似的文本
+retrieved_documents = retriever.invoke("什么是 LangChain？")
 
-# show the retrieved document's content
+# 显示检索到的文档内容
 retrieved_documents[0].page_content
 ```
 
@@ -92,37 +92,37 @@ retrieved_documents[0].page_content
 'LangChain is the framework for building context-aware reasoning applications'
 ```
 
-## Direct usage
+## 直接使用
 
-Under the hood, the vectorstore and retriever implementations are calling `embeddings.embed_documents(...)` and `embeddings.embed_query(...)` to create embeddings for the text(s) used in `from_texts` and retrieval `invoke` operations, respectively.
+在底层，vectorstore 和 retriever 的实现会分别调用 `embeddings.embed_documents(...)` 和 `embeddings.embed_query(...)`，为 `from_texts` 中使用的文本以及检索 `invoke` 操作中的文本创建嵌入向量。
 
-You can directly call these methods to get embeddings for your own use cases.
+你可以直接调用这些方法，获取嵌入向量用于自己的使用场景。
 
-### Embed single texts
+### 嵌入单个文本
 
-You can embed single texts or documents with `embed_query`:
+你可以使用 `embed_query` 嵌入单个文本或文档：
 
 ```python
 single_vector = embeddings.embed_query(text)
-print(str(single_vector)[:100])  # Show the first 100 characters of the vector
+print(str(single_vector)[:100])  # 显示向量的前 100 个字符
 ```
 
-### Embed multiple texts
+### 嵌入多个文本
 
-You can embed multiple texts with `embed_documents`:
+你可以使用 `embed_documents` 嵌入多个文本：
 
 ```python
 text2 = (
-    "LangGraph is a library for building stateful, multi-actor applications with LLMs"
+    "LangGraph 是一个用于使用 LLM 构建有状态、多参与者应用程序的库"
 )
 two_vectors = embeddings.embed_documents([text, text2])
 for vector in two_vectors:
-    print(str(vector)[:100])  # Show the first 100 characters of the vector
+    print(str(vector)[:100])  # 显示向量的前 100 个字符
 ```
 
-### Async usage
+### 异步用法
 
-`PerplexityEmbeddings` also exposes async methods:
+`PerplexityEmbeddings` 也提供异步方法：
 
 ```python
 single_vector = await embeddings.aembed_query(text)
@@ -130,11 +130,11 @@ two_vectors = await embeddings.aembed_documents([text, text2])
 ```
 
 <Note>
-Perplexity returns base64-encoded signed int8 embeddings. `PerplexityEmbeddings` decodes these into `list[float]` values in the range `[-128, 127]`. The magnitude is preserved from the API's quantized output; cosine similarity is unaffected by the lack of unit-length normalization.
+Perplexity 返回的是经过 base64 编码的有符号 int8 嵌入向量。`PerplexityEmbeddings` 会将其解码为范围在 `[-128, 127]` 内的 `list[float]` 值。其大小会保留 API 量化输出中的值；未进行单位长度归一化不会影响余弦相似度。
 </Note>
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation on `PerplexityEmbeddings` features and configuration options, please refer to the [API reference](https://reference.langchain.com/python/langchain-perplexity/embeddings/PerplexityEmbeddings) and the [Perplexity Embeddings API documentation](https://docs.perplexity.ai/api-reference/embeddings-post).
+有关 `PerplexityEmbeddings` 功能和配置选项的详细文档，请参阅 [API 参考](https://reference.langchain.com/python/langchain-perplexity/embeddings/PerplexityEmbeddings) 和 [Perplexity Embeddings API 文档](https://docs.perplexity.ai/api-reference/embeddings-post)。

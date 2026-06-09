@@ -1,26 +1,26 @@
 ---
-title: "Hugging Face integration"
+title: "Hugging Face 集成"
 sidebarTitle: HuggingFaceEmbeddings
-description: "Integrate with Hugging Face embedding models using LangChain Python."
+description: "使用 LangChain Python 与 Hugging Face 嵌入模型集成。"
 ---
 
-LangChain supports three ways to use Hugging Face embedding models:
+LangChain 支持通过三种方式使用 Hugging Face 嵌入模型：
 
-- **Local inference** via `HuggingFaceEmbeddings`: downloads the model and runs it in-process with [Sentence Transformers](https://sbert.net).
-- **Inference Providers and dedicated Inference Endpoints** via `HuggingFaceEndpointEmbeddings`: serverless or dedicated hosted inference through Hugging Face.
-- **Self-hosted at scale** via [Text Embeddings Inference (TEI)](/oss/integrations/embeddings/text_embeddings_inference): Hugging Face's production inference server, pointed at by `HuggingFaceEndpointEmbeddings`.
+- **本地推理**：通过 `HuggingFaceEmbeddings` 下载模型，并使用 [Sentence Transformers](https://sbert.net) 在进程内运行。
+- **Inference Providers 和专用 Inference Endpoints**：通过 `HuggingFaceEndpointEmbeddings` 使用 Hugging Face 提供的无服务器或专用托管推理服务。
+- **大规模自托管**：通过 [Text Embeddings Inference (TEI)](/oss/integrations/embeddings/text_embeddings_inference) 实现，这是 Hugging Face 的生产级推理服务器，可由 `HuggingFaceEndpointEmbeddings` 指向使用。
 
-All three use the same `Embeddings` interface, so you can start local and graduate to a hosted or self-hosted deployment without changing the rest of your application.
+这三种方式都使用相同的 `Embeddings` 接口，因此你可以先从本地开始，之后升级到托管或自托管部署，而无需修改应用程序的其他部分。
 
-## Setup
+## 设置
 
 ```shell
 pip install -qU langchain-huggingface
 ```
 
-## Local embeddings
+## 本地嵌入
 
-Generate embeddings locally via `sentence-transformers`. This downloads the model weights the first time you run it.
+通过 `sentence-transformers` 在本地生成嵌入。首次运行时会下载模型权重。
 
 ```python
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -34,13 +34,13 @@ query_result = embeddings.embed_query("This is a test document.")
 doc_result = embeddings.embed_documents(["This is a test document."])
 ```
 
-See the dedicated [Sentence Transformers guide](/oss/integrations/embeddings/sentence_transformers) for model selection, GPU configuration, and query/document prompts.
+有关模型选择、GPU 配置以及查询/文档提示词，请参阅专门的 [Sentence Transformers 指南](/oss/integrations/embeddings/sentence_transformers)。
 
-## Hugging Face Inference Endpoints and Providers
+## Hugging Face Inference Endpoints 和 Providers
 
-If you prefer not to download models locally, you can access embedding models through [Hugging Face Inference Providers](https://huggingface.co/docs/inference-providers) or a dedicated [Inference Endpoint](https://huggingface.co/inference-endpoints/dedicated). Both expose open-source embedding models on Hugging Face's scalable serverless infrastructure.
+如果你不想在本地下载模型，可以通过 [Hugging Face Inference Providers](https://huggingface.co/docs/inference-providers) 或专用的 [Inference Endpoint](https://huggingface.co/inference-endpoints/dedicated) 访问嵌入模型。两者都在 Hugging Face 可扩展的无服务器基础设施上提供开源嵌入模型。
 
-First, get a token from [your Hugging Face settings](https://huggingface.co/settings/tokens):
+首先，从[你的 Hugging Face 设置](https://huggingface.co/settings/tokens)中获取令牌：
 
 ```python
 import os
@@ -49,7 +49,7 @@ from getpass import getpass
 os.environ["HUGGINGFACEHUB_API_TOKEN"] = getpass()
 ```
 
-Then use `HuggingFaceEndpointEmbeddings`:
+然后使用 `HuggingFaceEndpointEmbeddings`：
 
 ```python
 from langchain_huggingface import HuggingFaceEndpointEmbeddings
@@ -61,7 +61,7 @@ embeddings = HuggingFaceEndpointEmbeddings(
 query_result = embeddings.embed_query("This is a test document.")
 ```
 
-To route through a specific Inference Provider (e.g., `hf-inference`, `sambanova`, `together`), pass `provider=`:
+要通过特定的 Inference Provider（例如 `hf-inference`、`sambanova`、`together`）进行路由，请传入 `provider=`：
 
 ```python
 embeddings = HuggingFaceEndpointEmbeddings(
@@ -70,8 +70,8 @@ embeddings = HuggingFaceEndpointEmbeddings(
 )
 ```
 
-The full list of providers and their supported models is in the [Inference Providers documentation](https://huggingface.co/docs/inference-providers).
+完整的提供商列表及其支持的模型，请参阅 [Inference Providers 文档](https://huggingface.co/docs/inference-providers)。
 
-## Self-hosted with Text Embeddings Inference
+## 使用 Text Embeddings Inference 自托管
 
-For production-scale serving of Sentence Transformers models on your own infrastructure, use [Text Embeddings Inference (TEI)](https://github.com/huggingface/text-embeddings-inference). TEI handles batching, GPU acceleration, and exposes an OpenAI-compatible API. See the [TEI integration guide](/oss/integrations/embeddings/text_embeddings_inference) for a walkthrough.
+如果要在自己的基础设施上以生产级规模提供 Sentence Transformers 模型服务，请使用 [Text Embeddings Inference (TEI)](https://github.com/huggingface/text-embeddings-inference)。TEI 负责处理批处理、GPU 加速，并提供兼容 OpenAI 的 API。有关完整流程，请参阅 [TEI 集成指南](/oss/integrations/embeddings/text_embeddings_inference)。

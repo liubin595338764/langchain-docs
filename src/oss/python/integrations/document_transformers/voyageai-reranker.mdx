@@ -1,13 +1,13 @@
 ---
-title: "VoyageAI reranker integration"
-description: "Integrate with the VoyageAI reranker document transformer using LangChain Python."
+title: "VoyageAI 重排序器集成"
+description: "使用 LangChain Python 集成 VoyageAI 重排序器文档转换器。"
 ---
 
 import LangchainCommunityUnmaintained from '/snippets/oss/langchain-community-unmaintained.mdx';
 
->[Voyage AI](https://www.voyageai.com/) provides cutting-edge embedding/vectorizations models.
+>[Voyage AI](https://www.voyageai.com/) 提供先进的嵌入/向量化模型。
 
-This notebook shows how to use [Voyage AI's rerank endpoint](https://api.voyageai.com/v1/rerank) in a retriever. This builds on top of ideas in the ContextualCompressionRetriever.
+本笔记本展示如何在检索器中使用 [Voyage AI 的 rerank 端点](https://api.voyageai.com/v1/rerank)。这基于 ContextualCompressionRetriever 中的思路构建。
 
 ```python
 pip install -qU  voyageai
@@ -17,36 +17,36 @@ pip install -qU  langchain-voyageai
 ```python
 pip install -qU  faiss
 
-# OR  (depending on Python version)
+# 或者（取决于 Python 版本）
 
 pip install -qU  faiss-cpu
 ```
 
 ```python
-# To obtain your key, create an account on https://www.voyageai.com
+# 要获取你的密钥，请在 https://www.voyageai.com 上创建账户
 
 import getpass
 import os
 
 if "VOYAGE_API_KEY" not in os.environ:
-    os.environ["VOYAGE_API_KEY"] = getpass.getpass("Voyage AI API Key:")
+    os.environ["VOYAGE_API_KEY"] = getpass.getpass("Voyage AI API 密钥:")
 ```
 
 ```python
-# Helper function for printing docs
+# 用于打印文档的辅助函数
 
 
 def pretty_print_docs(docs):
     print(
         f"\n{'-' * 100}\n".join(
-            [f"Document {i + 1}:\n\n" + d.page_content for i, d in enumerate(docs)]
+            [f"文档 {i + 1}:\n\n" + d.page_content for i, d in enumerate(docs)]
         )
     )
 ```
 
-## Set up the base vector store retriever
+## 设置基础向量存储检索器
 
-Let's start by initializing a simple vector store retriever and storing the 2023 State of the Union speech (in chunks). We can set up the retriever to retrieve a high number (20) of docs. You can use any of the following Embeddings models: ([source](https://docs.voyageai.com/docs/embeddings)):
+我们先初始化一个简单的向量存储检索器，并存储 2023 年国情咨文演讲（按块切分）。我们可以将检索器设置为检索较多数量（20）的文档。你可以使用以下任意 Embeddings 模型：([来源](https://docs.voyageai.com/docs/embeddings))：
 
 - `voyage-4-large`
 - `voyage-4`
@@ -79,7 +79,7 @@ retriever = FAISS.from_documents(
     texts, VoyageAIEmbeddings(model="voyage-law-2")
 ).as_retriever(search_kwargs={"k": 20})
 
-query = "What did the president say about Ketanji Brown Jackson"
+query = "总统对 Ketanji Brown Jackson 说了什么"
 docs = retriever.invoke(query)
 pretty_print_docs(docs)
 ```
@@ -293,9 +293,9 @@ And we will, as one people.
 One America.
 ```
 
-## Doing reranking with VoyageAIRerank
+## 使用 VoyageAIRerank 进行重排序
 
-Now let's wrap our base retriever with a `ContextualCompressionRetriever`. We'll use the Voyage AI reranker to rerank the returned results. You can use any of the following Reranking models: ([source](https://docs.voyageai.com/docs/reranker)):
+现在让我们用 `ContextualCompressionRetriever` 包装基础检索器。我们将使用 Voyage AI 重排序器对返回的结果进行重排序。你可以使用以下任意一种重排序模型：（[来源](https://docs.voyageai.com/docs/reranker)）：
 
 - `rerank-2.5`
 - `rerank-2.5-lite`
@@ -349,7 +349,7 @@ I know what works: Investing in crime prevention and community police officers w
 So let’s not abandon our streets. Or choose between safety and equal justice.
 ```
 
-You can of course use this retriever within a QA pipeline
+当然，你也可以在 QA 流水线中使用此检索器
 
 ```python
 from langchain_classic.chains import RetrievalQA
