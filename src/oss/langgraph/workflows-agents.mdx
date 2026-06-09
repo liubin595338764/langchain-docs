@@ -1,32 +1,32 @@
 ---
-title: Workflows and agents
-sidebarTitle: Workflows + agents
+title: 工作流和智能体
+sidebarTitle: 工作流 + 智能体
 ---
 
-This guide reviews common workflow and agent patterns.
+本指南回顾常见的工作流和智能体模式。
 
-- Workflows have predetermined code paths and are designed to operate in a certain order.
-- Agents are dynamic and define their own processes and tool usage.
+- 工作流具有预先确定的代码路径，并被设计为按特定顺序运行。
+- 智能体是动态的，会定义自己的流程和工具使用方式。
 
-![Agent Workflow](/oss/images/agent_workflow.png)
+![智能体工作流](/oss/images/agent_workflow.png)
 
-LangGraph offers several benefits when building agents and workflows, including [persistence](/oss/langgraph/persistence), [streaming](/oss/langgraph/streaming), and support for debugging as well as [deployment](/oss/langgraph/deploy).
+LangGraph 在构建智能体和工作流时提供了多种优势，包括[持久化](/oss/langgraph/persistence)、[流式传输](/oss/langgraph/streaming)，以及对调试和[部署](/oss/langgraph/deploy)的支持。
 
 <Tip>
-Trace and compare these workflow patterns with [LangSmith](https://smith.langchain.com). Follow the [tracing quickstart](/langsmith/trace-with-langgraph) to see how data flows through each step. We recommend you also set up [LangSmith Engine](/langsmith/engine) which monitors your traces, detects issues, and proposes fixes.
+使用 [LangSmith](https://smith.langchain.com) 跟踪并比较这些工作流模式。按照[跟踪快速入门](/langsmith/trace-with-langgraph)查看数据如何流经每个步骤。我们还建议你设置 [LangSmith Engine](/langsmith/engine)，它可以监控你的跟踪记录、检测问题并提出修复建议。
 </Tip>
 
-## Setup
+## 设置
 
-To build a workflow or agent, you can use [any chat model](/oss/integrations/chat) that supports structured outputs and tool calling. The following example uses Anthropic:
+要构建工作流或智能体，你可以使用任何支持结构化输出和工具调用的[聊天模型](/oss/integrations/chat)。以下示例使用 Anthropic：
 
 :::python
-1. Install dependencies:
+1. 安装依赖：
 ```bash
 pip install langchain_core langchain-anthropic langgraph
 ```
 
-2. Initialize the LLM:
+2. 初始化 LLM：
 
 ```python
 import os
@@ -46,7 +46,7 @@ llm = ChatAnthropic(model="claude-sonnet-4-6")
 :::
 
 :::js
-1. Install dependencies
+1. 安装依赖
 <CodeGroup>
 ```bash npm
 npm install @langchain/langgraph @langchain/core
@@ -65,7 +65,7 @@ bun add @langchain/langgraph @langchain/core
 ```
 </CodeGroup>
 
-2. Initialize the LLM:
+2. 初始化 LLM：
 
 ```typescript
 import { ChatAnthropic } from "@langchain/anthropic";
@@ -77,11 +77,11 @@ const llm = new ChatAnthropic({
 ```
 :::
 
-## LLMs and augmentations
+## LLM 和增强能力
 
-Workflows and agentic systems are based on LLMs and the various augmentations you add to them. [Tool calling](/oss/langchain/tools), [structured outputs](/oss/langchain/structured-output), and [short term memory](/oss/langchain/short-term-memory) are a few options for tailoring LLMs to your needs.
+工作流和智能体系统基于 LLM 以及你为其添加的各种增强能力。[工具调用](/oss/langchain/tools)、[结构化输出](/oss/langchain/structured-output)和[短期记忆](/oss/langchain/short-term-memory)都是让 LLM 更符合你需求的几种方式。
 
-![LLM augmentations](/oss/images/augmented_llm.png)
+![LLM 增强能力](/oss/images/augmented_llm.png)
 
 :::python
 ```python
@@ -164,14 +164,14 @@ console.log(msg.tool_calls);
 ```
 :::
 
-## Prompt chaining
+## 提示链
 
-Prompt chaining is when each LLM call processes the output of the previous call. It's often used for performing well-defined tasks that can be broken down into smaller, verifiable steps. Some examples include:
+提示链是指每次 LLM 调用都会处理上一次调用的输出。它通常用于执行定义明确、可以拆分为更小且可验证步骤的任务。一些示例包括：
 
-- Translating documents into different languages
-- Verifying generated content for consistency
+- 将文档翻译成不同语言
+- 验证生成内容的一致性
 
-![Prompt chaining](/oss/images/prompt_chain.png)
+![提示链](/oss/images/prompt_chain.png)
 
 :::python
 <CodeGroup>
@@ -446,17 +446,17 @@ for await (const step of stream) {
 </CodeGroup>
 :::
 
-## Parallelization
+## 并行化
 
-With parallelization, LLMs work simultaneously on a task. This is either done by running multiple independent subtasks at the same time, or running the same task multiple times to check for different outputs. Parallelization is commonly used to:
+通过并行化，LLM 可以同时处理一个任务。这可以通过同时运行多个独立子任务来完成，也可以通过多次运行同一个任务来检查不同的输出。并行化通常用于：
 
-- Split up subtasks and run them in parallel, which increases speed
-- Run tasks multiple times to check for different outputs, which increases confidence
+- 拆分子任务并并行运行，从而提高速度
+- 多次运行任务以检查不同输出，从而提高置信度
 
-Some examples include:
+一些示例包括：
 
-- Running one subtask that processes a document for keywords, and a second subtask to check for formatting errors
-- Running a task multiple times that scores a document for accuracy based on different criteria, like the number of citations, the number of sources used, and the quality of the sources
+- 运行一个子任务来处理文档中的关键词，同时运行第二个子任务来检查格式错误
+- 多次运行一个任务，根据不同标准为文档准确性打分，例如引用数量、使用的来源数量以及来源质量
 
 ![parallelization.png](/oss/images/parallelization.png)
 
@@ -706,9 +706,9 @@ for await (const step of stream) {
 </CodeGroup>
 :::
 
-## Routing
+## 路由
 
-Routing workflows process inputs and then directs them to context-specific tasks. This allows you to define specialized flows for complex tasks. For example, a workflow built to answer product related questions might process the type of question first, and then route the request to specific processes for pricing, refunds, returns, etc.
+路由工作流会处理输入，然后将其导向与上下文相关的任务。这让你可以为复杂任务定义专门的流程。例如，一个用于回答产品相关问题的工作流，可能会先处理问题类型，然后将请求路由到定价、退款、退货等具体流程。
 
 ![routing.png](/oss/images/routing.png)
 
@@ -1102,17 +1102,17 @@ for await (const step of stream) {
 </CodeGroup>
 :::
 
-## Orchestrator-worker
+## 编排器-工作器
 
-In an orchestrator-worker configuration, the orchestrator:
+在编排器-工作器配置中，编排器会：
 
-- Breaks down tasks into subtasks
-- Delegates subtasks to workers
-- Synthesizes worker outputs into a final result
+- 将任务拆分为子任务
+- 将子任务委派给工作器
+- 将工作器输出综合成最终结果
 
 ![worker.png](/oss/images/worker.png)
 
-Orchestrator-worker workflows provide more flexibility and are often used when subtasks cannot be predefined the way they can with [parallelization](#parallelization). This is common with workflows that write code or need to update content across multiple files. For example, a workflow that needs to update installation instructions for multiple Python libraries across an unknown number of documents might use this pattern.
+编排器-工作器工作流提供了更高的灵活性，通常用于子任务无法像[并行化](#parallelization)那样预先定义的场景。这在需要编写代码或跨多个文件更新内容的工作流中很常见。例如，一个需要在未知数量的文档中更新多个 Python 库安装说明的工作流，可能会使用这种模式。
 
 :::python
 <CodeGroup>
@@ -1310,9 +1310,9 @@ for await (const step of stream) {
 </CodeGroup>
 :::
 
-### Creating workers in LangGraph
+### 在 LangGraph 中创建工作器
 
-Orchestrator-worker workflows are common and LangGraph has built-in support for them. The `Send` API lets you dynamically create worker nodes and send them specific inputs. Each worker has its own state, and all worker outputs are written to a shared state key that is accessible to the orchestrator graph. This gives the orchestrator access to all worker output and allows it to synthesize them into a final output. The example below iterates over a list of sections and uses the `Send` API to send a section to each worker.
+编排器-工作器工作流很常见，LangGraph 对其提供了内置支持。`Send` API 允许你动态创建工作器节点，并向它们发送特定输入。每个工作器都有自己的状态，所有工作器的输出都会写入一个共享状态键，编排器图可以访问该键。这让编排器能够访问所有工作器输出，并将它们综合成最终输出。下面的示例会遍历一个章节列表，并使用 `Send` API 将一个章节发送给每个工作器。
 
 
 :::python
@@ -1513,11 +1513,11 @@ console.log(state.finalReport);
 ```
 :::
 
-## Evaluator-optimizer
+## 评估器-优化器
 
-In evaluator-optimizer workflows, one LLM call creates a response and the other evaluates that response. If the evaluator or a [human-in-the-loop](/oss/langgraph/interrupts) determines the response needs refinement, feedback is provided and the response is recreated. This loop continues until an acceptable response is generated.
+在评估器-优化器工作流中，一次 LLM 调用会创建响应，另一次调用会评估该响应。如果评估器或[人在环路](/oss/langgraph/interrupts)判断响应需要改进，就会提供反馈并重新创建响应。这个循环会持续进行，直到生成可接受的响应。
 
-Evaluator-optimizer workflows are commonly used when there's particular success criteria for a task, but iteration is required to meet that criteria. For example, there's not always a perfect match when translating text between two languages. It might take a few iterations to generate a translation with the same meaning across the two languages.
+当任务有特定成功标准，但需要迭代才能满足该标准时，评估器-优化器工作流很常用。例如，在两种语言之间翻译文本时，并不总是能一次就得到完美匹配。可能需要几轮迭代，才能生成在两种语言中含义一致的翻译。
 
 ![evaluator_optimizer.png](/oss/images/evaluator_optimizer.png)
 
@@ -1806,14 +1806,14 @@ for await (const step of stream) {
 </CodeGroup>
 :::
 
-## Agents
+## 智能体
 
-Agents are typically implemented as an LLM performing actions using [tools](/oss/langchain/tools). They operate in continuous feedback loops, and are used in situations where problems and solutions are unpredictable. Agents have more autonomy than workflows, and can make decisions about the tools they use and how to solve problems. You can still define the available toolset and guidelines for how agents behave.
+智能体通常实现为一个使用[工具](/oss/langchain/tools)执行动作的 LLM。它们在持续反馈循环中运行，适用于问题和解决方案都不可预测的场景。与工作流相比，智能体拥有更高的自主性，可以决定使用哪些工具以及如何解决问题。你仍然可以定义可用工具集和智能体行为准则。
 
 ![agent.png](/oss/images/agent.png)
 
 <Note>
-To get started with agents, see the [quickstart](/oss/langchain/quickstart) or read more about [how they work](/oss/langchain/agents) in LangChain.
+要开始使用智能体，请参阅[快速入门](/oss/langchain/quickstart)，或在 LangChain 中进一步了解[它们如何工作](/oss/langchain/agents)。
 </Note>
 
 :::python
@@ -2182,9 +2182,9 @@ for await (const step of stream) {
 
 ### ToolNode
 
-@[`ToolNode`] is a prebuilt node that executes tools in LangGraph workflows. It handles parallel tool execution, error handling, and state injection automatically.
+@[`ToolNode`] 是一个预构建节点，用于在 LangGraph 工作流中执行工具。它会自动处理并行工具执行、错误处理和状态注入。
 
-Use @[`ToolNode`] when you need fine-grained control over how your graph executes tools. This is the building block that powers tool execution in many LangGraph agent patterns.
+当你需要精细控制图如何执行工具时，请使用 @[`ToolNode`]。它是许多 LangGraph 智能体模式中驱动工具执行的基础构建块。
 
 :::python
 

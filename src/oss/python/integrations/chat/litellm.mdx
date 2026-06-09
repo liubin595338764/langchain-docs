@@ -1,49 +1,49 @@
 ---
-title: "ChatLiteLLM and ChatLiteLLMRouter integration"
-description: "Integrate with the ChatLiteLLM and ChatLiteLLMRouter chat model using LangChain Python."
+title: "ChatLiteLLM 和 ChatLiteLLMRouter 集成"
+description: "使用 LangChain Python 集成 ChatLiteLLM 和 ChatLiteLLMRouter 聊天模型。"
 ---
 
-[LiteLLM](https://github.com/BerriAI/litellm) is a library that simplifies calling Anthropic, Azure, Huggingface, Replicate, etc.
+[LiteLLM](https://github.com/BerriAI/litellm) 是一个用于简化调用 Anthropic、Azure、Huggingface、Replicate 等服务的库。
 
-This page covers how to get started using LangChain with the LiteLLM I/O library.
+本页面介绍如何开始将 LangChain 与 LiteLLM I/O 库配合使用。
 
-This integration provides two chat model classes:
+此集成提供了两个聊天模型类：
 
-- @[ChatLiteLLM]: The main LangChain chat wrapper for LiteLLM.
-- @[ChatLiteLLMRouter]: A `ChatLiteLLM` wrapper that leverages LiteLLM's Router for load balancing and fallbacks.
+- @[ChatLiteLLM]：LiteLLM 的主要 LangChain 聊天封装器。
+- @[ChatLiteLLMRouter]：一个利用 LiteLLM Router 实现负载均衡和回退机制的 `ChatLiteLLM` 封装器。
 
-The package also ships @[LiteLLMEmbeddings], @[LiteLLMEmbeddingsRouter], and @[LiteLLMOCRLoader]. See the [providers page](/oss/integrations/providers/litellm) for details.
+该包还提供 @[LiteLLMEmbeddings]、@[LiteLLMEmbeddingsRouter] 和 @[LiteLLMOCRLoader]。详情请参阅[提供商页面](/oss/integrations/providers/litellm)。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | JS support| Downloads | Version |
+| 类 | 包 | 可序列化 | JS 支持 | 下载量 | 版本 |
 | :---  | :--- | :---: |  :---: | :---: | :---: |
-| @[ChatLiteLLM] | [`langchain-litellm`](https://pypi.org/project/langchain-litellm/)| ❌ | ❌ | ![PyPI - Downloads](https://img.shields.io/pypi/dm/langchain-litellm?style=flat-square&label=%20) | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-litellm?style=flat-square&label=%20) |
-| @[ChatLiteLLMRouter] | [`langchain-litellm`](https://pypi.org/project/langchain-litellm/)| ❌ | ❌ | ![PyPI - Downloads](https://img.shields.io/pypi/dm/langchain-litellm?style=flat-square&label=%20) | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-litellm?style=flat-square&label=%20) |
+| @[ChatLiteLLM] | [`langchain-litellm`](https://pypi.org/project/langchain-litellm/)| ❌ | ❌ | ![PyPI - 下载量](https://img.shields.io/pypi/dm/langchain-litellm?style=flat-square&label=%20) | ![PyPI - 版本](https://img.shields.io/pypi/v/langchain-litellm?style=flat-square&label=%20) |
+| @[ChatLiteLLMRouter] | [`langchain-litellm`](https://pypi.org/project/langchain-litellm/)| ❌ | ❌ | ![PyPI - 下载量](https://img.shields.io/pypi/dm/langchain-litellm?style=flat-square&label=%20) | ![PyPI - 版本](https://img.shields.io/pypi/v/langchain-litellm?style=flat-square&label=%20) |
 
-### Model features
+### 模型特性
 
-| [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output) | Image input | Audio input | Video input | [Token-level streaming](/oss/integrations/chat/litellm#async-and-streaming-functionality) | [Native async](/oss/integrations/chat/litellm#async-and-streaming-functionality) | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output) | 图像输入 | 音频输入 | 视频输入 | [Token 级流式传输](/oss/integrations/chat/litellm#async-and-streaming-functionality) | [原生异步](/oss/integrations/chat/litellm#async-and-streaming-functionality) | [Token 使用量](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
 | :---: | :---: | :---: |  :---: | :---: | :---: | :---: | :---: | :---: |
 | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
 
-### Setup
+### 设置
 
-To access `ChatLiteLLM` and `ChatLiteLLMRouter` models, you'll need to install the `langchain-litellm` package and create an OpenAI, Anthropic, Azure, Replicate, OpenRouter, Hugging Face, Together AI, or Cohere account. Then, you have to get an API key and export it as an environment variable.
+要访问 `ChatLiteLLM` 和 `ChatLiteLLMRouter` 模型，你需要安装 `langchain-litellm` 包，并创建 OpenAI、Anthropic、Azure、Replicate、OpenRouter、Hugging Face、Together AI 或 Cohere 账户。然后，你需要获取 API 密钥，并将其导出为环境变量。
 
-## Credentials
+## 凭证
 
-You have to choose the LLM provider you want and sign up with them to get their API key.
+你需要选择想要使用的 LLM 提供商，并注册获取其 API 密钥。
 
-### Example - Anthropic
+### 示例 - Anthropic
 
-Head to the [Claude console](https://console.anthropic.com) to sign up and generate a Claude API key. Once you've done this set the `ANTHROPIC_API_KEY` environment variable:
+前往 [Claude 控制台](https://console.anthropic.com) 注册并生成 Claude API 密钥。完成后，设置 `ANTHROPIC_API_KEY` 环境变量：
 
-### Example - OpenAI
+### 示例 - OpenAI
 
-Head to [platform.openai.com/api-keys](https://platform.openai.com/api-keys) to sign up for OpenAI and generate an API key. Once you've done this, set the OPENAI_API_KEY environment variable.
+前往 [platform.openai.com/api-keys](https://platform.openai.com/api-keys) 注册 OpenAI 并生成 API 密钥。完成后，设置 OPENAI_API_KEY 环境变量。
 
 ```python
 ## Set ENV variables
@@ -53,19 +53,19 @@ os.environ["OPENAI_API_KEY"] = "your-openai-key"
 os.environ["ANTHROPIC_API_KEY"] = "your-anthropic-key"
 ```
 
-### Installation
+### 安装
 
-The LangChain LiteLLM integration is available in the `langchain-litellm` package:
+LangChain LiteLLM 集成可通过 `langchain-litellm` 包使用：
 
 ```python
 pip install -qU langchain-litellm
 ```
 
-## Instantiation
+## 实例化
 
 ### ChatLiteLLM
 
-You can instantiate a `ChatLiteLLM` model by providing a `model` name [supported by LiteLLM](https://docs.litellm.ai/docs/providers).
+你可以通过提供一个 [LiteLLM 支持的](https://docs.litellm.ai/docs/providers) `model` 名称来实例化 `ChatLiteLLM` 模型。
 
 ```python
 from langchain_litellm import ChatLiteLLM
@@ -75,7 +75,7 @@ llm = ChatLiteLLM(model="gpt-5.4-nano", temperature=0.1)
 
 ### ChatLiteLLMRouter
 
-You can also leverage LiteLLM's routing capabilities by defining your model list as specified in the [LiteLLM routing documentation](https://docs.litellm.ai/docs/routing).
+你也可以按照 [LiteLLM 路由文档](https://docs.litellm.ai/docs/routing)中的说明定义模型列表，从而利用 LiteLLM 的路由能力。
 
 ```python
 from langchain_litellm import ChatLiteLLMRouter
@@ -105,9 +105,9 @@ litellm_router = Router(model_list=model_list)
 llm = ChatLiteLLMRouter(router=litellm_router, model_name="gpt-5.4", temperature=0.1)
 ```
 
-## Invocation
+## 调用
 
-Whether you've instantiated a `ChatLiteLLM` or a `ChatLiteLLMRouter`, you can now use the ChatModel through LangChain's API.
+无论你实例化的是 `ChatLiteLLM` 还是 `ChatLiteLLMRouter`，现在都可以通过 LangChain 的 API 使用 ChatModel。
 
 ```python
 response = await llm.ainvoke(
@@ -120,9 +120,9 @@ print(response)
 content='Neutral' additional_kwargs={} response_metadata={'token_usage': Usage(completion_tokens=2, prompt_tokens=30, total_tokens=32, completion_tokens_details=CompletionTokensDetailsWrapper(accepted_prediction_tokens=0, audio_tokens=0, reasoning_tokens=0, rejected_prediction_tokens=0, text_tokens=None), prompt_tokens_details=PromptTokensDetailsWrapper(audio_tokens=0, cached_tokens=0, text_tokens=None, image_tokens=None)), 'model': 'gpt-3.5-turbo', 'finish_reason': 'stop', 'model_name': 'gpt-3.5-turbo'} id='run-ab6a3b21-eae8-4c27-acb2-add65a38221a-0' usage_metadata={'input_tokens': 30, 'output_tokens': 2, 'total_tokens': 32}
 ```
 
-## Async and streaming functionality
+## 异步和流式功能
 
-`ChatLiteLLM` and `ChatLiteLLMRouter` also support async and streaming functionality:
+`ChatLiteLLM` 和 `ChatLiteLLMRouter` 也支持异步和流式功能：
 
 ```python
 async for token in llm.astream("Hello, please explain how antibiotics work"):
@@ -137,13 +137,13 @@ There are several different mechanisms by which antibiotics work. Some antibioti
 It is important to note that antibiotics only work against bacterial infections and not viral infections. It is also crucial to take antibiotics as prescribed by a healthcare professional and to complete the full course of treatment, even if symptoms improve before the medication is finished. This helps to prevent antibiotic resistance, where bacteria become resistant to the effects of antibiotics.
 ```
 
-## Advanced features
+## 高级功能
 
-### Vertex AI grounding (Google Search)
+### Vertex AI grounding（Google Search）
 
-Use Google Search grounding with Vertex AI models (e.g., `gemini-3.5-flash`). Citations and metadata are returned in `response_metadata` (batch) or `additional_kwargs` (streaming).
+在 Vertex AI 模型（例如 `gemini-3.5-flash`）中使用 Google Search grounding。引用和元数据会返回在 `response_metadata`（批量）或 `additional_kwargs`（流式）中。
 
-**Setup**
+**设置**
 
 ```python
 import os
@@ -155,7 +155,7 @@ os.environ["VERTEX_LOCATION"] = "us-central1"
 llm = ChatLiteLLM(model="vertex_ai/gemini-2.5-flash", temperature=0)
 ```
 
-**Batch usage**
+**批量用法**
 
 ```python
 # Invoke with Google Search tool enabled
@@ -171,7 +171,7 @@ if provider_fields:
     print(provider_fields[0])
 ```
 
-**Streaming usage**
+**流式用法**
 
 ```python
 stream = llm.stream(
@@ -188,6 +188,6 @@ for chunk in stream:
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `ChatLiteLLM` and `ChatLiteLLMRouter` features and configurations, see the @[langchain-litellm] API reference.
+有关所有 `ChatLiteLLM` 和 `ChatLiteLLMRouter` 功能与配置的详细文档，请参阅 @[langchain-litellm] API 参考。

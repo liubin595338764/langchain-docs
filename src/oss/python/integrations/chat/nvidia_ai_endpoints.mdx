@@ -1,50 +1,50 @@
 ---
-title: "ChatNVIDIA integration"
-description: "Integrate with ChatNVIDIA and ChatNVIDIADynamo chat models using LangChain Python."
+title: "ChatNVIDIA 集成"
+description: "使用 LangChain Python 集成 ChatNVIDIA 和 ChatNVIDIADynamo 聊天模型。"
 ---
 
-This will help you get started with NVIDIA [chat models](/oss/langchain/models). For detailed documentation of all `ChatNVIDIA` features and configurations head to the [API reference](https://reference.langchain.com/python/langchain-nvidia-ai-endpoints/chat_models/ChatNVIDIA).
+本文将帮助你开始使用 NVIDIA [聊天模型](/oss/langchain/models)。如需了解所有 `ChatNVIDIA` 功能和配置的详细文档，请访问 [API 参考](https://reference.langchain.com/python/langchain-nvidia-ai-endpoints/chat_models/ChatNVIDIA)。
 
-## Overview
+## 概述
 
-The `langchain-nvidia-ai-endpoints` package contains LangChain integrations for chat models and embeddings powered by [NVIDIA AI Foundation Models](https://www.nvidia.com/en-us/ai-data-science/foundation-models/), and hosted on the [NVIDIA API Catalog](https://build.nvidia.com/).
+`langchain-nvidia-ai-endpoints` 包包含由 [NVIDIA AI Foundation Models](https://www.nvidia.com/en-us/ai-data-science/foundation-models/) 提供支持、并托管在 [NVIDIA API Catalog](https://build.nvidia.com/) 上的聊天模型和嵌入模型的 LangChain 集成。
 
-A strong starting point is [Nemotron](https://www.nvidia.com/en-us/ai-data-science/foundation-models/nemotron/), NVIDIA's open model family purpose-built for agentic AI. Nemotron models use a hybrid Mamba-Transformer mixture-of-experts architecture that delivers leading accuracy and up to 3x higher throughput than comparable models, with up to 1M token context windows. Model weights, training data, and implementation recipes are published openly under the NVIDIA Open Model License.
+一个很好的起点是 [Nemotron](https://www.nvidia.com/en-us/ai-data-science/foundation-models/nemotron/)，这是 NVIDIA 专为智能体 AI 打造的开放模型家族。Nemotron 模型使用混合 Mamba-Transformer 专家混合架构，可提供领先的准确率，并且吞吐量最高可比同类模型提升 3 倍，同时支持最长 100 万 token 的上下文窗口。模型权重、训练数据和实现方法都已根据 NVIDIA Open Model License 公开发布。
 
-NVIDIA AI Foundation models run on NIM microservices: container images distributed through the [NVIDIA NGC Catalog](https://catalog.ngc.nvidia.com/) that expose a standard OpenAI-compatible API, optimized with TensorRT-LLM for maximum throughput. They can be accessed via the hosted [NVIDIA API Catalog](https://build.nvidia.com/) or deployed on-premises with an NVIDIA AI Enterprise license.
+NVIDIA AI Foundation 模型运行在 NIM 微服务上：这些容器镜像通过 [NVIDIA NGC Catalog](https://catalog.ngc.nvidia.com/) 分发，提供标准的 OpenAI 兼容 API，并使用 TensorRT-LLM 进行优化以实现最大吞吐量。你可以通过托管的 [NVIDIA API Catalog](https://build.nvidia.com/) 访问它们，也可以使用 NVIDIA AI Enterprise 许可证在本地部署。
 
-This page covers how to use LangChain to interact with NVIDIA models via `ChatNVIDIA`, including Nemotron and other models from the API Catalog.
+本页介绍如何使用 LangChain 通过 `ChatNVIDIA` 与 NVIDIA 模型交互，包括 Nemotron 以及 API Catalog 中的其他模型。
 
-For more information on accessing embedding models through this API, refer to the [`NVIDIAEmbeddings`](/oss/integrations/embeddings/nvidia_ai_endpoints) documentation.
+如需了解如何通过此 API 访问嵌入模型，请参阅 [`NVIDIAEmbeddings`](/oss/integrations/embeddings/nvidia_ai_endpoints) 文档。
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | JS support | Downloads | Version |
+| 类 | 包 | 可序列化 | JS 支持 | 下载量 | 版本 |
 | :--- | :--- | :---: |  :---: | :---: | :---: |
 | [`ChatNVIDIA`](https://reference.langchain.com/python/langchain-nvidia-ai-endpoints/chat_models/ChatNVIDIA) | [`langchain-nvidia-ai-endpoints`](https://reference.langchain.com/python/langchain-nvidia-ai-endpoints) | beta | ❌ | ![PyPI - Downloads](https://img.shields.io/pypi/dm/langchain_nvidia_ai_endpoints?style=flat-square&label=%20) | ![PyPI - Version](https://img.shields.io/pypi/v/langchain_nvidia_ai_endpoints?style=flat-square&label=%20) |
 
-### Model features
+### 模型特性
 
-| [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output) | [Image input](/oss/langchain/messages#multimodal) | Audio input | Video input | [Token-level streaming](/oss/langchain/streaming/) | Native async | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output) | [图像输入](/oss/langchain/messages#multimodal) | 音频输入 | 视频输入 | [Token 级流式输出](/oss/langchain/streaming/) | 原生异步 | [Token 使用量](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
 | :---: | :---: | :---: |  :---: | :---: | :---: | :---: | :---: | :---: |
 | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ |
 
-## Install the package
+## 安装包
 
 ```bash
 pip install -qU langchain-nvidia-ai-endpoints
 ```
 
-## Access the NVIDIA API Catalog
+## 访问 NVIDIA API Catalog
 
-To get access to the NVIDIA API Catalog, do the following:
+要获取 NVIDIA API Catalog 的访问权限，请按以下步骤操作：
 
-1. Create a free account on the [NVIDIA API Catalog](https://build.nvidia.com/) and log in.
-2. Click your profile icon, and then click **API Keys**. The **API Keys** page appears.
-3. Click **Generate API Key**. The **Generate API Key** window appears.
-4. Click **Generate Key**. You should see **API Key Granted**, and your key appears.
-5. Copy and save the key as `NVIDIA_API_KEY`.
-6. To verify your key, use the following code.
+1. 在 [NVIDIA API Catalog](https://build.nvidia.com/) 上创建一个免费账户并登录。
+2. 点击你的个人资料图标，然后点击 **API Keys**。随后会显示 **API Keys** 页面。
+3. 点击 **Generate API Key**。随后会显示 **Generate API Key** 窗口。
+4. 点击 **Generate Key**。你应该会看到 **API Key Granted**，并且你的密钥会显示出来。
+5. 复制并将该密钥保存为 `NVIDIA_API_KEY`。
+6. 要验证你的密钥，请使用以下代码。
 
 ```python
 import getpass
@@ -60,18 +60,18 @@ else:
     os.environ["NVIDIA_API_KEY"] = nvapi_key
 ```
 
-You can now use your key to access endpoints on the NVIDIA API Catalog.
+现在，你可以使用该密钥访问 NVIDIA API Catalog 上的端点。
 
-To enable automated tracing of your model calls, set your [LangSmith](/langsmith/home) API key:
+要启用模型调用的自动追踪，请设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```python
 os.environ["LANGSMITH_TRACING"] = "true"
 os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
 ```
 
-## Instantiation
+## 实例化
 
-Now we can access models in the NVIDIA API Catalog. [Nemotron](https://www.nvidia.com/en-us/ai-data-science/foundation-models/nemotron/) models are a recommended starting point for agentic and reasoning workloads:
+现在我们可以访问 NVIDIA API Catalog 中的模型。[Nemotron](https://www.nvidia.com/en-us/ai-data-science/foundation-models/nemotron/) 模型是处理智能体和推理工作负载的推荐起点：
 
 ```python
 from langchain_nvidia_ai_endpoints import ChatNVIDIA
@@ -80,22 +80,22 @@ from langchain_nvidia_ai_endpoints import ChatNVIDIA
 llm = ChatNVIDIA(model="nvidia/nemotron-3-super-120b-a12b")
 ```
 
-Any other model from the API Catalog can be used by passing its model ID:
+也可以通过传入模型 ID 来使用 API Catalog 中的任何其他模型：
 
 ```python
 llm = ChatNVIDIA(model="mistralai/mixtral-8x7b-instruct-v0.1")
 ```
 
-## Invocation
+## 调用
 
 ```python
 result = llm.invoke("Write a ballad about LangChain.")
 print(result.content)
 ```
 
-## Enable thinking mode
+## 启用思考模式
 
-Some NVIDIA reasoning models support a configurable thinking mode. Enable thinking for a single request by passing `thinking_mode=True` to `invoke`:
+一些 NVIDIA 推理模型支持可配置的思考模式。通过向 `invoke` 传入 `thinking_mode=True`，可以为单次请求启用思考：
 
 ```python
 from langchain_nvidia_ai_endpoints import ChatNVIDIA
@@ -106,14 +106,14 @@ response = model.invoke("Solve this step by step: 17 * 23", thinking_mode=True)
 print(response.content_blocks)
 ```
 
-Use `with_thinking_mode` when you want a reusable runnable with thinking enabled:
+如果你想要一个可复用且已启用思考的 runnable，请使用 `with_thinking_mode`：
 
 ```python
 thinking_model = model.with_thinking_mode(enabled=True)
 response = thinking_model.invoke("Solve this step by step: 17 * 23")
 ```
 
-To list models that are known to support thinking mode, call `get_available_models` and inspect `supports_thinking`. This queries the NVIDIA model-listing API, then filters the returned model metadata:
+要列出已知支持思考模式的模型，请调用 `get_available_models` 并检查 `supports_thinking`。这会查询 NVIDIA 模型列表 API，然后过滤返回的模型元数据：
 
 ```python
 thinking_models = [
@@ -121,9 +121,9 @@ thinking_models = [
 ]
 ```
 
-`ChatNVIDIA` translates `thinking_mode=True` into the control mechanism required by the selected model. Some models use request parameters, such as `chat_template_kwargs={"enable_thinking": True}`. Other models use prompt-based control, where LangChain appends a model-specific thinking prefix to the system message, or creates a system message if one is not present. If both mechanisms are configured for a model, request parameters take precedence.
+`ChatNVIDIA` 会将 `thinking_mode=True` 转换为所选模型所需的控制机制。有些模型使用请求参数，例如 `chat_template_kwargs={"enable_thinking": True}`。其他模型使用基于提示词的控制方式，LangChain 会向系统消息追加模型专用的思考前缀；如果没有系统消息，则会创建一个系统消息。如果某个模型同时配置了这两种机制，则请求参数优先。
 
-Do not pass `thinking_mode=True` when constructing `ChatNVIDIA`. Unknown constructor arguments become raw `model_kwargs`, which are merged directly into the API payload. The thinking-mode translation runs only for invocation kwargs or bound kwargs, so use one of these forms instead:
+不要在构造 `ChatNVIDIA` 时传入 `thinking_mode=True`。未知的构造函数参数会变成原始 `model_kwargs`，并直接合并到 API 负载中。思考模式转换只会针对调用参数或绑定参数运行，因此请改用以下形式之一：
 
 ```python
 response = model.invoke("Solve this step by step: 17 * 23", thinking_mode=True)
@@ -134,11 +134,11 @@ thinking_model = model.with_thinking_mode(enabled=True)
 response = thinking_model.invoke("Solve this step by step: 17 * 23")
 ```
 
-## Self-host with NVIDIA NIM Microservices
+## 使用 NVIDIA NIM Microservices 自托管
 
-When you are ready to deploy your AI application, you can self-host models with NVIDIA NIM. For more information, refer to [NVIDIA NIM Microservices](https://www.nvidia.com/en-us/ai-data-science/products/nim-microservices/).
+当你准备部署 AI 应用时，可以使用 NVIDIA NIM 自托管模型。如需了解更多信息，请参阅 [NVIDIA NIM Microservices](https://www.nvidia.com/en-us/ai-data-science/products/nim-microservices/)。
 
-The following code connects to locally hosted NIM Microservices.
+以下代码连接到本地托管的 NIM Microservices。
 
 ```python
 from langchain_nvidia_ai_endpoints import ChatNVIDIA, NVIDIAEmbeddings, NVIDIARerank
@@ -153,9 +153,9 @@ embedder = NVIDIAEmbeddings(base_url="http://localhost:8080/v1")
 ranker = NVIDIARerank(base_url="http://localhost:2016/v1")
 ```
 
-## Stream, batch, and async
+## 流式、批量和异步
 
-These models natively support streaming, and as is the case with all LangChain LLMs they expose a batch method to handle concurrent requests, as well as async methods for invoke, stream, and batch. Below are a few examples.
+这些模型原生支持流式输出，并且与所有 LangChain LLM 一样，它们提供了用于处理并发请求的批处理方法，以及用于 invoke、stream 和 batch 的异步方法。下面是几个示例。
 
 ```python
 print(llm.batch(["What's 2*3?", "What's 2*6?"]))
@@ -176,33 +176,33 @@ async for chunk in llm.astream(
     print(chunk.content, end="|")
 ```
 
-## Supported models
+## 支持的模型
 
-Querying `available_models` will still give you all of the other models offered by your API credentials.
+查询 `available_models` 仍会返回你的 API 凭据可访问的所有其他模型。
 
-The `playground_` prefix is optional.
+`playground_` 前缀是可选的。
 
 ```python
 ChatNVIDIA.get_available_models()
 # llm.get_available_models()
 ```
 
-## Model types
+## 模型类型
 
-All of these models above are supported and can be accessed via `ChatNVIDIA`.
+以上所有模型都受支持，并且可以通过 `ChatNVIDIA` 访问。
 
-Some model types support unique prompting techniques and chat messages. We will review a few important ones below.
+某些模型类型支持独特的提示技术和聊天消息。下面我们将介绍几个重要类型。
 
-**To find out more about a specific model, please navigate to the API section of an AI Foundation model [as linked here](https://catalog.ngc.nvidia.com/orgs/nvidia/teams/ai-foundation/models/codellama-13b/api).**
+**要了解某个具体模型的更多信息，请前往 AI Foundation 模型的 API 部分，[这里提供了链接示例](https://catalog.ngc.nvidia.com/orgs/nvidia/teams/ai-foundation/models/codellama-13b/api)。**
 
-### Nemotron models for agentic AI
+### 用于智能体 AI 的 Nemotron 模型
 
-[Nemotron](https://www.nvidia.com/en-us/ai-data-science/foundation-models/nemotron/) is NVIDIA's open model family purpose-built for agentic workflows. Key characteristics:
+[Nemotron](https://www.nvidia.com/en-us/ai-data-science/foundation-models/nemotron/) 是 NVIDIA 专为智能体工作流打造的开放模型家族。主要特点：
 
-- **Efficiency**: hybrid Mamba-Transformer MoE architecture delivers up to 3x higher throughput than comparable dense models
-- **Long context**: native support for up to 1M token context windows
-- **Agentic reasoning**: trained specifically for multi-step planning, tool use, and autonomous software engineering tasks
-- **Open**: weights, training recipes, and curated datasets published under the NVIDIA Open Model License
+- **效率**：混合 Mamba-Transformer MoE 架构的吞吐量最高可比同类稠密模型提升 3 倍
+- **长上下文**：原生支持最长 100 万 token 的上下文窗口
+- **智能体推理**：专门针对多步骤规划、工具使用和自主软件工程任务进行训练
+- **开放**：权重、训练方法和精选数据集根据 NVIDIA Open Model License 发布
 
 
 ```python
@@ -222,9 +222,9 @@ for txt in chain.stream({"input": "What are the key considerations when designin
     print(txt, end="")
 ```
 
-### General chat
+### 通用聊天
 
-Models such as `meta/llama3-8b-instruct` and `mistralai/mixtral-8x22b-instruct-v0.1` are good all-around models that you can use for with any LangChain chat messages. Example below.
+像 `meta/llama3-8b-instruct` 和 `mistralai/mixtral-8x22b-instruct-v0.1` 这样的模型是不错的通用模型，你可以将它们用于任何 LangChain 聊天消息。下面是示例。
 
 ```python
 from langchain_core.output_parsers import StrOutputParser
@@ -240,9 +240,9 @@ for txt in chain.stream({"input": "What's your name?"}):
     print(txt, end="")
 ```
 
-### Code generation
+### 代码生成
 
-These models accept the same arguments and input structure as regular chat models, but they tend to perform better on code-generation and structured code tasks. An example of this is `meta/codellama-70b`.
+这些模型接受与常规聊天模型相同的参数和输入结构，但它们通常在代码生成和结构化代码任务上表现更好。`meta/codellama-70b` 就是一个示例。
 
 ```python
 prompt = ChatPromptTemplate.from_messages(
@@ -260,11 +260,11 @@ for txt in chain.stream({"input": "How do I solve this fizz buzz problem?"}):
     print(txt, end="")
 ```
 
-## Multimodal
+## 多模态
 
-NVIDIA also supports multimodal inputs, meaning you can provide both images and text for the model to reason over. An example model supporting multimodal inputs is `nvidia/neva-22b`.
+NVIDIA 也支持多模态输入，这意味着你可以同时提供图像和文本，让模型基于它们进行推理。支持多模态输入的示例模型是 `nvidia/neva-22b`。
 
-Below is an example use:
+下面是一个使用示例：
 
 ```python
 import IPython
@@ -282,7 +282,7 @@ from langchain_nvidia_ai_endpoints import ChatNVIDIA
 llm = ChatNVIDIA(model="nvidia/neva-22b")
 ```
 
-#### Passing an image as a URL
+#### 以 URL 形式传入图像
 
 ```python
 from langchain.messages import HumanMessage
@@ -299,9 +299,9 @@ llm.invoke(
 )
 ```
 
-#### Passing an image as a base64 encoded string
+#### 以 base64 编码字符串形式传入图像
 
-At the moment, some extra processing happens client-side to support larger images like the one above. But for smaller images (and to better illustrate the process going on under the hood), we can directly pass in the image as shown below:
+目前，为了支持像上面那样的大图，客户端会进行一些额外处理。但对于较小的图像（也为了更好地说明底层发生的流程），我们可以像下面这样直接传入图像：
 
 ```python
 import IPython
@@ -336,18 +336,18 @@ llm.invoke(
 )
 ```
 
-#### Directly within the string
+#### 直接放在字符串中
 
-The NVIDIA API uniquely accepts images as base64 images inlined within `<img/>` HTML tags. While this isn't interoperable with other LLMs, you can directly prompt the model accordingly.
+NVIDIA API 独特地支持将图像作为 base64 图像内联到 `<img/>` HTML 标签中。虽然这与其他 LLM 不具备互操作性，但你可以相应地直接提示模型。
 
 ```python
 base64_with_mime_type = f"data:image/png;base64,{b64_string}"
 llm.invoke(f'What\'s in this image?\n<img src="{base64_with_mime_type}" />')
 ```
 
-## Example usage within a `RunnableWithMessageHistory`
+## 在 `RunnableWithMessageHistory` 中的使用示例
 
-Like any other integration, `ChatNVIDIA` is fine to support chat utilities like RunnableWithMessageHistory which is analogous to using `ConversationChain`. Below, we show the [LangChain `RunnableWithMessageHistory`](https://reference.langchain.com/python/langchain-core/runnables/history/RunnableWithMessageHistory) example applied to the `mistralai/mixtral-8x22b-instruct-v0.1` model.
+与其他集成一样，`ChatNVIDIA` 可以很好地支持类似 RunnableWithMessageHistory 的聊天实用工具，其作用类似于使用 `ConversationChain`。下面，我们展示将 [LangChain `RunnableWithMessageHistory`](https://reference.langchain.com/python/langchain-core/runnables/history/RunnableWithMessageHistory) 示例应用到 `mistralai/mixtral-8x22b-instruct-v0.1` 模型。
 
 ```python
 pip install -qU langchain
@@ -403,13 +403,13 @@ conversation.invoke(
 )
 ```
 
-## Tool calling
+## 工具调用
 
-Starting in v0.2, `ChatNVIDIA` supports [`bind_tools`](https://reference.langchain.com/python/langchain-nvidia-ai-endpoints/chat_models/ChatNVIDIA#member-bind_tools-2).
+从 v0.2 开始，`ChatNVIDIA` 支持 [`bind_tools`](https://reference.langchain.com/python/langchain-nvidia-ai-endpoints/chat_models/ChatNVIDIA#member-bind_tools-2)。
 
-`ChatNVIDIA` provides integration with the variety of models on [build.nvidia.com](https://build.nvidia.com) as well as local NIMs. Not all these models are trained for tool calling. Be sure to select a model that does have tool calling for your experimention and applications.
+`ChatNVIDIA` 集成了 [build.nvidia.com](https://build.nvidia.com) 上的多种模型以及本地 NIM。并非所有这些模型都针对工具调用进行了训练。请务必为你的实验和应用选择确实支持工具调用的模型。
 
-You can get a list of models that are known to support tool calling with,
+你可以通过以下方式获取已知支持工具调用的模型列表：
 
 ```python
 tool_models = [
@@ -418,7 +418,7 @@ tool_models = [
 tool_models
 ```
 
-With a tool capable model,
+对于一个具备工具能力的模型：
 
 ```python
 from langchain.tools import tool
@@ -438,28 +438,28 @@ response = llm.invoke("What is the weather in Boston?")
 response.tool_calls
 ```
 
-See [How to use chat models to call tools](/oss/langchain/tools) for additional examples.
+更多示例请参阅[如何使用聊天模型调用工具](/oss/langchain/tools)。
 
-## Use with NVIDIA Dynamo
+## 与 NVIDIA Dynamo 配合使用
 
-[NVIDIA Dynamo](https://developer.nvidia.com/dynamo) is a distributed inference-serving framework built to deploy models in multi-node environments at data center scale. It simplifies and automates the complexities of distributed serving by disaggregating the various phases of inference across different GPUs, intelligently routing requests to the appropriate GPU to avoid redundant computation, and extending GPU memory through data caching to cost-effective storage tiers.
+[NVIDIA Dynamo](https://developer.nvidia.com/dynamo) 是一个分布式推理服务框架，旨在以数据中心规模在多节点环境中部署模型。它通过将推理的各个阶段拆分到不同 GPU 上、智能地将请求路由到合适的 GPU 以避免重复计算，并通过数据缓存将 GPU 内存扩展到更具成本效益的存储层，从而简化并自动化分布式服务的复杂性。
 
-`ChatNVIDIADynamo` is a drop-in replacement for `ChatNVIDIA` that automatically injects `nvext.agent_hints` into every request. These hints tell the Dynamo deployment:
+`ChatNVIDIADynamo` 是 `ChatNVIDIA` 的直接替代品，会自动向每个请求注入 `nvext.agent_hints`。这些提示会告诉 Dynamo 部署：
 
-- **`osl`** (output sequence length) — how many tokens to expect, so the scheduler can plan memory allocation
-- **`iat`** (inter-arrival time) — how quickly requests arrive, so the router can anticipate load
-- **`latency_sensitivity`** — how latency-critical a request is, so interactive calls get priority routing
-- **`priority`** — request priority, so background work can yield to critical-path requests
+- **`osl`**（输出序列长度）——预期会生成多少 token，以便调度器规划内存分配
+- **`iat`**（到达间隔时间）——请求到达的速度，以便路由器预估负载
+- **`latency_sensitivity`**——请求对延迟的敏感程度，以便交互式调用获得优先路由
+- **`priority`**——请求优先级，以便后台任务可以让位于关键路径请求
 
-A unique `prefix_id` is auto-generated for every request, enabling the router to track KV cache affinity.
+每个请求都会自动生成唯一的 `prefix_id`，使路由器能够跟踪 KV 缓存亲和性。
 
 <Note>
-This section assumes you have a running [NVIDIA Dynamo deployment](https://docs.nvidia.com/dynamo/latest/getting-started/quickstart).
+本节假设你已经有一个正在运行的 [NVIDIA Dynamo deployment](https://docs.nvidia.com/dynamo/latest/getting-started/quickstart)。
 </Note>
 
-### Basic usage
+### 基本用法
 
-Swap `ChatNVIDIA` for `ChatNVIDIADynamo` and every request automatically includes routing hints. All standard `ChatNVIDIA` parameters are supported.
+将 `ChatNVIDIA` 替换为 `ChatNVIDIADynamo`，每个请求都会自动包含路由提示。所有标准 `ChatNVIDIA` 参数都受支持。
 
 ```python
 from langchain_nvidia_ai_endpoints import ChatNVIDIA, ChatNVIDIADynamo
@@ -477,18 +477,18 @@ result = llm.invoke("What is KV cache optimization?")
 print(result.content)
 ```
 
-`ChatNVIDIADynamo` accepts four additional parameters beyond those supported by `ChatNVIDIA`:
+除了 `ChatNVIDIA` 支持的参数之外，`ChatNVIDIADynamo` 还接受四个额外参数：
 
-| Parameter | Type | Default | Description |
+| 参数 | 类型 | 默认值 | 描述 |
 |-----------|------|---------|-------------|
-| `osl` | `int` | `512` | Expected output sequence length (tokens) |
-| `iat` | `int` | `250` | Expected inter-arrival time (ms) |
-| `latency_sensitivity` | `float` | `1.0` | Higher latency sensitivities get priority routing |
-| `priority` | `int` | `1` | Lower priority settings receive more scheduling priority |
+| `osl` | `int` | `512` | 预期输出序列长度（token） |
+| `iat` | `int` | `250` | 预期到达间隔时间（毫秒） |
+| `latency_sensitivity` | `float` | `1.0` | 延迟敏感度越高，越会获得优先路由 |
+| `priority` | `int` | `1` | 优先级设置越低，获得的调度优先级越高 |
 
-### Set defaults at construction time
+### 在构造时设置默认值
 
-Configure Dynamo hints when creating the model instance. This is useful when a model instance always serves a particular role, such as a high-priority interactive assistant versus a low-priority background summarizer.
+创建模型实例时配置 Dynamo 提示。当某个模型实例始终承担特定角色时，这很有用，例如高优先级的交互式助手，或低优先级的后台摘要器。
 
 ```python
 # High-priority: short responses, latency-critical
@@ -510,9 +510,9 @@ llm_background = ChatNVIDIADynamo(
 )
 ```
 
-### Override per invocation
+### 按调用覆盖
 
-Dynamo parameters can also be overridden on each call. This is useful when the same model instance handles requests with varying characteristics.
+Dynamo 参数也可以在每次调用时覆盖。当同一个模型实例处理具有不同特征的请求时，这很有用。
 
 ```python
 result = llm.invoke(
@@ -525,18 +525,18 @@ result = llm.invoke(
 print(result.content)
 ```
 
-### Stream with Dynamo hints
+### 使用 Dynamo 提示进行流式输出
 
-Dynamo hints are included in the initial streaming request. Dynamo uses them to select the optimal worker before tokens start flowing.
+Dynamo 提示会包含在初始流式请求中。Dynamo 会在 token 开始流出之前使用这些提示选择最优 worker。
 
 ```python
 for chunk in llm_critical.stream("Give a one-sentence summary of GPU computing."):
     print(chunk.content, end="", flush=True)
 ```
 
-### Inspect the payload
+### 检查负载
 
-For debugging, inspect the exact payload that `ChatNVIDIADynamo` sends to the NIM endpoint using the internal `_get_payload` method.
+为了调试，可以使用内部 `_get_payload` 方法检查 `ChatNVIDIADynamo` 发送到 NIM 端点的确切负载。
 
 ```python
 import json
@@ -548,7 +548,7 @@ payload = llm_critical._get_payload(
 print(json.dumps(payload["nvext"], indent=2))
 ```
 
-This outputs the `nvext.agent_hints` section:
+这会输出 `nvext.agent_hints` 部分：
 
 ```json
 {
@@ -563,20 +563,20 @@ This outputs the `nvext.agent_hints` section:
 ```
 
 
-## API reference
+## API 参考
 
-For detailed documentation of all `ChatNVIDIA` features and configurations head to the [API reference](https://reference.langchain.com/python/langchain-nvidia-ai-endpoints/chat_models/ChatNVIDIA).
+如需了解所有 `ChatNVIDIA` 功能和配置的详细文档，请访问 [API 参考](https://reference.langchain.com/python/langchain-nvidia-ai-endpoints/chat_models/ChatNVIDIA)。
 
-## Related topics
+## 相关主题
 
-- [`langchain-nvidia-ai-endpoints` package `README`](https://github.com/langchain-ai/langchain-nvidia/blob/main/libs/ai-endpoints/README.md)
-- [Nemotron model family](https://www.nvidia.com/en-us/ai-data-science/foundation-models/nemotron/) — NVIDIA's open models for agentic AI
-- [NVIDIA API Catalog](https://build.nvidia.com/explore/discover) — browse and try all available models
-- [Overview of NVIDIA NIM for Large Language Models (LLMs)](https://docs.nvidia.com/nim/large-language-models/latest/introduction.html)
-- [Overview of NeMo Retriever Embedding NIM](https://docs.nvidia.com/nim/nemo-retriever/text-embedding/latest/overview.html)
-- [Overview of NeMo Retriever Reranking NIM](https://docs.nvidia.com/nim/nemo-retriever/text-reranking/latest/overview.html)
-- [`NVIDIAEmbeddings` Model for RAG Workflows](/oss/integrations/embeddings/nvidia_ai_endpoints)
-- [NVIDIA Provider Page](/oss/integrations/providers/nvidia)
-- [NVIDIA Dynamo](https://developer.nvidia.com/dynamo) — open-source inference framework
-- [Dynamo Quickstart Guide](https://docs.nvidia.com/dynamo/latest/getting-started/quickstart) — get a local deployment running
-- [KV Cache-Aware Routing](https://docs.nvidia.com/dynamo/latest/user-guides/kv-cache-aware-routing) — how the Smart Router works
+- [`langchain-nvidia-ai-endpoints` 包 `README`](https://github.com/langchain-ai/langchain-nvidia/blob/main/libs/ai-endpoints/README.md)
+- [Nemotron 模型家族](https://www.nvidia.com/en-us/ai-data-science/foundation-models/nemotron/) — NVIDIA 面向智能体 AI 的开放模型
+- [NVIDIA API Catalog](https://build.nvidia.com/explore/discover) — 浏览并试用所有可用模型
+- [NVIDIA NIM for Large Language Models (LLMs) 概述](https://docs.nvidia.com/nim/large-language-models/latest/introduction.html)
+- [NeMo Retriever Embedding NIM 概述](https://docs.nvidia.com/nim/nemo-retriever/text-embedding/latest/overview.html)
+- [NeMo Retriever Reranking NIM 概述](https://docs.nvidia.com/nim/nemo-retriever/text-reranking/latest/overview.html)
+- [用于 RAG 工作流的 `NVIDIAEmbeddings` 模型](/oss/integrations/embeddings/nvidia_ai_endpoints)
+- [NVIDIA Provider 页面](/oss/integrations/providers/nvidia)
+- [NVIDIA Dynamo](https://developer.nvidia.com/dynamo) — 开源推理框架
+- [Dynamo 快速入门指南](https://docs.nvidia.com/dynamo/latest/getting-started/quickstart) — 运行一个本地部署
+- [KV 缓存感知路由](https://docs.nvidia.com/dynamo/latest/user-guides/kv-cache-aware-routing) — Smart Router 的工作原理

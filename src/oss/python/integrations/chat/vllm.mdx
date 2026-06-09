@@ -1,52 +1,52 @@
 ---
-title: "vLLM integration"
-description: "Integrate with the vLLM chat model using LangChain Python."
+title: "vLLM 集成"
+description: "使用 LangChain Python 集成 vLLM 聊天模型。"
 ---
 
-vLLM can be deployed as a server that mimics the OpenAI API protocol. This allows vLLM to be used as a drop-in replacement for applications using OpenAI API. This server can be queried in the same format as OpenAI API.
+vLLM 可以部署为一个模拟 OpenAI API 协议的服务器。这使得 vLLM 可以作为使用 OpenAI API 的应用程序的直接替代方案。该服务器可以使用与 OpenAI API 相同的格式进行查询。
 
-## Overview
+## 概览
 
-This will help you get started with vLLM [chat models](/oss/langchain/models), which leverages the `langchain-openai` package. For detailed documentation of all @[`ChatOpenAI`] features and configurations head to the [API reference](https://reference.langchain.com/python/langchain-openai/chat_models/base/ChatOpenAI).
+这将帮助你开始使用 vLLM [聊天模型](/oss/langchain/models)，它利用了 `langchain-openai` 包。有关 @[`ChatOpenAI`] 所有功能和配置的详细文档，请前往 [API 参考](https://reference.langchain.com/python/langchain-openai/chat_models/base/ChatOpenAI)。
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | JS support | Downloads | Version |
+| 类 | 包 | 可序列化 | JS 支持 | 下载量 | 版本 |
 | :--- | :--- | :---: |  :---: | :---: | :---: |
 | [`ChatOpenAI`](https://reference.langchain.com/python/langchain-openai/chat_models/base/ChatOpenAI) | [`langchain_openai`](https://reference.langchain.com/python/langchain-openai) | beta | ❌ | ![PyPI - Downloads](https://img.shields.io/pypi/dm/langchain_openai?style=flat-square&label=%20) | ![PyPI - Version](https://img.shields.io/pypi/v/langchain_openai?style=flat-square&label=%20) |
 
-### Model features
+### 模型特性
 
-Specific model features, such as tool calling, support for multi-modal inputs, support for token-level streaming, etc., will depend on the hosted model.
+具体的模型特性，例如工具调用、多模态输入支持、token 级流式输出支持等，将取决于托管的模型。
 
-## Setup
+## 设置
 
-See the [vLLM documentation](https://docs.vllm.ai/en/latest/).
+请参阅 [vLLM 文档](https://docs.vllm.ai/en/latest/)。
 
-To access vLLM models through LangChain, you'll need to install the `langchain-openai` integration package.
+要通过 LangChain 访问 vLLM 模型，你需要安装 `langchain-openai` 集成包。
 
-### Credentials
+### 凭证
 
-Authentication will depend on specifics of the inference server.
+身份验证将取决于推理服务器的具体情况。
 
-To enable automated tracing of your model calls, set your [LangSmith](/langsmith/home) API key:
+要启用对模型调用的自动追踪，请设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```python
 os.environ["LANGSMITH_TRACING"] = "true"
 os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
 ```
 
-### Installation
+### 安装
 
-The LangChain vLLM integration can be accessed via the `langchain-openai` package:
+可以通过 `langchain-openai` 包访问 LangChain vLLM 集成：
 
 ```python
 pip install -qU langchain-openai
 ```
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and generate chat completions:
+现在我们可以实例化模型对象并生成聊天补全：
 
 ```python
 from langchain.messages import HumanMessage, SystemMessage
@@ -65,7 +65,7 @@ llm = ChatOpenAI(
 )
 ```
 
-## Invocation
+## 调用
 
 ```python
 messages = [
@@ -85,8 +85,8 @@ AIMessage(content=' Io amo programmare', additional_kwargs={}, example=False)
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all features and configurations exposed via `langchain-openai`, head to the API reference: [reference.langchain.com/python/langchain-openai/chat_models/base/ChatOpenAI](https://reference.langchain.com/python/langchain-openai/chat_models/base/ChatOpenAI)
+有关通过 `langchain-openai` 暴露的所有功能和配置的详细文档，请前往 API 参考：[reference.langchain.com/python/langchain-openai/chat_models/base/ChatOpenAI](https://reference.langchain.com/python/langchain-openai/chat_models/base/ChatOpenAI)
 
-Refer to the vLLM [documentation](https://docs.vllm.ai/en/latest/) as well.
+也请参考 vLLM [文档](https://docs.vllm.ai/en/latest/)。

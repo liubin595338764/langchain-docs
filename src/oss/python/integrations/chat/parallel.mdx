@@ -1,46 +1,46 @@
 ---
-title: "ChatParallel integration"
-description: "Integrate with the ChatParallel chat model using LangChain Python."
+title: "ChatParallel 集成"
+description: "使用 LangChain Python 集成 ChatParallel 聊天模型。"
 ---
 
->[Parallel](https://platform.parallel.ai/) is a real-time web search and content extraction platform built for LLMs and AI applications.
+>[Parallel](https://platform.parallel.ai/) 是一个面向 LLM 和 AI 应用构建的实时网络搜索和内容提取平台。
 
-`ChatParallel` is an OpenAI-compatible chat interface to Parallel's models. The `speed` model is a low-latency conversational model with no citations; the research models (`lite`, `base`, `core`) browse the web and return per-field citations and structured output via JSON schema.
+`ChatParallel` 是一个兼容 OpenAI 的聊天接口，用于访问 Parallel 的模型。`speed` 模型是低延迟的对话模型，不提供引用；研究模型（`lite`、`base`、`core`）会浏览网页，并通过 JSON schema 返回按字段提供的引用和结构化输出。
 
 <Note>
-    `ChatParallel` is the canonical class name. The earlier `ChatParallelWeb` continues to work as an alias for the same class.
+    `ChatParallel` 是规范的类名。早期的 `ChatParallelWeb` 仍可作为同一类的别名继续使用。
 </Note>
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | JS/TS Support | Downloads | Latest Version |
+| 类 | 包 | 可序列化 | JS/TS 支持 | 下载量 | 最新版本 |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | @[`ChatParallel`] | @[`langchain-parallel`] | ✅ | ❌ | <a href="https://pypi.org/project/langchain-parallel/" target="_blank"><img src="https://static.pepy.tech/badge/langchain-parallel/month" alt="Downloads per month" noZoom height="100" class="rounded" /></a> | <a href="https://pypi.org/project/langchain-parallel/" target="_blank"><img src="https://img.shields.io/pypi/v/langchain-parallel?style=flat-square&label=%20&color=orange" alt="PyPI - Latest version" noZoom height="100" class="rounded" /></a> |
 
-### Model features
+### 模型特性
 
-| [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output) | Image input | Audio input | Video input | [Token-level streaming](/oss/langchain/streaming/) | Native async | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output) | 图像输入 | 音频输入 | 视频输入 | [Token 级流式传输](/oss/langchain/streaming/) | 原生异步 | [Token 使用量](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| ❌ | ✅ (research models) | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ |
+| ❌ | ✅（研究模型） | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ |
 
-### Choosing a model
+### 选择模型
 
-| Model | Latency | Web browsing | Citations | Structured output | Use when |
+| 模型 | 延迟 | 网页浏览 | 引用 | 结构化输出 | 适用场景 |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| `speed` | low | ❌ | ❌ | ❌ | Conversational answers from the model's parametric knowledge. |
-| `lite` | medium | ✅ | ✅ | ✅ | Fact lookups with citations. |
-| `base` | medium-high | ✅ | ✅ | ✅ | Mid-depth research with citations. |
-| `core` | higher | ✅ | ✅ | ✅ | Multi-source research with citations. |
+| `speed` | 低 | ❌ | ❌ | ❌ | 基于模型参数知识给出的对话式回答。 |
+| `lite` | 中等 | ✅ | ✅ | ✅ | 带引用的事实查询。 |
+| `base` | 中高 | ✅ | ✅ | ✅ | 带引用的中等深度研究。 |
+| `core` | 较高 | ✅ | ✅ | ✅ | 带引用的多来源研究。 |
 
-`speed` does not honor `response_format`, so `with_structured_output()` raises a clear error there. Use a research model when you need parsed pydantic output or per-field citations.
+`speed` 不会遵循 `response_format`，因此在那里调用 `with_structured_output()` 会抛出清晰的错误。当你需要解析后的 pydantic 输出或按字段提供的引用时，请使用研究模型。
 
-## Setup
+## 设置
 
-To access Parallel models, install the `langchain-parallel` integration package and acquire a [Parallel](https://platform.parallel.ai) API key.
+要访问 Parallel 模型，请安装 `langchain-parallel` 集成包，并获取 [Parallel](https://platform.parallel.ai) API 密钥。
 
-### Installation
+### 安装
 
 <CodeGroup>
     ```bash pip
@@ -51,9 +51,9 @@ To access Parallel models, install the `langchain-parallel` integration package 
     ```
 </CodeGroup>
 
-### Credentials
+### 凭据
 
-Head to [Parallel](https://platform.parallel.ai) to sign up and generate an API key. Set `PARALLEL_API_KEY` in your environment:
+前往 [Parallel](https://platform.parallel.ai) 注册并生成 API 密钥。在你的环境中设置 `PARALLEL_API_KEY`：
 
 ```python
 import getpass
@@ -63,7 +63,7 @@ if not os.environ.get("PARALLEL_API_KEY"):
     os.environ["PARALLEL_API_KEY"] = getpass.getpass("Parallel API key:\n")
 ```
 
-## Instantiation
+## 实例化
 
 ```python
 from langchain_parallel import ChatParallel
@@ -77,9 +77,9 @@ llm = ChatParallel(
 )
 ```
 
-See the @[`ChatParallel`] API reference for the full set of available parameters.
+有关完整的可用参数列表，请参阅 @[`ChatParallel`] API 参考。
 
-## Invocation
+## 调用
 
 ```python
 messages = [
@@ -90,9 +90,9 @@ ai_msg = llm.invoke(messages)
 print(ai_msg.content)
 ```
 
-## Chaining
+## 链式调用
 
-Chain the model with a prompt template:
+将模型与提示模板串联起来：
 
 ```python
 from langchain_core.prompts import ChatPromptTemplate
@@ -117,9 +117,9 @@ chain.invoke(
 )
 ```
 
-## Structured output
+## 结构化输出
 
-On the research models (`lite`, `base`, `core`), `ChatParallel.with_structured_output(...)` binds a JSON-schema `response_format` and returns a parsed pydantic object (or dict). Calling it on `speed` raises a `ValueError`, since `speed` silently ignores `response_format`.
+在研究模型（`lite`、`base`、`core`）上，`ChatParallel.with_structured_output(...)` 会绑定 JSON-schema `response_format`，并返回解析后的 pydantic 对象（或 dict）。在 `speed` 上调用它会抛出 `ValueError`，因为 `speed` 会静默忽略 `response_format`。
 
 ```python
 from pydantic import BaseModel, Field
@@ -137,7 +137,7 @@ print(parsed)
 name='Elon Musk' company='SpaceX'
 ```
 
-`method="json_schema"` (the default), `method="json_mode"`, and `method="function_calling"` are all accepted. Pass `include_raw=True` to receive the full `{"raw", "parsed", "parsing_error"}` envelope and capture parser failures:
+`method="json_schema"`（默认值）、`method="json_mode"` 和 `method="function_calling"` 都受支持。传入 `include_raw=True` 可接收完整的 `{"raw", "parsed", "parsing_error"}` 包装对象，并捕获解析器失败：
 
 ```python
 structured = ChatParallel(model="lite").with_structured_output(Founder, include_raw=True)
@@ -147,9 +147,9 @@ res["parsing_error"]   # Exception or None
 res["raw"]             # original AIMessage
 ```
 
-## Citations
+## 引用
 
-Research models populate `AIMessage.response_metadata["basis"]` with per-field citations, the model's reasoning, and a confidence label. `response_metadata["interaction_id"]` is surfaced for multi-turn context chaining; `system_fingerprint` is forwarded when present.
+研究模型会在 `AIMessage.response_metadata["basis"]` 中填充按字段提供的引用、模型的推理过程以及置信度标签。`response_metadata["interaction_id"]` 会暴露出来，用于多轮上下文串联；如果存在 `system_fingerprint`，也会一并转发。
 
 ```python
 cited = ChatParallel(model="lite").invoke([
@@ -160,16 +160,16 @@ print("\nbasis:", cited.response_metadata.get("basis"))
 print("interaction_id:", cited.response_metadata.get("interaction_id"))
 ```
 
-## Streaming
+## 流式传输
 
-`ChatParallel` supports per-token streaming:
+`ChatParallel` 支持按 token 流式传输：
 
 ```python
 for chunk in llm.stream(messages):
     print(chunk.content, end="")
 ```
 
-## Async
+## 异步
 
 ```python
 ai_msg = await llm.ainvoke(messages)
@@ -178,9 +178,9 @@ async for chunk in llm.astream(messages):
     print(chunk.content, end="")
 ```
 
-## Token usage
+## Token 使用量
 
-Parallel does not currently provide token usage metadata. `usage_metadata` is `None`.
+Parallel 目前不提供 token 使用量元数据。`usage_metadata` 为 `None`。
 
 ```python
 ai_msg = llm.invoke(messages)
@@ -188,7 +188,7 @@ print(ai_msg.usage_metadata)
 # None
 ```
 
-## Response metadata
+## 响应元数据
 
 ```python
 ai_msg = llm.invoke(messages)
@@ -196,11 +196,11 @@ print(ai_msg.response_metadata)
 # {'model_name': 'speed', 'finish_reason': 'stop', 'created': 1764043410}
 ```
 
-For research models, `response_metadata` additionally carries `basis` (per-field citations), `interaction_id` (for multi-turn chaining), and `system_fingerprint` when available.
+对于研究模型，`response_metadata` 还会额外包含 `basis`（按字段提供的引用）、`interaction_id`（用于多轮串联），以及在可用时包含 `system_fingerprint`。
 
-## Error handling
+## 错误处理
 
-The integration raises `ValueError` with a descriptive message on common failure modes:
+在常见失败模式下，该集成会抛出带有描述性消息的 `ValueError`：
 
 ```python
 from langchain_parallel import ChatParallel
@@ -215,9 +215,9 @@ except ValueError as e:
         print("API rate limit exceeded, please try again later")
 ```
 
-## OpenAI compatibility
+## OpenAI 兼容性
 
-`ChatParallel` accepts many [OpenAI Chat Completions API](https://platform.openai.com/docs/api-reference/chat) parameters for drop-in OpenAI-client migration. Advanced parameters such as `tools`, `tool_choice`, `top_p`, and `frequency_penalty` are accepted but ignored by the Parallel API.
+`ChatParallel` 接受许多 [OpenAI Chat Completions API](https://platform.openai.com/docs/api-reference/chat) 参数，便于从 OpenAI 客户端无缝迁移。诸如 `tools`、`tool_choice`、`top_p` 和 `frequency_penalty` 等高级参数会被接受，但会被 Parallel API 忽略。
 
 ```python
 llm = ChatParallel(
@@ -234,11 +234,11 @@ llm = ChatParallel(
 )
 ```
 
-For structured output, prefer `ChatParallel.with_structured_output(...)` (see [Structured output](#structured-output)) over passing `response_format` directly. It works on the research models and returns a parsed object.
+对于结构化输出，建议使用 `ChatParallel.with_structured_output(...)`（参见[结构化输出](#structured-output)），而不是直接传入 `response_format`。它适用于研究模型，并会返回解析后的对象。
 
-## Message handling
+## 消息处理
 
-The integration merges consecutive messages of the same type to satisfy API requirements:
+该集成会合并连续的同类型消息，以满足 API 要求：
 
 ```python
 from langchain.messages import HumanMessage, SystemMessage
@@ -253,6 +253,6 @@ messages = [
 response = llm.invoke(messages)
 ```
 
-## API reference
+## API 参考
 
-For detailed documentation, head to the @[`ChatParallel`] API reference or the [Parallel chat API quickstart](https://docs.parallel.ai/chat-api/chat-quickstart).
+有关详细文档，请前往 @[`ChatParallel`] API 参考或 [Parallel chat API 快速入门](https://docs.parallel.ai/chat-api/chat-quickstart)。

@@ -1,33 +1,33 @@
 ---
-title: ChatCrusoe integration
-description: Integrate with the ChatCrusoe chat model using LangChain Python.
+title: ChatCrusoe 集成
+description: 使用 LangChain Python 集成 ChatCrusoe 聊天模型。
 ---
 
-This page will help you get started with Crusoe AI [chat models](/oss/langchain/models). For detailed documentation of all ChatCrusoe features and configurations, head to the [Crusoe managed inference docs](https://docs.crusoecloud.com/managed-inference/overview).
+本页将帮助你开始使用 Crusoe AI [聊天模型](/oss/langchain/models)。如需了解所有 ChatCrusoe 功能和配置的详细文档，请前往 [Crusoe 托管推理文档](https://docs.crusoecloud.com/managed-inference/overview)。
 
-[Crusoe AI](https://www.crusoe.ai/) provides high-performance managed inference for [leading open-source models](https://docs.crusoecloud.com/managed-inference/overview) via the Crusoe Intelligence Foundry, powered by proprietary MemoryAlloy™ technology for ultra-low latency and high throughput.
+[Crusoe AI](https://www.crusoe.ai/) 通过 Crusoe Intelligence Foundry 为[领先的开源模型](https://docs.crusoecloud.com/managed-inference/overview)提供高性能托管推理，并由专有的 MemoryAlloy™ 技术提供支持，实现超低延迟和高吞吐量。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | JS support | Downloads | Version |
+| 类 | 包 | 可序列化 | JS 支持 | 下载量 | 版本 |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | [ChatCrusoe](https://docs.crusoecloud.com/managed-inference/overview) | [langchain-crusoe](https://pypi.org/project/langchain-crusoe/) | beta | ❌ | ![PyPI - Downloads](https://img.shields.io/pypi/dm/langchain-crusoe?style=flat-square&label=%20&color=blue) | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-crusoe?style=flat-square&label=%20&color=orange) |
 
-### Model features
+### 模型特性
 
-| [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output) | [Image input](/oss/langchain/messages#multimodal) | Audio input | Video input | [Token-level streaming](/oss/langchain/streaming#llm-tokens) | Native async | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output) | [图像输入](/oss/langchain/messages#multimodal) | 音频输入 | 视频输入 | [Token 级流式传输](/oss/langchain/streaming#llm-tokens) | 原生异步 | [Token 使用情况](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | ✅ | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ |
 
-## Setup
+## 设置
 
-To access Crusoe models you'll need to create a Crusoe Cloud account, get an Inference API key, and install the `langchain-crusoe` integration package.
+要访问 Crusoe 模型，你需要创建一个 Crusoe Cloud 账户，获取 Inference API 密钥，并安装 `langchain-crusoe` 集成包。
 
-### Credentials
+### 凭证
 
-Head to the [Crusoe Cloud Console](https://console.crusoecloud.com/) to sign up. Then navigate to the **Security** tab and select **Inference API Key** to generate your key. Once you've done this, set the CRUSOE_API_KEY environment variable:
+前往 [Crusoe Cloud Console](https://console.crusoecloud.com/) 注册。然后导航到 **Security** 标签页，并选择 **Inference API Key** 来生成你的密钥。完成后，设置 CRUSOE_API_KEY 环境变量：
 
 ```python
 import getpass
@@ -37,16 +37,16 @@ if "CRUSOE_API_KEY" not in os.environ:
     os.environ["CRUSOE_API_KEY"] = getpass.getpass("Enter your Crusoe API key: ")
 ```
 
-To enable automated tracing of your model calls, set your [LangSmith](/langsmith/home) API key:
+要为你的模型调用启用自动追踪，请设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```python
 os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
 os.environ["LANGSMITH_TRACING"] = "true"
 ```
 
-### Installation
+### 安装
 
-The LangChain Crusoe integration is included in the `langchain-crusoe` package:
+LangChain Crusoe 集成包含在 `langchain-crusoe` 包中：
 
 <CodeGroup>
     ```bash pip
@@ -57,9 +57,9 @@ The LangChain Crusoe integration is included in the `langchain-crusoe` package:
     ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and generate chat completions:
+现在我们可以实例化模型对象并生成聊天补全：
 
 ```python
 from langchain_crusoe import ChatCrusoe
@@ -75,11 +75,11 @@ llm = ChatCrusoe(
 )
 ```
 
-### Available models
+### 可用模型
 
-Crusoe serves leading open-source models via the Intelligence Foundry. See the [full model list](https://docs.crusoecloud.com/managed-inference/overview) for the latest availability.
+Crusoe 通过 Intelligence Foundry 提供领先的开源模型服务。请查看[完整模型列表](https://docs.crusoecloud.com/managed-inference/overview)，了解最新可用情况。
 
-| Model | Provider | Context Length |
+| 模型 | 提供商 | 上下文长度 |
 | :--- | :--- | :---: |
 | `meta-llama/Llama-3.3-70B-Instruct` | Meta | 128k |
 | `openai/gpt-oss-120b` | OpenAI | 128k |
@@ -90,7 +90,7 @@ Crusoe serves leading open-source models via the Intelligence Foundry. See the [
 | `google/gemma-3-12b-it` | Google | 128k |
 | `moonshotai/Kimi-K2-Thinking` | Moonshot AI | 131k |
 
-## Invocation
+## 调用
 
 ```python
 messages = [
@@ -116,9 +116,9 @@ print(ai_msg.content)
 J'adore la programmation.
 ```
 
-## Chaining
+## 链式调用
 
-We can [chain](/oss/langchain/overview) our model with a prompt template like so:
+我们可以像下面这样将模型与提示模板进行[链式组合](/oss/langchain/overview)：
 
 ```python
 from langchain_core.prompts import ChatPromptTemplate
@@ -147,14 +147,14 @@ chain.invoke(
 AIMessage(content='Ich liebe Programmieren.', response_metadata={...}, id='run-...')
 ```
 
-## Streaming
+## 流式传输
 
 ```python
 for chunk in llm.stream(messages):
     print(chunk.content, end="", flush=True)
 ```
 
-## Tool calling
+## 工具调用
 
 ```python
 from pydantic import BaseModel, Field
@@ -168,7 +168,7 @@ ai_msg = llm_with_tools.invoke("What's the weather like in San Francisco?")
 print(ai_msg.tool_calls)
 ```
 
-## Structured output
+## 结构化输出
 
 ```python
 from pydantic import BaseModel, Field
@@ -188,6 +188,6 @@ structured_llm.invoke("Tell me a joke about cats")
 Joke(setup='Why was the cat sitting on the computer?', punchline='To keep an eye on the mouse!', rating=7)
 ```
 
-## API reference
+## API 参考
 
-For detailed documentation of all ChatCrusoe features and configurations, head to the [Crusoe managed inference docs](https://docs.crusoecloud.com/managed-inference/overview).
+如需了解所有 ChatCrusoe 功能和配置的详细文档，请前往 [Crusoe 托管推理文档](https://docs.crusoecloud.com/managed-inference/overview)。

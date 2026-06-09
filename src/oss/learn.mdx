@@ -1,110 +1,110 @@
 ---
-title: Learn
-description: Tutorials, conceptual guides, and resources to help you get started.
+title: 学习
+description: 教程、概念指南和资源，帮助你快速入门。
 ---
 
 
-In the **Learn** section of the documentation, you'll find a collection of tutorials, conceptual overviews, and additional resources to help you build powerful applications with LangChain and LangGraph.
+在文档的 **学习** 部分，你会找到一系列教程、概念概览和其他资源，帮助你使用 LangChain 和 LangGraph 构建强大的应用。
 
-## Use cases
+## 使用场景
 
-Below are tutorials for common use cases, organized by framework.
+下面是常见使用场景的教程，按框架组织。
 
 ### Deep Agents
 
-[Deep Agents](/oss/deepagents/overview) include built-in functionality for managing context, a virtual filesystem, and other common agent requirements.
+[Deep Agents](/oss/deepagents/overview) 内置了用于管理上下文、虚拟文件系统以及其他常见智能体需求的功能。
 
 <Card title="Data analysis" icon="chart-pie" href="/oss/deepagents/data-analysis" horizontal>
-  Build a data analysis agent that sends reports to Slack.
+  构建一个数据分析智能体，将报告发送到 Slack。
 </Card>
 
 <Card title="Deep research" icon="search" href="/oss/deepagents/deep-research" horizontal>
-  Build a multi-step web research agent with subagent delegation and strategic reflection.
+  构建一个多步骤网页研究智能体，支持子智能体委派和策略性反思。
 </Card>
 
 ### LangChain
 
-[LangChain](/oss/langchain/overview) [agent](/oss/langchain/agents) implementations make it easy to get started for simple use cases.
+[LangChain](/oss/langchain/overview) 的 [agent](/oss/langchain/agents) 实现让你可以轻松开始处理简单使用场景。
 
 <Card title="Semantic Search" icon="search" href="/oss/langchain/knowledge-base" horizontal>
-  Build a semantic search engine over a PDF with LangChain components.
+  使用 LangChain 组件，基于 PDF 构建语义搜索引擎。
 </Card>
 
 <Card title="RAG Agent" icon="user-search" href="/oss/langchain/rag" horizontal>
-  Create a Retrieval Augmented Generation (RAG) agent.
+  创建一个检索增强生成（RAG）智能体。
 </Card>
 
 <Card title="SQL Agent" icon="database" href="/oss/langchain/sql-agent" horizontal>
-  Build a SQL agent to interact with databases with human-in-the-loop review.
+  构建一个 SQL 智能体，用于与数据库交互，并支持人在环路审核。
 </Card>
 
 <Card title="Voice Agent" icon="microphone" href="/oss/langchain/voice-agent" horizontal>
-  Build an agent you can speak and listen to.
+  构建一个可以与你语音交流的智能体。
 </Card>
 
 ### LangGraph
 
-LangChain's [agent](/oss/langchain/agents) implementations use [LangGraph](/oss/langgraph/overview) primitives.
-If deeper customization is required, agents can be implemented directly in LangGraph.
+LangChain 的 [agent](/oss/langchain/agents) 实现使用 [LangGraph](/oss/langgraph/overview) 原语。
+如果需要更深入的自定义，可以直接在 LangGraph 中实现智能体。
 
 <Card title="Custom RAG Agent" icon="user-search" href="/oss/langgraph/agentic-rag" horizontal>
-  Build a RAG agent using LangGraph primitives for fine-grained control.
+  使用 LangGraph 原语构建 RAG 智能体，实现细粒度控制。
 </Card>
 
 :::python
 <Card title="Custom SQL Agent" icon="database" href="/oss/langgraph/sql-agent" horizontal>
-  Implement a SQL agent directly in LangGraph for maximum flexibility.
+  直接在 LangGraph 中实现 SQL 智能体，以获得最大灵活性。
 </Card>
 :::
 
-### Multi-agent
+### 多智能体
 
-These tutorials demonstrate [multi-agent patterns](/oss/langchain/multi-agent), blending LangChain agents with LangGraph workflows.
+这些教程展示了[多智能体模式](/oss/langchain/multi-agent)，将 LangChain 智能体与 LangGraph 工作流结合起来。
 
 :::python
 <Card title="Subagents: Personal assistant" icon="sitemap" href="/oss/langchain/multi-agent/subagents-personal-assistant" horizontal>
-  Build a personal assistant that delegates to sub-agents.
+  构建一个个人助理，将任务委派给子智能体。
 </Card>
 
 <Card title="Handoffs: Customer support" icon="users" href="/oss/langchain/multi-agent/handoffs-customer-support" horizontal>
-  Build a customer support workflow where a single agent transitions between different states.
+  构建一个客户支持工作流，其中单个智能体会在不同状态之间转换。
 </Card>
 
 <Card title="Router: Knowledge base" icon="share" href="/oss/langchain/multi-agent/router-knowledge-base" horizontal>
-  Build a multi-source knowledge base that routes queries to specialized agents.
+  构建一个多来源知识库，将查询路由到专门的智能体。
 </Card>
 
 <Card title="Skills: SQL assistant" icon="wand" href="/oss/langchain/multi-agent/skills-sql-assistant" horizontal>
-  Build an agent that loads specialized skills progressively using on-demand context loading.
+  构建一个智能体，通过按需加载上下文来逐步加载专门技能。
 </Card>
 :::
 
-## Conceptual overviews
+## 概念概览
 
-These guides explain the core concepts and APIs underlying LangChain and LangGraph.
+这些指南解释了 LangChain 和 LangGraph 底层的核心概念与 API。
 
 <Card title="Memory" icon="brain" href="/oss/concepts/memory" horizontal>
-  Understand persistence of interactions within and across threads.
+  理解线程内以及跨线程交互的持久化。
 </Card>
 
 <Card title="Context engineering" icon="notebook" href="/oss/concepts/context" horizontal>
-  Learn methods for providing AI applications the right information and tools to accomplish a task.
+  学习如何为 AI 应用提供完成任务所需的正确信息和工具。
 </Card>
 
 <Card title="Graph API" icon="topology-star" href="/oss/langgraph/graph-api" horizontal>
-  Explore LangGraph’s declarative graph-building API.
+  探索 LangGraph 的声明式图构建 API。
 </Card>
 
 <Card title="Functional API" icon="code" href="/oss/langgraph/functional-api" horizontal>
-  Build agents as a single function.
+  将智能体构建为单个函数。
 </Card>
 
-## Additional resources
+## 其他资源
 
 <Card title="LangChain Academy" icon="school" href="https://academy.langchain.com/" horizontal>
-  Courses and exercises to level up your LangChain skills.
+  通过课程和练习提升你的 LangChain 技能。
 </Card>
 
 <Card title="Case Studies" icon="presentation" href="/oss/langgraph/case-studies" horizontal>
-  See how teams are using LangChain and LangGraph in production.
+  了解团队如何在生产环境中使用 LangChain 和 LangGraph。
 </Card>

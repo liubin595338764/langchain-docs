@@ -1,40 +1,40 @@
 ---
-title: "ChatOpenRouter integration"
+title: "ChatOpenRouter 集成"
 sidebarTitle: OpenRouter
-description: "Integrate with the ChatOpenRouter chat model using LangChain Python."
+description: "使用 LangChain Python 集成 ChatOpenRouter 聊天模型。"
 ---
 
-This will help you get started with OpenRouter [chat models](/oss/langchain/models). OpenRouter is a unified API that provides access to models from multiple providers (OpenAI, Anthropic, Google, Meta, and more) through a single endpoint.
+这将帮助你开始使用 OpenRouter [聊天模型](/oss/langchain/models)。OpenRouter 是一个统一 API，可通过单个端点访问来自多个提供商（OpenAI、Anthropic、Google、Meta 等）的模型。
 
 <Tip>
-    **API Reference**
+    **API 参考**
 
-    For detailed documentation of all features and configuration options, head to the @[`ChatOpenRouter`] API reference.
+    如需了解所有功能和配置选项的详细文档，请前往 @[`ChatOpenRouter`] API 参考。
 </Tip>
 
-For a full list of available models, visit the [OpenRouter models page](https://openrouter.ai/models).
+如需查看可用模型的完整列表，请访问 [OpenRouter 模型页面](https://openrouter.ai/models)。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | JS/TS Support | Downloads | Latest Version |
+| 类 | 包 | 可序列化 | JS/TS 支持 | 下载量 | 最新版本 |
 | :--- | :--- | :---: |  :---: | :---: | :---: |
 | @[`ChatOpenRouter`] | @[`langchain-openrouter`] | beta | ❌ | <a href="https://pypi.org/project/langchain-openrouter/" target="_blank"><img src="https://static.pepy.tech/badge/langchain-openrouter/month" alt="Downloads per month" noZoom height="100" class="rounded" /></a> | <a href="https://pypi.org/project/langchain-openrouter/" target="_blank"><img src="https://img.shields.io/pypi/v/langchain-openrouter?style=flat-square&label=%20&color=orange" alt="PyPI - Latest version" noZoom height="100" class="rounded" /></a> |
 
-### Model features
+### 模型功能
 
-| [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output) | [Image input](/oss/langchain/messages#multimodal) | Audio input | Video input | [Token-level streaming](/oss/langchain/streaming/) | Native async | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output) | [图像输入](/oss/langchain/messages#multimodal) | 音频输入 | 视频输入 | [Token 级流式传输](/oss/langchain/streaming/) | 原生异步 | [Token 使用情况](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
 | :---: | :---: | :---: |  :---: | :---: | :---: | :---: | :---: | :---: |
 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-## Setup
+## 设置
 
-To access models via OpenRouter you'll need to create an [OpenRouter account](https://openrouter.ai/), get an API key, and install the `langchain-openrouter` integration package.
+要通过 OpenRouter 访问模型，你需要创建一个 [OpenRouter 账号](https://openrouter.ai/)，获取 API 密钥，并安装 `langchain-openrouter` 集成包。
 
-### Installation
+### 安装
 
-The LangChain OpenRouter integration lives in the `langchain-openrouter` package:
+LangChain OpenRouter 集成位于 `langchain-openrouter` 包中：
 
 <CodeGroup>
     ```bash pip
@@ -45,9 +45,9 @@ The LangChain OpenRouter integration lives in the `langchain-openrouter` package
     ```
 </CodeGroup>
 
-### Credentials
+### 凭据
 
-Head to the [OpenRouter keys page](https://openrouter.ai/settings/keys) to sign up and generate an API key. Once you've done this set the `OPENROUTER_API_KEY` environment variable:
+前往 [OpenRouter 密钥页面](https://openrouter.ai/settings/keys) 注册并生成 API 密钥。完成后，设置 `OPENROUTER_API_KEY` 环境变量：
 
 ```python
 import getpass
@@ -57,16 +57,16 @@ if not os.getenv("OPENROUTER_API_KEY"):
     os.environ["OPENROUTER_API_KEY"] = getpass.getpass("Enter your OpenRouter API key: ")
 ```
 
-To enable automated tracing of your model calls, set your [LangSmith](/langsmith/home) API key:
+要启用模型调用的自动化追踪，请设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```python
 os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
 os.environ["LANGSMITH_TRACING"] = "true"
 ```
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and generate chat completions:
+现在我们可以实例化模型对象并生成聊天补全：
 
 ```python
 from langchain_openrouter import ChatOpenRouter
@@ -82,7 +82,7 @@ model = ChatOpenRouter(
 
 ---
 
-## Invocation
+## 调用
 
 ```python
 messages = [
@@ -102,14 +102,14 @@ ai_msg.content
 
 ---
 
-## Streaming
+## 流式传输
 
 ```python
 for chunk in model.stream("Write a short poem about the sea."):
     print(chunk.text, end="", flush=True)
 ```
 
-Async streaming is also supported:
+也支持异步流式传输：
 
 ```python
 async for chunk in model.astream("Write a short poem about the sea."):
@@ -118,13 +118,13 @@ async for chunk in model.astream("Write a short poem about the sea."):
 
 ---
 
-## Tool calling
+## 工具调用
 
-OpenRouter uses the OpenAI-compatible tool calling format. You can describe tools and their arguments, and have the model return a JSON object with a tool to invoke and the inputs to that tool.
+OpenRouter 使用与 OpenAI 兼容的工具调用格式。你可以描述工具及其参数，并让模型返回一个 JSON 对象，其中包含要调用的工具以及传给该工具的输入。
 
-### Bind tools
+### 绑定工具
 
-With `ChatOpenRouter.bind_tools`, you can pass in Pydantic classes, dict schemas, LangChain tools, or functions as tools to the model. Under the hood these are converted to OpenAI tool schemas and passed in every model invocation.
+使用 `ChatOpenRouter.bind_tools`，你可以将 Pydantic 类、dict schema、LangChain 工具或函数作为工具传递给模型。在底层，它们会被转换为 OpenAI 工具 schema，并在每次模型调用时传入。
 
 ```python
 from pydantic import BaseModel, Field
@@ -150,9 +150,9 @@ ai_msg
 AIMessage(content='', response_metadata={'finish_reason': 'tool_calls'}, tool_calls=[{'name': 'GetWeather', 'args': {'location': 'San Francisco, CA'}, 'id': 'call_abc123', 'type': 'tool_call'}], usage_metadata={'input_tokens': 68, 'output_tokens': 17, 'total_tokens': 85})
 ```
 
-### Tool calls
+### 工具调用
 
-The AIMessage has a `tool_calls` attribute. This contains tool calls in a standardized format that is model-provider agnostic.
+AIMessage 有一个 `tool_calls` 属性。它包含标准化格式的工具调用，与具体模型提供商无关。
 
 ```python
 ai_msg.tool_calls
@@ -165,25 +165,25 @@ ai_msg.tool_calls
   'type': 'tool_call'}]
 ```
 
-### Strict mode
+### 严格模式
 
-Pass `strict=True` to guarantee that model output exactly matches the JSON Schema provided in the tool definition:
+传入 `strict=True`，可确保模型输出与工具定义中提供的 JSON Schema 完全匹配：
 
 ```python
 model_with_tools = model.bind_tools([GetWeather], strict=True)
 ```
 
-For more on binding tools and tool call outputs, head to the [tool calling](/oss/langchain/tools) docs.
+如需了解更多关于绑定工具和工具调用输出的信息，请前往 [工具调用](/oss/langchain/tools) 文档。
 
 ---
 
-## Structured output
+## 结构化输出
 
-`ChatOpenRouter` supports structured output via the [`with_structured_output`](/oss/langchain/models#structured-output) method. Two methods are available: `function_calling` (default) and `json_schema`.
+`ChatOpenRouter` 通过 [`with_structured_output`](/oss/langchain/models#structured-output) 方法支持结构化输出。可用方法有两种：`function_calling`（默认）和 `json_schema`。
 
-<Accordion title="Individual model calls">
+<Accordion title="单个模型调用">
 
-Use `with_structured_output` to generate a structured model response. Specify `method="json_schema"` to use JSON Schema-based structured output; otherwise the method defaults to function calling.
+使用 `with_structured_output` 生成结构化的模型响应。指定 `method="json_schema"` 可使用基于 JSON Schema 的结构化输出；否则默认使用函数调用。
 
 ```python
 from langchain_openrouter import ChatOpenRouter
@@ -209,9 +209,9 @@ Movie(title='Inception', year=2010, director='Christopher Nolan', rating=8.8)
 
 </Accordion>
 
-<Accordion title="Agent response format">
+<Accordion title="Agent 响应格式">
 
-Specify `response_format` with [`ProviderStrategy`](/oss/langchain/structured-output) to engage structured output when generating the agent's final response.
+指定带有 [`ProviderStrategy`](/oss/langchain/structured-output) 的 `response_format`，以便在生成 agent 最终响应时启用结构化输出。
 
 ```python
 from langchain.agents import create_agent
@@ -245,7 +245,7 @@ Weather(temperature=75.0, condition='Sunny')
 
 </Accordion>
 
-You can pass `strict=True` with the `function_calling` and `json_schema` methods to enforce exact schema adherence. The `strict` parameter is not supported with `json_mode`.
+你可以在 `function_calling` 和 `json_schema` 方法中传入 `strict=True`，以强制严格遵循 schema。`json_mode` 不支持 `strict` 参数。
 
 ```python
 structured_model = model.with_structured_output(Movie, method="json_schema", strict=True)
@@ -253,9 +253,9 @@ structured_model = model.with_structured_output(Movie, method="json_schema", str
 
 ---
 
-## Reasoning output
+## 推理输出
 
-For models that support reasoning (e.g., `anthropic/claude-sonnet-4.5`, `deepseek/deepseek-r1`), you can enable reasoning tokens via the `reasoning` parameter. See the [OpenRouter reasoning docs](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens) for details:
+对于支持推理的模型（例如 `anthropic/claude-sonnet-4.5`、`deepseek/deepseek-r1`），你可以通过 `reasoning` 参数启用推理 token。详情请参阅 [OpenRouter 推理文档](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens)：
 
 ```python
 model = ChatOpenRouter(
@@ -272,14 +272,14 @@ for block in ai_msg.content_blocks:
         print(block["reasoning"])
 ```
 
-For more on content blocks, see the [standard content blocks](/oss/langchain/messages#standard-content-blocks) guide.
+如需了解更多关于内容块的信息，请参阅 [标准内容块](/oss/langchain/messages#standard-content-blocks) 指南。
 
-The `reasoning` dict supports two keys:
+`reasoning` 字典支持两个键：
 
-- `effort`: Controls reasoning token budget. Values: `"xhigh"`, `"high"`, `"medium"`, `"low"`, `"minimal"`, `"none"`.
-- `summary`: Controls verbosity of the reasoning summary returned in the response. Values: `"auto"`, `"concise"`, `"detailed"`.
+- `effort`：控制推理 token 预算。取值：`"xhigh"`、`"high"`、`"medium"`、`"low"`、`"minimal"`、`"none"`。
+- `summary`：控制响应中返回的推理摘要的详细程度。取值：`"auto"`、`"concise"`、`"detailed"`。
 
-Reasoning token usage is included in `usage_metadata`:
+推理 token 使用情况包含在 `usage_metadata` 中：
 
 ```python
 print(ai_msg.usage_metadata)
@@ -288,29 +288,29 @@ print(ai_msg.usage_metadata)
 ```
 
 <Note>
-    The effort-to-budget mapping is model-dependent. For example, Google Gemini models map effort to an internal `thinkingLevel` rather than an exact token budget. See the [OpenRouter reasoning docs](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens) for details.
+    effort 到预算的映射取决于模型。例如，Google Gemini 模型会将 effort 映射到内部的 `thinkingLevel`，而不是精确的 token 预算。详情请参阅 [OpenRouter 推理文档](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens)。
 </Note>
 
 ---
 
-## Multimodal inputs
+## 多模态输入
 
-OpenRouter supports [multimodal inputs](/oss/langchain/messages#multimodal) for models that accept them. The available modalities depend on the model you select—check the [OpenRouter models page](https://openrouter.ai/models) for details.
+OpenRouter 支持适用于相关模型的 [多模态输入](/oss/langchain/messages#multimodal)。可用的模态取决于你选择的模型——详情请查看 [OpenRouter 模型页面](https://openrouter.ai/models)。
 
-### Supported input methods
+### 支持的输入方法
 
-| Method | Image | Audio | Video | PDF |
+| 方法 | 图像 | 音频 | 视频 | PDF |
 |--------|:-----:|:-----:|:-----:|:---:|
-| HTTP/HTTPS URLs | ✅ | ❌ | ✅ | ✅ |
-| Base64 inline data | ✅ | ✅ | ✅ | ✅ |
+| HTTP/HTTPS URL | ✅ | ❌ | ✅ | ✅ |
+| Base64 内联数据 | ✅ | ✅ | ✅ | ✅ |
 
 <Note>
-    Not all models support all modalities. Check the [OpenRouter models page](https://openrouter.ai/models) for model-specific support.
+    并非所有模型都支持所有模态。请查看 [OpenRouter 模型页面](https://openrouter.ai/models)，了解具体模型的支持情况。
 </Note>
 
-### Image input
+### 图像输入
 
-Provide image inputs along with text using a @[`HumanMessage`] with list content format.
+使用列表内容格式的 @[`HumanMessage`]，将图像输入与文本一起提供。
 
 <CodeGroup>
     ```python URL
@@ -356,9 +356,9 @@ Provide image inputs along with text using a @[`HumanMessage`] with list content
     ```
 </CodeGroup>
 
-### Audio input
+### 音频输入
 
-Provide audio inputs along with text. Audio is passed as base64 inline data.
+将音频输入与文本一起提供。音频以 base64 内联数据形式传递。
 
 ```python
 import base64
@@ -383,9 +383,9 @@ message = HumanMessage(
 response = model.invoke([message])
 ```
 
-### Video input
+### 视频输入
 
-Video inputs are automatically converted to OpenRouter's `video_url` format.
+视频输入会自动转换为 OpenRouter 的 `video_url` 格式。
 
 <CodeGroup>
     ```python URL
@@ -430,9 +430,9 @@ Video inputs are automatically converted to OpenRouter's `video_url` format.
     ```
 </CodeGroup>
 
-### PDF input
+### PDF 输入
 
-Provide PDF file inputs along with text.
+将 PDF 文件输入与文本一起提供。
 
 <CodeGroup>
     ```python URL
@@ -480,9 +480,9 @@ Provide PDF file inputs along with text.
 
 ---
 
-## Token usage metadata
+## Token 使用元数据
 
-After an invocation, token usage information is available on the `usage_metadata` attribute of the response:
+调用完成后，可以在响应的 `usage_metadata` 属性中获取 token 使用信息：
 
 ```python
 ai_msg = model.invoke("Tell me a joke.")
@@ -495,11 +495,11 @@ ai_msg.usage_metadata
  'total_tokens': 37}
 ```
 
-When the underlying provider includes detailed token breakdowns in its response, they are surfaced automatically. These fields are omitted when the provider does not report them or when their values are zero.
+当底层提供商在响应中包含详细的 token 细分信息时，它们会自动暴露出来。如果提供商未报告这些字段，或字段值为零，则会省略这些字段。
 
-### Reasoning tokens
+### 推理 token
 
-`output_token_details.reasoning` reports the number of tokens the model used for internal chain-of-thought reasoning. This appears when using reasoning models (e.g., `deepseek/deepseek-r1`, `openai/o3`) or when reasoning is explicitly enabled:
+`output_token_details.reasoning` 会报告模型用于内部思维链推理的 token 数量。在使用推理模型（例如 `deepseek/deepseek-r1`、`openai/o3`）时，或显式启用推理时，会出现该字段：
 
 ```python
 from langchain_openrouter import ChatOpenRouter
@@ -520,11 +520,11 @@ ai_msg.usage_metadata
  'output_token_details': {'reasoning': 62}}
 ```
 
-### Cached input tokens
+### 缓存的输入 token
 
-`input_token_details.cache_read` reports the number of input tokens served from the provider's prompt cache, and `input_token_details.cache_creation` reports tokens written to the cache on the first call.
+`input_token_details.cache_read` 报告从提供商的 prompt 缓存中提供的输入 token 数量，`input_token_details.cache_creation` 报告首次调用时写入缓存的 token 数量。
 
-Prompt caching requires explicit `cache_control` breakpoints in message content blocks. Pass `{"cache_control": {"type": "ephemeral"}}` on the content block you want cached:
+Prompt 缓存需要在消息内容块中显式设置 `cache_control` 断点。在你希望缓存的内容块上设置 `{"cache_control": {"type": "ephemeral"}}`：
 
 ```python
 from langchain_openrouter import ChatOpenRouter
@@ -563,10 +563,10 @@ ai_msg.usage_metadata
 ```
 
 <Note>
-    Without `cache_control` on message content blocks, the provider will not cache the prompt and these fields will not appear.
+    如果消息内容块中没有 `cache_control`，提供商将不会缓存 prompt，这些字段也不会出现。
 </Note>
 
-When streaming, aggregate token usage from the final chunk:
+进行流式传输时，从最后一个 chunk 聚合 token 使用情况：
 
 ```python
 stream = model.stream("Tell me a joke.")
@@ -584,9 +584,9 @@ full.usage_metadata
 
 ---
 
-## Response metadata
+## 响应元数据
 
-After an invocation, provider and model metadata is available on the `response_metadata` attribute:
+调用完成后，可以在 `response_metadata` 属性中获取提供商和模型元数据：
 
 ```python
 ai_msg = model.invoke("Tell me a joke.")
@@ -603,17 +603,17 @@ ai_msg.response_metadata
  'model_provider': 'openrouter'}
 ```
 
-The `native_finish_reason` field, if present, contains the underlying provider's original finish reason, which may differ from the normalized `finish_reason`.
+如果存在 `native_finish_reason` 字段，它包含底层提供商的原始结束原因，可能与规范化后的 `finish_reason` 不同。
 
 ---
 
-## Provider routing
+## 提供商路由
 
-Many models on OpenRouter are served by multiple providers. The `openrouter_provider` parameter gives you control over which providers handle your requests and how they're selected.
+OpenRouter 上的许多模型由多个提供商提供服务。`openrouter_provider` 参数可让你控制由哪些提供商处理请求，以及如何选择它们。
 
-### Ordering and filtering providers
+### 提供商排序与过滤
 
-Use `order` to set a preferred provider sequence. OpenRouter tries each provider in order and falls back to the next if one is unavailable:
+使用 `order` 设置首选提供商顺序。OpenRouter 会按顺序尝试每个提供商，如果某个不可用，则回退到下一个：
 
 ```python
 model = ChatOpenRouter(
@@ -625,7 +625,7 @@ model = ChatOpenRouter(
 )
 ```
 
-To restrict requests to specific providers only, use `only`. To exclude certain providers, use `ignore`:
+要将请求限制为仅使用特定提供商，请使用 `only`。要排除某些提供商，请使用 `ignore`：
 
 ```python
 # Only use these providers (no fallback to others)
@@ -641,9 +641,9 @@ model = ChatOpenRouter(
 )
 ```
 
-### Sorting by cost, speed, or latency
+### 按成本、速度或延迟排序
 
-By default, OpenRouter load-balances across providers with a preference for lower cost. Use `sort` to change the priority:
+默认情况下，OpenRouter 会在提供商之间进行负载均衡，并优先选择成本较低的提供商。使用 `sort` 可以更改优先级：
 
 ```python
 # Prefer the fastest providers (highest tokens/second)
@@ -659,9 +659,9 @@ model = ChatOpenRouter(
 )
 ```
 
-### Data collection policy
+### 数据收集策略
 
-If your use case requires that providers do not store or train on your data, set `data_collection` to `"deny"`:
+如果你的使用场景要求提供商不得存储你的数据或用你的数据进行训练，请将 `data_collection` 设置为 `"deny"`：
 
 ```python
 model = ChatOpenRouter(
@@ -670,9 +670,9 @@ model = ChatOpenRouter(
 )
 ```
 
-### Filtering by quantization
+### 按量化方式过滤
 
-For open-weight models, you can restrict routing to specific precision levels:
+对于开放权重模型，你可以将路由限制为特定精度级别：
 
 ```python
 model = ChatOpenRouter(
@@ -681,12 +681,12 @@ model = ChatOpenRouter(
 )
 ```
 
-### Route parameter
+### 路由参数
 
-The `route` parameter controls high-level routing behavior:
+`route` 参数控制高层级的路由行为：
 
-- `"fallback"`: enable automatic failover across providers (default behavior).
-- `"sort"`: route based on the sorting strategy configured in `openrouter_provider`.
+- `"fallback"`：启用跨提供商的自动故障转移（默认行为）。
+- `"sort"`：根据 `openrouter_provider` 中配置的排序策略进行路由。
 
 ```python
 model = ChatOpenRouter(
@@ -695,9 +695,9 @@ model = ChatOpenRouter(
 )
 ```
 
-### Combining options
+### 组合选项
 
-Provider options can be composed together:
+提供商选项可以组合使用：
 
 ```python
 model = ChatOpenRouter(
@@ -711,13 +711,13 @@ model = ChatOpenRouter(
 )
 ```
 
-See the [OpenRouter provider routing docs](https://openrouter.ai/docs/guides/routing/provider-selection) for the full list of options.
+完整选项列表请参阅 [OpenRouter 提供商路由文档](https://openrouter.ai/docs/guides/routing/provider-selection)。
 
 ---
 
-## App attribution
+## 应用归因
 
-OpenRouter supports app attribution via HTTP headers. You can set these through init params or environment variables:
+OpenRouter 支持通过 HTTP header 进行应用归因。你可以通过初始化参数或环境变量设置这些信息：
 
 ```python
 model = ChatOpenRouter(
@@ -729,13 +729,13 @@ model = ChatOpenRouter(
 
 ---
 
-## Observability and tracing
+## 可观测性与追踪
 
-OpenRouter can broadcast request data to configured observability destinations. `ChatOpenRouter` exposes two related parameters: `session_id` for grouping related requests under a single logical workflow, and `trace` for per-request trace metadata. See the [OpenRouter broadcast docs](https://openrouter.ai/docs/guides/features/broadcast/overview) for details.
+OpenRouter 可以将请求数据广播到已配置的可观测性目标。`ChatOpenRouter` 暴露了两个相关参数：`session_id` 用于将相关请求归组到同一个逻辑工作流下，`trace` 用于每个请求的追踪元数据。详情请参阅 [OpenRouter 广播文档](https://openrouter.ai/docs/guides/features/broadcast/overview)。
 
-### Grouping requests with `session_id`
+### 使用 `session_id` 对请求分组
 
-Pass a `session_id` to associate multiple requests with the same workflow (a conversation, an agent run, a batch job, a CI run, and so on). Maximum 256 characters.
+传入 `session_id`，可将多个请求关联到同一个工作流（一次对话、一次 agent 运行、一个批处理任务、一次 CI 运行，等等）。最大长度为 256 个字符。
 
 ```python
 model = ChatOpenRouter(
@@ -744,17 +744,17 @@ model = ChatOpenRouter(
 )
 ```
 
-The `OPENROUTER_SESSION_ID` environment variable is read at instantiation when no explicit `session_id` is provided, which lets a process tag every request without threading the value through application code.
+如果未显式提供 `session_id`，实例化时会读取 `OPENROUTER_SESSION_ID` 环境变量，这样进程就可以在不通过应用代码传递该值的情况下，为每个请求打上标签。
 
-You can also override the value per call:
+你也可以在每次调用时覆盖该值：
 
 ```python
 model.invoke("Summarize the doc", session_id="workflow-abc-123-step-1")
 ```
 
-### Adding trace metadata with `trace`
+### 使用 `trace` 添加追踪元数据
 
-Pass `trace` to attach per-request metadata that OpenRouter forwards to broadcast destinations. Recognized keys are `trace_id`, `trace_name`, `span_name`, `generation_name`, and `parent_span_id`; additional keys are passed through as custom metadata.
+传入 `trace` 可附加每个请求的元数据，OpenRouter 会将其转发到广播目标。可识别的键包括 `trace_id`、`trace_name`、`span_name`、`generation_name` 和 `parent_span_id`；其他键会作为自定义元数据透传。
 
 ```python
 model = ChatOpenRouter(
@@ -766,12 +766,12 @@ model = ChatOpenRouter(
 )
 ```
 
-`session_id` and `trace` are independent — `session_id` groups requests into a logical workflow on the OpenRouter side, while `trace` annotates the individual request.
+`session_id` 和 `trace` 相互独立——`session_id` 在 OpenRouter 侧将请求归组到一个逻辑工作流中，而 `trace` 用于标注单个请求。
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `ChatOpenRouter` features and configurations, head to the @[`ChatOpenRouter`] API reference.
+如需了解所有 `ChatOpenRouter` 功能和配置的详细文档，请前往 @[`ChatOpenRouter`] API 参考。
 
-For more information about OpenRouter's platform, models, and features, see the [OpenRouter documentation](https://openrouter.ai/docs).
+如需了解有关 OpenRouter 平台、模型和功能的更多信息，请参阅 [OpenRouter 文档](https://openrouter.ai/docs)。

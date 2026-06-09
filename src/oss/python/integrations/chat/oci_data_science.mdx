@@ -1,43 +1,43 @@
 ---
-title: "ChatOCIModelDeployment integration"
-description: "Integrate with the ChatOCIModelDeployment chat model using LangChain Python."
+title: "ChatOCIModelDeployment 集成"
+description: "使用 LangChain Python 集成 ChatOCIModelDeployment 聊天模型。"
 ---
 
-This will help you get started with OCIModelDeployment [chat models](/oss/langchain/models). For detailed documentation of all `ChatOCIModelDeployment` features and configurations, see the [langchain-oci package](https://github.com/oracle/langchain-oracle/tree/main/libs/oci).
+这将帮助你开始使用 OCIModelDeployment [聊天模型](/oss/langchain/models)。如需了解所有 `ChatOCIModelDeployment` 功能和配置的详细文档，请参阅 [langchain-oci package](https://github.com/oracle/langchain-oracle/tree/main/libs/oci)。
 
-[OCI Data Science](https://docs.oracle.com/en-us/iaas/data-science/using/home.htm) is a fully managed and serverless platform for data science teams to build, train, and manage machine learning models in the Oracle Cloud Infrastructure. You can use [AI Quick Actions](https://blogs.oracle.com/ai-and-datascience/post/ai-quick-actions-in-oci-data-science) to easily deploy LLMs on [OCI Data Science Model Deployment Service](https://docs.oracle.com/en-us/iaas/data-science/using/model-dep-about.htm). You may choose to deploy the model with popular inference frameworks such as vLLM or TGI. By default, the model deployment endpoint mimics the OpenAI API protocol.
+[OCI Data Science](https://docs.oracle.com/en-us/iaas/data-science/using/home.htm) 是一个完全托管的无服务器平台，供数据科学团队在 Oracle Cloud Infrastructure 中构建、训练和管理机器学习模型。你可以使用 [AI Quick Actions](https://blogs.oracle.com/ai-and-datascience/post/ai-quick-actions-in-oci-data-science)，轻松地在 [OCI Data Science Model Deployment Service](https://docs.oracle.com/en-us/iaas/data-science/using/model-dep-about.htm) 上部署 LLM。你可以选择使用 vLLM 或 TGI 等常用推理框架来部署模型。默认情况下，模型部署端点会模拟 OpenAI API 协议。
 
-> For the latest updates, examples and experimental features, please see [ADS LangChain Integration](https://accelerated-data-science.readthedocs.io/en/latest/user_guide/large_language_model/langchain_models.html).
+> 如需获取最新更新、示例和实验性功能，请参阅 [ADS LangChain Integration](https://accelerated-data-science.readthedocs.io/en/latest/user_guide/large_language_model/langchain_models.html)。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | JS support | Downloads | Version |
+| 类 | 包 | 可序列化 | JS 支持 | 下载量 | 版本 |
 | :--- | :--- | :---: |  :---: | :---: | :---: |
 | [`ChatOCIModelDeployment`](https://github.com/oracle/langchain-oracle/tree/main/libs/oci) | [`langchain-oci`](https://pypi.org/project/langchain-oci/) | beta | ❌ | ![PyPI - Downloads](https://img.shields.io/pypi/dm/langchain-oci?style=flat-square&label=%20) | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-oci?style=flat-square&label=%20) |
 
-### Model features
+### 模型功能
 
-| [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output) | [Image input](/oss/langchain/messages#multimodal) | Audio input | Video input | [Token-level streaming](/oss/langchain/streaming/) | Native async | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output) | [图像输入](/oss/langchain/messages#multimodal) | 音频输入 | 视频输入 | [Token 级流式传输](/oss/langchain/streaming/) | 原生异步 | [Token 使用量](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
 | :---: | :---: | :---: |  :---: | :---: | :---: | :---: | :---: | :---: |
 | depends | depends | depends | depends | depends | ✅ | ✅ | ✅ | ✅ |
 
-Some model features, including tool calling, structured output, and multi-modal inputs, are depending on deployed model.
+一些模型功能，包括工具调用、结构化输出和多模态输入，取决于已部署的模型。
 
-## Setup
+## 设置
 
-To use `ChatOCIModelDeployment`, deploy a chat model with a chat completion endpoint and install the `langchain-oci` and `oracle-ads` packages.
+要使用 `ChatOCIModelDeployment`，请部署一个带有聊天补全端点的聊天模型，并安装 `langchain-oci` 和 `oracle-ads` 包。
 
-You can easily deploy foundation models using the [AI Quick Actions](https://github.com/oracle-samples/oci-data-science-ai-samples/blob/main/ai-quick-actions/model-deployment-tips.md) on OCI Data Science Model deployment. For additional deployment examples, please visit the [Oracle GitHub samples repository](https://github.com/oracle-samples/oci-data-science-ai-samples/tree/main/ai-quick-actions).
+你可以使用 OCI Data Science Model deployment 上的 [AI Quick Actions](https://github.com/oracle-samples/oci-data-science-ai-samples/blob/main/ai-quick-actions/model-deployment-tips.md) 轻松部署基础模型。如需更多部署示例，请访问 [Oracle GitHub samples repository](https://github.com/oracle-samples/oci-data-science-ai-samples/tree/main/ai-quick-actions)。
 
-### Policies
+### 策略
 
-Make sure to have the required [policies](https://docs.oracle.com/en-us/iaas/data-science/using/model-dep-policies-auth.htm#model_dep_policies_auth__predict-endpoint) to access the OCI Data Science Model Deployment endpoint.
+请确保具备访问 OCI Data Science Model Deployment 端点所需的[策略](https://docs.oracle.com/en-us/iaas/data-science/using/model-dep-policies-auth.htm#model_dep_policies_auth__predict-endpoint)。
 
-### Credentials
+### 凭证
 
-You can set authentication through Oracle ADS. When you are working in OCI Data Science Notebook Session, you can leverage resource principal to access other OCI resources.
+你可以通过 Oracle ADS 设置身份验证。当你在 OCI Data Science Notebook Session 中工作时，可以利用资源主体来访问其他 OCI 资源。
 
 ```python
 import ads
@@ -49,7 +49,7 @@ import ads
 ads.set_auth("resource_principal")
 ```
 
-Alternatively, you can configure the credentials using the following environment variables. For example, to use API key with specific profile:
+或者，你可以使用以下环境变量配置凭证。例如，要使用带有特定配置文件的 API key：
 
 ```python
 import os
@@ -63,11 +63,11 @@ os.environ["OCI_CONFIG_PROFILE"] = "default"
 os.environ["OCI_CONFIG_LOCATION"] = "~/.oci"
 ```
 
-Check out [Oracle ADS docs](https://accelerated-data-science.readthedocs.io/en/latest/user_guide/cli/authentication.html) to see more options.
+查看 [Oracle ADS docs](https://accelerated-data-science.readthedocs.io/en/latest/user_guide/cli/authentication.html) 以了解更多选项。
 
-### Installation
+### 安装
 
-The LangChain OCIModelDeployment integration lives in the `langchain-oci` package.
+LangChain OCIModelDeployment 集成位于 `langchain-oci` 包中。
 
 <CodeGroup>
 ```bash pip
@@ -79,11 +79,11 @@ uv add langchain-oci oracle-ads
 ```
 </CodeGroup>
 
-## Instantiation
+## 实例化
 
-You may instantiate the model with the generic `ChatOCIModelDeployment` or framework specific class like `ChatOCIModelDeploymentVLLM`.
+你可以使用通用的 `ChatOCIModelDeployment` 来实例化模型，也可以使用特定框架的类，例如 `ChatOCIModelDeploymentVLLM`。
 
-* Using `ChatOCIModelDeployment` when you need a generic entry point for deploying models. You can pass model parameters through `model_kwargs` during the instantiation of this class. This allows for flexibility and ease of configuration without needing to rely on framework-specific details.
+* 当你需要一个用于部署模型的通用入口点时，请使用 `ChatOCIModelDeployment`。你可以在实例化该类时通过 `model_kwargs` 传递模型参数。这样无需依赖特定框架的细节，也能实现灵活且便捷的配置。
 
 ```python
 from langchain_oci import ChatOCIModelDeployment
@@ -108,7 +108,7 @@ chat = ChatOCIModelDeployment(
 )
 ```
 
-* Using framework specific class like `ChatOCIModelDeploymentVLLM`: This is suitable when you are working with a specific framework (e.g. `vLLM`) and need to pass model parameters directly through the constructor, streamlining the setup process.
+* 使用特定框架的类，例如 `ChatOCIModelDeploymentVLLM`：当你使用特定框架（例如 `vLLM`）并需要直接通过构造函数传递模型参数时，这种方式很适合，可以简化设置流程。
 
 ```python
 from langchain_oci import ChatOCIModelDeploymentVLLM
@@ -122,7 +122,7 @@ chat = ChatOCIModelDeploymentVLLM(
 )
 ```
 
-## Invocation
+## 调用
 
 ```python
 messages = [
@@ -149,7 +149,7 @@ print(ai_msg.content)
 J'adore programmer.
 ```
 
-## Chaining
+## 链式调用
 
 ```python
 from langchain_core.prompts import ChatPromptTemplate
@@ -178,7 +178,7 @@ chain.invoke(
 AIMessage(content='Ich liebe Programmierung.', response_metadata={'token_usage': {'prompt_tokens': 38, 'total_tokens': 48, 'completion_tokens': 10}, 'model_name': 'odsc-llm', 'system_fingerprint': '', 'finish_reason': 'stop'}, id='run-5dd936b0-b97e-490e-9869-2ad3dd524234-0')
 ```
 
-## Asynchronous calls
+## 异步调用
 
 ```python
 from langchain_oci import ChatOCIModelDeployment
@@ -205,7 +205,7 @@ await chain.ainvoke(
 AIMessage(content='我喜欢编程', response_metadata={'token_usage': {'prompt_tokens': 37, 'total_tokens': 50, 'completion_tokens': 13}, 'model_name': 'odsc-llm', 'system_fingerprint': '', 'finish_reason': 'stop'}, id='run-a2dc9393-f269-41a4-b908-b1d8a92cf827-0')
 ```
 
-## Streaming calls
+## 流式调用
 
 ```python
 import sys
@@ -236,7 +236,7 @@ for chunk in chain.stream({}):
 5. Illinois
 ```
 
-## Structured output
+## 结构化输出
 
 ```python
 from langchain_oci import ChatOCIModelDeployment
@@ -266,9 +266,9 @@ output.dict()
  'punchline': 'Because it was chasing its tail!'}
 ```
 
-## API reference
+## API 参考
 
-For comprehensive details on all features and configurations, see the [langchain-oci package](https://github.com/oracle/langchain-oracle/tree/main/libs/oci) documentation for each class:
+如需了解所有功能和配置的完整详情，请参阅 [langchain-oci package](https://github.com/oracle/langchain-oracle/tree/main/libs/oci) 中每个类的文档：
 
 * `ChatOCIModelDeployment`
 * `ChatOCIModelDeploymentVLLM`

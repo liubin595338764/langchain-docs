@@ -1,22 +1,22 @@
 ---
-title: Streaming
+title: 流式处理
 ---
 
 import NostreamTagPy from '/snippets/code-samples/nostream-tag-py.mdx';
 import NostreamTagJs from '/snippets/code-samples/nostream-tag-js.mdx';
 
 <Tip>
-For new applications, we recommend [event streaming](/oss/langgraph/event-streaming)—the typed-projection API introduced in LangGraph v1.2. Event streaming gives you separate iterators per projection (messages, values, subgraphs, output) so you can consume them independently instead of branching on `stream_mode` chunks.
+对于新应用，我们推荐使用[事件流](/oss/langgraph/event-streaming)——这是 LangGraph v1.2 中引入的类型化投影 API。事件流会为每种投影（messages、values、subgraphs、output）提供单独的迭代器，因此你可以独立消费它们，而不必根据 `stream_mode` 块进行分支处理。
 </Tip>
 
-This page covers LangGraph's stream-mode API. It exposes graph execution through stream modes such as `updates`, `values`, `messages`, `custom`, `checkpoints`, `tasks`, and `debug`. Use it when you need direct access to graph-runtime events or specific stream-mode output.
+本页介绍 LangGraph 的流模式 API。它通过 `updates`、`values`、`messages`、`custom`、`checkpoints`、`tasks` 和 `debug` 等流模式暴露图执行过程。当你需要直接访问图运行时事件或特定流模式输出时，可以使用它。
 
-## Get started
+## 开始使用
 
-### Basic usage
+### 基本用法
 
 :::python
-LangGraph graphs expose the @[`stream`][Pregel.stream] (sync) and @[`astream`][Pregel.astream] (async) methods to yield streamed outputs as iterators. Pass one or more [stream modes](#stream-modes) to control what data you receive.
+LangGraph 图会暴露 @[`stream`][Pregel.stream]（同步）和 @[`astream`][Pregel.astream]（异步）方法，以迭代器形式生成流式输出。传入一个或多个[流模式](#stream-modes)，即可控制接收哪些数据。
 
 ```python
 for chunk in graph.stream(
@@ -26,9 +26,9 @@ for chunk in graph.stream(
 ):
     if chunk["type"] == "updates":
         for node_name, state in chunk["data"].items():
-            print(f"Node {node_name} updated: {state}")
+            print(f"节点 {node_name} 已更新：{state}")
     elif chunk["type"] == "custom":
-        print(f"Status: {chunk['data']['status']}")
+        print(f"状态：{chunk['data']['status']}")
 ```
 
 ```shell title="Output"
@@ -50,8 +50,8 @@ class State(TypedDict):
 
 def generate_joke(state: State):
     writer = get_stream_writer()
-    writer({"status": "thinking of a joke..."})
-    return {"joke": f"Why did the {state['topic']} go to school? To get a sundae education!"}
+    writer({"status": "正在想一个笑话..."})
+    return {"joke": f"为什么 {state['topic']} 要去学校？为了获得圣代教育！"}
 
 graph = (
     StateGraph(State)
@@ -62,15 +62,15 @@ graph = (
 )
 
 for chunk in graph.stream(
-    {"topic": "ice cream"},
+    {"topic": "冰淇淋"},
     stream_mode=["updates", "custom"],
     version="v2",
 ):
     if chunk["type"] == "updates":
         for node_name, state in chunk["data"].items():
-            print(f"Node {node_name} updated: {state}")
+            print(f"节点 {node_name} 已更新：{state}")
     elif chunk["type"] == "custom":
-        print(f"Status: {chunk['data']['status']}")
+        print(f"状态：{chunk['data']['status']}")
 ```
 
 ```shell title="Output"
@@ -81,7 +81,7 @@ Node generate_joke updated: {'joke': 'Why did the ice cream go to school? To get
 :::
 
 :::js
-LangGraph graphs expose the @[`stream`][Pregel.stream] method to yield streamed outputs as iterators.
+LangGraph 图暴露 @[`stream`][Pregel.stream] 方法，用于以迭代器形式产出流式输出。
 
 ```typescript
 for await (const chunk of await graph.stream(inputs, {
@@ -93,29 +93,29 @@ for await (const chunk of await graph.stream(inputs, {
 :::
 
 <Tip>
-Debug streaming events, inspect token-by-token LLM output, and monitor latency with [LangSmith](https://smith.langchain.com). Follow the [tracing quickstart](/langsmith/trace-with-langgraph) to get set up.
+使用 [LangSmith](https://smith.langchain.com) 调试流式事件、逐 token 检查 LLM 输出，并监控延迟。按照[追踪快速入门](/langsmith/trace-with-langgraph)完成设置。
 </Tip>
 
 :::python
-### Stream output format (v2)
+### 流式输出格式（v2）
 
 <Note>
-Requires LangGraph >= 1.1. All examples on this page use `version="v2"`.
+需要 LangGraph >= 1.1。本页所有示例都使用 `version="v2"`。
 </Note>
 
-Pass `version="v2"` to `stream()` or `astream()` to get a unified output format. Every chunk is a `StreamPart` dict with a consistent shape — regardless of stream mode, number of modes, or subgraph settings:
+向 `stream()` 或 `astream()` 传入 `version="v2"`，即可获得统一的输出格式。无论流模式、模式数量或子图设置如何，每个 chunk 都是一个形状一致的 `StreamPart` 字典：
 
 ```python
 {
     "type": "values" | "updates" | "messages" | "custom" | "checkpoints" | "tasks" | "debug",
-    "ns": (),           # namespace tuple, populated for subgraph events
-    "data": ...,        # the actual payload (type varies by stream mode)
+    "ns": (),           # 命名空间元组，子图事件中会填充
+    "data": ...,        # 实际载荷（类型会因流模式而异）
 }
 ```
 
-Each stream mode has a corresponding `TypedDict` containing @[`ValuesStreamPart`], @[`UpdatesStreamPart`], @[`MessagesStreamPart`], @[`CustomStreamPart`], @[`CheckpointStreamPart`], @[`TasksStreamPart`], @[`DebugStreamPart`]. You can import these types from `langgraph.types`. The union type @[`StreamPart`] is a disjoing union on `part["type"]`, enabling full type narrowing in editors and type checkers.
+每种流模式都有一个对应的 `TypedDict`，包括 @[`ValuesStreamPart`]、@[`UpdatesStreamPart`]、@[`MessagesStreamPart`]、@[`CustomStreamPart`]、@[`CheckpointStreamPart`]、@[`TasksStreamPart`]、@[`DebugStreamPart`]。你可以从 `langgraph.types` 导入这些类型。联合类型 @[`StreamPart`] 是基于 `part["type"]` 的可判别联合，因此编辑器和类型检查器可以进行完整的类型收窄。
 
-With v1 (default), the output format changes based on your streaming options (single mode returns raw data, multiple modes return `(mode, data)` tuples, subgraphs return `(namespace, data)` tuples). With v2, the format is always the same:
+使用 v1（默认）时，输出格式会根据你的流式选项变化（单一模式返回原始数据，多个模式返回 `(mode, data)` 元组，子图返回 `(namespace, data)` 元组）。使用 v2 时，格式始终相同：
 
 <CodeGroup>
 ```python v2 (new)
@@ -130,7 +130,7 @@ for chunk in graph.stream(inputs, stream_mode="updates"):
 ```
 </CodeGroup>
 
-The v2 format also enables type narrowing, which means you can filter chunks by `chunk["type"]` and get the correct payload type. Each branch narrows `part["data"]` to the specific type for that mode:
+v2 格式还支持类型收窄，这意味着你可以按 `chunk["type"]` 过滤 chunk，并获得正确的载荷类型。每个分支都会将 `part["data"]` 收窄为该模式对应的具体类型：
 
 ```python
 for part in graph.stream(
@@ -139,59 +139,59 @@ for part in graph.stream(
     version="v2",
 ):
     if part["type"] == "values":
-        # ValuesStreamPart — full state snapshot after each step
+        # ValuesStreamPart — 每一步之后的完整状态快照
         print(f"State: topic={part['data']['topic']}")
     elif part["type"] == "updates":
-        # UpdatesStreamPart — only the changed keys from each node
+        # UpdatesStreamPart — 每个节点中只有发生变化的键
         for node_name, state in part["data"].items():
             print(f"Node `{node_name}` updated: {state}")
     elif part["type"] == "messages":
-        # MessagesStreamPart — (message_chunk, metadata) from LLM calls
+        # MessagesStreamPart — 来自 LLM 调用的 (message_chunk, metadata)
         msg, metadata = part["data"]
         print(msg.content, end="", flush=True)
     elif part["type"] == "custom":
-        # CustomStreamPart — arbitrary data from get_stream_writer()
+        # CustomStreamPart — 来自 get_stream_writer() 的任意数据
         print(f"Progress: {part['data']['progress']}%")
 ```
 :::
 
-## Stream modes
+## 流模式
 
 :::python
-Pass one or more of the following stream modes as a list to the @[`stream`][CompiledStateGraph.stream] or @[`astream`][CompiledStateGraph.astream] methods:
+将以下一种或多种流模式作为列表传给 @[`stream`][CompiledStateGraph.stream] 或 @[`astream`][CompiledStateGraph.astream] 方法：
 
-| Mode | Type | Description |
+| 模式 | 类型 | 描述 |
 | :--- | :--- | :---------- |
-| [values](#graph-state) | @[`ValuesStreamPart`] | Full state after each step. |
-| [updates](#graph-state) | @[`UpdatesStreamPart`] | State updates after each step. Multiple updates in the same step are streamed separately. |
-| [messages](#llm-tokens) | @[`MessagesStreamPart`] | 2-tuples of (LLM token, metadata) from LLM calls. |
-| [custom](#custom-data) | @[`CustomStreamPart`] | Custom data emitted from nodes via @[`get_stream_writer`]. |
-| [checkpoints](#checkpoints) | @[`CheckpointStreamPart`] | Checkpoint events (same format as `get_state()`). Requires a checkpointer. |
-| [tasks](#tasks) | @[`TasksStreamPart`] | Task start/finish events with results and errors. Requires a checkpointer. |
-| [debug](#debug) | @[`DebugStreamPart`] | All available info — combines `checkpoints` and `tasks` with extra metadata. |
+| [values](#graph-state) | @[`ValuesStreamPart`] | 每一步之后的完整状态。 |
+| [updates](#graph-state) | @[`UpdatesStreamPart`] | 每一步之后的状态更新。同一步中的多个更新会分别以流式方式输出。 |
+| [messages](#llm-tokens) | @[`MessagesStreamPart`] | 来自 LLM 调用的 (LLM token, metadata) 二元组。 |
+| [custom](#custom-data) | @[`CustomStreamPart`] | 由节点通过 @[`get_stream_writer`] 发出的自定义数据。 |
+| [checkpoints](#checkpoints) | @[`CheckpointStreamPart`] | 检查点事件（格式与 `get_state()` 相同）。需要 checkpointer。 |
+| [tasks](#tasks) | @[`TasksStreamPart`] | 带有结果和错误的任务开始/结束事件。需要 checkpointer。 |
+| [debug](#debug) | @[`DebugStreamPart`] | 所有可用信息——结合 `checkpoints` 和 `tasks`，并包含额外元数据。 |
 :::
 
 :::js
-Pass one or more of the following stream modes as a list to the @[`stream`][CompiledStateGraph.stream] method:
+将以下一种或多种流模式作为列表传给 @[`stream`][CompiledStateGraph.stream] 方法：
 
-| Mode | Description |
+| 模式 | 描述 |
 | :--- | :---------- |
-| [values](#graph-state) | Full state after each step. |
-| [updates](#graph-state) | State updates after each step. Multiple updates in the same step are streamed separately. |
-| [messages](#llm-tokens) | 2-tuples of (LLM token, metadata) from LLM calls. |
-| [custom](#custom-data) | Custom data emitted from nodes via the `writer` config parameter. |
-| [tools](#tool-progress) | Tool-call lifecycle events (`on_tool_start`, `on_tool_event`, `on_tool_end`, `on_tool_error`). |
-| [debug](#debug) | All available info throughout graph execution. |
+| [values](#graph-state) | 每一步之后的完整状态。 |
+| [updates](#graph-state) | 每一步之后的状态更新。同一步中的多个更新会分别以流式方式输出。 |
+| [messages](#llm-tokens) | 来自 LLM 调用的 (LLM token, metadata) 二元组。 |
+| [custom](#custom-data) | 由节点通过 `writer` 配置参数发出的自定义数据。 |
+| [tools](#tool-progress) | 工具调用生命周期事件（`on_tool_start`、`on_tool_event`、`on_tool_end`、`on_tool_error`）。 |
+| [debug](#debug) | 图执行期间的所有可用信息。 |
 :::
 
 <a id="messages"></a>
 
-### Graph state
+### 图状态
 
-Use the stream modes `updates` and `values` to stream the state of the graph as it executes.
+使用 `updates` 和 `values` 流模式，在图执行时流式输出图的状态。
 
-* `updates` streams the **updates** to the state after each step of the graph.
-* `values` streams the **full value** of the state after each step of the graph.
+* `updates` 会在图的每一步之后流式输出状态的**更新**。
+* `values` 会在图的每一步之后流式输出状态的**完整值**。
 
 :::python
 ```python
@@ -249,7 +249,7 @@ const graph = new StateGraph(State)
 
 <Tabs>
     <Tab title="updates">
-    Use this to stream only the **state updates** returned by the nodes after each step. The streamed outputs include the name of the node as well as the update.
+    使用它仅流式输出每一步之后节点返回的**状态更新**。流式输出中包含节点名称以及对应更新。
 
     :::python
     ```python
@@ -283,7 +283,7 @@ const graph = new StateGraph(State)
     :::
     </Tab>
     <Tab title="values">
-    Use this to stream the **full state** of the graph after each step.
+    使用它在每一步之后流式输出图的**完整状态**。
 
     :::python
     ```python
@@ -316,21 +316,21 @@ const graph = new StateGraph(State)
     </Tab>
 </Tabs>
 
-### LLM tokens
+### LLM token
 
-Use the `messages` streaming mode to stream Large Language Model (LLM) outputs **token by token** from any part of your graph, including nodes, tools, subgraphs, or tasks.
+使用 `messages` 流模式，从图中的任意部分（包括节点、工具、子图或任务）**逐 token** 流式输出大语言模型（LLM）的输出。
 
 :::python
-The streamed output from [`messages` mode](#stream-modes) is a tuple `(message_chunk, metadata)` where:
+[`messages` 模式](#stream-modes)的流式输出是一个元组 `(message_chunk, metadata)`，其中：
 
-* `message_chunk`: the token or message segment from the LLM.
-* `metadata`: a dictionary containing details about the graph node and LLM invocation.
+* `message_chunk`：来自 LLM 的 token 或消息片段。
+* `metadata`：包含图节点和 LLM 调用详细信息的字典。
 
-> If your LLM is not available as a LangChain integration, you can stream its outputs using `custom` mode instead. See [use with any LLM](#use-with-any-llm) for details.
+> 如果你的 LLM 不能作为 LangChain 集成使用，也可以改用 `custom` 模式流式输出它的结果。详情请参见[与任意 LLM 一起使用](#use-with-any-llm)。
 
 <Warning>
-**Manual config required for async in Python < 3.11**
-When using Python < 3.11 with async code, you must explicitly pass @[`RunnableConfig`] to `ainvoke()` to enable proper streaming. See [Async with Python < 3.11](#async) for details or upgrade to Python 3.11+.
+**Python < 3.11 中使用异步时需要手动配置**
+在 Python < 3.11 中使用异步代码时，必须显式将 @[`RunnableConfig`] 传给 `ainvoke()`，以启用正确的流式输出。详情请参见 [Python < 3.11 的异步](#async)，或升级到 Python 3.11+。
 </Warning>
 
 ```python
@@ -349,8 +349,8 @@ class MyState:
 model = init_chat_model(model="gpt-5.4-mini")
 
 def call_model(state: MyState):
-    """Call the LLM to generate a joke about a topic"""
-    # Note that message events are emitted even when the LLM is run using .invoke rather than .stream
+    """调用 LLM 生成一个关于某个主题的笑话"""
+    # 注意，即使 LLM 使用 .invoke 而不是 .stream 运行，也会发出消息事件
     model_response = model.invoke(  # [!code highlight]
         [
             {"role": "user", "content": f"Generate a joke about {state.topic}"}
@@ -365,8 +365,8 @@ graph = (
     .compile()
 )
 
-# The "messages" stream mode streams LLM tokens with metadata
-# Use version="v2" for a unified StreamPart format
+# "messages" 流模式会将 LLM token 连同元数据一起流式输出
+# 使用 version="v2" 获得统一的 StreamPart 格式
 for chunk in graph.stream(
     {"topic": "ice cream"},
     stream_mode="messages",  # [!code highlight]
@@ -380,12 +380,12 @@ for chunk in graph.stream(
 :::
 
 :::js
-The streamed output from [`messages` mode](#stream-modes) is a tuple `[message_chunk, metadata]` where:
+[`messages` 模式](#stream-modes)的流式输出是一个元组 `[message_chunk, metadata]`，其中：
 
-* `message_chunk`: the token or message segment from the LLM.
-* `metadata`: a dictionary containing details about the graph node and LLM invocation.
+* `message_chunk`：来自 LLM 的 token 或消息片段。
+* `metadata`：包含图节点和 LLM 调用详细信息的字典。
 
-> If your LLM is not available as a LangChain integration, you can stream its outputs using `custom` mode instead. See [use with any LLM](#use-with-any-llm) for details.
+> 如果你的 LLM 不能作为 LangChain 集成使用，也可以改用 `custom` 模式流式输出它的结果。详情请参见[与任意 LLM 一起使用](#use-with-any-llm)。
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
@@ -400,8 +400,8 @@ const MyState = new StateSchema({
 const model = new ChatOpenAI({ model: "gpt-5.4-mini" });
 
 const callModel: GraphNode<typeof MyState> = async (state) => {
-  // Call the LLM to generate a joke about a topic
-  // Note that message events are emitted even when the LLM is run using .invoke rather than .stream
+  // 调用 LLM 生成一个关于某个主题的笑话
+  // 注意，即使 LLM 使用 .invoke 而不是 .stream 运行，也会发出消息事件
   const modelResponse = await model.invoke([
     { role: "user", content: `Generate a joke about ${state.topic}` },
   ]);
@@ -413,9 +413,9 @@ const graph = new StateGraph(MyState)
   .addEdge(START, "callModel")
   .compile();
 
-// The "messages" stream mode returns an iterator of tuples [messageChunk, metadata]
-// where messageChunk is the token streamed by the LLM and metadata is a dictionary
-// with information about the graph node where the LLM was called and other information
+// "messages" 流模式返回一个由元组 [messageChunk, metadata] 组成的迭代器
+// 其中 messageChunk 是 LLM 流式输出的 token，metadata 是一个字典
+// 包含调用 LLM 的图节点以及其他信息
 for await (const [messageChunk, metadata] of await graph.stream(
   { topic: "ice cream" },
   { streamMode: "messages" }
@@ -427,23 +427,23 @@ for await (const [messageChunk, metadata] of await graph.stream(
 ```
 :::
 
-#### Filter by LLM invocation
+#### 按 LLM 调用过滤
 
-You can associate `tags` with LLM invocations to filter the streamed tokens by LLM invocation.
+你可以为 LLM 调用关联 `tags`，以便按 LLM 调用过滤流式 token。
 
 :::python
 ```python
 from langchain.chat_models import init_chat_model
 
-# model_1 is tagged with "joke"
+# model_1 标记为 "joke"
 model_1 = init_chat_model(model="gpt-5.4-mini", tags=['joke'])
-# model_2 is tagged with "poem"
+# model_2 标记为 "poem"
 model_2 = init_chat_model(model="gpt-5.4-mini", tags=['poem'])
 
-graph = ... # define a graph that uses these LLMs
+graph = ... # 定义一个使用这些 LLM 的图
 
-# The stream_mode is set to "messages" to stream LLM tokens
-# The metadata contains information about the LLM invocation, including the tags
+# stream_mode 设置为 "messages"，用于流式输出 LLM token
+# metadata 包含有关 LLM 调用的信息，包括标签
 async for chunk in graph.astream(
     {"topic": "cats"},
     stream_mode="messages",  # [!code highlight]
@@ -451,8 +451,8 @@ async for chunk in graph.astream(
 ):
     if chunk["type"] == "messages":
         msg, metadata = chunk["data"]
-        # Filter the streamed tokens by the tags field in the metadata to only include
-        # the tokens from the LLM invocation with the "joke" tag
+        # 按 metadata 中的 tags 字段过滤流式 token，只包含
+        # 带有 "joke" 标签的 LLM 调用所产生的 token
         if metadata["tags"] == ["joke"]:
             print(msg.content, end="|", flush=True)
 ```
@@ -462,27 +462,27 @@ async for chunk in graph.astream(
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
 
-// model1 is tagged with "joke"
+// model1 标记为 "joke"
 const model1 = new ChatOpenAI({
   model: "gpt-5.4-mini",
   tags: ['joke']
 });
-// model2 is tagged with "poem"
+// model2 标记为 "poem"
 const model2 = new ChatOpenAI({
   model: "gpt-5.4-mini",
   tags: ['poem']
 });
 
-const graph = // ... define a graph that uses these LLMs
+const graph = // ... 定义一个使用这些 LLM 的图
 
-// The streamMode is set to "messages" to stream LLM tokens
-// The metadata contains information about the LLM invocation, including the tags
+// streamMode 设置为 "messages"，用于流式输出 LLM token
+// metadata 包含有关 LLM 调用的信息，包括标签
 for await (const [msg, metadata] of await graph.stream(
   { topic: "cats" },
   { streamMode: "messages" }
 )) {
-  // Filter the streamed tokens by the tags field in the metadata to only include
-  // the tokens from the LLM invocation with the "joke" tag
+  // 按 metadata 中的 tags 字段过滤流式 token，只包含
+  // 带有 "joke" 标签的 LLM 调用所产生的 token
   if (metadata.tags?.includes("joke")) {
     console.log(msg.content + "|");
   }
@@ -490,7 +490,7 @@ for await (const [msg, metadata] of await graph.stream(
 ```
 :::
 
-<Accordion title="Extended example: filtering by tags">
+<Accordion title="扩展示例：按标签过滤">
   :::python
   ```python
   from typing import TypedDict
@@ -498,9 +498,9 @@ for await (const [msg, metadata] of await graph.stream(
   from langchain.chat_models import init_chat_model
   from langgraph.graph import START, StateGraph
 
-  # The joke_model is tagged with "joke"
+  # joke_model 标记为 "joke"
   joke_model = init_chat_model(model="gpt-5.4-mini", tags=["joke"])
-  # The poem_model is tagged with "poem"
+  # poem_model 标记为 "poem"
   poem_model = init_chat_model(model="gpt-5.4-mini", tags=["poem"])
 
 
@@ -513,10 +513,10 @@ for await (const [msg, metadata] of await graph.stream(
   async def call_model(state, config):
         topic = state["topic"]
         print("Writing joke...")
-        # Note: Passing the config through explicitly is required for python < 3.11
-        # Since context var support wasn't added before then: https://docs.python.org/3/library/asyncio-task.html#creating-tasks
-        # The config is passed through explicitly to ensure the context vars are propagated correctly
-        # This is required for Python < 3.11 when using async code. Please see the async section for more details
+        # 注意：对于 python < 3.11，需要显式传递 config
+        # 因为在此之前尚未加入对上下文变量的支持：https://docs.python.org/3/library/asyncio-task.html#creating-tasks
+        # 显式传递 config 是为了确保上下文变量能被正确传播
+        # 在 Python < 3.11 中使用异步代码时，这是必需的。更多详情请参见异步部分
         joke_response = await joke_model.ainvoke(
               [{"role": "user", "content": f"Write a joke about {topic}"}],
               config,
@@ -536,8 +536,8 @@ for await (const [msg, metadata] of await graph.stream(
         .compile()
   )
 
-  # The stream_mode is set to "messages" to stream LLM tokens
-  # The metadata contains information about the LLM invocation, including the tags
+  # stream_mode 设置为 "messages"，用于流式输出 LLM token
+  # metadata 包含有关 LLM 调用的信息，包括标签
   async for chunk in graph.astream(
         {"topic": "cats"},
         stream_mode="messages",
@@ -556,12 +556,12 @@ for await (const [msg, metadata] of await graph.stream(
   import { StateGraph, StateSchema, GraphNode, START } from "@langchain/langgraph";
   import * as z from "zod";
 
-  // The jokeModel is tagged with "joke"
+  // jokeModel 标记为 "joke"
   const jokeModel = new ChatOpenAI({
     model: "gpt-5.4-mini",
     tags: ["joke"]
   });
-  // The poemModel is tagged with "poem"
+  // poemModel 标记为 "poem"
   const poemModel = new ChatOpenAI({
     model: "gpt-5.4-mini",
     tags: ["poem"]
@@ -597,14 +597,14 @@ for await (const [msg, metadata] of await graph.stream(
     .addEdge(START, "callModel")
     .compile();
 
-  // The streamMode is set to "messages" to stream LLM tokens
-  // The metadata contains information about the LLM invocation, including the tags
+  // streamMode 设置为 "messages"，用于流式输出 LLM token
+  // metadata 包含有关 LLM 调用的信息，包括标签
   for await (const [msg, metadata] of await graph.stream(
     { topic: "cats" },
     { streamMode: "messages" }
   )) {
-    // Filter the streamed tokens by the tags field in the metadata to only include
-    // the tokens from the LLM invocation with the "joke" tag
+    // 按 metadata 中的 tags 字段过滤流式 token，只包含
+    // 带有 "joke" 标签的 LLM 调用所产生的 token
     if (metadata.tags?.includes("joke")) {
       console.log(msg.content + "|");
     }
@@ -613,14 +613,14 @@ for await (const [msg, metadata] of await graph.stream(
   :::
 </Accordion>
 
-#### Omit messages from the stream
+#### 从流中省略消息
 
-Use the `nostream` tag to exclude LLM output from the stream entirely. Invocations tagged with `nostream` still run and produce output; their tokens are simply not emitted in `messages` mode.
+使用 `nostream` 标签可以将 LLM 输出完全排除在流之外。带有 `nostream` 标签的调用仍会运行并产生输出；只是它们的 token 不会在 `messages` 模式中发出。
 
-This is useful when:
+这在以下场景中很有用：
 
-- You need LLM output for internal processing (for example structured output) but do not want to stream it to the client
-- You stream the same content through a different channel (for example custom UI messages) and want to avoid duplicate output in the `messages` stream
+- 你需要 LLM 输出用于内部处理（例如结构化输出），但不想将其流式传给客户端
+- 你通过其他通道流式传输相同内容（例如自定义 UI 消息），并希望避免在 `messages` 流中出现重复输出
 
 :::python
 
@@ -634,14 +634,14 @@ This is useful when:
 
 :::
 
-#### Filter by node
+#### 按节点过滤
 
-To stream tokens only from specific nodes, use `stream_mode="messages"` and filter the outputs by the `langgraph_node` field in the streamed metadata:
+如果只想流式输出特定节点的 token，请使用 `stream_mode="messages"`，并按流式元数据中的 `langgraph_node` 字段过滤输出：
 
 :::python
 ```python
-# The "messages" stream mode streams LLM tokens with metadata
-# Use version="v2" for a unified StreamPart format
+# "messages" 流模式会将 LLM token 连同元数据一起流式输出
+# 使用 version="v2" 获得统一的 StreamPart 格式
 for chunk in graph.stream(
     inputs,
     stream_mode="messages",  # [!code highlight]
@@ -649,8 +649,8 @@ for chunk in graph.stream(
 ):
     if chunk["type"] == "messages":
         msg, metadata = chunk["data"]
-        # Filter the streamed tokens by the langgraph_node field in the metadata
-        # to only include the tokens from the specified node
+        # 按 metadata 中的 langgraph_node 字段过滤流式 token
+        # 只包含来自指定节点的 token
         if msg.content and metadata["langgraph_node"] == "some_node_name":
             ...
 ```
@@ -658,15 +658,15 @@ for chunk in graph.stream(
 
 :::js
 ```typescript
-// The "messages" stream mode returns a tuple of [messageChunk, metadata]
-// where messageChunk is the token streamed by the LLM and metadata is a dictionary
-// with information about the graph node where the LLM was called and other information
+// "messages" 流模式返回一个 [messageChunk, metadata] 元组
+// 其中 messageChunk 是 LLM 流式输出的 token，metadata 是一个字典
+// 包含调用 LLM 的图节点以及其他信息
 for await (const [msg, metadata] of await graph.stream(
   inputs,
   { streamMode: "messages" }
 )) {
-  // Filter the streamed tokens by the langgraph_node field in the metadata
-  // to only include the tokens from the specified node
+  // 按 metadata 中的 langgraph_node 字段过滤流式 token
+  // 只包含来自指定节点的 token
   if (msg.content && metadata.langgraph_node === "some_node_name") {
     // ...
   }
@@ -674,7 +674,7 @@ for await (const [msg, metadata] of await graph.stream(
 ```
 :::
 
-<Accordion title="Extended example: streaming LLM tokens from specific nodes">
+<Accordion title="扩展示例：从特定节点流式输出 LLM token">
   :::python
   ```python
   from typing import TypedDict
@@ -710,14 +710,14 @@ for await (const [msg, metadata] of await graph.stream(
         StateGraph(State)
         .add_node(write_joke)
         .add_node(write_poem)
-        # write both the joke and the poem concurrently
+        # 并发编写笑话和诗歌
         .add_edge(START, "write_joke")
         .add_edge(START, "write_poem")
         .compile()
   )
 
-  # The "messages" stream mode streams LLM tokens with metadata
-  # Use version="v2" for a unified StreamPart format
+  # "messages" 流模式会将 LLM token 连同元数据一起流式输出
+  # 使用 version="v2" 获得统一的 StreamPart 格式
   for chunk in graph.stream(
       {"topic": "cats"},
       stream_mode="messages",  # [!code highlight]
@@ -725,8 +725,8 @@ for await (const [msg, metadata] of await graph.stream(
   ):
       if chunk["type"] == "messages":
           msg, metadata = chunk["data"]
-          # Filter the streamed tokens by the langgraph_node field in the metadata
-          # to only include the tokens from the write_poem node
+          # 按 metadata 中的 langgraph_node 字段过滤流式 token
+          # 只包含来自 write_poem 节点的 token
           if msg.content and metadata["langgraph_node"] == "write_poem":
               print(msg.content, end="|", flush=True)
   ```
@@ -765,20 +765,20 @@ for await (const [msg, metadata] of await graph.stream(
   const graph = new StateGraph(State)
     .addNode("writeJoke", writeJoke)
     .addNode("writePoem", writePoem)
-    // write both the joke and the poem concurrently
+    // 并发编写笑话和诗歌
     .addEdge(START, "writeJoke")
     .addEdge(START, "writePoem")
     .compile();
 
-  // The "messages" stream mode returns a tuple of [messageChunk, metadata]
-  // where messageChunk is the token streamed by the LLM and metadata is a dictionary
-  // with information about the graph node where the LLM was called and other information
+  // "messages" 流模式返回一个 [messageChunk, metadata] 元组
+  // 其中 messageChunk 是 LLM 流式输出的 token，metadata 是一个字典
+  // 包含调用 LLM 的图节点以及其他信息
   for await (const [msg, metadata] of await graph.stream(
     { topic: "cats" },
     { streamMode: "messages" }
   )) {
-    // Filter the streamed tokens by the langgraph_node field in the metadata
-    // to only include the tokens from the writePoem node
+    // 按 metadata 中的 langgraph_node 字段过滤流式 token
+    // 只包含来自 writePoem 节点的 token
     if (msg.content && metadata.langgraph_node === "writePoem") {
       console.log(msg.content + "|");
     }
@@ -787,19 +787,19 @@ for await (const [msg, metadata] of await graph.stream(
   :::
 </Accordion>
 
-### Custom data
+### 自定义数据
 
 :::python
-To send **custom user-defined data** from inside a LangGraph node or tool, follow these steps:
+若要从 LangGraph 节点或工具内部发送**用户自定义数据**，请按以下步骤操作：
 
-1. Use @[`get_stream_writer`] to access the stream writer and emit custom data.
-2. Set `stream_mode="custom"` when calling `.stream()` or `.astream()` to get the custom data in the stream. You can combine multiple modes (e.g., `["updates", "custom"]`), but at least one must be `"custom"`.
+1. 使用 @[`get_stream_writer`] 获取流写入器并发出自定义数据。
+2. 调用 `.stream()` 或 `.astream()` 时设置 `stream_mode="custom"`，即可在流中获取自定义数据。你可以组合多个模式（例如 `["updates", "custom"]`），但至少一个必须是 `"custom"`。
 
 <Warning>
-**No @[`get_stream_writer`] in async for Python < 3.11**
-In async code running on Python < 3.11, @[`get_stream_writer`] will not work.
-Instead, add a `writer` parameter to your node or tool and pass it manually.
-See [Async with Python < 3.11](#async) for usage examples.
+**Python < 3.11 的异步场景中没有 @[`get_stream_writer`]**
+在 Python < 3.11 上运行的异步代码中，@[`get_stream_writer`] 无法工作。
+请改为向节点或工具添加 `writer` 参数，并手动传递它。
+用法示例请参见 [Python < 3.11 的异步](#async)。
 </Warning>
 
 <Tabs>
@@ -814,9 +814,9 @@ See [Async with Python < 3.11](#async) for usage examples.
         answer: str
 
     def node(state: State):
-        # Get the stream writer to send custom data
+        # 获取流写入器以发送自定义数据
         writer = get_stream_writer()
-        # Emit a custom key-value pair (e.g., progress update)
+        # 发出一个自定义键值对（例如进度更新）
         writer({"custom_key": "Generating custom data inside node"})
         return {"answer": "some data"}
 
@@ -829,7 +829,7 @@ See [Async with Python < 3.11](#async) for usage examples.
 
     inputs = {"query": "example"}
 
-    # Set stream_mode="custom" to receive the custom data in the stream
+    # 设置 stream_mode="custom"，以便在流中接收自定义数据
     for chunk in graph.stream(inputs, stream_mode="custom", version="v2"):
         if chunk["type"] == "custom":
             print(f"Custom event: {chunk['data']['custom_key']}")
@@ -842,20 +842,20 @@ See [Async with Python < 3.11](#async) for usage examples.
 
     @tool
     def query_database(query: str) -> str:
-        """Query the database."""
-        # Access the stream writer to send custom data
+        """查询数据库。"""
+        # 访问流写入器以发送自定义数据
         writer = get_stream_writer()  # [!code highlight]
-        # Emit a custom key-value pair (e.g., progress update)
+        # 发出一个自定义键值对（例如进度更新）
         writer({"data": "Retrieved 0/100 records", "type": "progress"})  # [!code highlight]
-        # perform query
-        # Emit another custom key-value pair
+        # 执行查询
+        # 发出另一个自定义键值对
         writer({"data": "Retrieved 100/100 records", "type": "progress"})
         return "some-answer"
 
 
-    graph = ... # define a graph that uses this tool
+    graph = ... # 定义一个使用此工具的图
 
-    # Set stream_mode="custom" to receive the custom data in the stream
+    # 设置 stream_mode="custom"，以便在流中接收自定义数据
     for chunk in graph.stream(inputs, stream_mode="custom", version="v2"):
         if chunk["type"] == "custom":
             print(f"{chunk['data']['type']}: {chunk['data']['data']}")
@@ -865,10 +865,10 @@ See [Async with Python < 3.11](#async) for usage examples.
 :::
 
 :::js
-To send **custom user-defined data** from inside a LangGraph node or tool, follow these steps:
+若要从 LangGraph 节点或工具内部发送**用户自定义数据**，请按以下步骤操作：
 
-1. Use the `writer` parameter from the `LangGraphRunnableConfig` to emit custom data.
-2. Set `streamMode: "custom"` when calling `.stream()` to get the custom data in the stream. You can combine multiple modes (e.g., `["updates", "custom"]`), but at least one must be `"custom"`.
+1. 使用 `LangGraphRunnableConfig` 中的 `writer` 参数发出自定义数据。
+2. 调用 `.stream()` 时设置 `streamMode: "custom"`，即可在流中获取自定义数据。你可以组合多个模式（例如 `["updates", "custom"]`），但至少一个必须是 `"custom"`。
 
 <Tabs>
     <Tab title="node">
@@ -882,7 +882,7 @@ To send **custom user-defined data** from inside a LangGraph node or tool, follo
     });
 
     const node: GraphNode<typeof State> = async (state, config) => {
-      // Use the writer to emit a custom key-value pair (e.g., progress update)
+      // 使用 writer 发出一个自定义键值对（例如进度更新）
       config.writer({ custom_key: "Generating custom data inside node" });
       return { answer: "some data" };
     };
@@ -894,7 +894,7 @@ To send **custom user-defined data** from inside a LangGraph node or tool, follo
 
     const inputs = { query: "example" };
 
-    // Set streamMode: "custom" to receive the custom data in the stream
+    // 设置 streamMode: "custom"，以便在流中接收自定义数据
     for await (const chunk of await graph.stream(inputs, { streamMode: "custom" })) {
       console.log(chunk);
     }
@@ -908,10 +908,10 @@ To send **custom user-defined data** from inside a LangGraph node or tool, follo
 
     const queryDatabase = tool(
       async (input, config: LangGraphRunnableConfig) => {
-        // Use the writer to emit a custom key-value pair (e.g., progress update)
+        // 使用 writer 发出一个自定义键值对（例如进度更新）
         config.writer({ data: "Retrieved 0/100 records", type: "progress" });
-        // perform query
-        // Emit another custom key-value pair
+        // 执行查询
+        // 发出另一个自定义键值对
         config.writer({ data: "Retrieved 100/100 records", type: "progress" });
         return "some-answer";
       },
@@ -924,9 +924,9 @@ To send **custom user-defined data** from inside a LangGraph node or tool, follo
       }
     );
 
-    const graph = // ... define a graph that uses this tool
+    const graph = // ... 定义一个使用此工具的图
 
-    // Set streamMode: "custom" to receive the custom data in the stream
+    // 设置 streamMode: "custom"，以便在流中接收自定义数据
     for await (const chunk of await graph.stream(inputs, { streamMode: "custom" })) {
       console.log(chunk);
     }
@@ -937,22 +937,22 @@ To send **custom user-defined data** from inside a LangGraph node or tool, follo
 
 :::js
 
-### Tool progress
+### 工具进度
 
-Use the `tools` stream mode to receive real-time lifecycle events for tool executions. This is useful for showing progress indicators, partial results, and error states in your UI while tools are running.
+使用 `tools` 流模式可以接收工具执行的实时生命周期事件。这对于在工具运行时在 UI 中显示进度指示器、部分结果和错误状态非常有用。
 
-The `tools` stream mode emits four event types:
+`tools` 流模式会发出四种事件类型：
 
-| Event | When | Payload |
+| 事件 | 发生时机 | 载荷 |
 |-------|------|---------|
-| `on_tool_start` | Tool invocation begins | `name`, `input`, `toolCallId` |
-| `on_tool_event` | Tool yields intermediate data | `name`, `data`, `toolCallId` |
-| `on_tool_end` | Tool returns its final result | `name`, `output`, `toolCallId` |
-| `on_tool_error` | Tool throws an error | `name`, `error`, `toolCallId` |
+| `on_tool_start` | 工具调用开始 | `name`、`input`、`toolCallId` |
+| `on_tool_event` | 工具产出中间数据 | `name`、`data`、`toolCallId` |
+| `on_tool_end` | 工具返回最终结果 | `name`、`output`、`toolCallId` |
+| `on_tool_error` | 工具抛出错误 | `name`、`error`、`toolCallId` |
 
-#### Define tools that stream progress
+#### 定义可流式输出进度的工具
 
-To emit `on_tool_event` events, define your tool function as an **async generator** (`async function*`). Each `yield` sends intermediate data to the stream, and the `return` value is used as the tool's final result.
+若要发出 `on_tool_event` 事件，请将工具函数定义为**异步生成器**（`async function*`）。每次 `yield` 都会向流发送中间数据，而 `return` 值会作为工具的最终结果。
 
 ```typescript
 import { tool } from "@langchain/core/tools";
@@ -967,7 +967,7 @@ const searchFlights = tool(
       await new Promise((r) => setTimeout(r, 500));
       completed.push(airlines[i]);
 
-      // Each yield emits an on_tool_event to the stream
+      // 每次 yield 都会向流发出一个 on_tool_event
       yield {
         message: `Searching ${airlines[i]}...`,
         progress: (i + 1) / airlines.length,
@@ -975,7 +975,7 @@ const searchFlights = tool(
       };
     }
 
-    // The return value becomes the tool result (ToolMessage.content)
+    // return 值会成为工具结果（ToolMessage.content）
     return JSON.stringify({
       flights: [
         { airline: "United", price: 450, duration: "5h 30m" },
@@ -995,12 +995,12 @@ const searchFlights = tool(
 ```
 
 <Note>
-Existing tools that return a `Promise` are fully compatible. They emit `on_tool_start` and `on_tool_end` events but no `on_tool_event` events.
+返回 `Promise` 的现有工具完全兼容。它们会发出 `on_tool_start` 和 `on_tool_end` 事件，但不会发出 `on_tool_event` 事件。
 </Note>
 
-#### Consume tool events server-side
+#### 在服务器端消费工具事件
 
-Pass `streamMode: ["tools"]` (or combine with other modes) to `graph.stream()`:
+将 `streamMode: ["tools"]`（或与其他模式组合）传给 `graph.stream()`：
 
 ```typescript
 for await (const [mode, chunk] of await graph.stream(
@@ -1026,19 +1026,19 @@ for await (const [mode, chunk] of await graph.stream(
 }
 ```
 
-#### Use tool progress in React with `useStream`
+#### 在 React 中通过 `useStream` 使用工具进度
 
-The @[`useStream`] hook from `@langchain/langgraph-sdk/react` exposes a `toolProgress` array when you include `"tools"` in your stream modes. Each entry is a `ToolProgress` object that tracks the current state of a running tool:
+当你的流模式中包含 `"tools"` 时，来自 `@langchain/langgraph-sdk/react` 的 @[`useStream`] hook 会暴露一个 `toolProgress` 数组。每个条目都是一个 `ToolProgress` 对象，用于跟踪正在运行的工具的当前状态：
 
-| Field | Description |
+| 字段 | 描述 |
 |-------|-------------|
-| `name` | The tool name |
-| `state` | Current lifecycle state: `"starting"`, `"running"`, `"completed"`, or `"error"` |
-| `toolCallId` | The tool call ID from the LLM |
-| `input` | The tool's input arguments |
-| `data` | The most recent yielded data from `on_tool_event` |
-| `result` | The final result, set on `on_tool_end` |
-| `error` | The error, set on `on_tool_error` |
+| `name` | 工具名称 |
+| `state` | 当前生命周期状态：`"starting"`、`"running"`、`"completed"` 或 `"error"` |
+| `toolCallId` | 来自 LLM 的工具调用 ID |
+| `input` | 工具的输入参数 |
+| `data` | 来自 `on_tool_event` 的最新 yield 数据 |
+| `result` | 最终结果，在 `on_tool_end` 时设置 |
+| `error` | 错误，在 `on_tool_error` 时设置 |
 
 ```typescript
 import { useStream } from "@langchain/langgraph-sdk/react";
@@ -1049,7 +1049,7 @@ function Chat() {
     streamMode: ["values", "tools"],
   });
 
-  // Filter for actively running tools
+  // 过滤出正在主动运行的工具
   const activeTools = stream.toolProgress.filter(
     (t) => t.state === "starting" || t.state === "running"
   );
@@ -1060,7 +1060,7 @@ function Chat() {
         <MessageBubble key={msg.id} message={msg} />
       ))}
 
-      {/* Show progress cards for running tools */}
+      {/* 为正在运行的工具显示进度卡片 */}
       {activeTools.map((tool) => (
         <ToolProgressCard
           key={tool.toolCallId ?? tool.name}
@@ -1074,11 +1074,11 @@ function Chat() {
 }
 ```
 
-<Accordion title="Extended example: travel planning agent with tool progress">
+<Accordion title="扩展示例：带工具进度的旅行规划智能体">
 
-This example shows a complete agent with async-generator tools that stream search progress to a React UI.
+此示例展示了一个完整的智能体，它使用异步生成器工具将搜索进度流式输出到 React UI。
 
-**Agent definition:**
+**智能体定义：**
 
 ```typescript
 import { tool } from "@langchain/core/tools";
@@ -1159,7 +1159,7 @@ export const agent = createAgent({
 });
 ```
 
-**React component with progress cards:**
+**带进度卡片的 React 组件：**
 
 ```typescript
 import { useStream } from "@langchain/langgraph-sdk/react";
@@ -1215,25 +1215,25 @@ function TravelPlanner() {
 ```
 </Accordion>
 
-#### `tools` vs `custom` stream mode
+#### `tools` 与 `custom` 流模式对比
 
-Both stream modes can surface tool progress, but they serve different purposes:
+这两种流模式都可以展示工具进度，但用途不同：
 
-* **`tools`**—automatically emits structured lifecycle events (`on_tool_start`, `on_tool_event`, `on_tool_end`, `on_tool_error`) with no code changes needed in your tools beyond using `async function*`. The `useStream` hook provides the reactive `toolProgress` array out of the box.
-* **`custom`**—gives you full control over what data is emitted and when using `config.writer()`. Use this when you need freeform data that doesn't map to the tool lifecycle, or when you want to stream from nodes (not just tools).
+* **`tools`**——自动发出结构化生命周期事件（`on_tool_start`、`on_tool_event`、`on_tool_end`、`on_tool_error`），除了使用 `async function*` 之外，不需要修改工具代码。`useStream` hook 开箱即用地提供响应式 `toolProgress` 数组。
+* **`custom`**——让你可以通过 `config.writer()` 完全控制何时发出什么数据。当你需要不映射到工具生命周期的自由格式数据，或者想从节点（不只是工具）流式输出数据时，请使用它。
 
 :::
 
-### Subgraph outputs
+### 子图输出
 
 :::python
-To include outputs from [subgraphs](/oss/langgraph/use-subgraphs) in the streamed outputs, you can set `subgraphs=True` in the `.stream()` method of the parent graph. This will stream outputs from both the parent graph and any subgraphs.
+若要将[子图](/oss/langgraph/use-subgraphs)的输出包含在流式输出中，可以在父图的 `.stream()` 方法中设置 `subgraphs=True`。这会同时流式输出父图和所有子图的输出。
 
-The outputs will be streamed as tuples `(namespace, data)`, where `namespace` is a tuple with the path to the node where a subgraph is invoked, e.g. `("parent_node:<task_id>", "child_node:<task_id>")`.
+输出会以元组 `(namespace, data)` 的形式流式输出，其中 `namespace` 是一个元组，表示调用子图的节点路径，例如 `("parent_node:<task_id>", "child_node:<task_id>")`。
 
 <Tabs>
     <Tab title="v2 (LangGraph >= 1.1)">
-    With `version="v2"`, subgraph events use the same `StreamPart` format. The `ns` field identifies the source:
+    使用 `version="v2"` 时，子图事件使用相同的 `StreamPart` 格式。`ns` 字段用于标识来源：
 
     ```python
     for chunk in graph.stream(
@@ -1243,7 +1243,7 @@ The outputs will be streamed as tuples `(namespace, data)`, where `namespace` is
         version="v2", # [!code highlight]
     ):
         print(chunk["type"])  # "updates"
-        print(chunk["ns"])    # () for root, ("node_name:<task_id>",) for subgraph
+        print(chunk["ns"])    # () 表示根图，("node_name:<task_id>",) 表示子图
         print(chunk["data"])  # {"node_name": {"key": "value"}}
     ```
     </Tab>
@@ -1251,7 +1251,7 @@ The outputs will be streamed as tuples `(namespace, data)`, where `namespace` is
     ```python
     for chunk in graph.stream(
         {"foo": "foo"},
-        # Set subgraphs=True to stream outputs from subgraphs
+        # 设置 subgraphs=True 以流式输出子图的输出
         subgraphs=True,  # [!code highlight]
         stream_mode="updates",
     ):
@@ -1262,15 +1262,15 @@ The outputs will be streamed as tuples `(namespace, data)`, where `namespace` is
 :::
 
 :::js
-To include outputs from [subgraphs](/oss/langgraph/use-subgraphs) in the streamed outputs, you can set `subgraphs: true` in the `.stream()` method of the parent graph. This will stream outputs from both the parent graph and any subgraphs.
+若要将[子图](/oss/langgraph/use-subgraphs)的输出包含在流式输出中，可以在父图的 `.stream()` 方法中设置 `subgraphs: true`。这会同时流式输出父图和所有子图的输出。
 
-The outputs will be streamed as tuples `[namespace, data]`, where `namespace` is a tuple with the path to the node where a subgraph is invoked, e.g. `["parent_node:<task_id>", "child_node:<task_id>"]`.
+输出会以元组 `[namespace, data]` 的形式流式输出，其中 `namespace` 是一个元组，表示调用子图的节点路径，例如 `["parent_node:<task_id>", "child_node:<task_id>"]`。
 
 ```typescript
 for await (const chunk of await graph.stream(
   { foo: "foo" },
   {
-    // Set subgraphs: true to stream outputs from subgraphs
+    // 设置 subgraphs: true 以流式输出子图的输出
     subgraphs: true,
     streamMode: "updates",
   }
@@ -1280,15 +1280,15 @@ for await (const chunk of await graph.stream(
 ```
 :::
 
-<Accordion title="Extended example: streaming from subgraphs">
+<Accordion title="扩展示例：从子图流式输出">
   :::python
   ```python
   from langgraph.graph import START, StateGraph
   from typing import TypedDict
 
-  # Define subgraph
+  # 定义子图
   class SubgraphState(TypedDict):
-      foo: str  # note that this key is shared with the parent graph state
+      foo: str  # 注意，此键与父图状态共享
       bar: str
 
   def subgraph_node_1(state: SubgraphState):
@@ -1304,7 +1304,7 @@ for await (const chunk of await graph.stream(
   subgraph_builder.add_edge("subgraph_node_1", "subgraph_node_2")
   subgraph = subgraph_builder.compile()
 
-  # Define parent graph
+  # 定义父图
   class ParentState(TypedDict):
       foo: str
 
@@ -1321,7 +1321,7 @@ for await (const chunk of await graph.stream(
   for chunk in graph.stream(
       {"foo": "foo"},
       stream_mode="updates",
-      # Set subgraphs=True to stream outputs from subgraphs
+      # 设置 subgraphs=True 以流式输出子图的输出
       subgraphs=True,  # [!code highlight]
       version="v2",  # [!code highlight]
   ):
@@ -1338,9 +1338,9 @@ for await (const chunk of await graph.stream(
   import { StateGraph, StateSchema, START } from "@langchain/langgraph";
   import { z } from "zod/v4";
 
-  // Define subgraph
+  // 定义子图
   const SubgraphState = new StateSchema({
-    foo: z.string(), // note that this key is shared with the parent graph state
+    foo: z.string(), // 注意，此键与父图状态共享
     bar: z.string(),
   });
 
@@ -1355,7 +1355,7 @@ for await (const chunk of await graph.stream(
     .addEdge("subgraphNode1", "subgraphNode2");
   const subgraph = subgraphBuilder.compile();
 
-  // Define parent graph
+  // 定义父图
   const ParentState = new StateSchema({
     foo: z.string(),
   });
@@ -1373,7 +1373,7 @@ for await (const chunk of await graph.stream(
     { foo: "foo" },
     {
       streamMode: "updates",
-      // Set subgraphs: true to stream outputs from subgraphs
+      // 设置 subgraphs: true 以流式输出子图的输出
       subgraphs: true,
     }
   )) {
@@ -1400,13 +1400,13 @@ for await (const chunk of await graph.stream(
   ```
   :::
 
-  **Note** that we are receiving not just the node updates, but we also the namespaces which tell us what graph (or subgraph) we are streaming from.
+  **注意**，我们收到的不只是节点更新，还包括命名空间，它们会告诉我们当前正在从哪个图（或子图）进行流式输出。
 </Accordion>
 
 :::python
-### Checkpoints
+### 检查点
 
-Use the `checkpoints` streaming mode to receive checkpoint events as the graph executes. Each checkpoint event has the same format as the output of `get_state()`. Requires a [checkpointer](/oss/langgraph/persistence).
+使用 `checkpoints` 流模式，可以在图执行时接收检查点事件。每个检查点事件的格式都与 `get_state()` 的输出相同。需要一个 [checkpointer](/oss/langgraph/persistence)。
 
 ```python
 from langgraph.checkpoint.memory import MemorySaver
@@ -1433,9 +1433,9 @@ for chunk in graph.stream(
         print(chunk["data"])
 ```
 
-### Tasks
+### 任务
 
-Use the `tasks` streaming mode to receive task start and finish events as the graph executes. Task events include information about which node is running, its results, and any errors. Requires a [checkpointer](/oss/langgraph/persistence).
+使用 `tasks` 流模式，可以在图执行时接收任务开始和结束事件。任务事件包含正在运行的节点、其结果以及任何错误信息。需要一个 [checkpointer](/oss/langgraph/persistence)。
 
 ```python
 from langgraph.checkpoint.memory import MemorySaver
@@ -1464,9 +1464,9 @@ for chunk in graph.stream(
 :::
 
 <a id="debug"></a>
-### Debug
+### 调试
 
-Use the `debug` streaming mode to stream as much information as possible throughout the execution of the graph. The streamed outputs include the name of the node as well as the full state.
+使用 `debug` 流模式，可以在图执行期间流式输出尽可能多的信息。流式输出中包含节点名称以及完整状态。
 
 :::python
 ```python
@@ -1493,16 +1493,16 @@ for await (const chunk of await graph.stream(
 
 :::python
 <Note>
-The `debug` mode combines `checkpoints` and `tasks` events with additional metadata. Use `checkpoints` or `tasks` directly if you only need a subset of the debug information.
+`debug` 模式会将 `checkpoints` 和 `tasks` 事件与额外元数据结合起来。如果你只需要调试信息的一个子集，请直接使用 `checkpoints` 或 `tasks`。
 </Note>
 :::
 
-### Multiple modes at once
+### 同时使用多个模式
 
 :::python
-You can pass a list as the `stream_mode` parameter to stream multiple modes at once.
+你可以将一个列表传给 `stream_mode` 参数，以同时流式输出多个模式。
 
-With `version="v2"`, every chunk is a `StreamPart` dict. Use `chunk["type"]` to distinguish between modes:
+使用 `version="v2"` 时，每个 chunk 都是一个 `StreamPart` 字典。使用 `chunk["type"]` 区分不同模式：
 
 <CodeGroup>
 ```python v2
@@ -1521,9 +1521,9 @@ for mode, chunk in graph.stream(inputs, stream_mode=["updates", "custom"]):
 :::
 
 :::js
-You can pass an array as the `streamMode` parameter to stream multiple modes at once.
+你可以将一个数组传给 `streamMode` 参数，以同时流式输出多个模式。
 
-The streamed outputs will be tuples of `[mode, chunk]` where `mode` is the name of the stream mode and `chunk` is the data streamed by that mode.
+流式输出将是 `[mode, chunk]` 形式的元组，其中 `mode` 是流模式名称，`chunk` 是该模式流式输出的数据。
 
 ```typescript
 for await (const [mode, chunk] of await graph.stream(inputs, {
@@ -1534,51 +1534,51 @@ for await (const [mode, chunk] of await graph.stream(inputs, {
 ```
 :::
 
-## Advanced
+## 高级
 
-### Use with any LLM
+### 与任意 LLM 一起使用
 
 :::python
-You can use `stream_mode="custom"` to stream data from **any LLM API**—even if that API does **not** implement the LangChain chat model interface.
+你可以使用 `stream_mode="custom"` 从**任意 LLM API** 流式传输数据——即使该 API **没有**实现 LangChain 聊天模型接口。
 
-This lets you integrate raw LLM clients or external services that provide their own streaming interfaces, making LangGraph highly flexible for custom setups.
+这让你可以集成原始 LLM 客户端，或集成提供自身流式接口的外部服务，使 LangGraph 对自定义设置非常灵活。
 
 ```python
 from langgraph.config import get_stream_writer
 
 def call_arbitrary_model(state):
-    """Example node that calls an arbitrary model and streams the output"""
-    # Get the stream writer to send custom data
+    """调用任意模型并流式传输输出的示例节点"""
+    # 获取流写入器，用于发送自定义数据
     writer = get_stream_writer()  # [!code highlight]
-    # Assume you have a streaming client that yields chunks
-    # Generate LLM tokens using your custom streaming client
+    # 假设你有一个会产生 chunk 的流式客户端
+    # 使用你的自定义流式客户端生成 LLM token
     for chunk in your_custom_streaming_client(state["topic"]):
-        # Use the writer to send custom data to the stream
+        # 使用写入器将自定义数据发送到流中
         writer({"custom_llm_chunk": chunk})  # [!code highlight]
     return {"result": "completed"}
 
 graph = (
     StateGraph(State)
     .add_node(call_arbitrary_model)
-    # Add other nodes and edges as needed
+    # 按需添加其他节点和边
     .compile()
 )
-# Set stream_mode="custom" to receive the custom data in the stream
+# 设置 stream_mode="custom" 以在流中接收自定义数据
 for chunk in graph.stream(
     {"topic": "cats"},
     stream_mode="custom",  # [!code highlight]
     version="v2",  # [!code highlight]
 ):
     if chunk["type"] == "custom":
-        # The chunk data will contain the custom data streamed from the llm
+        # chunk 数据将包含从 llm 流式传输出来的自定义数据
         print(chunk["data"])
 ```
 :::
 
 :::js
-You can use `streamMode: "custom"` to stream data from **any LLM API**—even if that API does **not** implement the LangChain chat model interface.
+你可以使用 `streamMode: "custom"` 从**任意 LLM API** 流式传输数据——即使该 API **没有**实现 LangChain 聊天模型接口。
 
-This lets you integrate raw LLM clients or external services that provide their own streaming interfaces, making LangGraph highly flexible for custom setups.
+这让你可以集成原始 LLM 客户端，或集成提供自身流式接口的外部服务，使 LangGraph 对自定义设置非常灵活。
 
 ```typescript
 import { StateGraph, GraphNode, StateSchema } from "@langchain/langgraph";
@@ -1587,11 +1587,11 @@ import * as z from "zod";
 const State = new StateSchema({ result: z.string() });
 
 const callArbitraryModel: GraphNode<typeof State> = async (state, config) => {
-  // Example node that calls an arbitrary model and streams the output
-  // Assume you have a streaming client that yields chunks
-  // Generate LLM tokens using your custom streaming client
+  // 调用任意模型并流式传输输出的示例节点
+  // 假设你有一个会产生 chunk 的流式客户端
+  // 使用你的自定义流式客户端生成 LLM token
   for await (const chunk of yourCustomStreamingClient(state.topic)) {
-    // Use the writer to send custom data to the stream
+    // 使用写入器将自定义数据发送到流中
     config.writer({ custom_llm_chunk: chunk });
   }
   return { result: "completed" };
@@ -1599,15 +1599,15 @@ const callArbitraryModel: GraphNode<typeof State> = async (state, config) => {
 
 const graph = new StateGraph(State)
   .addNode("callArbitraryModel", callArbitraryModel)
-  // Add other nodes and edges as needed
+  // 按需添加其他节点和边
   .compile();
 
-// Set streamMode: "custom" to receive the custom data in the stream
+// 设置 streamMode: "custom" 以在流中接收自定义数据
 for await (const chunk of await graph.stream(
   { topic: "cats" },
   { streamMode: "custom" }
 )) {
-  // The chunk will contain the custom data streamed from the llm
+  // chunk 将包含从 llm 流式传输出来的自定义数据
   console.log(chunk);
 }
 ```
@@ -1644,9 +1644,9 @@ for await (const chunk of await graph.stream(
               yield {"role": role, "content": delta.content}
 
 
-  # this is our tool
+  # 这是我们的工具
   async def get_items(place: str) -> str:
-      """Use this tool to list items one might find in a place you're asked about."""
+      """使用这个工具列出你被问到的某个地点中可能会找到的物品。"""
       writer = get_stream_writer()
       response = ""
       async for msg_chunk in stream_tokens(
@@ -1655,10 +1655,10 @@ for await (const chunk of await graph.stream(
               {
                   "role": "user",
                   "content": (
-                      "Can you tell me what kind of items "
-                      f"i might find in the following place: '{place}'. "
-                      "List at least 3 such items separating them by a comma. "
-                      "And include a brief description of each item."
+                      "你能告诉我在下面这个地方可能会找到哪些物品吗："
+                      f"'{place}'。"
+                      "请列出至少 3 个这样的物品，并用逗号分隔。"
+                      "同时包含每个物品的简短描述。"
                   ),
               }
           ],
@@ -1673,14 +1673,14 @@ for await (const chunk of await graph.stream(
       messages: Annotated[list[dict], operator.add]
 
 
-  # this is the tool-calling graph node
+  # 这是调用工具的图节点
   async def call_tool(state: State):
       ai_message = state["messages"][-1]
       tool_call = ai_message["tool_calls"][-1]
 
       function_name = tool_call["function"]["name"]
       if function_name != "get_items":
-          raise ValueError(f"Tool {function_name} not supported")
+          raise ValueError(f"不支持工具 {function_name}")
 
       function_arguments = tool_call["function"]["arguments"]
       arguments = json.loads(function_arguments)
@@ -1703,7 +1703,7 @@ for await (const chunk of await graph.stream(
   )
   ```
 
-  Let's invoke the graph with an @[`AIMessage`] that includes a tool call:
+  让我们使用一个包含工具调用的 @[`AIMessage`] 来调用图：
 
   ```python
   inputs = {
@@ -1766,7 +1766,7 @@ for await (const chunk of await graph.stream(
     }
   }
 
-  // this is our tool
+  // 这是我们的工具
   const getItems = tool(
     async (input, config: LangGraphRunnableConfig) => {
       let response = "";
@@ -1775,7 +1775,7 @@ for await (const chunk of await graph.stream(
         [
           {
             role: "user",
-            content: `Can you tell me what kind of items i might find in the following place: '${input.place}'. List at least 3 such items separating them by a comma. And include a brief description of each item.`,
+            content: `你能告诉我在下面这个地方可能会找到哪些物品吗：'${input.place}'。请列出至少 3 个这样的物品，并用逗号分隔。同时包含每个物品的简短描述。`,
           },
         ]
       )) {
@@ -1786,9 +1786,9 @@ for await (const chunk of await graph.stream(
     },
     {
       name: "get_items",
-      description: "Use this tool to list items one might find in a place you're asked about.",
+      description: "使用这个工具列出你被问到的某个地点中可能会找到的物品。",
       schema: z.object({
-        place: z.string().describe("The place to look up items for."),
+        place: z.string().describe("要查询物品的地点。"),
       }),
     }
   );
@@ -1803,7 +1803,7 @@ for await (const chunk of await graph.stream(
 
     const functionName = toolCall?.function?.name;
     if (functionName !== "get_items") {
-      throw new Error(`Tool ${functionName} not supported`);
+      throw new Error(`不支持工具 ${functionName}`);
     }
 
     const functionArguments = toolCall?.function?.arguments;
@@ -1820,13 +1820,13 @@ for await (const chunk of await graph.stream(
   };
 
   const graph = new StateGraph(State)
-    // this is the tool-calling graph node
+    // 这是调用工具的图节点
     .addNode("callTool", callTool)
     .addEdge(START, "callTool")
     .compile();
   ```
 
-  Let's invoke the graph with an @[`AIMessage`] that includes a tool call:
+  让我们使用一个包含工具调用的 @[`AIMessage`] 来调用图：
 
   ```typescript
   const inputs = {
@@ -1858,13 +1858,12 @@ for await (const chunk of await graph.stream(
   :::
 </Accordion>
 
-### Disable streaming for specific chat models
+### 为特定聊天模型禁用流式传输
 
-If your application mixes models that support streaming with those that do not, you may need to explicitly disable streaming for
-models that do not support it.
+如果你的应用同时使用支持流式传输的模型和不支持流式传输的模型，你可能需要为不支持流式传输的模型显式禁用流式传输。
 
 :::python
-Set `streaming=False` when initializing the model.
+初始化模型时设置 `streaming=False`。
 
 <Tabs>
     <Tab title="init_chat_model">
@@ -1873,7 +1872,7 @@ Set `streaming=False` when initializing the model.
 
     model = init_chat_model(
         "claude-sonnet-4-6",
-        # Set streaming=False to disable streaming for the chat model
+        # 设置 streaming=False 以为聊天模型禁用流式传输
         streaming=False  # [!code highlight]
     )
     ```
@@ -1882,7 +1881,7 @@ Set `streaming=False` when initializing the model.
     ```python
     from langchain_openai import ChatOpenAI
 
-    # Set streaming=False to disable streaming for the chat model
+    # 设置 streaming=False 以为聊天模型禁用流式传输
     model = ChatOpenAI(model="o1-preview", streaming=False)
     ```
     </Tab>
@@ -1890,14 +1889,14 @@ Set `streaming=False` when initializing the model.
 :::
 
 :::js
-Set `streaming: false` when initializing the model.
+初始化模型时设置 `streaming: false`。
 
 ```typescript
 import { ChatOpenAI } from "@langchain/openai";
 
 const model = new ChatOpenAI({
   model: "o1-preview",
-  // Set streaming: false to disable streaming for the chat model
+  // 设置 streaming: false 以为聊天模型禁用流式传输
   streaming: false,
 });
 ```
@@ -1905,36 +1904,36 @@ const model = new ChatOpenAI({
 
 :::python
 <Note>
-Not all chat model integrations support the `streaming` parameter. If your model doesn't support it, use `disable_streaming=True` instead. This parameter is available on all chat models via the base class.
+并非所有聊天模型集成都支持 `streaming` 参数。如果你的模型不支持它，请改用 `disable_streaming=True`。该参数通过基类在所有聊天模型上都可用。
 </Note>
 :::
 
 :::js
 <Note>
-Not all chat model integrations support the `streaming` parameter. If your model doesn't support it, use `disableStreaming: true` instead. This parameter is available on all chat models via the base class.
+并非所有聊天模型集成都支持 `streaming` 参数。如果你的模型不支持它，请改用 `disableStreaming: true`。该参数通过基类在所有聊天模型上都可用。
 </Note>
 :::
 
 :::python
 
-### Migrate to v2
+### 迁移到 v2
 
-The v2 streaming format (used throughout this page) provides a unified output format. Here's a summary of the key differences and how to migrate:
+v2 流式格式（本页通篇使用）提供了统一的输出格式。下面总结了主要差异以及迁移方式：
 
-| Scenario | v1 (default) | v2 (`version="v2"`) |
+| 场景 | v1（默认） | v2 (`version="v2"`) |
 |---|---|---|
-| Single stream mode | Raw data (dict) | `StreamPart` dict with `type`, `ns`, `data` |
-| Multiple stream modes | `(mode, data)` tuples | Same `StreamPart` dict, filter on `chunk["type"]` |
-| Subgraph streaming | `(namespace, data)` tuples | Same `StreamPart` dict, check `chunk["ns"]` |
-| Multiple modes + subgraphs | `(namespace, mode, data)` triples | Same `StreamPart` dict |
-| `invoke()` return type | Plain dict (state) | `GraphOutput` with `.value` and `.interrupts` |
-| Interrupt location (stream) | `__interrupt__` key in state dict | `interrupts` field on `values` stream parts |
-| Interrupt location (invoke) | `__interrupt__` key in result dict | `.interrupts` attribute on `GraphOutput` |
-| Pydantic/dataclass output | Returns plain dict | Coerces to model/dataclass instance |
+| 单一流模式 | 原始数据（dict） | 带有 `type`、`ns`、`data` 的 `StreamPart` dict |
+| 多个流模式 | `(mode, data)` 元组 | 相同的 `StreamPart` dict，按 `chunk["type"]` 过滤 |
+| 子图流式传输 | `(namespace, data)` 元组 | 相同的 `StreamPart` dict，检查 `chunk["ns"]` |
+| 多个模式 + 子图 | `(namespace, mode, data)` 三元组 | 相同的 `StreamPart` dict |
+| `invoke()` 返回类型 | 普通 dict（状态） | 带 `.value` 和 `.interrupts` 的 `GraphOutput` |
+| 中断位置（stream） | 状态 dict 中的 `__interrupt__` 键 | `values` 流部分上的 `interrupts` 字段 |
+| 中断位置（invoke） | 结果 dict 中的 `__interrupt__` 键 | `GraphOutput` 上的 `.interrupts` 属性 |
+| Pydantic/dataclass 输出 | 返回普通 dict | 强制转换为 model/dataclass 实例 |
 
-#### v2 invoke format
+#### v2 invoke 格式
 
-When you pass `version="v2"` to `invoke()` or `ainvoke()`, it returns a @[`GraphOutput`] object with `.value` and `.interrupts` attributes:
+当你将 `version="v2"` 传给 `invoke()` 或 `ainvoke()` 时，它会返回一个带有 `.value` 和 `.interrupts` 属性的 @[`GraphOutput`] 对象：
 
 ```python
 from langgraph.types import GraphOutput
@@ -1942,17 +1941,17 @@ from langgraph.types import GraphOutput
 result = graph.invoke(inputs, version="v2")
 
 assert isinstance(result, GraphOutput)
-result.value       # your output — dict, Pydantic model, or dataclass
-result.interrupts  # tuple[Interrupt, ...], empty if none occurred
+result.value       # 你的输出——dict、Pydantic model 或 dataclass
+result.interrupts  # tuple[Interrupt, ...]，如果没有发生中断则为空
 ```
 
-With any stream mode other than the default `"values"`, `invoke(..., stream_mode="updates", version="v2")` returns `list[StreamPart]` instead of `list[tuple]`.
+使用除默认 `"values"` 之外的任意流模式时，`invoke(..., stream_mode="updates", version="v2")` 会返回 `list[StreamPart]`，而不是 `list[tuple]`。
 
 <Warning>
-Dict-style access on `GraphOutput` (`result["key"]`, `"key" in result`, `result["__interrupt__"]`) still works for backwards compatibility but is **deprecated** and will be removed in a future version. Migrate to `result.value` and `result.interrupts`.
+`GraphOutput` 上的 dict 风格访问（`result["key"]`、`"key" in result`、`result["__interrupt__"]`）为了向后兼容仍然可用，但已**弃用**，并将在未来版本中移除。请迁移到 `result.value` 和 `result.interrupts`。
 </Warning>
 
-This separates state from interrupt metadata. With v1, interrupts are embedded in the returned dict under `__interrupt__`:
+这会将状态与中断元数据分离。在 v1 中，中断会嵌入返回的 dict 的 `__interrupt__` 下：
 
 <CodeGroup>
 ```python v2 (new)
@@ -1973,9 +1972,9 @@ if "__interrupt__" in result:
 ```
 </CodeGroup>
 
-#### Pydantic and dataclass state coercion
+#### Pydantic 和 dataclass 状态强制转换
 
-When your graph state is a Pydantic model or dataclass, v2 `values` mode automatically coerces output to the correct type:
+当你的图状态是 Pydantic 模型或 dataclass 时，v2 的 `values` 模式会自动将输出强制转换为正确类型：
 
 ```python
 from pydantic import BaseModel
@@ -1986,7 +1985,7 @@ class MyState(BaseModel):
     value: str
     items: Annotated[list[str], operator.add]
 
-# With version="v2", chunk["data"] is a MyState instance
+# 使用 version="v2" 时，chunk["data"] 是一个 MyState 实例
 for chunk in graph.stream(
     {"value": "x", "items": []}, stream_mode="values", version="v2"
 ):
@@ -1994,13 +1993,13 @@ for chunk in graph.stream(
 ```
 
 <a id="async"></a>
-### Async with Python < 3.11
+### Python < 3.11 中的异步
 
-In Python versions < 3.11, [asyncio tasks](https://docs.python.org/3/library/asyncio-task.html#asyncio.create_task) do not support the `context` parameter.
-This limits LangGraph ability to automatically propagate context, and affects LangGraph's streaming mechanisms in two key ways:
+在 Python < 3.11 的版本中，[asyncio tasks](https://docs.python.org/3/library/asyncio-task.html#asyncio.create_task) 不支持 `context` 参数。
+这限制了 LangGraph 自动传播上下文的能力，并会在两个关键方面影响 LangGraph 的流式机制：
 
-1. You **must** explicitly pass [`RunnableConfig`](https://python.langchain.com/docs/concepts/runnables/#runnableconfig) into async LLM calls (e.g., `ainvoke()`), as callbacks are not automatically propagated.
-2. You **cannot** use @[`get_stream_writer`] in async nodes or tools—you must pass a `writer` argument directly.
+1. 你**必须**将 [`RunnableConfig`](https://python.langchain.com/docs/concepts/runnables/#runnableconfig) 显式传入异步 LLM 调用（例如 `ainvoke()`），因为回调不会自动传播。
+2. 你**不能**在异步节点或工具中使用 @[`get_stream_writer`]——必须直接传递 `writer` 参数。
 
 <Accordion title="Extended example: async LLM call with manual config">
   ```python
@@ -2014,13 +2013,13 @@ This limits LangGraph ability to automatically propagate context, and affects La
       topic: str
       joke: str
 
-  # Accept config as an argument in the async node function
+  # 在异步节点函数中接受 config 作为参数
   async def call_model(state, config):
       topic = state["topic"]
-      print("Generating joke...")
-      # Pass config to model.ainvoke() to ensure proper context propagation
+      print("正在生成笑话...")
+      # 将 config 传给 model.ainvoke()，以确保正确传播上下文
       joke_response = await model.ainvoke(  # [!code highlight]
-          [{"role": "user", "content": f"Write a joke about {topic}"}],
+          [{"role": "user", "content": f"写一个关于 {topic} 的笑话"}],
           config,
       )
       return {"joke": joke_response.content}
@@ -2032,7 +2031,7 @@ This limits LangGraph ability to automatically propagate context, and affects La
       .compile()
   )
 
-  # Set stream_mode="messages" to stream LLM tokens
+  # 设置 stream_mode="messages" 以流式传输 LLM token
   async for chunk in graph.astream(
       {"topic": "ice cream"},
       stream_mode="messages",  # [!code highlight]
@@ -2054,11 +2053,11 @@ This limits LangGraph ability to automatically propagate context, and affects La
         topic: str
         joke: str
 
-  # Add writer as an argument in the function signature of the async node or tool
-  # LangGraph will automatically pass the stream writer to the function
+  # 在异步节点或工具的函数签名中添加 writer 作为参数
+  # LangGraph 会自动将流写入器传给该函数
   async def generate_joke(state: State, writer: StreamWriter):  # [!code highlight]
-        writer({"custom_key": "Streaming custom data while generating a joke"})
-        return {"joke": f"This is a joke about {state['topic']}"}
+        writer({"custom_key": "在生成笑话时流式传输自定义数据"})
+        return {"joke": f"这是一个关于 {state['topic']} 的笑话"}
 
   graph = (
         StateGraph(State)
@@ -2067,7 +2066,7 @@ This limits LangGraph ability to automatically propagate context, and affects La
         .compile()
   )
 
-  # Set stream_mode="custom" to receive the custom data in the stream  # [!code highlight]
+  # 设置 stream_mode="custom" 以在流中接收自定义数据  # [!code highlight]
   async for chunk in graph.astream(
         {"topic": "ice cream"},
         stream_mode="custom",

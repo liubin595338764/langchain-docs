@@ -1,44 +1,44 @@
 ---
-title: "Kinetica language to SQL integration"
-description: "Integrate with the Kinetica language to SQL chat model using LangChain Python."
+title: "Kinetica 语言到 SQL 的集成"
+description: "使用 LangChain Python 集成 Kinetica 语言到 SQL 聊天模型。"
 ---
 
-[Kinetica](https://www.kinetica.com/) is a database with integrated support for text-to-SQL generation.
+[Kinetica](https://www.kinetica.com/) 是一个内置支持文本到 SQL 生成的数据库。
 
-This notebook demonstrates how to use Kinetica to transform natural language into SQL
-and simplify the process of data retrieval. This demo is intended to show the text generation workflow as opposed to the capabilities of the LLM.
+本笔记本演示如何使用 Kinetica 将自然语言转换为 SQL，
+并简化数据检索过程。此演示旨在展示文本生成工作流，而不是 LLM 的能力。
 
-## Overview
+## 概览
 
-With the Kinetica LLM workflow you create an LLM context in the database that provides
-information needed for infefencing that includes tables, annotations, rules, and
-samples. Invoking `ChatKinetica.load_messages_from_context()` will retrieve the
-context information from the database so that it can be used to create a chat prompt.
+通过 Kinetica LLM 工作流，你可以在数据库中创建一个 LLM 上下文，用于提供
+推理所需的信息，包括表、注释、规则和示例。
+调用 `ChatKinetica.load_messages_from_context()` 将从数据库中检索
+上下文信息，以便用于创建聊天提示。
 
-The chat prompt consists of a @[`SystemMessage`] and pairs of
-`HumanMessage`/`AIMessage` that contain the samples which are question/SQL
-pairs. You can append pairs samples to this list but it is not intended to
-facilitate a typical natural language conversation.
+聊天提示由一个 @[`SystemMessage`] 和多组
+`HumanMessage`/`AIMessage` 组成，其中包含作为问题/SQL
+配对的示例。你可以向此列表追加成对示例，但它并不是为了
+支持典型的自然语言对话而设计的。
 
-When you create a chain from the chat prompt and execute it, the Kinetica LLM will
-generate SQL from the input. Optionally you can use `KineticaSqlOutputParser` to
-execute the SQL and return the result as a dataframe.
+当你从聊天提示创建链并执行它时，Kinetica LLM 将根据输入
+生成 SQL。你也可以选择使用 `KineticaSqlOutputParser` 来
+执行 SQL，并以 dataframe 的形式返回结果。
 
-Currently, 2 LLM's are supported for SQL generation:
+目前支持 2 个用于 SQL 生成的 LLM：
 
-1. **Kinetica SQL-GPT**: This LLM is based on OpenAI ChatGPT API.
-2. **Kinetica SqlAssist**: This LLM is purpose built to integrate with the Kinetica
-   database and it can run in a secure customer premise.
+1. **Kinetica SQL-GPT**：该 LLM 基于 OpenAI ChatGPT API。
+2. **Kinetica SqlAssist**：该 LLM 专门用于与 Kinetica
+   数据库集成，并且可以在安全的客户本地环境中运行。
 
-For this demo we will be using **SqlAssist**. See the [Kinetica Documentation
-site](https://docs.kinetica.com/7.1/sql-gpt/concepts/) for more information.
+本演示将使用 **SqlAssist**。更多信息请参阅 [Kinetica 文档
+站点](https://docs.kinetica.com/7.1/sql-gpt/concepts/)。
 
-## Prerequisites
+## 前提条件
 
-To get started you will need a Kinetica DB instance. If you don't have one you can
-obtain a [free development instance](https://cloud.kinetica.com/trynow).
+要开始使用，你需要一个 Kinetica DB 实例。如果还没有，可以
+获取一个[免费的开发实例](https://cloud.kinetica.com/trynow)。
 
-You will need to install the following packages...
+你需要安装以下包...
 
 
 ```python
@@ -46,15 +46,15 @@ pip install -qU langchain-kinetica faker
 ```
 
 
-## Database connection
+## 数据库连接
 
-You must set the database connection in the following environment variables. If you are using a virtual environment you can set them in the `.env` file of the project:
+你必须在以下环境变量中设置数据库连接。如果你使用的是虚拟环境，可以在项目的 `.env` 文件中设置它们：
 
-* `KINETICA_URL`: Database connection URL (e.g. `http://localhost:9191`)
-* `KINETICA_USER`: Database user
-* `KINETICA_PASSWD`: Secure password.
+* `KINETICA_URL`：数据库连接 URL（例如 `http://localhost:9191`）
+* `KINETICA_USER`：数据库用户
+* `KINETICA_PASSWD`：安全密码。
 
-If you can create an instance of `KineticaChatLLM` then you are successfully connected.
+如果你可以创建 `KineticaChatLLM` 的实例，则说明已成功连接。
 
 
 ```python
@@ -73,13 +73,13 @@ kinetica_ctx = "demo.test_llm_ctx"
 2026-02-02 19:39:09.975 INFO     [GPUdb] Connected to Kinetica! (host=http://localhost:19191 api=7.2.3.3 server=7.2.3.5)
 ```
 
-## Create test data
+## 创建测试数据
 
-Before we can generate SQL we will need to create a Kinetica table and an LLM context that can inference the table.
+在生成 SQL 之前，我们需要创建一个 Kinetica 表，以及一个能够对该表进行推理的 LLM 上下文。
 
-### Create some fake user profiles
+### 创建一些假的用户资料
 
-We will use the `faker` package to create a dataframe with 100 fake profiles.
+我们将使用 `faker` 包创建一个包含 100 个假资料的 dataframe。
 
 ```python
 from collections.abc import Generator
@@ -128,7 +128,7 @@ id
 4  1932-11-30
 ```
 
-### Create a kinetica table from the dataframe
+### 从 dataframe 创建一个 kinetica 表
 
 
 ```python
@@ -156,11 +156,11 @@ print(gpudb_table.type_as_df())
 5  birthdate    long  [timestamp]
 ```
 
-### Create the LLM context
+### 创建 LLM 上下文
 
-You can create an LLM Context using the Kinetica Workbench UI or you can manually create it with the `CREATE OR REPLACE CONTEXT` syntax.
+你可以使用 Kinetica Workbench UI 创建 LLM Context，也可以使用 `CREATE OR REPLACE CONTEXT` 语法手动创建。
 
-Here we create a context from the SQL syntax referencing the table we created.
+这里我们通过 SQL 语法创建上下文，并引用刚才创建的表。
 
 
 ```python
@@ -206,13 +206,13 @@ CREATE OR REPLACE CONTEXT "demo"."test_llm_ctx" (
 ```
 
 
-## Use LangChain for inferencing
+## 使用 LangChain 进行推理
 
-In the example below we will create a chain from the previously created table and LLM context. This chain will generate SQL and return the resulting data as a dataframe.
+在下面的示例中，我们将从之前创建的表和 LLM 上下文创建一个链。该链将生成 SQL，并以 dataframe 的形式返回结果数据。
 
-### Load the chat prompt from the kinetica DB
+### 从 kinetica DB 加载聊天提示
 
-The `load_messages_from_context()` function will retrieve a context from the DB and convert it into a list of chat messages that we use to create a `ChatPromptTemplate`.
+`load_messages_from_context()` 函数将从 DB 中检索上下文，并将其转换为一组聊天消息列表，我们用它来创建 `ChatPromptTemplate`。
 
 ```python
 from langchain_core.prompts import ChatPromptTemplate
@@ -257,9 +257,9 @@ select count(1) as num_users
 {input}
 ```
 
-### Create the chain
+### 创建链
 
-The last element of this chain is `KineticaSqlOutputParser` that will execute the SQL and return a dataframe. This is optional and if we left it out then only SQL would be returned.
+该链的最后一个元素是 `KineticaSqlOutputParser`，它会执行 SQL 并返回 dataframe。这是可选的；如果省略它，则只会返回 SQL。
 
 
 ```python
@@ -271,9 +271,9 @@ from langchain_kinetica import (
 chain = prompt_template | kinetica_llm | KineticaSqlOutputParser(kdbc=kinetica_llm.kdbc)
 ```
 
-### Generate the SQL
+### 生成 SQL
 
-The chain we created will take a question as input and return a `KineticaSqlResponse` containing the generated SQL and data. The question must be relevant to the to LLM context we used to create the prompt.
+我们创建的链会接收一个问题作为输入，并返回一个包含生成的 SQL 和数据的 `KineticaSqlResponse`。该问题必须与我们用于创建提示的 LLM 上下文相关。
 
 
 ```python

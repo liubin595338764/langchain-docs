@@ -1,29 +1,29 @@
 ---
-title: "ChatAI21 integration"
-description: "Integrate with the ChatAI21 chat model using LangChain Python."
+title: "ChatAI21 集成"
+description: "使用 LangChain Python 与 ChatAI21 聊天模型集成。"
 ---
 
-This notebook covers how to get started with AI21 chat models.
-Note that different chat models support different parameters. See the [AI21 documentation](https://docs.ai21.com/reference) to learn more about the parameters in your chosen model.
-[See all AI21's LangChain components.](https://pypi.org/project/langchain-ai21/)
+本笔记本介绍如何开始使用 AI21 聊天模型。
+请注意，不同的聊天模型支持不同的参数。请参阅 [AI21 文档](https://docs.ai21.com/reference)，了解你所选择模型的参数。
+[查看 AI21 的所有 LangChain 组件。](https://pypi.org/project/langchain-ai21/)
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | [JS support](https://js.langchain.com/docs/integrations/chat/__package_name_short_snake__) | Downloads | Version |
+| 类 | 包 | 可序列化 | [JS 支持](https://js.langchain.com/docs/integrations/chat/__package_name_short_snake__) | 下载量 | 版本 |
 | :--- | :--- | :---: |  :---: | :---: | :---: |
 | `ChatAI21` | `langchain-ai21` | beta | ✅ | ![PyPI - Downloads](https://img.shields.io/pypi/dm/langchain-ai21?style=flat-square&label=%20) | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-ai21?style=flat-square&label=%20) |
 
-### Model features
+### 模型特性
 
-| [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output) | [Image input](/oss/langchain/messages#multimodal) | Audio input | Video input | [Token-level streaming](/oss/langchain/streaming/) | Native async | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output) | [图像输入](/oss/langchain/messages#multimodal) | 音频输入 | 视频输入 | [Token 级流式传输](/oss/langchain/streaming/) | 原生异步 | [Token 使用量](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
 | :---: | :---: | :---: |  :---: | :---: | :---: | :---: | :---: | :---: |
 | ✅ | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ |
 
-## Setup
+## 设置
 
-### Credentials
+### 凭证
 
-We'll need to get an [AI21 API key](https://docs.ai21.com/) and set the `AI21_API_KEY` environment variable:
+我们需要获取一个 [AI21 API key](https://docs.ai21.com/)，并设置 `AI21_API_KEY` 环境变量：
 
 ```python
 import os
@@ -33,20 +33,20 @@ if "AI21_API_KEY" not in os.environ:
     os.environ["AI21_API_KEY"] = getpass()
 ```
 
-To enable automated tracing of your model calls, set your [LangSmith](/langsmith/home) API key:
+要启用对模型调用的自动追踪，请设置你的 [LangSmith](/langsmith/home) API key：
 
 ```python
 os.environ["LANGSMITH_TRACING"] = "true"
 os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
 ```
 
-### Installation
+### 安装
 
 !pip install -qU langchain-ai21
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and generate chat completions:
+现在我们可以实例化模型对象，并生成聊天补全：
 
 ```python
 from langchain_ai21 import ChatAI21
@@ -54,7 +54,7 @@ from langchain_ai21 import ChatAI21
 llm = ChatAI21(model="jamba-instruct", temperature=0)
 ```
 
-## Invocation
+## 调用
 
 ```python
 messages = [
@@ -68,9 +68,9 @@ ai_msg = llm.invoke(messages)
 ai_msg
 ```
 
-# Tool calls / function calling
+# 工具调用 / 函数调用
 
-This example shows how to use tool calling with AI21 models:
+此示例展示如何在 AI21 模型中使用工具调用：
 
 ```python
 import os

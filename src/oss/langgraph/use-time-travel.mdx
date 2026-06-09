@@ -1,32 +1,32 @@
 ---
-title: Use time-travel
-sidebarTitle: Time travel
-description: Replay past executions and fork to explore alternative paths in LangGraph
+title: 使用时间旅行
+sidebarTitle: 时间旅行
+description: 在 LangGraph 中重放过去的执行，并通过分叉探索替代路径
 ---
 
-## Overview
+## 概览
 
-LangGraph supports time travel through [checkpoints](/oss/langgraph/persistence#checkpoints):
+LangGraph 通过 [检查点](/oss/langgraph/persistence#checkpoints)支持时间旅行：
 
-- **[Replay](#replay)**: Retry from a prior checkpoint.
-- **[Fork](#fork)**: Branch from a prior checkpoint with modified state to explore an alternative path.
+- **[重放](#replay)**：从之前的检查点重试。
+- **[分叉](#fork)**：从之前的检查点分支出来，并修改状态以探索替代路径。
 
-Both work by resuming from a prior checkpoint. Nodes before the checkpoint are not re-executed (results are already saved). Nodes after the checkpoint re-execute, including any LLM calls, API requests, and [interrupts](/oss/langgraph/interrupts) (which may produce different results).
+两者都是通过从之前的检查点恢复来工作的。检查点之前的节点不会重新执行（结果已经保存）。检查点之后的节点会重新执行，包括任何 LLM 调用、API 请求和[中断](/oss/langgraph/interrupts)（这些可能会产生不同的结果）。
 
-## Replay
+## 重放
 
-Invoke the graph with a prior checkpoint's config to replay from that point.
+使用之前检查点的配置调用图，即可从该点开始重放。
 
 <Warning>
 
-Replay re-executes nodes—it doesn't just read from cache. LLM calls, API requests, and [interrupts](/oss/langgraph/interrupts) fire again and may return different results. Replaying from the final checkpoint (no `next` nodes) is a no-op.
+重放会重新执行节点——它不只是从缓存中读取。LLM 调用、API 请求和[中断](/oss/langgraph/interrupts)会再次触发，并且可能返回不同的结果。从最终检查点（没有 `next` 节点）重放不会产生任何操作。
 
 </Warning>
 
-![Replay](/oss/images/re_play.png)
+![重放](/oss/images/re_play.png)
 
 :::python
-Use @[`get_state_history`] to find the checkpoint you want to replay from, then call @[`invoke`][CompiledStateGraph.invoke] with that checkpoint's config:
+使用 @[`get_state_history`] 找到你想从中重放的检查点，然后使用该检查点的配置调用 @[`invoke`][CompiledStateGraph.invoke]：
 
 ```python
 from langgraph.graph import StateGraph, START
@@ -76,7 +76,7 @@ replay_result = graph.invoke(None, before_joke.config)
 :::
 
 :::js
-Use @[`getStateHistory`] to find the checkpoint you want to replay from, then call @[`invoke`][CompiledStateGraph.invoke] with that checkpoint's config:
+使用 @[`getStateHistory`] 找到你想从中重放的检查点，然后使用该检查点的配置调用 @[`invoke`][CompiledStateGraph.invoke]：
 
 ```typescript
 import { v7 as uuid7 } from "uuid";
@@ -120,15 +120,15 @@ const replayResult = await graph.invoke(null, beforeJoke.config);
 ```
 :::
 
-## Fork
+## 分叉
 
-Fork creates a new branch from a past checkpoint with modified state. Call @[`update_state`] on a prior checkpoint to create the fork, then @[`invoke`][CompiledStateGraph.invoke] with `None` to continue execution.
+分叉会基于过去的检查点创建一个带有修改后状态的新分支。对之前的检查点调用 @[`update_state`] 来创建分叉，然后使用 `None` 调用 @[`invoke`][CompiledStateGraph.invoke] 继续执行。
 
-![Fork](/oss/images/checkpoints_full_story.jpg)
+![分叉](/oss/images/checkpoints_full_story.jpg)
 
 <Warning>
 
-`update_state` does **not** roll back a thread. It creates a new checkpoint that branches from the specified point. The original execution history remains intact.
+`update_state` **不会**回滚线程。它会创建一个从指定点分支出来的新检查点。原始执行历史会保持不变。
 
 </Warning>
 
@@ -171,17 +171,17 @@ console.log(forkResult.joke); // A joke about chickens, not socks
 ```
 :::
 
-### From a specific node
+### 从特定节点开始
 
-When you call @[`update_state`], values are applied using the specified node's writers (including [reducers](/oss/langgraph/graph-api#reducers)). The checkpoint records that node as having produced the update, and execution resumes from that node's successors.
+当你调用 @[`update_state`] 时，值会使用指定节点的写入器进行应用（包括 [reducers](/oss/langgraph/graph-api#reducers)）。检查点会记录该节点生成了此次更新，并且执行会从该节点的后继节点继续。
 
-By default, LangGraph infers `as_node` from the checkpoint's version history. When forking from a specific checkpoint, this inference is almost always correct.
+默认情况下，LangGraph 会根据检查点的版本历史推断 `as_node`。从特定检查点分叉时，这种推断几乎总是正确的。
 
-Specify `as_node` explicitly when:
+在以下情况下需要显式指定 `as_node`：
 
-- **Parallel branches**: Multiple nodes updated state in the same step, and LangGraph can't determine which was last (`InvalidUpdateError`).
-- **No execution history**: Setting up state on a fresh thread (common in [testing](/oss/langgraph/test)).
-- **Skipping nodes**: Set `as_node` to a later node to make the graph think that node already ran.
+- **并行分支**：多个节点在同一步中更新了状态，而 LangGraph 无法确定哪个节点是最后更新的（`InvalidUpdateError`）。
+- **没有执行历史**：在一个新线程上设置状态（常见于[测试](/oss/langgraph/test)）。
+- **跳过节点**：将 `as_node` 设置为更靠后的节点，让图认为该节点已经运行过。
 
 :::python
 ```python
@@ -211,9 +211,9 @@ const forkConfig = await graph.updateState(
 ```
 :::
 
-## Interrupts
+## 中断
 
-If your graph uses @[`interrupt`] for [human-in-the-loop](/oss/langgraph/interrupts) workflows, interrupts are always re-triggered during time travel. The node containing the interrupt re-executes, and `interrupt()` pauses for a new `Command(resume=...)`.
+如果你的图使用 @[`interrupt`] 来实现[人在回路中](/oss/langgraph/interrupts)工作流，那么在时间旅行期间，中断总是会被重新触发。包含该中断的节点会重新执行，而 `interrupt()` 会暂停并等待新的 `Command(resume=...)`。
 
 :::python
 ```python
@@ -304,9 +304,9 @@ await graph.invoke(new Command({ resume: "Bob" }), forkConfig);
 ```
 :::
 
-### Multiple interrupts
+### 多个中断
 
-If your graph collects input at several points (for example, a multi-step form), you can fork from between the interrupts to change a later answer without re-asking earlier questions.
+如果你的图在多个位置收集输入（例如，多步骤表单），你可以从这些中断之间的位置进行分叉，从而修改后面的回答，而不必重新询问前面的问题。
 
 :::python
 ```python
@@ -348,16 +348,16 @@ const result = await graph.invoke(null, forkConfig);
 ```
 :::
 
-## Subgraphs
+## 子图
 
-Time travel with [subgraphs](/oss/langgraph/use-subgraphs) depends on whether the subgraph has its own checkpointer. This determines the granularity of checkpoints you can time travel from.
+使用[子图](/oss/langgraph/use-subgraphs)进行时间旅行时，具体行为取决于子图是否有自己的检查点保存器。这决定了你可以从多细的检查点粒度开始时间旅行。
 
 <Tabs>
 <Tab title="Inherited checkpointer (default)">
 
-By default, a subgraph inherits the parent's checkpointer. The parent treats the entire subgraph as a **single super-step** — there is only one parent-level checkpoint for the whole subgraph execution. Time traveling from before the subgraph re-executes it from scratch.
+默认情况下，子图会继承父图的检查点保存器。父图会将整个子图视为一个**单一超步**——整个子图执行过程中，在父级别只有一个检查点。从子图之前的位置进行时间旅行时，会从头重新执行该子图。
 
-You cannot time travel to a point *between* nodes in a default subgraph — you can only time travel from the parent level.
+你无法时间旅行到默认子图中节点之间的某个位置——你只能从父级别进行时间旅行。
 
 :::python
 ```python
@@ -433,9 +433,9 @@ const result = await graph.invoke(null, forkConfig);
 </Tab>
 <Tab title="Subgraph checkpointer">
 
-Set `checkpointer=True` on the subgraph to give it its own checkpoint history. This creates checkpoints at each step **within** the subgraph, allowing you to time travel from a specific point inside it — for example, between two interrupts.
+在子图上设置 `checkpointer=True`，为它提供自己的检查点历史。这会在子图**内部**的每一步创建检查点，让你可以从子图内部的特定位置开始时间旅行——例如，在两个中断之间。
 
-Use @[`get_state`] with `subgraphs=True` to access the subgraph's own checkpoint config, then fork from it:
+使用带有 `subgraphs=True` 的 @[`get_state`] 来访问子图自己的检查点配置，然后从它进行分叉：
 
 :::python
 ```python
@@ -508,4 +508,4 @@ const result = await graph.invoke(null, forkConfig);
 </Tab>
 </Tabs>
 
-See [subgraph persistence](/oss/langgraph/use-subgraphs#subgraph-persistence) for more on configuring subgraph checkpointers.
+更多关于配置子图检查点保存器的内容，请参阅[子图持久化](/oss/langgraph/use-subgraphs#subgraph-persistence)。

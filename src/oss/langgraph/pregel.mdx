@@ -1,54 +1,54 @@
 ---
-title: LangGraph runtime
-sidebarTitle: Runtime
+title: LangGraph 运行时
+sidebarTitle: 运行时
 ---
 
 
 :::python
-@[`Pregel`] implements LangGraph's runtime, managing the execution of LangGraph applications.
+@[`Pregel`] 实现了 LangGraph 的运行时，负责管理 LangGraph 应用程序的执行。
 
-Compiling a @[StateGraph][StateGraph] or creating an @[`@entrypoint`] produces a @[`Pregel`] instance that can be invoked with input.
+编译 @[StateGraph][StateGraph] 或创建 @[`@entrypoint`] 会生成一个 @[`Pregel`] 实例，该实例可以通过输入进行调用。
 :::
 
 :::js
-@[`Pregel`] implements LangGraph's runtime, managing the execution of LangGraph applications.
+@[`Pregel`] 实现了 LangGraph 的运行时，负责管理 LangGraph 应用程序的执行。
 
-Compiling a @[StateGraph][StateGraph] or creating an @[entrypoint][entrypoint] produces a @[`Pregel`] instance that can be invoked with input.
+编译 @[StateGraph][StateGraph] 或创建 @[entrypoint][entrypoint] 会生成一个 @[`Pregel`] 实例，该实例可以通过输入进行调用。
 :::
 
-This guide explains the runtime at a high level and provides instructions for directly implementing applications with Pregel.
+本指南从较高层面解释运行时，并提供使用 Pregel 直接实现应用程序的说明。
 
 :::python
-> **Note:** The @[`Pregel`] runtime is named after [Google's Pregel algorithm](https://research.google/pubs/pub37252/), which describes an efficient method for large-scale parallel computation using graphs.
+> **注意：** @[`Pregel`] 运行时得名于 [Google 的 Pregel 算法](https://research.google/pubs/pub37252/)，该算法描述了一种使用图进行大规模并行计算的高效方法。
 :::
 
 :::js
-> **Note:** The @[`Pregel`] runtime is named after [Google's Pregel algorithm](https://research.google/pubs/pub37252/), which describes an efficient method for large-scale parallel computation using graphs.
+> **注意：** @[`Pregel`] 运行时得名于 [Google 的 Pregel 算法](https://research.google/pubs/pub37252/)，该算法描述了一种使用图进行大规模并行计算的高效方法。
 :::
 
-## Overview
+## 概述
 
-In LangGraph, Pregel combines [**actors**](https://en.wikipedia.org/wiki/Actor_model) and **channels** into a single application. **Actors** read data from channels and write data to channels. Pregel organizes the execution of the application into multiple steps, following the **Pregel Algorithm**/**Bulk Synchronous Parallel** model.
+在 LangGraph 中，Pregel 将 [**actor**](https://en.wikipedia.org/wiki/Actor_model) 和 **channel** 组合成一个应用程序。**Actor** 从 channel 中读取数据，并向 channel 写入数据。Pregel 按照 **Pregel Algorithm**/**Bulk Synchronous Parallel** 模型，将应用程序的执行组织为多个步骤。
 
-Each step consists of three phases:
+每个步骤包含三个阶段：
 
-* **Plan**: Determine which **actors** to execute in this step. For example, in the first step, select the **actors** that subscribe to the special **input** channels; in subsequent steps, select the **actors** that subscribe to channels updated in the previous step.
-* **Execution**: Execute all selected **actors** in parallel, until all complete, or one fails, or a timeout is reached. During this phase, channel updates are invisible to actors until the next step.
-* **Update**: Update the channels with the values written by the **actors** in this step.
+* **计划**：确定此步骤中要执行哪些 **actor**。例如，在第一个步骤中，选择订阅特殊 **input** channel 的 **actor**；在后续步骤中，选择订阅上一步骤中已更新 channel 的 **actor**。
+* **执行**：并行执行所有被选中的 **actor**，直到全部完成、某个 actor 失败，或达到超时时间。在此阶段，channel 的更新对 actor 不可见，直到下一个步骤才可见。
+* **更新**：使用此步骤中 **actor** 写入的值更新 channel。
 
-Repeat until no **actors** are selected for execution, or a maximum number of steps is reached.
+重复执行，直到没有 **actor** 被选中执行，或达到最大步骤数。
 
-## Actors
+## Actor
 
-An **actor** is a `PregelNode`. It subscribes to channels, reads data from them, and writes data to them. It can be thought of as an **actor** in the Pregel algorithm. `PregelNodes` implement LangChain's Runnable interface.
+**actor** 是一个 `PregelNode`。它订阅 channel，从中读取数据，并向其中写入数据。可以将它理解为 Pregel 算法中的一个 **actor**。`PregelNodes` 实现了 LangChain 的 Runnable 接口。
 
-## Channels
+## Channel
 
-Channels are used to communicate between actors (PregelNodes). Each channel has a value type, an update type, and an update function—which takes a sequence of updates and modifies the stored value. Channels can be used to send data from one chain to another, or to send data from a chain to itself in a future step.
+Channel 用于 actor（PregelNodes）之间的通信。每个 channel 都有一个值类型、一个更新类型，以及一个更新函数——该函数接收一系列更新并修改已存储的值。Channel 可用于将数据从一条 chain 发送到另一条 chain，或在未来某个步骤中将数据从一条 chain 发送回自身。
 
 ### LastValue
 
-@[`LastValue`] is the default channel type. It stores the last value written to it, overwriting any previous value. Use it for input and output values, or for passing data from one step to the next.
+@[`LastValue`] 是默认的 channel 类型。它会存储最后一次写入的值，并覆盖任何先前的值。可将它用于输入和输出值，或用于将数据从一个步骤传递到下一个步骤。
 
 :::python
 ```python
@@ -68,7 +68,7 @@ const channel = new LastValue<number>();
 
 ### Topic
 
-@[`Topic`] is a configurable PubSub channel useful for sending multiple values between actors or accumulating output across steps. It can be configured to deduplicate values or to accumulate all values written during a run.
+@[`Topic`] 是一个可配置的 PubSub channel，适合在 actor 之间发送多个值，或跨步骤累积输出。它可以配置为对值去重，或累积一次运行期间写入的所有值。
 
 :::python
 ```python
@@ -90,7 +90,7 @@ const channel = new Topic<string>({ accumulate: true });
 
 ### BinaryOperatorAggregate
 
-@[`BinaryOperatorAggregate`] stores a persistent value that is updated by applying a binary operator to the current value and each new update. Use it to compute running aggregates across steps.
+@[`BinaryOperatorAggregate`] 存储一个持久值，并通过将二元运算符应用于当前值和每个新更新来更新该值。可使用它跨步骤计算运行中的聚合结果。
 
 :::python
 ```python
@@ -112,19 +112,19 @@ const total = new BinaryOperatorAggregate<number>({ operator: (a, b) => a + b })
 :::
 
 :::python
-### DeltaChannel (beta) {#deltachannel}
+### DeltaChannel（beta） {#deltachannel}
 
 <Warning>
-`DeltaChannel` requires `langgraph>=1.2` and is currently in beta. The API may change in future releases.
+`DeltaChannel` 需要 `langgraph>=1.2`，目前处于 beta 阶段。API 可能会在未来版本中发生变化。
 </Warning>
 
-@[`DeltaChannel`] stores only the incremental delta at each step rather than the full accumulated value. This is most useful for channels that are written frequently and accumulate large values over time—for example, a conversation message list in a long-running thread. Without delta storage, the full list is re-serialized into every checkpoint; with `DeltaChannel`, only the new messages written at each step are stored.
+@[`DeltaChannel`] 在每个步骤中只存储增量 delta，而不是完整的累积值。这对于写入频繁、并且随着时间不断累积大量值的 channel 最有用——例如，长时间运行线程中的对话消息列表。如果不使用 delta 存储，完整列表会被重新序列化到每个 checkpoint 中；使用 `DeltaChannel` 后，只会存储每个步骤中新写入的消息。
 
 <Tip>
-Consider `DeltaChannel` when a channel is both written to frequently and grows large over time. A good signal: if you notice checkpoint sizes growing linearly with thread length for a particular channel, `DeltaChannel` is likely a good fit.
+当某个 channel 写入频繁，并且会随着时间增长得很大时，可以考虑使用 `DeltaChannel`。一个很好的判断信号是：如果你发现某个特定 channel 的 checkpoint 大小会随着 thread 长度线性增长，那么 `DeltaChannel` 很可能很适合。
 </Tip>
 
-Use `DeltaChannel` in an `Annotated` type annotation the same way you would use a plain reducer:
+像使用普通 reducer 一样，在 `Annotated` 类型注解中使用 `DeltaChannel`：
 
 ```python
 from typing import Annotated, Sequence
@@ -143,31 +143,31 @@ class State(TypedDict):
     messages: Annotated[list[str], DeltaChannel(my_reducer)]
 ```
 
-#### Bulk reducer requirement
+#### 批量 reducer 要求
 
-The `reducer` passed to `DeltaChannel` is a **bulk reducer**: it receives the current state and a *sequence* of all writes from the current step in a single call—not pairwise like a standard reducer. This differs from the per-key reducers used with `Annotated` in a `StateGraph`, where the reducer is called once per update.
+传给 `DeltaChannel` 的 `reducer` 是一个 **批量 reducer**：它会在一次调用中接收当前状态和当前步骤中所有写入组成的 *sequence*，而不是像标准 reducer 那样成对处理。这与 `StateGraph` 中配合 `Annotated` 使用的按键 reducer 不同，后者会针对每次更新调用一次 reducer。
 
 <Warning>
-The bulk reducer **must be associative** (batching-invariant):
+批量 reducer **必须是结合的**（与批处理方式无关）：
 
 ```
 reducer(reducer(state, [xs]), [ys]) == reducer(state, [xs, ys])
 ```
 
-If your reducer is not associative, the reconstructed state may differ depending on how LangGraph batches writes across steps, producing inconsistent behavior.
+如果你的 reducer 不满足结合性，重建出的状态可能会因 LangGraph 跨步骤对写入进行批处理的方式不同而不同，从而产生不一致的行为。
 </Warning>
 
 <Warning>
-**The reducer runs on reconstruction, not on write.** Unlike a @[`BinaryOperatorAggregate`], whose reducer is invoked at write time so the combined value is what gets serialized into the checkpoint, a `DeltaChannel` reducer is invoked when the channel value is *rebuilt* from its persisted writes. The raw per-step writes are what get serialized; the reducer is only called when the value is materialized—on the next read, on the next step's actors, or when replaying history.
+**reducer 在重建时运行，而不是在写入时运行。** 与 @[`BinaryOperatorAggregate`] 不同，后者的 reducer 会在写入时调用，因此被序列化到 checkpoint 中的是合并后的值；而 `DeltaChannel` 的 reducer 会在 channel 值从持久化写入中被*重建*时调用。被序列化的是每个步骤的原始写入；reducer 只会在值被物化时调用——例如下一次读取时、下一步骤的 actor 运行时，或重放历史时。
 
-Practical consequences when designing a reducer:
+设计 reducer 时的实际影响：
 
-- **Make it a pure function of `(state, writes)`.** Any side effects, randomness, or wall-clock reads (e.g., `uuid.uuid4()`, `datetime.now()`) execute every time the value is reconstructed and produce different results on each replay. They are *not* baked into the persisted writes.
-- **Do not rely on mutations to incoming writes being persisted.** If your reducer mutates a write object (for example, assigning a stable ID to an item that arrived without one), that mutation lives only in the reconstructed value. The stored write still has the original shape, so the next reconstruction will see the un-mutated input again.
-- **Attach identity and other stable metadata upstream.** If downstream code needs to reference an item by ID across turns (e.g., to update or remove it later), assign that ID before the value is written to the channel—not inside the reducer.
+- **将它设计为 `(state, writes)` 的纯函数。** 任何副作用、随机性或读取当前时间的行为（例如 `uuid.uuid4()`、`datetime.now()`）都会在每次值被重建时执行，并在每次重放时产生不同结果。它们*不会*被固化到持久化写入中。
+- **不要依赖对传入写入的修改会被持久化。** 如果你的 reducer 修改了某个写入对象（例如，为一个没有 ID 的条目分配稳定 ID），这个修改只存在于重建后的值中。存储的写入仍然保持原始形态，因此下一次重建时仍会看到未修改的输入。
+- **在上游附加标识和其他稳定元数据。** 如果下游代码需要跨轮次通过 ID 引用某个条目（例如之后更新或删除它），请在将值写入 channel 之前分配该 ID，而不是在 reducer 内部分配。
 </Warning>
 
-Here are bulk reducers for the two most common cases:
+以下是两种最常见场景的批量 reducer：
 
 ```python
 from typing import Any, Sequence
@@ -191,11 +191,11 @@ def dict_reducer(
     return result
 ```
 
-Both are associative: applying batches one at a time produces the same result as applying them together.
+二者都满足结合性：逐个应用批次与一次性一起应用会得到相同结果。
 
-#### Use snapshot_frequency for bounded read latency
+#### 使用 snapshot_frequency 限制读取延迟
 
-Without snapshots, reading a `DeltaChannel` value requires replaying the full write history—O(N) for a thread with N steps. Setting `snapshot_frequency=K` writes a full snapshot every K pregel steps, bounding read depth to at most K steps:
+如果没有 snapshot，读取 `DeltaChannel` 值需要重放完整的写入历史——对于包含 N 个步骤的 thread 来说是 O(N)。设置 `snapshot_frequency=K` 会每 K 个 pregel 步骤写入一个完整 snapshot，将读取深度限制在最多 K 个步骤：
 
 ```python
 class State(TypedDict):
@@ -205,20 +205,20 @@ class State(TypedDict):
     ]
 ```
 
-Higher values of `snapshot_frequency` reduce storage overhead but increase read latency. Lower values bound latency more tightly at the cost of larger checkpoints. `None` (the default) skips snapshots entirely—appropriate when reads are rare or threads are short.
+较高的 `snapshot_frequency` 值会降低存储开销，但会增加读取延迟。较低的值能更严格地限制延迟，但代价是 checkpoint 更大。`None`（默认值）会完全跳过 snapshot——适用于读取较少或 thread 较短的情况。
 :::
 
-## Examples
+## 示例
 
 :::python
-While most users will interact with Pregel through the @[StateGraph][StateGraph] API or the @[`@entrypoint`] decorator, it is possible to interact with Pregel directly.
+虽然大多数用户会通过 @[StateGraph][StateGraph] API 或 @[`@entrypoint`] 装饰器与 Pregel 交互，但也可以直接与 Pregel 交互。
 :::
 
 :::js
-While most users will interact with Pregel through the @[StateGraph] API or the @[entrypoint] decorator, it is possible to interact with Pregel directly.
+虽然大多数用户会通过 @[StateGraph] API 或 @[entrypoint] 装饰器与 Pregel 交互，但也可以直接与 Pregel 交互。
 :::
 
-Below are a few different examples to give you a sense of the Pregel API.
+下面给出几个不同的示例，帮助你了解 Pregel API。
 
 <Tabs>
     <Tab title="Single node">
@@ -423,7 +423,7 @@ Below are a few different examples to give you a sense of the Pregel API.
     :::
     </Tab>
     <Tab title="BinaryOperatorAggregate">
-    This example demonstrates how to use the @[`BinaryOperatorAggregate`] channel to implement a reducer.
+    此示例演示如何使用 @[`BinaryOperatorAggregate`] channel 来实现 reducer。
 
     :::python
     ```python
@@ -508,9 +508,9 @@ Below are a few different examples to give you a sense of the Pregel API.
     </Tab>
     <Tab title="Cycle">
     :::python
-    This example demonstrates how to introduce a cycle in the graph, by having
-    a chain write to a channel it subscribes to. Execution will continue
-    until a `None` value is written to the channel.
+    此示例演示如何在图中引入一个循环，方式是让
+    一条 chain 向它所订阅的 channel 写入数据。执行会持续进行，
+    直到向该 channel 写入一个 `None` 值。
 
     ```python
     from langgraph.channels import EphemeralValue
@@ -540,9 +540,9 @@ Below are a few different examples to give you a sense of the Pregel API.
     :::
 
     :::js
-    This example demonstrates how to introduce a cycle in the graph, by having
-    a chain write to a channel it subscribes to. Execution will continue
-    until a `null` value is written to the channel.
+    此示例演示如何在图中引入一个循环，方式是让
+    一条 chain 向它所订阅的 channel 写入数据。执行会持续进行，
+    直到向该 channel 写入一个 `null` 值。
 
     ```typescript
     import { EphemeralValue } from "@langchain/langgraph/channels";
@@ -572,14 +572,14 @@ Below are a few different examples to give you a sense of the Pregel API.
     </Tab>
 </Tabs>
 
-## High-level API
+## 高级 API
 
-LangGraph provides two high-level APIs for creating a Pregel application: the [StateGraph (Graph API)](/oss/langgraph/graph-api) and the [Functional API](/oss/langgraph/functional-api).
+LangGraph 提供了两个用于创建 Pregel 应用程序的高级 API：[StateGraph (Graph API)](/oss/langgraph/graph-api) 和 [Functional API](/oss/langgraph/functional-api)。
 
 <Tabs>
     <Tab title="StateGraph (Graph API)">
     :::python
-    The @[StateGraph (Graph API)][StateGraph] is a higher-level abstraction that simplifies the creation of Pregel applications. It allows you to define a graph of nodes and edges. When you compile the graph, the StateGraph API automatically creates the Pregel application for you.
+    @[StateGraph (Graph API)][StateGraph] 是一种更高层的抽象，可简化 Pregel 应用程序的创建。它允许你定义由节点和边组成的图。编译该图时，StateGraph API 会自动为你创建 Pregel 应用程序。
 
     ```python
     from typing import TypedDict
@@ -615,7 +615,7 @@ LangGraph provides two high-level APIs for creating a Pregel application: the [S
     :::
 
     :::js
-    The @[StateGraph (Graph API)][StateGraph] is a higher-level abstraction that simplifies the creation of Pregel applications. It allows you to define a graph of nodes and edges. When you compile the graph, the StateGraph API automatically creates the Pregel application for you.
+    @[StateGraph (Graph API)][StateGraph] 是一种更高层的抽象，可简化 Pregel 应用程序的创建。它允许你定义由节点和边组成的图。编译该图时，StateGraph API 会自动为你创建 Pregel 应用程序。
 
     ```typescript
     import { START, StateGraph } from "@langchain/langgraph";
@@ -656,14 +656,14 @@ LangGraph provides two high-level APIs for creating a Pregel application: the [S
     ```
     :::
 
-    The compiled Pregel instance will be associated with a list of nodes and channels. You can inspect the nodes and channels by printing them.
+    编译后的 Pregel 实例会关联一组节点和 channel。你可以通过打印它们来查看这些节点和 channel。
 
     :::python
     ```python
     print(graph.nodes)
     ```
 
-    You will see something like this:
+    你会看到类似如下内容：
 
     ```pycon
     {'__start__': <langgraph.pregel.read.PregelNode at 0x7d05e3ba1810>,
@@ -675,7 +675,7 @@ LangGraph provides two high-level APIs for creating a Pregel application: the [S
     print(graph.channels)
     ```
 
-    You should see something like this
+    你应该会看到类似如下内容
 
     ```pycon
     {'topic': <langgraph.channels.last_value.LastValue at 0x7d05e3294d80>,
@@ -699,7 +699,7 @@ LangGraph provides two high-level APIs for creating a Pregel application: the [S
     console.log(graph.nodes);
     ```
 
-    You will see something like this:
+    你会看到类似如下内容：
 
     ```console
     {
@@ -713,7 +713,7 @@ LangGraph provides two high-level APIs for creating a Pregel application: the [S
     console.log(graph.channels);
     ```
 
-    You should see something like this
+    你应该会看到类似如下内容
 
     ```console
     {
@@ -736,7 +736,7 @@ LangGraph provides two high-level APIs for creating a Pregel application: the [S
     </Tab>
     <Tab title="Functional API">
     :::python
-    In the [Functional API](/oss/langgraph/functional-api), you can use an @[`@entrypoint`] to create a Pregel application. The `entrypoint` decorator allows you to define a function that takes input and returns output.
+    在 [Functional API](/oss/langgraph/functional-api) 中，你可以使用 @[`@entrypoint`] 创建 Pregel 应用程序。`entrypoint` 装饰器允许你定义一个接收输入并返回输出的函数。
 
     ```python
     from typing import TypedDict
@@ -773,7 +773,7 @@ LangGraph provides two high-level APIs for creating a Pregel application: the [S
     :::
 
     :::js
-    In the [Functional API](/oss/langgraph/functional-api), you can use an @[`entrypoint`][entrypoint] to create a Pregel application. The `entrypoint` decorator allows you to define a function that takes input and returns output.
+    在 [Functional API](/oss/langgraph/functional-api) 中，你可以使用 @[`entrypoint`][entrypoint] 创建 Pregel 应用程序。`entrypoint` 装饰器允许你定义一个接收输入并返回输出的函数。
 
     ```typescript
     import { MemorySaver } from "@langchain/langgraph";

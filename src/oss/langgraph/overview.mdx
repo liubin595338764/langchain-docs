@@ -1,30 +1,30 @@
 ---
-title: LangGraph overview
-sidebarTitle: Overview
-description: Gain control with LangGraph to design agents that reliably handle complex tasks
+title: LangGraph 概览
+sidebarTitle: 概览
+description: 使用 LangGraph 掌控全局，设计能够可靠处理复杂任务的智能体
 ---
 
-Trusted by companies shaping the future of agents-- including Klarna, Uber, J.P. Morgan, and more-- LangGraph is a low-level orchestration framework and runtime for building, managing, and deploying long-running, stateful agents.
+受到 Klarna、Uber、J.P. Morgan 等塑造智能体未来的公司信赖，LangGraph 是一个低层级的编排框架和运行时，用于构建、管理和部署长时间运行、有状态的智能体。
 
-LangGraph is very low-level, and focused entirely on agent **orchestration**. Before using LangGraph, we recommend you familiarize yourself with some of the components used to build agents, starting with [models](/oss/langchain/models) and [tools](/oss/langchain/tools).
+LangGraph 非常底层，并且完全专注于智能体**编排**。在使用 LangGraph 之前，我们建议你先熟悉一些用于构建智能体的组件，可以从[模型](/oss/langchain/models)和[工具](/oss/langchain/tools)开始。
 
-We will commonly use [LangChain](/oss/langchain/overview) components throughout the documentation to integrate models and tools, but you don't need to use LangChain to use LangGraph. If you are just getting started with agents or want a higher-level abstraction, we recommend you use LangChain's [agents](/oss/langchain/agents) that provide prebuilt architectures for common LLM and tool-calling loops.
+在整个文档中，我们会经常使用 [LangChain](/oss/langchain/overview) 组件来集成模型和工具，但使用 LangGraph 并不要求你必须使用 LangChain。如果你刚开始接触智能体，或者想要更高层级的抽象，我们建议你使用 LangChain 的[智能体](/oss/langchain/agents)，它为常见的 LLM 和工具调用循环提供了预构建架构。
 
-LangGraph is focused on the underlying capabilities important for agent orchestration: durable execution, streaming, human-in-the-loop, and more.
+LangGraph 专注于智能体编排所需的重要底层能力：持久执行、流式处理、人在回路等。
 
 <Expandable title="how LangChain products fit together" defaultOpen={false}>
 
-- [Deep Agents](/oss/deepagents/overview) is an [agent harness](/oss/concepts/products#agent-harnesses-like-the-deep-agents-sdk): planning, subagents, filesystem tools, and context management on top of LangGraph.
-- [LangChain](/oss/langchain/overview) is the agent framework: abstractions and integrations for models, tools, and agent loops.
-- [LangGraph](/oss/langgraph/overview) is the orchestration runtime: durable execution, streaming, human-in-the-loop, and persistence.
-- [LangSmith](/langsmith/home) is the platform for tracing, evaluation, prompts, and deployment across frameworks.
-- [LangSmith Engine](/langsmith/engine) detects issues in your LangGraph agent traces and proposes fixes. You can open a pull request with the proposed fix directly from the Engine tab.
-- [LangSmith Fleet](/langsmith/fleet/index) is the no-code agent builder for templates, integrations, and routine automation.
+- [Deep Agents](/oss/deepagents/overview) 是一个[智能体支架](/oss/concepts/products#agent-harnesses-like-the-deep-agents-sdk)：在 LangGraph 之上提供规划、子智能体、文件系统工具和上下文管理。
+- [LangChain](/oss/langchain/overview) 是智能体框架：为模型、工具和智能体循环提供抽象与集成。
+- [LangGraph](/oss/langgraph/overview) 是编排运行时：提供持久执行、流式处理、人在回路和持久化能力。
+- [LangSmith](/langsmith/home) 是跨框架的追踪、评估、提示词和部署平台。
+- [LangSmith Engine](/langsmith/engine) 会检测你的 LangGraph 智能体追踪中的问题并提出修复建议。你可以直接从 Engine 标签页基于建议的修复创建拉取请求。
+- [LangSmith Fleet](/langsmith/fleet/index) 是用于模板、集成和日常自动化的无代码智能体构建器。
 
-Read [Frameworks, runtimes, and harnesses](/oss/concepts/products) for a comparison of the open source stack.
+阅读[框架、运行时和支架](/oss/concepts/products)，了解开源技术栈的对比。
 </Expandable>
 
-## <Icon icon="download" size={20} /> Install
+## <Icon icon="download" size={20} /> 安装
 
 :::python
 <CodeGroup>
@@ -58,7 +58,7 @@ bun add @langchain/langgraph @langchain/core
 </CodeGroup>
 :::
 
-Then, create a simple hello world example:
+然后，创建一个简单的 hello world 示例：
 
 :::python
 ```python
@@ -100,37 +100,37 @@ await graph.invoke({ messages: [{ role: "user", content: "hi!" }] });
 :::
 
 <Tip>
-Use [LangSmith](/langsmith/home) to trace requests, debug agent behavior, and evaluate outputs. Set `LANGSMITH_TRACING=true` and your API key to get started. Follow the [tracing quickstart](/langsmith/trace-with-langchain) to get set up.  We recommend you also set up [LangSmith Engine](/langsmith/engine) which monitors your traces, detects issues, and proposes fixes.
+使用 [LangSmith](/langsmith/home) 来追踪请求、调试智能体行为并评估输出。设置 `LANGSMITH_TRACING=true` 和你的 API 密钥即可开始使用。按照[追踪快速入门](/langsmith/trace-with-langchain)完成设置。我们还建议你设置 [LangSmith Engine](/langsmith/engine)，它会监控你的追踪、检测问题并提出修复建议。
 </Tip>
 
-## Core benefits
+## 核心优势
 
-LangGraph provides low-level supporting infrastructure for *any* long-running, stateful workflow or agent. LangGraph does not abstract prompts or architecture, and provides the following central benefits:
+LangGraph 为*任何*长时间运行、有状态的工作流或智能体提供低层级的支撑基础设施。LangGraph 不抽象提示词或架构，并提供以下核心优势：
 
-* [Persistence](/oss/langgraph/persistence): Build agents that persist through failures and can run for extended periods, resuming from where they left off.
-* [Human-in-the-loop](/oss/langgraph/interrupts): Incorporate human oversight by inspecting and modifying agent state at any point.
-* [Comprehensive memory](/oss/concepts/memory): Create stateful agents with both short-term working memory for ongoing reasoning and long-term memory across sessions.
-* [Debugging with LangSmith](/langsmith/home): Gain deep visibility into complex agent behavior with visualization tools that trace execution paths, capture state transitions, and provide detailed runtime metrics.
-* [Production-ready deployment](/langsmith/deployment): Deploy sophisticated agent systems confidently with scalable infrastructure designed to handle the unique challenges of stateful, long-running workflows.
+* [持久化](/oss/langgraph/persistence)：构建能够在故障后继续存在、长时间运行，并从中断位置恢复的智能体。
+* [人在回路](/oss/langgraph/interrupts)：通过在任意时刻检查和修改智能体状态，将人工监督纳入流程。
+* [全面的记忆](/oss/concepts/memory)：创建有状态智能体，同时具备用于持续推理的短期工作记忆，以及跨会话的长期记忆。
+* [使用 LangSmith 进行调试](/langsmith/home)：通过可视化工具深入了解复杂的智能体行为，这些工具可以追踪执行路径、捕获状态转换，并提供详细的运行时指标。
+* [生产就绪的部署](/langsmith/deployment)：借助专为处理有状态、长时间运行工作流的独特挑战而设计的可扩展基础设施，自信地部署复杂的智能体系统。
 
-## LangGraph ecosystem
+## LangGraph 生态系统
 
-While LangGraph can be used standalone, it also integrates seamlessly with any LangChain product, giving developers a full suite of tools for building agents. To improve your LLM application development, pair LangGraph with:
+虽然 LangGraph 可以独立使用，但它也能与任何 LangChain 产品无缝集成，为开发者提供一整套用于构建智能体的工具。为了改进你的 LLM 应用开发，可以将 LangGraph 与以下产品配合使用：
 
 <Columns cols={1}>
     <Card title="LangSmith Observability" icon="/images/brand/observability-icon-dark.png" href="/langsmith/observability" arrow cta="Learn more">
-        Trace requests, evaluate outputs, and monitor deployments in one place. Prototype locally with LangGraph, then move to production with integrated observability and evaluation to build more reliable agent systems.
+        在一个地方追踪请求、评估输出并监控部署。先用 LangGraph 在本地进行原型开发，然后借助集成的可观测性和评估能力迁移到生产环境，构建更可靠的智能体系统。
     </Card>
 
     <Card title="LangSmith Deployment" icon="/images/brand/deployment-icon-dark.png" href="/langsmith/deployment" arrow cta="Learn more">
-        Deploy and scale agents effortlessly with a purpose-built deployment platform for long running, stateful workflows. Discover, reuse, configure, and share agents across teams — and iterate quickly with visual prototyping in Studio.
+        借助专为长时间运行、有状态工作流打造的部署平台，轻松部署和扩展智能体。跨团队发现、复用、配置和共享智能体，并通过 Studio 中的可视化原型快速迭代。
     </Card>
 
     <Card title="LangChain" icon="/images/brand/langchain-icon.png" href="/oss/langchain/overview" arrow cta="Learn more">
-        Provides integrations and composable components to streamline LLM application development. Contains agent abstractions built on top of LangGraph.
+        提供集成和可组合组件，以简化 LLM 应用开发。包含构建在 LangGraph 之上的智能体抽象。
     </Card>
 </Columns>
 
-## Acknowledgements
+## 致谢
 
-LangGraph is inspired by [Pregel](https://research.google/pubs/pub37252/) and [Apache Beam](https://beam.apache.org/). The public interface draws inspiration from [NetworkX](https://networkx.org/documentation/latest/). LangGraph is built by LangChain Inc, the creators of LangChain, but can be used without LangChain.
+LangGraph 的灵感来自 [Pregel](https://research.google/pubs/pub37252/) 和 [Apache Beam](https://beam.apache.org/)。其公共接口的灵感来自 [NetworkX](https://networkx.org/documentation/latest/)。LangGraph 由 LangChain 的创建者 LangChain Inc 构建，但可以在不使用 LangChain 的情况下使用。

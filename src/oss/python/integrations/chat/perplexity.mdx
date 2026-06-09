@@ -1,32 +1,32 @@
 ---
-title: "ChatPerplexity integration"
-description: "Integrate with the ChatPerplexity chat model using LangChain Python."
+title: "ChatPerplexity 集成"
+description: "使用 LangChain Python 集成 ChatPerplexity 聊天模型。"
 ---
 
 
-This page will help you get started with Perplexity [chat models](/oss/langchain/models). For detailed documentation of all `ChatPerplexity` features and configurations head to the [API reference](https://reference.langchain.com/python/langchain-perplexity/chat_models/ChatPerplexity).
+本页将帮助你开始使用 Perplexity [聊天模型](/oss/langchain/models)。如需了解所有 `ChatPerplexity` 功能和配置的详细文档，请前往 [API 参考](https://reference.langchain.com/python/langchain-perplexity/chat_models/ChatPerplexity)。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | [JS support](https://js.langchain.com/docs/integrations/chat/xai) | Downloads | Version |
+| 类 | 包 | 可序列化 | [JS 支持](https://js.langchain.com/docs/integrations/chat/xai) | 下载量 | 版本 |
 | :--- | :--- | :---: |  :---: | :---: | :---: |
-| [`ChatPerplexity`](https://reference.langchain.com/python/langchain-perplexity/chat_models/ChatPerplexity) | [`langchain-perplexity`](https://reference.langchain.com/python/langchain-perplexity) | beta | [✅](/oss/integrations/chat/perplexity) | ![PyPI - Downloads](https://img.shields.io/pypi/dm/langchain-perplexity?style=flat-square&label=%20) | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-perplexity?style=flat-square&label=%20) |
+| [`ChatPerplexity`](https://reference.langchain.com/python/langchain-perplexity/chat_models/ChatPerplexity) | [`langchain-perplexity`](https://reference.langchain.com/python/langchain-perplexity) | beta | [✅](/oss/integrations/chat/perplexity) | ![PyPI - 下载量](https://img.shields.io/pypi/dm/langchain-perplexity?style=flat-square&label=%20) | ![PyPI - 版本](https://img.shields.io/pypi/v/langchain-perplexity?style=flat-square&label=%20) |
 
-### Model features
+### 模型特性
 
-| [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output) | [Image input](/oss/langchain/messages#multimodal) | Audio input | Video input | [Token-level streaming](/oss/langchain/streaming#llm-tokens) | Native async | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output) | [图像输入](/oss/langchain/messages#multimodal) | 音频输入 | 视频输入 | [Token 级流式传输](/oss/langchain/streaming#llm-tokens) | 原生异步 | [Token 用量](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
 | :---: | :---: | :---: |  :---: | :---: | :---: | :---: | :---: | :---: |
 | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ | ❌ |
 
-## Setup
+## 设置
 
-To access Perplexity models you'll need to create a Perplexity account, get an API key, and install the `langchain-perplexity` integration package.
+要访问 Perplexity 模型，你需要创建一个 Perplexity 账号，获取 API 密钥，并安装 `langchain-perplexity` 集成包。
 
-### Credentials
+### 凭证
 
-Head to [this page](https://www.perplexity.ai/) to sign up for Perplexity and generate an API key. Once you've done this set the `PPLX_API_KEY` environment variable:
+前往[此页面](https://www.perplexity.ai/)注册 Perplexity 并生成 API 密钥。完成后，设置 `PPLX_API_KEY` 环境变量：
 
 ```python
 import getpass
@@ -36,7 +36,7 @@ if "PPLX_API_KEY" not in os.environ:
     os.environ["PPLX_API_KEY"] = getpass.getpass("Enter your Perplexity API key: ")
 ```
 
-To enable automated tracing of your model calls, set your [LangSmith](/langsmith/home) API key:
+要启用对模型调用的自动追踪，请设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```python
 os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
@@ -48,13 +48,13 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_perplexity import ChatPerplexity
 ```
 
-The code provided assumes that your PPLX_API_KEY is set in your environment variables. If you would like to manually specify your API key and also choose a different model, you can use the following code:
+下面提供的代码假设你已经在环境变量中设置了 PPLX_API_KEY。如果你想手动指定 API 密钥，并选择不同的模型，可以使用以下代码：
 
 ```python
 chat = ChatPerplexity(temperature=0, pplx_api_key="YOUR_API_KEY", model="sonar")
 ```
 
-You can check the [list of available Perplexity models](https://docs.perplexity.ai/docs/model-cards). For reproducibility, we can set the API key dynamically by taking it as an input in this notebook.
+你可以查看[可用 Perplexity 模型列表](https://docs.perplexity.ai/docs/model-cards)。为了保证可复现性，我们可以在这个 notebook 中通过输入动态设置 API 密钥。
 
 ```python
 chat = ChatPerplexity(temperature=0, model="sonar")
@@ -74,7 +74,7 @@ response.content
 'The Higgs Boson is an elementary subatomic particle that plays a crucial role in the Standard Model of particle physics, which accounts for three of the four fundamental forces governing the behavior of our universe: the strong and weak nuclear forces, electromagnetism, and gravity. The Higgs Boson is important for several reasons:\n\n1. **Final Elementary Particle**: The Higgs Boson is the last elementary particle waiting to be discovered under the Standard Model. Its detection helps complete the Standard Model and further our understanding of the fundamental forces in the universe.\n\n2. **Mass Generation**: The Higgs Boson is responsible for giving mass to other particles, a process that occurs through its interaction with the Higgs field. This mass generation is essential for the formation of atoms, molecules, and the visible matter we observe in the universe.\n\n3. **Implications for New Physics**: While the detection of the Higgs Boson has confirmed many aspects of the Standard Model, it also opens up new possibilities for discoveries beyond the Standard Model. Further research on the Higgs Boson could reveal insights into the nature of dark matter, supersymmetry, and other exotic phenomena.\n\n4. **Advancements in Technology**: The search for the Higgs Boson has led to significant advancements in technology, such as the development of artificial intelligence and machine learning algorithms used in particle accelerators like the Large Hadron Collider (LHC). These advancements have not only contributed to the discovery of the Higgs Boson but also have potential applications in various other fields.\n\nIn summary, the Higgs Boson is important because it completes the Standard Model, plays a crucial role in mass generation, hints at new physics phenomena beyond the Standard Model, and drives advancements in technology.\n'
 ```
 
-You can format and structure the prompts like you would typically. In the following example, we ask the model to tell us a joke about cats.
+你可以像平时一样格式化和组织提示词。在下面的示例中，我们让模型讲一个关于猫的笑话。
 
 ```python
 chat = ChatPerplexity(temperature=0, model="sonar")
@@ -88,17 +88,17 @@ response.content
 'Here\'s a joke about cats:\n\nWhy did the cat want math lessons from a mermaid?\n\nBecause it couldn\'t find its "core purpose" in life!\n\nRemember, cats are unique and fascinating creatures, and each one has its own special traits and abilities. While some may see them as mysterious or even a bit aloof, they are still beloved pets that bring joy and companionship to their owners. So, if your cat ever seeks guidance from a mermaid, just remember that they are on their own journey to self-discovery!\n'
 ```
 
-## Agent API support (`use_responses_api`)
+## Agent API 支持（`use_responses_api`）
 
-`ChatPerplexity` can also route requests through Perplexity's [Agent API](https://docs.perplexity.ai/docs/agent-api/quickstart) (the Perplexity-flavored Responses API) by setting `use_responses_api`. This is the same mental model as [`ChatOpenAI.use_responses_api`](https://reference.langchain.com/python/langchain-openai/chat_models/ChatOpenAI): one class, two endpoints, controlled by a single flag.
+`ChatPerplexity` 也可以通过设置 `use_responses_api`，将请求路由到 Perplexity 的 [Agent API](https://docs.perplexity.ai/docs/agent-api/quickstart)（Perplexity 风格的 Responses API）。这与 [`ChatOpenAI.use_responses_api`](https://reference.langchain.com/python/langchain-openai/chat_models/ChatOpenAI) 是同一种思路：一个类、两个端点，由一个标志控制。
 
-| Value | Endpoint | Notes |
+| 值 | 端点 | 说明 |
 | :--- | :--- | :--- |
-| `None` (default) | Auto-detected | Routes to the Agent API when the request uses a built-in Perplexity tool (`web_search`, `fetch_url`, `finance_search`, `people_search`) or includes a Responses-only field (`previous_response_id`, `instructions`, `input`, `include`). Otherwise routes to Chat Completions. |
-| `True` | Agent API | Always uses `client.responses.create()`. |
-| `False` | Chat Completions | Always uses `client.chat.completions.create()`. |
+| `None`（默认） | 自动检测 | 当请求使用 Perplexity 内置工具（`web_search`、`fetch_url`、`finance_search`、`people_search`）或包含仅 Responses 支持的字段（`previous_response_id`、`instructions`、`input`、`include`）时，路由到 Agent API。否则路由到 Chat Completions。 |
+| `True` | Agent API | 始终使用 `client.responses.create()`。 |
+| `False` | Chat Completions | 始终使用 `client.chat.completions.create()`。 |
 
-The Agent API gives `ChatPerplexity` access to Perplexity's built-in tools (live web search, URL fetching, finance and people search) and stateful agent fields (`previous_response_id`, `instructions`, `include`) which are not available on Chat Completions. Existing `ChatPerplexity(model="sonar")` callers see no behavior change — the Chat Completions path stays the default for plain text requests.
+Agent API 让 `ChatPerplexity` 能够访问 Perplexity 的内置工具（实时网页搜索、URL 获取、金融和人物搜索）以及有状态的 agent 字段（`previous_response_id`、`instructions`、`include`），这些在 Chat Completions 中不可用。现有的 `ChatPerplexity(model="sonar")` 调用者不会看到行为变化——对于纯文本请求，Chat Completions 路径仍然是默认路径。
 
 ```python
 from langchain_perplexity import ChatPerplexity
@@ -111,7 +111,7 @@ response = chat.invoke("What did Apple announce at WWDC this week?")
 response.content
 ```
 
-You can also pass a built-in tool and let auto-detection route the request — no flag needed:
+你也可以传入内置工具，让自动检测来路由请求——无需设置标志：
 
 ```python
 chat = ChatPerplexity(model="openai/gpt-5.4")
@@ -123,24 +123,24 @@ response = chat.invoke(
 response.content
 ```
 
-When routed through the Agent API, response objects carry richer metadata:
+当通过 Agent API 路由时，响应对象会携带更丰富的元数据：
 
-- `usage_metadata` is populated from the Responses-shaped `usage` payload (`input_tokens`, `output_tokens`, `total_tokens`).
-- `response_metadata` carries transport-level fields: `id`, `model`, `status`, and `object`.
-- `additional_kwargs` surfaces Perplexity-specific outputs when present: `citations`, `images`, `related_questions`, `search_results`, `videos`, and `reasoning_steps`.
-- Tool calls returned by the model appear in `response.tool_calls` exactly as they do for `ChatOpenAI`.
+- `usage_metadata` 会根据 Responses 形式的 `usage` 负载填充（`input_tokens`、`output_tokens`、`total_tokens`）。
+- `response_metadata` 携带传输层字段：`id`、`model`、`status` 和 `object`。
+- `additional_kwargs` 会在存在时暴露 Perplexity 特有的输出：`citations`、`images`、`related_questions`、`search_results`、`videos` 和 `reasoning_steps`。
+- 模型返回的工具调用会出现在 `response.tool_calls` 中，方式与 `ChatOpenAI` 完全一致。
 
 <Warning>
-    The Agent API does not accept Chat-Completions-only sampling and control knobs. When `ChatPerplexity` routes through the Agent API (whether explicitly or by auto-detection), the following fields are dropped from the outgoing payload with a `WARNING` log: `temperature`, `top_p`, `top_k`, `stop`, and `metadata`. The class-default `temperature` is suppressed silently because `_default_params` injects it on every call, but a user-supplied `temperature` still warns.
+    Agent API 不接受仅 Chat Completions 支持的采样和控制参数。当 `ChatPerplexity` 通过 Agent API 路由时（无论是显式设置还是自动检测），以下字段会从传出的负载中删除，并记录一条 `WARNING` 日志：`temperature`、`top_p`、`top_k`、`stop` 和 `metadata`。类默认的 `temperature` 会被静默抑制，因为 `_default_params` 会在每次调用时注入它，但用户提供的 `temperature` 仍然会发出警告。
 
-    `tool_choice` is not silently dropped — it raises `ValueError` when routed through the Agent API, since downstream agent loops cannot recover from a missing forced-tool selection.
+    `tool_choice` 不会被静默删除——当通过 Agent API 路由时，它会抛出 `ValueError`，因为下游 agent 循环无法从缺失的强制工具选择中恢复。
 </Warning>
 
-See the [Perplexity Agent API model list](https://docs.perplexity.ai/docs/agent-api/models) for the full set of models available through this endpoint (e.g. `openai/gpt-5.4`, `anthropic/claude-sonnet-4-6`, `google/gemini-3-1-pro`).
+请查看 [Perplexity Agent API 模型列表](https://docs.perplexity.ai/docs/agent-api/models)，了解可通过此端点使用的完整模型集合（例如 `openai/gpt-5.4`、`anthropic/claude-sonnet-4-6`、`google/gemini-3-1-pro`）。
 
-## Using perplexity-specific parameters through `ChatPerplexity`
+## 通过 `ChatPerplexity` 使用 Perplexity 特定参数
 
-You can also use Perplexity-specific parameters through the ChatPerplexity class. For example, parameters like search_domain_filter, return_images, return_related_questions or search_recency_filter using the extra_body parameter as shown below:
+你也可以通过 ChatPerplexity 类使用 Perplexity 特定参数。例如，可以通过 extra_body 参数使用 search_domain_filter、return_images、return_related_questions 或 search_recency_filter 等参数，如下所示：
 
 ```python
 chat = ChatPerplexity(temperature=0.7, model="sonar")
@@ -154,11 +154,11 @@ response.content
 "Sure, here's a cat joke for you:\n\nWhy are cats bad storytellers?\n\nBecause they only have one tale. (Pun alert!)\n\nSource: OneLineFun.com [4]"
 ```
 
-### Accessing the search results metadata
+### 访问搜索结果元数据
 
-Perplexity often provides a list of the web pages it consulted (“search_results”).
-You don't need to pass any special parameter—the list is placed in
-`response.additional_kwargs["search_results"]`.
+Perplexity 通常会提供它参考过的网页列表（“search_results”）。
+你不需要传入任何特殊参数——该列表会放在
+`response.additional_kwargs["search_results"]` 中。
 
 ```python
 chat = ChatPerplexity(temperature=0, model="sonar")
@@ -191,7 +191,7 @@ In summary, Aconcagua stands as the tallest mountain in South America at about 6
   'date': '2023-07-05'}]
 ```
 
-## `ChatPerplexity` also supports streaming functionality
+## `ChatPerplexity` 也支持流式传输功能
 
 ```python
 chat = ChatPerplexity(temperature=0.7, model="sonar")
@@ -217,7 +217,7 @@ Here is a list of some famous tourist attractions in Pakistan:
 These attractions showcase the rich history, diverse culture, and natural beauty of Pakistan, making them popular destinations for both local and international tourists.
 ```
 
-## `ChatPerplexity` supports structured outputs for tier 3+ users
+## `ChatPerplexity` 支持面向 tier 3+ 用户的结构化输出
 
 ```python
 from pydantic import BaseModel

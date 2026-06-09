@@ -1,23 +1,23 @@
 ---
-title: "Chat model integrations"
-sidebarTitle: "Chat models"
+title: "聊天模型集成"
+sidebarTitle: "聊天模型"
 mode: wide
-description: "Integrate with chat models using LangChain Python."
+description: "使用 LangChain Python 与聊天模型集成。"
 ---
 
-[Chat models](/oss/langchain/models) are language models that use a sequence of [messages](/oss/langchain/messages) as inputs and return messages as outputs <Tooltip tip="Older models that do not follow the chat model interface and instead use an interface that takes a string as input and returns a string as output. These models typically do not include the prefix 'Chat' in their name or include 'LLM' as a suffix.">(as opposed to traditional, plaintext LLMs)</Tooltip>.
+[聊天模型](/oss/langchain/models)是使用一系列[消息](/oss/langchain/messages)作为输入，并返回消息作为输出的语言模型 <Tooltip tip="Older models that do not follow the chat model interface and instead use an interface that takes a string as input and returns a string as output. These models typically do not include the prefix 'Chat' in their name or include 'LLM' as a suffix.">（不同于传统的纯文本 LLM）</Tooltip>。
 
-## Featured models
+## 精选模型
 
 <Info>
-    **While these LangChain classes support the indicated advanced feature**, you may need to refer to provider-specific documentation to learn which hosted models or backends support the feature.
+    **虽然这些 LangChain 类支持所标明的高级功能**，但你可能需要参考各提供商的专属文档，了解哪些托管模型或后端支持该功能。
 </Info>
 
-| Model | [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output/) | [Multimodal](/oss/langchain/messages#multimodal) |
+| 模型 | [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output/) | [多模态](/oss/langchain/messages#multimodal) |
 |-|-|-|-|
 | [`ChatOpenAI`](/oss/integrations/chat/openai) | ✅ | ✅ | ✅ |
 | [`ChatAnthropic`](/oss/integrations/chat/anthropic) | ✅ | ✅ | ✅ |
-| [`ChatVertexAI`](/oss/integrations/chat/google_vertex_ai) (deprecated) | ✅ | ✅ | ✅ |
+| [`ChatVertexAI`](/oss/integrations/chat/google_vertex_ai)（已弃用） | ✅ | ✅ | ✅ |
 | [`ChatGoogleGenerativeAI`](/oss/integrations/chat/google_generative_ai) | ✅ | ✅ | ✅ |
 | [`AzureChatOpenAI`](/oss/integrations/chat/azure_chat_openai) | ✅ | ✅ | ✅ |
 | [`ChatGroq`](/oss/integrations/chat/groq) | ✅ | ✅ | ❌ |
@@ -34,29 +34,29 @@ description: "Integrate with chat models using LangChain Python."
 | [`ChatOpenRouter`](/oss/integrations/chat/openrouter) | ✅ | ✅ | ✅ |
 | [`ChatLiteLLM`](/oss/integrations/chat/litellm) | ✅ | ✅ | ✅ |
 
-See the [full list of chat model integrations](#all-chat-models) below for more options.
+更多选项请参见下方的[完整聊天模型集成列表](#all-chat-models)。
 
-## Routers & proxies
+## 路由器与代理
 
-Routers and proxies give you access to models from multiple providers through a single API and credential. They can simplify billing, let you switch between models without changing integrations, and offer features like automatic fallbacks.
+路由器和代理可让你通过单个 API 和凭证访问来自多个提供商的模型。它们可以简化计费，让你无需更改集成即可在模型之间切换，并提供自动回退等功能。
 
-| Provider | Integration | Description |
+| 提供商 | 集成 | 描述 |
 |-|-|-|
-| [OpenRouter](https://openrouter.ai/) | [`ChatOpenRouter`](/oss/integrations/chat/openrouter) | Unified access to models from OpenAI, Anthropic, Google, Meta, and more |
-| [LiteLLM](https://www.litellm.ai/) | [`ChatLiteLLMRouter`](/oss/integrations/chat/litellm) | Unified interface for OpenAI, Anthropic, Azure, Hugging Face, and more with routing and fallbacks |
+| [OpenRouter](https://openrouter.ai/) | [`ChatOpenRouter`](/oss/integrations/chat/openrouter) | 统一访问来自 OpenAI、Anthropic、Google、Meta 等提供商的模型 |
+| [LiteLLM](https://www.litellm.ai/) | [`ChatLiteLLMRouter`](/oss/integrations/chat/litellm) | 为 OpenAI、Anthropic、Azure、Hugging Face 等提供统一接口，并支持路由和回退 |
 
 ## Chat Completions API
 
-Certain model providers offer endpoints that are compatible with OpenAI's [Chat Completions API](https://platform.openai.com/docs/api-reference/chat). In such cases, you can use [`ChatOpenAI`](/oss/integrations/chat/openai) with a custom `base_url` to connect to these endpoints for basic chat functionality.
+某些模型提供商会提供与 OpenAI 的 [Chat Completions API](https://platform.openai.com/docs/api-reference/chat) 兼容的端点。在这种情况下，你可以使用 [`ChatOpenAI`](/oss/integrations/chat/openai) 并配置自定义 `base_url`，连接到这些端点以实现基础聊天功能。
 
 <Warning>
-    `ChatOpenAI` targets [official OpenAI API specifications](https://github.com/openai/openai-openapi) only. Non-standard response fields from third-party providers (e.g., `reasoning_content`, `reasoning`, `reasoning_details`) **are not extracted or preserved**. Use a provider-specific package when you need access to non-standard features.
+    `ChatOpenAI` 仅面向[官方 OpenAI API 规范](https://github.com/openai/openai-openapi)。来自第三方提供商的非标准响应字段（例如 `reasoning_content`、`reasoning`、`reasoning_details`）**不会被提取或保留**。当你需要访问非标准功能时，请使用提供商专属的软件包。
 
-    For instance, OpenRouter has a dedicated LangChain integration. See the [`ChatOpenRouter` guide](/oss/integrations/chat/openrouter) for setup and usage.
+    例如，OpenRouter 有专门的 LangChain 集成。请参见 [`ChatOpenRouter` 指南](/oss/integrations/chat/openrouter)了解设置和用法。
 </Warning>
 
 
-## All chat models
+## 所有聊天模型
 
 <Columns cols={3}>
 <Card
@@ -488,5 +488,5 @@ Certain model providers offer endpoints that are compatible with OpenAI's [Chat 
 </Columns>
 
 <Info>
-    If you'd like to contribute an integration, see [Contributing integrations](/oss/contributing#add-a-new-integration).
+    如果你想贡献一个集成，请参见[贡献集成](/oss/contributing#add-a-new-integration)。
 </Info>

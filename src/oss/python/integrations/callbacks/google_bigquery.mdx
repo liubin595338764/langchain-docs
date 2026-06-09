@@ -1,78 +1,78 @@
 ---
-title: "Bigquery callback handler integration"
-description: Log events from LangChain and LangGraph to Google BigQuery for monitoring, auditing, and analyzing your LLM applications with real-time analytics.
+title: "Bigquery 回调处理程序集成"
+description: 将 LangChain 和 LangGraph 的事件记录到 Google BigQuery，用于通过实时分析监控、审计和分析你的 LLM 应用。
 ---
 
-# BigQuery Callback Handler
+# BigQuery 回调处理程序
 
 <div class="language-support-tag">
-  <span class="lst-supported">Community</span><span class="lst-python">Python</span><span class="lst-preview">Preview</span>
+  <span class="lst-supported">社区</span><span class="lst-python">Python</span><span class="lst-preview">预览版</span>
 </div>
 
-> [Google BigQuery](https://cloud.google.com/bigquery) is a serverless and cost-effective enterprise data warehouse that works across clouds and scales with your data.
+> [Google BigQuery](https://cloud.google.com/bigquery) 是一款无服务器且经济高效的企业级数据仓库，可跨云工作，并能随你的数据规模扩展。
 
-The `BigQueryCallbackHandler` allows you to log events from LangChain and LangGraph to Google BigQuery. This is useful for monitoring, auditing, and analyzing the performance of your LLM applications.
+`BigQueryCallbackHandler` 允许你将 LangChain 和 LangGraph 的事件记录到 Google BigQuery。这对于监控、审计和分析 LLM 应用的性能非常有用。
 
-**Key features:**
-- **LangGraph support**: automatic detection of LangGraph nodes with `AGENT_STARTING` / `AGENT_COMPLETED` events and top-level `INVOCATION_STARTING` / `INVOCATION_COMPLETED` boundaries (vocabulary aligned with [Google ADK's `BigQueryAgentAnalyticsPlugin`](https://github.com/google/adk-python/blob/main/src/google/adk/plugins/bigquery_agent_analytics_plugin.py))
-- **Auto-created analytics views**: one typed-column `CREATE OR REPLACE VIEW` per event type (`v_llm_response.usage_total_tokens` instead of `JSON_VALUE(...)`)
-- **Auto schema upgrade**: additive `ALTER TABLE ADD COLUMN` on existing tables, gated by a schema-version label so it runs at most once per version
-- **Sub-agent attribution**: the `agent` BigQuery column is auto-derived from `langgraph_node` when no explicit `agent` is set in metadata, so multi-agent graphs are tagged per sub-agent without any user changes
-- **Rich LLM telemetry**: token usage (`prompt_tokens` / `completion_tokens` / `total_tokens` / `cached_content_token_count`), `model_version`, full `usage_metadata`, `cache_metadata`, plus `llm_config` (temperature, top_p, …) and `tools` on `LLM_REQUEST`
-- **Latency tracking**: built-in latency measurement for all LLM and tool calls
-- **Event filtering**: configurable allowlist / denylist plus an opt-in `skip_internal_chain_events` heuristic that drops noisy framework chains (`ChannelWrite`, `RunnableLambda`, …) without breaking trace continuity
-- **Graph context manager**: explicit `INVOCATION_*` boundaries with accurate timing
-- **`flush()` between requests**: drain the queue without tearing the handler down
-- **Real-time dashboard**: FastAPI monitoring webapp with live event streaming
+**主要特性：**
+- **支持 LangGraph**：自动检测 LangGraph 节点，并记录 `AGENT_STARTING` / `AGENT_COMPLETED` 事件以及顶层 `INVOCATION_STARTING` / `INVOCATION_COMPLETED` 边界（术语与 [Google ADK 的 `BigQueryAgentAnalyticsPlugin`](https://github.com/google/adk-python/blob/main/src/google/adk/plugins/bigquery_agent_analytics_plugin.py) 保持一致）
+- **自动创建分析视图**：为每种事件类型创建一个带类型列的 `CREATE OR REPLACE VIEW`（例如 `v_llm_response.usage_total_tokens`，而不是 `JSON_VALUE(...)`）
+- **自动架构升级**：对现有表执行增量式 `ALTER TABLE ADD COLUMN`，并通过架构版本标签控制，确保每个版本最多运行一次
+- **子代理归因**：当元数据中没有显式设置 `agent` 时，BigQuery 的 `agent` 列会自动从 `langgraph_node` 派生，因此多代理图无需用户做任何改动，也能按子代理打标签
+- **丰富的 LLM 遥测数据**：令牌用量（`prompt_tokens` / `completion_tokens` / `total_tokens` / `cached_content_token_count`）、`model_version`、完整的 `usage_metadata`、`cache_metadata`，以及 `LLM_REQUEST` 上的 `llm_config`（temperature、top_p 等）和 `tools`
+- **延迟跟踪**：内置对所有 LLM 和工具调用的延迟测量
+- **事件过滤**：可配置允许列表 / 拒绝列表，并提供可选的 `skip_internal_chain_events` 启发式规则，用于丢弃嘈杂的框架内部链事件（`ChannelWrite`、`RunnableLambda` 等），同时不破坏追踪连续性
+- **图上下文管理器**：提供显式的 `INVOCATION_*` 边界，并带有准确计时
+- **请求之间使用 `flush()`**：在不销毁处理程序的情况下清空队列
+- **实时仪表盘**：基于 FastAPI 的监控 Web 应用，支持实时事件流
 
 <Note>
-  **Preview release**
+  **预览版发布**
 
-  The BigQuery Callback Handler is in **Preview**. APIs and functionality are subject to change.
-  For more information, see the
-  [launch stage descriptions](https://cloud.google.com/products#product-launch-stages).
+  BigQuery 回调处理程序目前处于 **预览版**。API 和功能可能会发生变化。
+  如需了解更多信息，请参阅
+  [发布阶段说明](https://cloud.google.com/products#product-launch-stages)。
 </Note>
 
 <Warning>
   **BigQuery Storage Write API**
 
-  This feature uses the **BigQuery Storage Write API**, which is a paid service.
-  For information on costs, see the
-  [BigQuery documentation](https://cloud.google.com/bigquery/pricing?e=48754805&hl=en#data-ingestion-pricing).
+  此功能使用 **BigQuery Storage Write API**，这是一个付费服务。
+  关于费用信息，请参阅
+  [BigQuery 文档](https://cloud.google.com/bigquery/pricing?e=48754805&hl=en#data-ingestion-pricing)。
 </Warning>
 
 
-## Installation
+## 安装
 
-You need to install `langchain-google-community` with `bigquery` extra dependencies. For this example, you will also need `langchain-google-genai` and `langgraph`.
+你需要安装带有 `bigquery` 额外依赖的 `langchain-google-community`。在本示例中，你还需要 `langchain-google-genai` 和 `langgraph`。
 
 ```bash
 pip install "langchain-google-community[bigquery]" langchain langchain-google-genai langgraph
 ```
 
-## Prerequisites
+## 前提条件
 
-1. **Google Cloud Project** with the **BigQuery API** enabled.
-2. **BigQuery Dataset**: Create a dataset to store logging tables before using the callback handler. The callback handler automatically creates the necessary events table within the dataset if the table does not exist.
-3. **Google Cloud Storage Bucket (Optional)**: If you plan to log multimodal content (images, audio, etc.), creating a GCS bucket is recommended for offloading large files.
-4. **Authentication**:
-    - Local: Run `gcloud auth application-default login`.
-    - Cloud: Ensure your service account has the required permissions.
+1. 已启用 **BigQuery API** 的 **Google Cloud 项目**。
+2. **BigQuery 数据集**：在使用回调处理程序之前，创建一个用于存储日志表的数据集。如果表不存在，回调处理程序会在该数据集中自动创建所需的事件表。
+3. **Google Cloud Storage 存储桶（可选）**：如果你计划记录多模态内容（图片、音频等），建议创建一个 GCS 存储桶，用于卸载大文件。
+4. **身份验证**：
+    - 本地：运行 `gcloud auth application-default login`。
+    - 云端：确保你的服务账号拥有所需权限。
 
-## IAM Permissions
+## IAM 权限
 
-For the callback handler to work properly, the principal (e.g., service account, user account) under which the application is running needs these Google Cloud roles:
+为了让回调处理程序正常工作，运行应用的主体（例如服务账号、用户账号）需要以下 Google Cloud 角色：
 
-- `roles/bigquery.jobUser` at Project Level to run BigQuery queries.
-- `roles/bigquery.dataEditor` at Table Level to write log/event data.
-- If using GCS offloading: `roles/storage.objectCreator` and `roles/storage.objectViewer` on the target bucket.
+- 项目级别的 `roles/bigquery.jobUser`，用于运行 BigQuery 查询。
+- 表级别的 `roles/bigquery.dataEditor`，用于写入日志/事件数据。
+- 如果使用 GCS 卸载：目标存储桶上的 `roles/storage.objectCreator` 和 `roles/storage.objectViewer`。
 
 
-## Use with LangGraph agent
+## 与 LangGraph 代理一起使用
 
-To use the `BigQueryCallbackHandler` with a LangGraph agent, instantiate it with your Google Cloud project ID and dataset ID. The handler creates the events table (and per-event-type analytics views) on first run. Use the `graph_context()` method to track top-level invocation boundaries — it emits `INVOCATION_STARTING` on enter and `INVOCATION_COMPLETED` (or `INVOCATION_ERROR` on exception) with accurate latency.
+要将 `BigQueryCallbackHandler` 与 LangGraph 代理一起使用，请使用你的 Google Cloud 项目 ID 和数据集 ID 对其实例化。处理程序会在首次运行时创建事件表（以及每种事件类型对应的分析视图）。使用 `graph_context()` 方法跟踪顶层调用边界 —— 进入时会发出 `INVOCATION_STARTING`，退出时会发出带有准确延迟的 `INVOCATION_COMPLETED`（如果发生异常则为 `INVOCATION_ERROR`）。
 
-Pass `session_id`, `user_id`, and (optionally) `agent` via the `metadata` dictionary in the `config` object when invoking the agent. If `agent` is not set, the handler auto-derives it from `metadata['langgraph_node']` so each sub-agent's events are correctly attributed.
+调用代理时，通过 `config` 对象中的 `metadata` 字典传入 `session_id`、`user_id`，以及（可选）`agent`。如果未设置 `agent`，处理程序会自动从 `metadata['langgraph_node']` 派生，以便正确归因每个子代理的事件。
 
 ```python
 import os
@@ -183,95 +183,95 @@ if __name__ == "__main__":
     run_agent_example(project_id)
 ```
 
-## Configuration options
+## 配置选项
 
-You can customize the callback handler using `BigQueryLoggerConfig`.
+你可以使用 `BigQueryLoggerConfig` 自定义回调处理程序。
 
 <ParamField body="enabled" type="bool" default="True">
-  To disable the handler from logging data to the BigQuery table, set this parameter to `False`.
+  如果要禁止处理程序将数据记录到 BigQuery 表中，请将此参数设置为 `False`。
 </ParamField>
 
 <ParamField body="clustering_fields" type="List[str]" default="['event_type', 'agent', 'user_id']">
-  The fields used to cluster the BigQuery table when it is automatically created.
+  自动创建 BigQuery 表时用于对表进行聚簇的字段。
 </ParamField>
 
 <ParamField body="gcs_bucket_name" type="str" default="None">
-  The name of the GCS bucket to offload large content (images, blobs, large text) to. If not provided, large content may be truncated or replaced with placeholders.
+  用于卸载大内容（图片、blob、大文本）的 GCS 存储桶名称。如果未提供，大内容可能会被截断或替换为占位符。
 </ParamField>
 
 <ParamField body="connection_id" type="str" default="None">
-  The BigQuery connection ID (e.g., `us.my-connection`) to use as the authorizer for ObjectRef columns. Required for using ObjectRef with BigQuery ML.
+  BigQuery 连接 ID（例如 `us.my-connection`），用作 ObjectRef 列的授权者。使用 ObjectRef 与 BigQuery ML 配合时必需。
 </ParamField>
 
 <ParamField body="max_content_length" type="int" default="512000">
-  (500 KB) The maximum length (in characters) of text content to store inline in BigQuery before offloading to GCS (if configured) or truncating.
+  （500 KB）在将文本内容内联存储到 BigQuery 之前允许的最大长度（字符数）；超过后会卸载到 GCS（如果已配置）或截断。
 </ParamField>
 
 <ParamField body="batch_size" type="int" default="1">
-  The number of events to batch before writing to BigQuery.
+  写入 BigQuery 之前要批处理的事件数量。
 </ParamField>
 
 <ParamField body="batch_flush_interval" type="float" default="1.0">
-  The maximum time (in seconds) to wait before flushing a partial batch.
+  刷新部分批次前最多等待的时间（秒）。
 </ParamField>
 
 <ParamField body="shutdown_timeout" type="float" default="10.0">
-  Seconds to wait for logs to flush during shutdown.
+  关闭期间等待日志刷新的秒数。
 </ParamField>
 
 <ParamField body="event_allowlist" type="List[str]" default="None">
-  A list of event types to log. If `None`, all events are logged except those in `event_denylist`.
+  要记录的事件类型列表。如果为 `None`，则会记录除 `event_denylist` 中事件以外的所有事件。
 </ParamField>
 
 <ParamField body="event_denylist" type="List[str]" default="None">
-  A list of event types to skip logging.
+  要跳过记录的事件类型列表。
 </ParamField>
 
 <ParamField body="log_multi_modal_content" type="bool" default="True">
-  Whether to log detailed content parts (including GCS references).
+  是否记录详细的内容部分（包括 GCS 引用）。
 </ParamField>
 
 <ParamField body="table_id" type="str" default="agent_events">
-  The default table ID to use if not explicitly provided to the callback handler constructor.
+  如果未在回调处理程序构造函数中显式提供，则使用的默认表 ID。
 </ParamField>
 
 <ParamField body="retry_config" type="RetryConfig" default="RetryConfig()">
-  Configuration for retry logic (max retries, delay, multiplier) when writing to BigQuery fails.
+  写入 BigQuery 失败时的重试逻辑配置（最大重试次数、延迟、倍增系数）。
 </ParamField>
 
 <ParamField body="queue_max_size" type="int" default="10000">
-  The maximum number of events to hold in the internal buffer queue before dropping new events.
+  内部缓冲队列在丢弃新事件之前可保存的最大事件数量。
 </ParamField>
 
 <ParamField body="skip_internal_chain_events" type="bool" default="False">
-  When `True`, drop `CHAIN_*` events emitted by framework-internal Runnables (`ChannelWrite`, `ChannelRead`, `Branch`, `RunnableLambda`, `RunnableSequence`, `RunnableParallel`, `RunnableAssign`, `RunnablePassthrough`, `RunnableBinding`, `Pregel`, `__start__`, `__end__`). Skipped runs are still registered in the trace registry so child LLM/tool events keep the real graph root as their `trace_id` (no broken traces). Each suppression logs a `DEBUG` line so the heuristic is auditable.
+  当为 `True` 时，丢弃由框架内部 Runnables（`ChannelWrite`、`ChannelRead`、`Branch`、`RunnableLambda`、`RunnableSequence`、`RunnableParallel`、`RunnableAssign`、`RunnablePassthrough`、`RunnableBinding`、`Pregel`、`__start__`、`__end__`）发出的 `CHAIN_*` 事件。被跳过的运行仍会注册到追踪注册表中，因此子 LLM/工具事件仍会保留真实图根作为其 `trace_id`（不会造成断裂的追踪）。每次抑制都会记录一条 `DEBUG` 日志，因此该启发式规则可审计。
 </ParamField>
 
 <ParamField body="custom_tags" type="dict[str, Any]" default="{}">
-  Static tags written to `attributes.custom_tags` on every event row. Useful for slicing dashboards by deployment, cohort, or experiment (e.g. `{"env": "prod", "agent_role": "sales"}`).
+  写入每一行事件的 `attributes.custom_tags` 的静态标签。适合按部署、群组或实验切分仪表盘（例如 `{"env": "prod", "agent_role": "sales"}`）。
 </ParamField>
 
 <ParamField body="log_session_metadata" type="bool" default="True">
-  When `True`, dumps the user-supplied `RunnableConfig` metadata (minus keys we already promote to first-class columns like `session_id`, `user_id`, `agent`, `langgraph_node`) under `attributes.session_metadata`.
+  当为 `True` 时，会将用户提供的 `RunnableConfig` 元数据（去除我们已经提升为一等列的键，例如 `session_id`、`user_id`、`agent`、`langgraph_node`）转储到 `attributes.session_metadata` 下。
 </ParamField>
 
 <ParamField body="content_formatter" type="Callable[[Any, str], Any]" default="None">
-  Optional `(raw_content, event_type) -> formatted` hook invoked before content parsing. Useful for PII redaction or coercing custom payloads. Failures fall back to raw content with a warning — the formatter cannot break the agent.
+  可选的 `(raw_content, event_type) -> formatted` 钩子，会在内容解析前调用。适合用于 PII 脱敏或转换自定义载荷。失败时会带警告回退到原始内容 —— 格式化器不会破坏代理运行。
 </ParamField>
 
 <ParamField body="auto_schema_upgrade" type="bool" default="True">
-  When `True`, additively `ALTER TABLE ADD COLUMN` any new fields that future versions of this handler add to the events schema. Gated by a `langchain_bq_schema_version` table label so the diff runs at most once per schema version. Never drops, renames, or retypes columns.
+  当为 `True` 时，会对该处理程序未来版本添加到事件架构中的任何新字段执行增量式 `ALTER TABLE ADD COLUMN`。通过 `langchain_bq_schema_version` 表标签控制，因此每个架构版本最多运行一次差异检查。绝不会删除、重命名或重新定义列类型。
 </ParamField>
 
 <ParamField body="create_views" type="bool" default="True">
-  When `True`, automatically `CREATE OR REPLACE` per-event-type analytics views beside the events table. Each view unnests the JSON columns into typed top-level columns (see [Auto-created analytics views](#auto-created-analytics-views) below).
+  当为 `True` 时，会在事件表旁边自动为每种事件类型执行 `CREATE OR REPLACE` 创建分析视图。每个视图都会将 JSON 列展开为带类型的顶层列（请参见下方的 [自动创建分析视图](#自动创建分析视图)）。
 </ParamField>
 
 <ParamField body="view_prefix" type="str" default="v">
-  Prefix for auto-created view names (`v_llm_request`, `v_tool_completed`, …). Set per-table when several handler instances share one dataset to avoid collisions.
+  自动创建视图名称的前缀（`v_llm_request`、`v_tool_completed` 等）。当多个处理程序实例共享一个数据集时，可按表设置此前缀以避免冲突。
 </ParamField>
 
-The following code sample shows how to define a configuration for the BigQuery callback handler with event filtering:
+以下代码示例展示了如何为 BigQuery 回调处理程序定义带有事件过滤的配置：
 
 ```python
 from langchain_google_community.callbacks.bigquery_callback import (
@@ -296,11 +296,11 @@ handler = BigQueryCallbackHandler(
 )
 ```
 
-## Schema and production setup
+## 架构和生产环境设置
 
-The plugin automatically creates the table if it does not exist. However, for production, we recommend creating the table manually using the following DDL, which utilizes the **JSON** type for flexibility and **REPEATED RECORD**s for multimodal content.
+如果表不存在，插件会自动创建表。不过，对于生产环境，我们建议使用以下 DDL 手动创建表。该 DDL 使用 **JSON** 类型以获得灵活性，并使用 **REPEATED RECORD** 来支持多模态内容。
 
-**Recommended DDL:**
+**推荐 DDL：**
 
 ```sql
 CREATE TABLE `your-gcp-project-id.adk_agent_logs.agent_events`
@@ -339,13 +339,12 @@ PARTITION BY DATE(timestamp)
 CLUSTER BY event_type, agent, user_id;
 ```
 
-## Auto-created analytics views
+## 自动创建分析视图
 
-When the handler creates the events table, it also creates one
-`CREATE OR REPLACE VIEW` per event type beside it (controlled by
-`create_views`, default `True`). Each view unnests the JSON columns into
-typed top-level columns so analytics queries don't have to spell
-`JSON_VALUE(...)` every time:
+当处理程序创建事件表时，也会在旁边为每种事件类型创建一个
+`CREATE OR REPLACE VIEW`（由 `create_views` 控制，默认为 `True`）。每个视图都会将 JSON 列展开为
+带类型的顶层列，这样分析查询就不必每次都写
+`JSON_VALUE(...)`：
 
 ```sql
 -- With the auto-view
@@ -361,12 +360,11 @@ WHERE event_type = 'LLM_RESPONSE'
 GROUP BY agent;
 ```
 
-The default view names (configurable via `view_prefix`) and the typed
-columns each one adds on top of the always-included columns:
+默认视图名称（可通过 `view_prefix` 配置）以及每个视图在始终包含的列之外额外添加的带类型列如下：
 
-| View | Extra typed columns |
+| 视图 | 额外的带类型列 |
 |---|---|
-| `v_invocation_starting` | _(none — only the always-included columns)_ |
+| `v_invocation_starting` | _（无 —— 只有始终包含的列）_ |
 | `v_invocation_completed` / `v_invocation_error` | `total_ms` |
 | `v_agent_starting` | `node_name`, `step` |
 | `v_agent_completed` | `node_name`, `step`, `total_ms` |
@@ -380,135 +378,121 @@ columns each one adds on top of the always-included columns:
 | `v_retriever_start` | `query` |
 | `v_retriever_end` / `v_retriever_error` | `total_ms` |
 
-Every view also exposes the always-included columns from the raw table
-(`timestamp`, `event_type`, `agent`, `session_id`, `invocation_id`,
-`user_id`, `trace_id`, `span_id`, `parent_span_id`, `status`,
-`error_message`, `is_truncated`) plus three columns lifted from the
-`attributes` JSON: `root_agent_name`, `custom_tags`, `session_metadata`.
+每个视图还会暴露原始表中始终包含的列
+（`timestamp`、`event_type`、`agent`、`session_id`、`invocation_id`、
+`user_id`、`trace_id`、`span_id`、`parent_span_id`、`status`、
+`error_message`、`is_truncated`），以及从
+`attributes` JSON 中提升出来的三列：`root_agent_name`、`custom_tags`、`session_metadata`。
 
-## Auto schema upgrade
+## 自动架构升级
 
-Existing tables are auto-upgraded additively when the handler's schema
-gains new columns. The handler reads the table at startup and runs
-`ALTER TABLE ADD COLUMN` for any new fields, gated by a
-`langchain_bq_schema_version` table label so the diff runs at most once
-per schema version. **Never** drops, renames, or retypes columns.
-Disable with `auto_schema_upgrade=False`.
+当处理程序的架构新增列时，现有表会以增量方式自动升级。处理程序会在启动时读取表，并对任何新字段运行
+`ALTER TABLE ADD COLUMN`，同时通过
+`langchain_bq_schema_version` 表标签控制，因此每个架构版本最多运行一次差异检查。**绝不会**删除、重命名或重新定义列类型。
+可通过 `auto_schema_upgrade=False` 禁用。
 
-## Sub-agent attribution
+## 子代理归因
 
-For multi-agent LangGraph deployments, the `agent` BigQuery column is
-auto-derived from this fallback chain:
+对于多代理 LangGraph 部署，BigQuery 的 `agent` 列会从以下回退链自动派生：
 
-1. `metadata["agent"]` — explicit user-supplied value (highest priority)
-2. `metadata["langgraph_node"]` — the active LangGraph node, so each
-   sub-agent's events are tagged with the node name
-3. `metadata["checkpoint_ns"]` — LangGraph checkpoint namespace
-4. `handler.graph_name` — fallback for top-level `INVOCATION_*` events
+1. `metadata["agent"]` —— 用户显式提供的值（最高优先级）
+2. `metadata["langgraph_node"]` —— 当前活动的 LangGraph 节点，因此每个子代理的事件都会用节点名称打标签
+3. `metadata["checkpoint_ns"]` —— LangGraph 检查点命名空间
+4. `handler.graph_name` —— 顶层 `INVOCATION_*` 事件的回退值
 
-A multi-agent graph (e.g. supervisor → `TheCritic`, `TheMeteo`, …) thus
-produces telemetry where each event is attributed to the originating
-sub-agent without any user changes.
+因此，一个多代理图（例如 supervisor → `TheCritic`、`TheMeteo` 等）会生成遥测数据，其中每个事件都会归因到其来源子代理，而无需用户做任何改动。
 
-## Event types and payloads
+## 事件类型和载荷
 
-The `content` column contains a **JSON** object specific to the `event_type`.
-The `content_parts` column provides a structured view of the content, especially useful for images or offloaded data.
+`content` 列包含一个特定于 `event_type` 的 **JSON** 对象。
+`content_parts` 列提供内容的结构化视图，尤其适用于图片或卸载数据。
 
 
 <Note>
-  **Content Truncation**
-  - Variable content fields are truncated to `max_content_length` (configured in `BigQueryLoggerConfig`, default 500KB).
-  - If `gcs_bucket_name` is configured, large content is offloaded to GCS instead of being truncated, and a reference is stored in `content_parts.object_ref`.
+  **内容截断**
+  - 可变内容字段会被截断到 `max_content_length`（在 `BigQueryLoggerConfig` 中配置，默认 500KB）。
+  - 如果配置了 `gcs_bucket_name`，大内容会卸载到 GCS，而不是被截断，并且引用会存储在 `content_parts.object_ref` 中。
 </Note>
 
 <Note>
-  **`content` always carries a `summary` key**
+  **`content` 始终包含 `summary` 键**
 
-  Every event row's `content` JSON object includes a `summary` string with
-  a human-readable preview of the payload (capped at `max_content_length`).
-  The `summary` is omitted from the per-event tables below to keep the
-  shapes readable, but it is always present on disk.
+  每一行事件的 `content` JSON 对象都包含一个 `summary` 字符串，用于提供载荷的人类可读预览（上限为 `max_content_length`）。
+  为了保持结构易读，下面的各事件表中省略了 `summary`，但它在磁盘上始终存在。
 </Note>
 
-### LLM interactions
+### LLM 交互
 
-These events track the raw requests sent to and responses received from the LLM.
+这些事件跟踪发送给 LLM 的原始请求以及从 LLM 接收的响应。
 
-| Event Type | Content (JSON) Structure | Attributes (JSON) |
+| 事件类型 | Content (JSON) 结构 | Attributes (JSON) |
 |---|---|---|
-| `LLM_REQUEST` | **Chat Model:** `{"messages": [<dumped messages>]}`<br/>**Legacy Model:** `{"prompt": [<prompts>]}` | `{"tags": ["..."], "model": "...", "llm_config": {"temperature": 0.2, ...}, "tools": ["get_weather", ...]}` |
+| `LLM_REQUEST` | **聊天模型：** `{"messages": [<dumped messages>]}`<br/>**旧版模型：** `{"prompt": [<prompts>]}` | `{"tags": ["..."], "model": "...", "llm_config": {"temperature": 0.2, ...}, "tools": ["get_weather", ...]}` |
 | `LLM_RESPONSE` | `{"response": "<generation text>"}` | `{"usage": {"prompt_tokens": 100, "completion_tokens": 25, "total_tokens": 125}, "model_version": "gemini-2.5-flash-001", "usage_metadata": {"cached_content_token_count": 30, ...}, "cache_metadata": {...}}` |
-| `LLM_ERROR` | `{"data": null}` (the actual exception text lives in the `error_message` column) | `{}` |
+| `LLM_ERROR` | `{"data": null}`（实际异常文本位于 `error_message` 列） | `{}` |
 
-### Sub-agent (LangGraph node) and invocation lifecycle
+### 子代理（LangGraph 节点）和调用生命周期
 
-These events come from LangGraph's node and graph-context lifecycle.
-`agent` is auto-derived from `metadata['langgraph_node']` when no
-explicit `agent` is set, so events are tagged per sub-agent.
+这些事件来自 LangGraph 的节点生命周期和图上下文生命周期。
+当没有显式设置 `agent` 时，`agent` 会自动从 `metadata['langgraph_node']` 派生，因此事件会按子代理打标签。
 
-| Event Type | Description |
+| 事件类型 | 描述 |
 |---|---|
-| `AGENT_STARTING` / `AGENT_COMPLETED` / `AGENT_ERROR` | A LangGraph node begins / ends / errors |
-| `INVOCATION_STARTING` / `INVOCATION_COMPLETED` / `INVOCATION_ERROR` | Top-level graph invocation begins / ends / errors (emitted by `handler.graph_context()`) |
+| `AGENT_STARTING` / `AGENT_COMPLETED` / `AGENT_ERROR` | LangGraph 节点开始 / 结束 / 出错 |
+| `INVOCATION_STARTING` / `INVOCATION_COMPLETED` / `INVOCATION_ERROR` | 顶层图调用开始 / 结束 / 出错（由 `handler.graph_context()` 发出） |
 
-### Tool usage
+### 工具使用
 
-These events track the execution of tools by the agent. The tool name is
-also surfaced in `attributes.tool_name` and (for the auto-views) as a
-typed `tool_name` column.
+这些事件跟踪代理对工具的执行。工具名称也会出现在 `attributes.tool_name` 中，并且（对于自动视图）作为带类型的 `tool_name` 列显示。
 
-| Event Type | Content (JSON) Structure |
+| 事件类型 | Content (JSON) 结构 |
 |---|---|
-| `TOOL_STARTING` | `{"tool": "<name>", "input": "<input string>"}` — e.g. `{"tool": "get_weather", "input": "city='Paris'"}` |
-| `TOOL_COMPLETED` | `{"tool": "<name>", "result": "<output string>"}` — e.g. `{"tool": "get_weather", "result": "25°C, Sunny"}` |
-| `TOOL_ERROR` | `{"data": null}` (the actual exception text lives in the `error_message` column) |
+| `TOOL_STARTING` | `{"tool": "<name>", "input": "<input string>"}` —— 例如 `{"tool": "get_weather", "input": "city='Paris'"}` |
+| `TOOL_COMPLETED` | `{"tool": "<name>", "result": "<output string>"}` —— 例如 `{"tool": "get_weather", "result": "25°C, Sunny"}` |
+| `TOOL_ERROR` | `{"data": null}`（实际异常文本位于 `error_message` 列） |
 
-### Chain execution
+### 链执行
 
-These events fire for non-graph LangChain `Runnable` lifecycles (graph
-invocations and LangGraph nodes use the `INVOCATION_*` / `AGENT_*` events
-listed above instead).
+这些事件会在非图形式的 LangChain `Runnable` 生命周期中触发（图调用和 LangGraph 节点则使用上面列出的 `INVOCATION_*` / `AGENT_*` 事件）。
 
-| Event Type | Content (JSON) Structure |
+| 事件类型 | Content (JSON) 结构 |
 |---|---|
 | `CHAIN_START` | `{"data": "<JSON-stringified inputs>"}` |
 | `CHAIN_END`  | `{"data": "<JSON-stringified outputs>"}` |
-| `CHAIN_ERROR` | `{"data": null}` (see `error_message` column) |
+| `CHAIN_ERROR` | `{"data": null}`（请参见 `error_message` 列） |
 
-### Retriever usage
+### 检索器使用
 
-These events track the execution of retrievers.
+这些事件跟踪检索器的执行。
 
-| Event Type | Content (JSON) Structure |
+| 事件类型 | Content (JSON) 结构 |
 |---|---|
-| `RETRIEVER_START` | `{"data": "<query string>"}` — e.g. `{"data": "What is the capital of France?"}` |
+| `RETRIEVER_START` | `{"data": "<query string>"}` —— 例如 `{"data": "What is the capital of France?"}` |
 | `RETRIEVER_END`   | `{"data": "<JSON-stringified list of documents>"}` |
-| `RETRIEVER_ERROR` | `{"data": null}` (the actual exception text lives in the `error_message` column) |
+| `RETRIEVER_ERROR` | `{"data": null}`（实际异常文本位于 `error_message` 列） |
 
-### Agent Actions
+### 代理动作
 
-These events come from legacy LangChain `AgentExecutor`-style agents
-(`on_agent_action` / `on_agent_finish`). The `data` field contains a
-JSON-serialized string of the action / finish payload.
+这些事件来自旧版 LangChain `AgentExecutor` 风格的代理
+（`on_agent_action` / `on_agent_finish`）。`data` 字段包含动作 / 完成载荷的 JSON 序列化字符串。
 
-| Event Type | Content (JSON) Structure |
+| 事件类型 | Content (JSON) 结构 |
 |---|---|
 | `AGENT_ACTION` | `{"data": "{\"tool\": \"Calculator\", \"input\": \"2 + 2\"}"}` |
 | `AGENT_FINISH` | `{"data": "{\"output\": \"The answer is 4\"}"}` |
 
-### Other Events
+### 其他事件
 
-| Event Type | Content (JSON) Structure |
+| 事件类型 | Content (JSON) 结构 |
 |---|---|
-| `TEXT` | `{"data": "<text>"}` — e.g. `{"data": "Some logging text..."}` |
+| `TEXT` | `{"data": "<text>"}` —— 例如 `{"data": "Some logging text..."}` |
 
-## Advanced analysis queries
+## 高级分析查询
 
-Once your agent is running and logging events, you can perform power analysis on the `agent_events` table.
+一旦你的代理开始运行并记录事件，你就可以在 `agent_events` 表上执行强大的分析。
 
-### 1. Reconstruct a Trace (Conversation Turn)
-Use the `trace_id` to group all events (Chain, LLM, Tool) belonging to a single execution flow.
+### 1. 重建追踪（对话轮次）
+使用 `trace_id` 将属于同一个执行流的所有事件（链、LLM、工具）分组。
 
 ```sql
 SELECT
@@ -532,8 +516,8 @@ ORDER BY
   timestamp ASC;
 ```
 
-### 2. Analyze LLM Latency & Token Usage
-Calculate the average latency and total token usage for your LLM calls.
+### 2. 分析 LLM 延迟和令牌用量
+计算 LLM 调用的平均延迟和总令牌用量。
 
 ```sql
 SELECT
@@ -549,9 +533,9 @@ GROUP BY
   1;
 ```
 
-### 3. Analyze Multimodal Content with BigQuery Remote Model (Gemini)
+### 3. 使用 BigQuery 远程模型（Gemini）分析多模态内容
 
-If you are offloading images to GCS, you can use BigQuery ML to analyze them directly.
+如果你将图片卸载到 GCS，可以使用 BigQuery ML 直接分析它们。
 
 ```sql
 SELECT
@@ -571,8 +555,8 @@ ORDER BY logs.timestamp DESC
 LIMIT 1;
 ```
 
-### 4. Analyze Span Hierarchy & Duration
-Visualize the execution flow and performance of your agent's operations (LLM calls, Tool usage) using span IDs.
+### 4. 分析 Span 层级和持续时间
+使用 span ID 可视化代理操作（LLM 调用、工具使用）的执行流程和性能。
 
 ```sql
 SELECT
@@ -593,7 +577,7 @@ WHERE trace_id = 'your-trace-id'
 ORDER BY timestamp ASC;
 ```
 
-### 5. Querying Offloaded Content (Get Signed URLs)
+### 5. 查询卸载内容（获取签名 URL）
 
 ```sql
 SELECT
@@ -611,9 +595,9 @@ ORDER BY timestamp DESC
 LIMIT 10;
 ```
 
-### 6. Advanced SQL Scenarios
+### 6. 高级 SQL 场景
 
-These advanced patterns demonstrate how to sessionize data, analyze tool usage, and perform root cause analysis using BigQuery ML.
+这些高级模式演示了如何使用 BigQuery ML 对数据进行会话化、分析工具使用情况以及执行根因分析。
 
 ```sql
 -- 1. Sessionize Conversation History (Create View)
@@ -684,49 +668,49 @@ WHERE error_message IS NOT NULL
 LIMIT 5;
 ```
 
-## Conversational Analytics in BigQuery
+## BigQuery 中的对话式分析
 
 <Note>
-  **Conversational Analytics**
+  **对话式分析**
 
-  You can also use [BigQuery Conversational Analytics](https://cloud.google.com/bigquery/docs/conversational-analytics) to analyze your agent logs using natural language.
-  Just ask questions like:
+  你也可以使用 [BigQuery Conversational Analytics](https://cloud.google.com/bigquery/docs/conversational-analytics)，通过自然语言分析你的代理日志。
+  只需提出如下问题：
   * "Show me the error rate over time"
   * "What are the most common tool calls?"
   * "Identify sessions with high token usage"
 </Note>
 
 
-## Looker Studio Dashboard
+## Looker Studio 仪表盘
 
-You can visualize your agent's performance using our prebuilt [Looker Studio Dashboard template](https://lookerstudio.google.com/c/reporting/f1c5b513-3095-44f8-90a2-54953d41b125/page/8YdhF).
+你可以使用我们预构建的 [Looker Studio Dashboard template](https://lookerstudio.google.com/c/reporting/f1c5b513-3095-44f8-90a2-54953d41b125/page/8YdhF) 可视化你的代理性能。
 
-To connect this dashboard to your own BigQuery table, use the following link format, replacing the placeholders with your specific project, dataset, and table IDs:
+要将此仪表盘连接到你自己的 BigQuery 表，请使用以下链接格式，并将占位符替换为你的具体项目、数据集和表 ID：
 
 ```text
 https://lookerstudio.google.com/reporting/create?c.reportId=f1c5b513-3095-44f8-90a2-54953d41b125&ds.ds3.connector=bigQuery&ds.ds3.type=TABLE&ds.ds3.projectId=<your-project-id>&ds.ds3.datasetId=<your-dataset-id>&ds.ds3.tableId=<your-table-id>
 ```
 
-## LangGraph integration
+## LangGraph 集成
 
-The `BigQueryCallbackHandler` provides enhanced support for LangGraph agents with automatic node detection, graph-level tracking, and latency measurements.
+`BigQueryCallbackHandler` 为 LangGraph 代理提供增强支持，包括自动节点检测、图级别跟踪和延迟测量。
 
-### LangGraph event types
+### LangGraph 事件类型
 
-In addition to standard LangChain events, the callback handler automatically detects and logs LangGraph-specific events:
+除了标准 LangChain 事件之外，回调处理程序还会自动检测并记录 LangGraph 特定事件：
 
-| Event Type | Description |
+| 事件类型 | 描述 |
 |---|---|
-| `AGENT_STARTING` | Emitted when a LangGraph node begins execution |
-| `AGENT_COMPLETED` | Emitted when a LangGraph node completes successfully |
-| `AGENT_ERROR` | Emitted when a LangGraph node fails |
-| `INVOCATION_STARTING` | Emitted when a graph execution begins (via context manager) |
-| `INVOCATION_COMPLETED` | Emitted when a graph execution completes |
-| `INVOCATION_ERROR` | Emitted when a graph execution fails |
+| `AGENT_STARTING` | 当 LangGraph 节点开始执行时发出 |
+| `AGENT_COMPLETED` | 当 LangGraph 节点成功完成时发出 |
+| `AGENT_ERROR` | 当 LangGraph 节点失败时发出 |
+| `INVOCATION_STARTING` | 当图执行开始时发出（通过上下文管理器） |
+| `INVOCATION_COMPLETED` | 当图执行完成时发出 |
+| `INVOCATION_ERROR` | 当图执行失败时发出 |
 
-### Graph context manager
+### 图上下文管理器
 
-Use the `graph_context()` method to explicitly mark graph execution boundaries. This enables `INVOCATION_STARTING` and `INVOCATION_COMPLETED` events with accurate latency measurements:
+使用 `graph_context()` 方法显式标记图执行边界。这会启用带有准确延迟测量的 `INVOCATION_STARTING` 和 `INVOCATION_COMPLETED` 事件：
 
 ```python
 from langchain.agents import create_agent
@@ -764,9 +748,9 @@ with handler.graph_context("my_agent", metadata=run_metadata):
     )
 ```
 
-### Latency tracking
+### 延迟跟踪
 
-The callback handler automatically tracks latency for all operations and stores measurements in the `latency_ms` JSON column:
+回调处理程序会自动跟踪所有操作的延迟，并将测量值存储到 `latency_ms` JSON 列中：
 
 ```sql
 -- Query latency by event type
@@ -783,9 +767,9 @@ GROUP BY event_type, agent
 ORDER BY avg_latency_ms DESC;
 ```
 
-### Event filtering
+### 事件过滤
 
-Use `event_allowlist` and `event_denylist` to control which events are logged:
+使用 `event_allowlist` 和 `event_denylist` 控制要记录哪些事件：
 
 ```python
 from langchain_google_community.callbacks.bigquery_callback import (
@@ -812,7 +796,7 @@ handler = BigQueryCallbackHandler(
 )
 ```
 
-Or exclude noisy events:
+或者排除嘈杂事件：
 
 ```python
 # Exclude chain events but log everything else
@@ -821,41 +805,41 @@ config = BigQueryLoggerConfig(
 )
 ```
 
-## Examples and resources
+## 示例和资源
 
-### Example code
+### 示例代码
 
-The following examples demonstrate various features of the BigQuery callback handler:
+以下示例展示了 BigQuery 回调处理程序的各种功能：
 
-| Example | Description |
+| 示例 | 描述 |
 |---------|-------------|
-| [Basic example](https://github.com/langchain-ai/langchain-google/blob/main/libs/community/examples/bigquery_callback/basic_example.py) | Basic callback usage with LLM calls |
-| [LangGraph agent](https://github.com/langchain-ai/langchain-google/blob/main/libs/community/examples/bigquery_callback/langgraph_agent_example.py) | Complete ReAct agent with 6 realistic tools |
-| [Async example](https://github.com/langchain-ai/langchain-google/blob/main/libs/community/examples/bigquery_callback/async_example.py) | Async handler with concurrent queries |
-| [Event filtering](https://github.com/langchain-ai/langchain-google/blob/main/libs/community/examples/bigquery_callback/event_filtering_example.py) | Allowlist/denylist configurations |
-| [Sample data generator](https://github.com/langchain-ai/langchain-google/blob/main/libs/community/examples/bigquery_callback/populate_sample_data.py) | Generate sample data across multiple agent types |
+| [基础示例](https://github.com/langchain-ai/langchain-google/blob/main/libs/community/examples/bigquery_callback/basic_example.py) | 使用 LLM 调用的基础回调用法 |
+| [LangGraph 代理](https://github.com/langchain-ai/langchain-google/blob/main/libs/community/examples/bigquery_callback/langgraph_agent_example.py) | 带有 6 个真实工具的完整 ReAct 代理 |
+| [异步示例](https://github.com/langchain-ai/langchain-google/blob/main/libs/community/examples/bigquery_callback/async_example.py) | 支持并发查询的异步处理程序 |
+| [事件过滤](https://github.com/langchain-ai/langchain-google/blob/main/libs/community/examples/bigquery_callback/event_filtering_example.py) | 允许列表/拒绝列表配置 |
+| [示例数据生成器](https://github.com/langchain-ai/langchain-google/blob/main/libs/community/examples/bigquery_callback/populate_sample_data.py) | 跨多种代理类型生成示例数据 |
 
-### Analytics notebook
+### 分析笔记本
 
-The [LangGraph Agent Analytics notebook](https://github.com/langchain-ai/langchain-google/blob/main/libs/community/examples/bigquery_callback/langgraph_agent_analytics.ipynb) provides comprehensive BigQuery analytics queries for:
+[LangGraph Agent Analytics notebook](https://github.com/langchain-ai/langchain-google/blob/main/libs/community/examples/bigquery_callback/langgraph_agent_analytics.ipynb) 提供了全面的 BigQuery 分析查询，适用于：
 
-- Real-time event monitoring
-- Tool usage analytics
-- Latency analysis and trends
-- Error debugging
-- User engagement metrics
-- Time-series visualization
+- 实时事件监控
+- 工具使用分析
+- 延迟分析和趋势
+- 错误调试
+- 用户参与度指标
+- 时间序列可视化
 
-### Real-time monitoring dashboard
+### 实时监控仪表盘
 
-A [FastAPI-based monitoring dashboard](https://github.com/langchain-ai/langchain-google/tree/main/libs/community/examples/bigquery_callback/webapp) is available for real-time agent monitoring:
+我们提供了一个[基于 FastAPI 的监控仪表盘](https://github.com/langchain-ai/langchain-google/tree/main/libs/community/examples/bigquery_callback/webapp)，用于实时代理监控：
 
-**Features:**
-- Live event stream via Server-Sent Events (SSE)
-- Interactive charts for event distribution and latency trends
-- Session tracing with detailed timeline view
-- 20+ REST API endpoints for analytics queries
-- Auto-refresh every 5 seconds
+**功能：**
+- 通过 Server-Sent Events (SSE) 实现实时事件流
+- 用于事件分布和延迟趋势的交互式图表
+- 带详细时间线视图的会话追踪
+- 20+ 个用于分析查询的 REST API 端点
+- 每 5 秒自动刷新
 
 ```bash
 # Run the dashboard
@@ -864,11 +848,11 @@ pip install -r requirements.txt
 uvicorn main:app --port 8001
 # Open http://localhost:8001
 ```
-## Feedback
-We welcome your feedback on BigQuery Agent Analytics. If you have questions, suggestions, or encounter any issues, please reach out to the team at bqaa-feedback@google.com.
+## 反馈
+我们欢迎你对 BigQuery Agent Analytics 提供反馈。如果你有问题、建议或遇到任何问题，请通过 bqaa-feedback@google.com 联系团队。
 
-## Additional resources
+## 其他资源
 
 -   [BigQuery Storage Write API](https://cloud.google.com/bigquery/docs/write-api)
--   [Introduction to Object Tables](https://cloud.google.com/bigquery/docs/object-tables-intro)
--   [Example code and notebook](https://github.com/langchain-ai/langchain-google/tree/main/libs/community/examples/bigquery_callback)
+-   [Object Tables 简介](https://cloud.google.com/bigquery/docs/object-tables-intro)
+-   [示例代码和笔记本](https://github.com/langchain-ai/langchain-google/tree/main/libs/community/examples/bigquery_callback)

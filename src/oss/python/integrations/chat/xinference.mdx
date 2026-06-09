@@ -1,46 +1,46 @@
 ---
-title: "ChatXinference integration"
-description: "Integrate with the ChatXinference chat model using LangChain Python."
+title: "ChatXinference 集成"
+description: "使用 LangChain Python 集成 ChatXinference 聊天模型。"
 ---
 
-[Xinference](https://github.com/xorbitsai/inference) is a powerful and versatile library designed to serve LLMs,
-speech recognition models, and multimodal models, even on your laptop. It supports a variety of models compatible with GGML, such as chatglm, baichuan, whisper, vicuna, orca, and many others.
+[Xinference](https://github.com/xorbitsai/inference) 是一个功能强大且灵活的库，旨在为 LLM、
+语音识别模型和多模态模型提供服务，即使在你的笔记本电脑上也能运行。它支持多种与 GGML 兼容的模型，例如 chatglm、baichuan、whisper、vicuna、orca 等等。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | [JS support] | Downloads | Version |
+| 类 | 包 | 可序列化 | [JS 支持] | 下载量 | 版本 |
 | :--- | :--- | :---: |  :---: | :---: | :---: |
 | `ChatXinference`| langchain-xinference | ❌ | ✅ | ✅ | ✅ |
 
-### Model features
+### 模型特性
 
-| [Tool calling](/oss/langchain/tools/) | [Structured output](/oss/langchain/structured-output) | [Image input](/oss/langchain/messages#multimodal) | Audio input | Video input | [Token-level streaming](/oss/langchain/streaming/) | Native async | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| [工具调用](/oss/langchain/tools/) | [结构化输出](/oss/langchain/structured-output) | [图像输入](/oss/langchain/messages#multimodal) | 音频输入 | 视频输入 | [Token 级流式输出](/oss/langchain/streaming/) | 原生异步 | [Token 使用情况](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
 | :---: |:----------------------------------------------------:| :---: |  :---: | :---: | :---: | :---: | :---: | :---: |
 | ✅ |                          ✅                           | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ |
 
-## Setup
+## 设置
 
-Install `Xinference` through PyPI:
+通过 PyPI 安装 `Xinference`：
 
 ```python
 pip install -qU  "xinference[all]"
 ```
 
-### Deploy xinference locally or in a distributed cluster
+### 在本地或分布式集群中部署 xinference
 
-For local deployment, run `xinference`.
+本地部署时，运行 `xinference`。
 
-To deploy Xinference in a cluster, first start an Xinference supervisor using the `xinference-supervisor`. You can also use the option -p to specify the port and -H to specify the host. The default port is 8080 and the default host is 0.0.0.0.
+要在集群中部署 Xinference，首先使用 `xinference-supervisor` 启动一个 Xinference supervisor。你也可以使用 -p 选项指定端口，使用 -H 指定主机。默认端口是 8080，默认主机是 0.0.0.0。
 
-Then, start the Xinference workers using `xinference-worker` on each server you want to run them on.
+然后，在你希望运行 Xinference worker 的每台服务器上使用 `xinference-worker` 启动它们。
 
-You can consult the README file from [Xinference](https://github.com/xorbitsai/inference) for more information.
+你可以查看 [Xinference](https://github.com/xorbitsai/inference) 的 README 文件以获取更多信息。
 
-### Wrapper
+### 包装器
 
-To use Xinference with LangChain, you need to first launch a model. You can use command line interface (CLI) to do so:
+要在 LangChain 中使用 Xinference，你需要先启动一个模型。你可以使用命令行接口（CLI）来完成：
 
 ```python
 %xinference launch -n vicuna-v1.3 -f ggmlv3 -q q4_0
@@ -50,21 +50,21 @@ To use Xinference with LangChain, you need to first launch a model. You can use 
 Model uid: 7167b2b0-2a04-11ee-83f0-d29396a3f064
 ```
 
-A model UID is returned for you to use. Now you can use Xinference with LangChain:
+系统会返回一个模型 UID 供你使用。现在你可以在 LangChain 中使用 Xinference：
 
-## Installation
+## 安装
 
-The LangChain Xinference integration lives in the `langchain-xinference` package:
+LangChain 的 Xinference 集成位于 `langchain-xinference` 包中：
 
 ```python
 pip install -qU langchain-xinference
 ```
 
-Make sure you're using the latest Xinference version for structured outputs.
+请确保你使用的是最新版本的 Xinference，以便支持结构化输出。
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and generate chat completions:
+现在我们可以实例化模型对象并生成聊天补全：
 
 ```python
 from langchain_xinference.chat_models import ChatXinference
@@ -79,7 +79,7 @@ llm.invoke(
 )
 ```
 
-## Invocation
+## 调用
 
 ```python
 from langchain.messages import HumanMessage, SystemMessage
@@ -97,6 +97,6 @@ llm.invoke([HumanMessage(content=human_message), SystemMessage(content=system_me
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `ChatXinference` features and configurations head to the API reference: [github.com/TheSongg/langchain-xinference](https://github.com/TheSongg/langchain-xinference)
+有关所有 `ChatXinference` 功能和配置的详细文档，请查看 API 参考：[github.com/TheSongg/langchain-xinference](https://github.com/TheSongg/langchain-xinference)

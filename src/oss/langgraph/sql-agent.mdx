@@ -1,6 +1,6 @@
 ---
-title: Build a custom SQL agent
-sidebarTitle: Custom SQL agent
+title: 构建自定义 SQL 智能体
+sidebarTitle: 自定义 SQL 智能体
 ---
 
 import ChatModelTabsPy from '/snippets/chat-model-tabs.mdx';
@@ -28,29 +28,29 @@ import LanggraphSqlAgentHitlAssembleJs from '/snippets/code-samples/langgraph-sq
 import LanggraphSqlAgentHitlStreamJs from '/snippets/code-samples/langgraph-sql-agent-hitl-stream-js.mdx';
 import LanggraphSqlAgentHitlResumeJs from '/snippets/code-samples/langgraph-sql-agent-hitl-resume-js.mdx';
 
-In this tutorial we will build a custom agent that can answer questions about a SQL database using LangGraph.
+在本教程中，我们将使用 LangGraph 构建一个自定义智能体，它可以回答有关 SQL 数据库的问题。
 
-LangChain offers built-in [agent](/oss/langchain/agents) implementations, implemented using [LangGraph](/oss/langgraph/overview) primitives. If deeper customization is required, agents can be implemented directly in LangGraph. This guide demonstrates an example implementation of a SQL agent. For a practical introduction, see [building a SQL agent using higher-level LangChain abstractions](/oss/langchain/sql-agent).
+LangChain 提供了内置的 [智能体](/oss/langchain/agents) 实现，这些实现使用 [LangGraph](/oss/langgraph/overview) 原语构建。如果需要更深入的自定义，也可以直接在 LangGraph 中实现智能体。本指南演示了一个 SQL 智能体的示例实现。如需实践入门，请参阅[使用更高层级的 LangChain 抽象构建 SQL 智能体](/oss/langchain/sql-agent)。
 
 <Warning>
-Building Q&A systems of SQL databases requires executing model-generated SQL queries. There are inherent risks in doing this. Make sure that your database connection permissions are always scoped as narrowly as possible for your agent's needs. This will mitigate, though not eliminate, the risks of building a model-driven system.
+构建 SQL 数据库问答系统需要执行模型生成的 SQL 查询。这样做存在固有风险。请确保数据库连接权限始终尽可能严格地限制在智能体所需范围内。这可以降低构建模型驱动系统的风险，但无法完全消除风险。
 </Warning>
 
-The [prebuilt agent](/oss/langchain/sql-agent) lets us get started quickly, but we relied on the system prompt to constrain its behavior—for example, we instructed the agent to always start with the "list tables" tool, and to always run a query-checker tool before executing the query.
+[预构建智能体](/oss/langchain/sql-agent) 可以让我们快速开始，但我们依赖系统提示来约束其行为——例如，我们指示智能体始终从 "list tables" 工具开始，并且在执行查询之前始终运行查询检查工具。
 
-We can enforce a higher degree of control in LangGraph by customizing the agent. Here, we implement a simple ReAct-agent setup, with dedicated nodes for specific tool-calls. We will use the same [state] as the prebuilt agent.
+通过自定义智能体，我们可以在 LangGraph 中实现更高程度的控制。在这里，我们实现一个简单的 ReAct 智能体设置，并为特定工具调用设置专用节点。我们将使用与预构建智能体相同的 [state]。
 
-### Concepts
+### 概念
 
-We will cover the following concepts:
+我们将介绍以下概念：
 
-- [Tools](/oss/langchain/tools) for reading from SQL databases
-- The LangGraph [Graph API](/oss/langgraph/graph-api), including state, nodes, edges, and conditional edges.
-- [Human-in-the-loop](/oss/langgraph/interrupts) processes
+- 用于从 SQL 数据库读取数据的 [Tools](/oss/langchain/tools)
+- LangGraph [Graph API](/oss/langgraph/graph-api)，包括 state、节点、边和条件边。
+- [人在环路](/oss/langgraph/interrupts) 流程
 
-## Setup
+## 设置
 
-### Installation
+### 安装
 
     :::python
     <CodeGroup>
@@ -74,16 +74,16 @@ We will cover the following concepts:
     :::
 
 ### LangSmith
-Set up [LangSmith](https://smith.langchain.com) to inspect what is happening inside your chain or agent. Then set the following environment variables:
+设置 [LangSmith](https://smith.langchain.com)，以便检查你的链或智能体内部正在发生什么。然后设置以下环境变量：
 
     ```shell
     export LANGSMITH_TRACING="true"
     export LANGSMITH_API_KEY="..."
     ```
 
-## 1. Select an LLM
+## 1. 选择一个 LLM
 
-Select a model that supports [tool-calling](/oss/integrations/providers/overview):
+选择一个支持 [tool-calling](/oss/integrations/providers/overview) 的模型：
 
 :::python
 <ChatModelTabsPy />
@@ -92,19 +92,19 @@ Select a model that supports [tool-calling](/oss/integrations/providers/overview
 <ChatModelTabsJS />
 :::
 
-The output shown in the examples below used OpenAI.
+下面示例中展示的输出使用的是 OpenAI。
 
-## 2. Configure the database
+## 2. 配置数据库
 
-You will be creating a [SQLite database](https://www.sqlitetutorial.net/sqlite-sample-database/) for this tutorial. SQLite is a lightweight database that is easy to set up and use. We will be loading the `chinook` database, which is a sample database that represents a digital media store.
+在本教程中，你将创建一个 [SQLite 数据库](https://www.sqlitetutorial.net/sqlite-sample-database/)。SQLite 是一个轻量级数据库，易于设置和使用。我们将加载 `chinook` 数据库，这是一个表示数字媒体商店的示例数据库。
 
-For convenience, we have hosted the database (`Chinook.db`) on a public GCS bucket.
+为方便起见，我们已将数据库（`Chinook.db`）托管在一个公开的 GCS 存储桶中。
 
 :::python
 
 <SqlAgentDownloadChinookPy />
 
-We will use Python's built-in `sqlite3` module to interact with the database:
+我们将使用 Python 内置的 `sqlite3` 模块与数据库交互：
 
 <SqlAgentExploreDatabasePy />
 ```
@@ -117,7 +117,7 @@ Sample output: [(1, 'AC/DC'), (2, 'Accept'), (3, 'Aerosmith'), (4, 'Alanis Moris
 
 <LanggraphSqlAgentDownloadChinookJs />
 
-We will use the `sqlite3` library to interact with the database:
+我们将使用 `sqlite3` 库与数据库交互：
 
 <LanggraphSqlAgentExploreDatabaseJs />
 ```
@@ -127,14 +127,14 @@ Sample output: [{"ArtistId":1,"Name":"AC/DC"},{"ArtistId":2,"Name":"Accept"},{"A
 ```
 :::
 
-## 3. Add tools for database interactions
+## 3. 添加用于数据库交互的工具
 
 <Warning>
-The following database tools are minimal wrappers for demonstration purposes only. They are not intended to be secure or used in production. Use narrowly scoped database permissions and add application-specific validation before executing model-generated SQL.
+以下数据库工具只是用于演示的最小封装。它们并不用于保障安全，也不适合在生产环境中使用。请使用范围尽可能小的数据库权限，并在执行模型生成的 SQL 之前添加应用特定的验证。
 </Warning>
 
 :::python
-We can implement database [tools](/oss/langchain/tools) as thin wrappers using the `@tool` decorator from `langchain.tools`:
+我们可以使用来自 `langchain.tools` 的 `@tool` 装饰器，将数据库 [tools](/oss/langchain/tools) 实现为轻量封装：
 
 <LanggraphSqlAgentToolsPy />
 ```
@@ -151,7 +151,7 @@ sql_db_query: Input to this tool is a detailed and correct SQL query, output is 
 ```
 :::
 :::js
-We'll create custom tools to interact with the database:
+我们将创建自定义工具来与数据库交互：
 
 <LanggraphSqlAgentToolsJs />
 ```
@@ -163,16 +163,16 @@ sql_db_query: Input to this tool is a detailed and correct SQL query, output is 
 ```
 :::
 
-## 4. Define application steps
+## 4. 定义应用步骤
 
-We construct dedicated nodes for the following steps:
+我们为以下步骤构建专用节点：
 
-- Listing DB tables
-- Calling the "get schema" tool
-- Generating a query
-- Checking the query
+- 列出数据库表
+- 调用 "get schema" 工具
+- 生成查询
+- 检查查询
 
-Putting these steps in dedicated nodes lets us (1) force tool-calls when needed, and (2) customize the prompts associated with each step.
+将这些步骤放在专用节点中，可以让我们（1）在需要时强制进行工具调用，（2）自定义每个步骤关联的提示。
 
 :::python
 
@@ -185,15 +185,15 @@ Putting these steps in dedicated nodes lets us (1) force tool-calls when needed,
 
 :::
 
-## 5. Implement the agent
+## 5. 实现智能体
 
-We can now assemble these steps into a workflow using the [Graph API](/oss/langgraph/graph-api). We define a [conditional edge](/oss/langgraph/graph-api#conditional-edges) at the query generation step that will route to the query checker if a query is generated, or end if there are no tool calls present, such that the LLM has delivered a response to the query.
+现在我们可以使用 [Graph API](/oss/langgraph/graph-api) 将这些步骤组装成一个工作流。我们在查询生成步骤定义一个 [条件边](/oss/langgraph/graph-api#conditional-edges)：如果生成了查询，则路由到查询检查器；如果不存在工具调用，则结束，这表示 LLM 已经对查询给出了响应。
 
 :::python
 
 <LanggraphSqlAgentAssembleAgentPy />
 
-We visualize the application below:
+我们在下面可视化该应用：
 
 <LanggraphSqlAgentVisualizeGraphPy />
 
@@ -202,7 +202,7 @@ We visualize the application below:
 
 <LanggraphSqlAgentAssembleAgentJs />
 
-We visualize the application below:
+我们在下面可视化该应用：
 
 <LanggraphSqlAgentVisualizeGraphJs />
 
@@ -213,7 +213,7 @@ We visualize the application below:
   style={{ height: "800px" }}
 />
 
-We can now invoke the graph:
+现在我们可以调用该图：
 :::python
 
 <LanggraphSqlAgentStreamAgentPy />
@@ -301,22 +301,22 @@ The genre with the longest tracks on average is "Sci Fi & Fantasy," with an aver
 ```
 :::python
 <Tip>
-See [LangSmith trace](https://smith.langchain.com/public/94b8c9ac-12f7-4692-8706-836a1f30f1ea/r) for the above run.
+请参阅上述运行的 [LangSmith trace](https://smith.langchain.com/public/94b8c9ac-12f7-4692-8706-836a1f30f1ea/r)。
 </Tip>
 :::
 :::js
 <Tip>
-See [LangSmith trace](https://smith.langchain.com/public/a6a96896-686a-4040-b9b5-28d701453d6f/r) for the above run.
+请参阅上述运行的 [LangSmith trace](https://smith.langchain.com/public/a6a96896-686a-4040-b9b5-28d701453d6f/r)。
 </Tip>
 :::
 
-## 6. Implement human-in-the-loop review
+## 6. 实现人在环路审核
 
-It can be prudent to check the agent's SQL queries before they are executed for any unintended actions or inefficiencies.
+在执行智能体的 SQL 查询之前，先检查是否存在任何非预期操作或低效之处，是一种谨慎的做法。
 
-Here we leverage LangGraph's [human-in-the-loop](/oss/langgraph/interrupts) features to pause the run before executing a SQL query and wait for human review. Using LangGraph's [persistence layer](/oss/langgraph/persistence), we can pause the run indefinitely (or at least as long as the persistence layer is alive).
+这里我们利用 LangGraph 的 [人在环路](/oss/langgraph/interrupts) 功能，在执行 SQL 查询之前暂停运行，并等待人工审核。使用 LangGraph 的 [持久化层](/oss/langgraph/persistence)，我们可以无限期暂停运行（或者至少在持久化层存活期间暂停）。
 
-Let's wrap the `sql_db_query` tool in a node that receives human input. We can implement this using the [interrupt](/oss/langgraph/interrupts) function. Below, we allow for input to approve the tool call, edit its arguments, or provide user feedback.
+让我们将 `sql_db_query` 工具封装到一个接收人工输入的节点中。我们可以使用 [interrupt](/oss/langgraph/interrupts) 函数来实现这一点。下面，我们允许输入来批准工具调用、编辑其参数，或提供用户反馈。
 
 :::python
 
@@ -330,10 +330,10 @@ Let's wrap the `sql_db_query` tool in a node that receives human input. We can i
 :::
 
 <Note>
-The above implementation follows the [tool interrupt example](/oss/langgraph/interrupts#interrupts-in-tools) in the broader [human-in-the-loop](/oss/langgraph/interrupts) guide. Refer to that guide for details and alternatives.
+上述实现遵循更完整的 [人在环路](/oss/langgraph/interrupts) 指南中的 [tool interrupt example](/oss/langgraph/interrupts#interrupts-in-tools)。请参阅该指南了解详细信息和替代方案。
 </Note>
 
-Let's now re-assemble our graph. We will replace the programmatic check with human review. Note that we now include a [checkpointer](/oss/langgraph/persistence); this is required to pause and resume the run.
+现在让我们重新组装图。我们将用人工审核替换程序化检查。请注意，我们现在包含了一个 [checkpointer](/oss/langgraph/persistence)；这是暂停和恢复运行所必需的。
 
 :::python
 
@@ -346,7 +346,7 @@ Let's now re-assemble our graph. We will replace the programmatic check with hum
 
 :::
 
-We can invoke the graph as before. This time, execution is interrupted:
+我们可以像之前一样调用该图。这一次，执行会被中断：
 
 :::python
 
@@ -371,7 +371,7 @@ INTERRUPTED:
   "description": "Please review the tool call"
 }
 ```
-We can accept or edit the tool call using [Command](/oss/langgraph/use-graph-api#combine-control-flow-and-state-updates-with-command):
+我们可以使用 [Command](/oss/langgraph/use-graph-api#combine-control-flow-and-state-updates-with-command) 接受或编辑工具调用：
 
 :::python
 
@@ -400,7 +400,7 @@ Name: sql_db_query
 The genre with the longest average track length is "Sci Fi & Fantasy" with an average length of about 2,911,783 milliseconds. Other genres with long average track lengths include "Science Fiction," "Drama," "TV Shows," and "Comedy."
 ```
 
-Refer to the [human-in-the-loop guide](/oss/langgraph/interrupts) for details.
+请参阅 [人在环路指南](/oss/langgraph/interrupts) 了解详细信息。
 
-## Next steps
-Check out the [Evaluate a graph](/langsmith/evaluate-graph) guide for evaluating LangGraph applications, including SQL agents like this one, using LangSmith.
+## 后续步骤
+查看 [Evaluate a graph](/langsmith/evaluate-graph) 指南，了解如何使用 LangSmith 评估 LangGraph 应用，包括像这样的 SQL 智能体。

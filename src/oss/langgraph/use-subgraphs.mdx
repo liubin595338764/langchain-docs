@@ -1,16 +1,16 @@
 ---
-title: Subgraphs
-sidebarTitle: Subgraphs
+title: 子图
+sidebarTitle: 子图
 ---
 
 import LanggraphSubgraphsInterruptV2Py from '/snippets/code-samples/langgraph-subgraphs-interrupt-v2-py.mdx';
 
-This guide explains the mechanics of using subgraphs. A subgraph is a [graph](/oss/langgraph/graph-api#graphs) that is used as a [node](/oss/langgraph/graph-api#nodes) in another graph.
+本指南说明如何使用子图的机制。子图是一个作为另一个图中的[节点](/oss/langgraph/graph-api#nodes)使用的[图](/oss/langgraph/graph-api#graphs)。
 
-Subgraphs are useful for:
-- Building [multi-agent systems](/oss/langchain/multi-agent)
-- Reusing a set of nodes in multiple graphs
-- Distributing development: when you want different teams to work on different parts of the graph independently, you can define each part as a subgraph, and as long as the subgraph interface (the input and output schemas) is respected, the parent graph can be built without knowing any details of the subgraph
+子图适用于：
+- 构建[多智能体系统](/oss/langchain/multi-agent)
+- 在多个图中复用一组节点
+- 分布式开发：当你希望不同团队独立开发图的不同部分时，可以将每个部分定义为子图。只要遵守子图接口（输入和输出 schema），父图就可以在不了解子图任何实现细节的情况下构建完成
 
 ## Setup
 
@@ -33,26 +33,26 @@ npm install @langchain/langgraph
 :::
 
 <Tip>
-**Set up LangSmith for LangGraph development**
-Sign up for [LangSmith](https://smith.langchain.com) to quickly spot issues and improve the performance of your LangGraph projects. LangSmith lets you use trace data to debug, test, and monitor your LLM apps built with LangGraph—read more about [how to get started with LangSmith](https://docs.smith.langchain.com).
+**为 LangGraph 开发设置 LangSmith**
+注册 [LangSmith](https://smith.langchain.com)，以便快速发现问题并提升 LangGraph 项目的性能。LangSmith 让你可以使用跟踪数据来调试、测试和监控使用 LangGraph 构建的 LLM 应用——阅读更多关于[如何开始使用 LangSmith](https://docs.smith.langchain.com)的信息。
 </Tip>
 
 
 ## Define subgraph communication
 
-When adding subgraphs, you need to define how the parent graph and the subgraph communicate:
+添加子图时，你需要定义父图和子图如何通信：
 
 | Pattern | When to use | State schemas |
 |---------|------------|--------------|
-| [Call a subgraph inside a node](#call-a-subgraph-inside-a-node) | Parent and subgraph have **different state schemas** (no shared keys), or you need to transform state between them | You write a wrapper function that maps parent state to subgraph input and subgraph output back to parent state |
-| [Add a subgraph as a node](#add-a-subgraph-as-a-node) | Parent and subgraph **share state keys**—the subgraph reads from and writes to the same channels as the parent | You pass the compiled subgraph directly to `add_node`—no wrapper function needed |
+| [在节点内部调用子图](#call-a-subgraph-inside-a-node) | 父图和子图具有**不同的状态 schema**（没有共享键），或者你需要在它们之间转换状态 | 你需要编写一个包装函数，将父状态映射为子图输入，并将子图输出映射回父状态 |
+| [将子图作为节点添加](#add-a-subgraph-as-a-node) | 父图和子图**共享状态键**——子图从与父图相同的通道读取并写入 | 你可以将已编译的子图直接传给 `add_node`——不需要包装函数 |
 
 <a id="invoke-a-graph-from-a-node"></a>
 ### Call a subgraph inside a node
 
-When the parent graph and subgraph have **different state schemas** (no shared keys), invoke the subgraph inside a node function. This is common when you want to keep a private message history for each agent in a [multi-agent](/oss/langchain/multi-agent) system.
+当父图和子图具有**不同的状态 schema**（没有共享键）时，可以在节点函数内部调用子图。当你希望在[多智能体](/oss/langchain/multi-agent)系统中为每个智能体保留私有消息历史时，这种方式很常见。
 
-The node function transforms the parent state to the subgraph state before invoking the subgraph, and transforms the results back to the parent state before returning.
+节点函数会先将父状态转换为子图状态，再调用子图；然后在返回前，将结果转换回父状态。
 
 :::python
 ```python
@@ -235,8 +235,8 @@ const graph = builder.compile();
   }
   ```
 
-  1. Transform the state to the subgraph state
-  2. Transform response back to the parent state
+  1. 将状态转换为子图状态
+  2. 将响应转换回父状态
 
   ```
   [[], { node1: { foo: 'hi! foo' } }]
@@ -248,7 +248,7 @@ const graph = builder.compile();
 </Accordion>
 
 <Accordion title="Full example: different state schemas (two levels of subgraphs)">
-  This is an example with two levels of subgraphs: parent -> child -> grandchild.
+  这是一个包含两层子图的示例：父级 -> 子级 -> 孙级。
 
   :::python
   ```python
@@ -403,12 +403,12 @@ const graph = builder.compile();
   }
   ```
 
-  1. We're transforming the state from the child state channels (`myChildKey`) to the grandchild state channels (`myGrandchildKey`)
-  2. We're transforming the state from the grandchild state channels (`myGrandchildKey`) back to the child state channels (`myChildKey`)
-  3. We're passing a function here instead of just compiled graph (`grandchildGraph`)
-  4. We're transforming the state from the parent state channels (`myKey`) to the child state channels (`myChildKey`)
-  5. We're transforming the state from the child state channels (`myChildKey`) back to the parent state channels (`myKey`)
-  6. We're passing a function here instead of just a compiled graph (`childGraph`)
+  1. 我们将状态从子级状态通道（`myChildKey`）转换为孙级状态通道（`myGrandchildKey`）
+  2. 我们将状态从孙级状态通道（`myGrandchildKey`）转换回子级状态通道（`myChildKey`）
+  3. 这里传入的是一个函数，而不仅仅是已编译的图（`grandchildGraph`）
+  4. 我们将状态从父级状态通道（`myKey`）转换为子级状态通道（`myChildKey`）
+  5. 我们将状态从子级状态通道（`myChildKey`）转换回父级状态通道（`myKey`）
+  6. 这里传入的是一个函数，而不仅仅是已编译的图（`childGraph`）
 
   ```
   [[], { parent1: { myKey: 'hi Bob' } }]
@@ -423,7 +423,7 @@ const graph = builder.compile();
 <a id="add-a-graph-as-a-node"></a>
 ### Add a subgraph as a node
 
-When the parent graph and subgraph **share state keys**, you can pass a compiled subgraph directly to `add_node`. No wrapper function is needed—the subgraph reads from and writes to the parent's state channels automatically. For example, in [multi-agent](/oss/langchain/multi-agent) systems, the agents often communicate over a shared [messages](/oss/langgraph/graph-api#why-use-messages) key.
+当父图和子图**共享状态键**时，你可以将已编译的子图直接传给 `add_node`。不需要包装函数——子图会自动从父图的状态通道中读取并写入。例如，在[多智能体](/oss/langchain/multi-agent)系统中，智能体通常会通过共享的 [messages](/oss/langgraph/graph-api#why-use-messages) 键进行通信。
 
 <img
   src="/oss/images/subgraph.png"
@@ -431,11 +431,11 @@ When the parent graph and subgraph **share state keys**, you can pass a compiled
   style={{ height: "450px" }}
 />
 
-If your subgraph shares state keys with the parent graph, you can follow these steps to add it to your graph:
+如果你的子图与父图共享状态键，可以按照以下步骤将其添加到图中：
 
 :::python
-1. Define the subgraph workflow (`subgraph_builder` in the example below) and compile it
-2. Pass compiled subgraph to the @[`add_node`] method when defining the parent graph workflow
+1. 定义子图工作流（下面示例中的 `subgraph_builder`）并编译它
+2. 在定义父图工作流时，将已编译的子图传给 @[`add_node`] 方法
 
 ```python
 from typing_extensions import TypedDict
@@ -464,8 +464,8 @@ graph = builder.compile()
 :::
 
 :::js
-1. Define the subgraph workflow (`subgraphBuilder` in the example below) and compile it
-2. Pass compiled subgraph to the `.addNode` method when defining the parent graph workflow
+1. 定义子图工作流（下面示例中的 `subgraphBuilder`）并编译它
+2. 在定义父图工作流时，将已编译的子图传给 `.addNode` 方法
 
 ```typescript
 import { StateGraph, StateSchema, START } from "@langchain/langgraph";
@@ -590,8 +590,8 @@ const graph = builder.compile();
   }
   ```
 
-  1. This key is shared with the parent graph state
-  2. This key is private to the `SubgraphState` and is not visible to the parent graph
+  1. 这个键与父图状态共享
+  2. 这个键是 `SubgraphState` 私有的，对父图不可见
 
   ```
   { node1: { foo: 'hi! foo' } }
@@ -602,41 +602,41 @@ const graph = builder.compile();
 
 ## Subgraph persistence
 
-When you use a subgraph, you need to decide what happens to its internal data between calls. Consider a customer support bot that delegates to specialist subagents: should the "billing expert" subagent remember the customer's earlier questions, or start fresh each time it's called?
+使用子图时，你需要决定在两次调用之间如何处理它的内部数据。想象一个客服机器人会委派任务给专业子智能体：这个“账单专家”子智能体应该记住客户之前的问题，还是每次被调用时都重新开始？
 
-The `checkpointer` parameter on `.compile()` controls subgraph persistence:
+`.compile()` 上的 `checkpointer` 参数控制子图持久化：
 
 | Mode | `checkpointer=` | Behavior |
 |------|-----------------|----------|
-| [Per-invocation](#per-invocation-default) | `None` (default) | Each call starts fresh and inherits the parent's checkpointer to support [interrupts](/oss/langgraph/interrupts) and [durable execution](/oss/langgraph/persistence) within a single call. |
-| [Per-thread](#per-thread) | `True` | State accumulates across calls on the same thread. Each call picks up where the last one left off. |
-| [Stateless](#stateless) | `False` | No checkpointing at all—runs like a plain function call. No interrupts or durable execution. |
+| [按调用](#per-invocation-default) | `None`（默认） | 每次调用都重新开始，并继承父图的 checkpointer，以支持单次调用内的[中断](/oss/langgraph/interrupts)和[持久执行](/oss/langgraph/persistence)。 |
+| [按线程](#per-thread) | `True` | 状态会在同一线程的多次调用之间累积。每次调用都会从上一次结束的位置继续。 |
+| [无状态](#stateless) | `False` | 完全不进行 checkpoint——像普通函数调用一样运行。不支持中断或持久执行。 |
 
-Per-invocation is the right choice for most applications, including [multi-agent](/oss/langchain/multi-agent) systems where subagents handle independent requests. Use per-thread when a subagent needs multi-turn conversation memory (for example, a research assistant that builds context over several exchanges).
+对于大多数应用来说，按调用是正确选择，包括子智能体处理独立请求的[多智能体](/oss/langchain/multi-agent)系统。当子智能体需要多轮对话记忆时（例如，一个会在多次交流中逐步建立上下文的研究助手），请使用按线程模式。
 
 <Note>
-The parent graph must be compiled with a checkpointer for subgraph persistence features (interrupts, state inspection, per-thread memory) to work. See [persistence](/oss/langgraph/persistence).
+父图必须使用 checkpointer 编译，子图持久化功能（中断、状态检查、按线程记忆）才能工作。参见[持久化](/oss/langgraph/persistence)。
 </Note>
 
 <Info>
-The examples below use LangChain's @[`create_agent`], which is a common way to build agents. `create_agent` produces a [LangGraph graph](/oss/langgraph/graph-api) under the hood, so all subgraph persistence concepts apply directly. If you're building with raw LangGraph `StateGraph`, the same patterns and configuration options apply—see the [Graph API](/oss/langgraph/graph-api) for details.
+下面的示例使用 LangChain 的 @[`create_agent`]，这是构建智能体的常见方式。`create_agent` 底层会生成一个 [LangGraph 图](/oss/langgraph/graph-api)，因此所有子图持久化概念都可以直接应用。如果你使用原始的 LangGraph `StateGraph` 构建，同样的模式和配置选项也适用——详情参见 [Graph API](/oss/langgraph/graph-api)。
 </Info>
 
 ### Stateful
 
-Stateful subgraphs inherit the parent graph's checkpointer, which enables [interrupts](/oss/langgraph/interrupts), [persistence](/oss/langgraph/persistence), and state inspection. The two stateful modes differ in how long state is retained.
+有状态子图会继承父图的 checkpointer，从而启用[中断](/oss/langgraph/interrupts)、[持久化](/oss/langgraph/persistence)和状态检查。这两种有状态模式的区别在于状态保留多久。
 
 #### Per-invocation (default)
 
 <Tip>
-This is the recommended mode for most applications, including [multi-agent](/oss/langchain/multi-agent) systems where subagents are invoked as tools. It supports [interrupts](/oss/langgraph/interrupts), [persistence](/oss/langgraph/persistence), and parallel calls while keeping each invocation isolated.
+这是大多数应用推荐使用的模式，包括子智能体作为工具被调用的[多智能体](/oss/langchain/multi-agent)系统。它支持[中断](/oss/langgraph/interrupts)、[持久化](/oss/langgraph/persistence)和并行调用，同时保持每次调用相互隔离。
 </Tip>
 
-Use per-invocation persistence when each call to the subgraph is independent and the subagent doesn't need to remember anything from previous calls. This is the most common pattern, especially for [multi-agent](/oss/langchain/multi-agent) systems where subagents handle one-off requests like "look up this customer's order" or "summarize this document."
+当每次对子图的调用都是独立的，并且子智能体不需要记住之前调用中的任何内容时，请使用按调用持久化。这是最常见的模式，尤其适用于[多智能体](/oss/langchain/multi-agent)系统：子智能体处理一次性请求，比如“查询这个客户的订单”或“总结这份文档”。
 
-Omit `checkpointer` or set it to `None`. Each call starts fresh, but within a single call the subgraph inherits the parent's checkpointer and can use `interrupt()` to pause and resume.
+省略 `checkpointer` 或将其设置为 `None`。每次调用都会重新开始，但在单次调用内部，子图会继承父图的 checkpointer，并且可以使用 `interrupt()` 暂停和恢复。
 
-The following examples use two subagents (fruit expert, veggie expert) wrapped as tools for an outer agent:
+下面的示例使用两个子智能体（水果专家、蔬菜专家），并将它们包装为外层智能体的工具：
 
 :::python
 
@@ -700,7 +700,7 @@ agent = create_agent(
 
 <Tabs>
   <Tab title="Interrupts">
-  Each invocation can use `interrupt()` to pause and resume. Add `interrupt()` to a tool function to require user approval before proceeding:
+  每次调用都可以使用 `interrupt()` 暂停和恢复。在工具函数中添加 `interrupt()`，即可在继续执行前要求用户批准：
 
   ```python
   @tool
@@ -713,7 +713,7 @@ agent = create_agent(
   <LanggraphSubgraphsInterruptV2Py />
   </Tab>
   <Tab title="Multi-turn">
-  Each invocation starts with a fresh subagent state. The subagent does not remember previous calls:
+  每次调用都会从全新的子智能体状态开始。子智能体不会记住之前的调用：
 
   ```python
   config = {"configurable": {"thread_id": "1"}}
@@ -734,7 +734,7 @@ agent = create_agent(
   ```
   </Tab>
   <Tab title="Multiple subgraph calls">
-  Multiple calls to the same subgraph work without conflicts, since each invocation gets its own checkpoint namespace:
+  对同一个子图的多次调用不会产生冲突，因为每次调用都会获得自己的 checkpoint 命名空间：
 
   ```python
   config = {"configurable": {"thread_id": "1"}}
@@ -831,7 +831,7 @@ const agent = createAgent({
 
 <Tabs>
   <Tab title="Interrupts">
-  Each invocation can use `interrupt()` to pause and resume. Add `interrupt()` to a tool function to require user approval before proceeding:
+  每次调用都可以使用 `interrupt()` 暂停和恢复。在工具函数中添加 `interrupt()`，即可在继续执行前要求用户批准：
 
   ```typescript
   const fruitInfo = tool(
@@ -863,7 +863,7 @@ const agent = createAgent({
   ```
   </Tab>
   <Tab title="Multi-turn">
-  Each invocation starts with a fresh subagent state. The subagent does not remember previous calls:
+  每次调用都会从全新的子智能体状态开始。子智能体不会记住之前的调用：
 
   ```typescript
   const config = { configurable: { thread_id: "1" } };
@@ -884,7 +884,7 @@ const agent = createAgent({
   ```
   </Tab>
   <Tab title="Multiple subgraph calls">
-  Multiple calls to the same subgraph work without conflicts, since each invocation gets its own checkpoint namespace:
+  对同一个子图的多次调用不会产生冲突，因为每次调用都会获得自己的 checkpoint 命名空间：
 
   ```typescript
   const config = { configurable: { thread_id: "1" } };
@@ -903,17 +903,17 @@ const agent = createAgent({
 
 #### Per-thread
 
-Use per-thread persistence when a subagent needs to remember previous interactions. For example, a research assistant that builds up context over several exchanges, or a coding assistant that tracks what files it has already edited. The subagent's conversation history and data accumulate across calls on the same thread. Each call picks up where the last one left off.
+当子智能体需要记住之前的交互时，请使用按线程持久化。例如，一个会在多次交流中逐步积累上下文的研究助手，或者一个会跟踪已经编辑过哪些文件的编码助手。子智能体的对话历史和数据会在同一线程的多次调用之间累积。每次调用都会从上一次结束的位置继续。
 
-Compile with `checkpointer=True` to enable this behavior.
+使用 `checkpointer=True` 编译即可启用这种行为。
 
 <Warning>
-Per-thread subgraphs do not support parallel tool calls. When an LLM has access to a per-thread subagent as a tool, it may try to call that tool multiple times in parallel (for example, asking the fruit expert about apples and bananas simultaneously). This causes checkpoint conflicts because both calls write to the same namespace.
+按线程子图不支持并行工具调用。当 LLM 可以将按线程子智能体作为工具使用时，它可能会尝试并行多次调用该工具（例如，同时询问水果专家关于苹果和香蕉的问题）。这会导致 checkpoint 冲突，因为两次调用都会写入同一个命名空间。
 
-The examples below use LangChain's `ToolCallLimitMiddleware` to prevent this. If you're building with pure LangGraph `StateGraph`, you need to prevent parallel tool calls yourself—for example, by configuring your model to disable parallel tool calling or by adding logic to ensure the same subgraph is not invoked multiple times in parallel.
+下面的示例使用 LangChain 的 `ToolCallLimitMiddleware` 来避免这种情况。如果你使用纯 LangGraph `StateGraph` 构建，则需要自行阻止并行工具调用——例如，通过配置模型禁用并行工具调用，或者添加逻辑确保同一个子图不会被并行调用多次。
 </Warning>
 
-The following examples use a fruit expert subagent compiled with `checkpointer=True`:
+下面的示例使用一个通过 `checkpointer=True` 编译的水果专家子智能体：
 
 :::python
 
@@ -962,7 +962,7 @@ agent = create_agent(
 
 <Tabs>
   <Tab title="Interrupts">
-  Per-thread subagents support `interrupt()` just like per-invocation. Add `interrupt()` to a tool function to require user approval:
+  按线程子智能体像按调用模式一样支持 `interrupt()`。在工具函数中添加 `interrupt()`，即可要求用户批准：
 
   ```python
   @tool
@@ -975,7 +975,7 @@ agent = create_agent(
   <LanggraphSubgraphsInterruptV2Py />
   </Tab>
   <Tab title="Multi-turn">
-  State accumulates across invocations—the subagent remembers past conversations:
+  状态会在多次调用之间累积——子智能体会记住过去的对话：
 
   ```python
   config = {"configurable": {"thread_id": "1"}}
@@ -997,9 +997,9 @@ agent = create_agent(
   </Tab>
   <Tab title="Multiple subgraph calls">
 
-  When you have multiple **different** per-thread subgraphs (for example, a fruit expert and a veggie expert), each one needs its own storage space so their checkpoints don't overwrite each other. This is called **namespace isolation**.
+  当你有多个**不同的**按线程子图时（例如，一个水果专家和一个蔬菜专家），每个子图都需要自己的存储空间，这样它们的 checkpoint 才不会互相覆盖。这称为**命名空间隔离**。
 
-  If you [call subgraphs inside a node](#call-a-subgraph-inside-a-node), LangGraph assigns namespaces based on call order (first call, second call, etc.). This means reordering your calls can mix up which subgraph loads which state. To avoid this, wrap each subagent in its own `StateGraph` with a unique node name—this gives each subgraph a stable, unique namespace:
+  如果你[在节点内部调用子图](#call-a-subgraph-inside-a-node)，LangGraph 会根据调用顺序分配命名空间（第一次调用、第二次调用，等等）。这意味着如果你重新排序调用，可能会混淆哪个子图加载哪个状态。为避免这种情况，请将每个子智能体包装到自己的 `StateGraph` 中，并使用唯一的节点名称——这会为每个子图提供稳定且唯一的命名空间：
 
   ```python
   from langgraph.graph import MessagesState, StateGraph
@@ -1042,7 +1042,7 @@ agent = create_agent(
   # Veggie subagent message count: 8 (remembers broccoli!)
   ```
 
-  Subgraphs [added as nodes](#add-a-subgraph-as-a-node) already get name-based namespaces automatically, so they don't need this wrapper.
+  [作为节点添加的子图](#add-a-subgraph-as-a-node)已经会自动获得基于名称的命名空间，因此不需要这个包装器。
   </Tab>
 </Tabs>
 :::
@@ -1102,7 +1102,7 @@ const agent = createAgent({
 
 <Tabs>
   <Tab title="Interrupts">
-  Per-thread subagents support `interrupt()` just like per-invocation. Add `interrupt()` to a tool function to require user approval:
+  按线程子智能体像按调用模式一样支持 `interrupt()`。在工具函数中添加 `interrupt()`，即可要求用户批准：
 
   ```typescript
   const fruitInfo = tool(
@@ -1134,7 +1134,7 @@ const agent = createAgent({
   ```
   </Tab>
   <Tab title="Multi-turn">
-  State accumulates across invocations—the subagent remembers past conversations:
+  状态会在多次调用之间累积——子智能体会记住过去的对话：
 
   ```typescript
   const config = { configurable: { thread_id: "1" } };
@@ -1156,9 +1156,9 @@ const agent = createAgent({
   </Tab>
   <Tab title="Multiple subgraph calls">
 
-  When you have multiple **different** per-thread subgraphs (for example, a fruit expert and a veggie expert), each one needs its own storage space so their checkpoints don't overwrite each other. This is called **namespace isolation**.
+  当你有多个**不同的**按线程子图时（例如，一个水果专家和一个蔬菜专家），每个子图都需要自己的存储空间，这样它们的 checkpoint 才不会互相覆盖。这称为**命名空间隔离**。
 
-  If you [call subgraphs inside a node](#call-a-subgraph-inside-a-node), LangGraph assigns namespaces based on call order (first call, second call, etc.). This means reordering your calls can mix up which subgraph loads which state. To avoid this, wrap each subagent in its own `StateGraph` with a unique node name—this gives each subgraph a stable, unique namespace:
+  如果你[在节点内部调用子图](#call-a-subgraph-inside-a-node)，LangGraph 会根据调用顺序分配命名空间（第一次调用、第二次调用，等等）。这意味着如果你重新排序调用，可能会混淆哪个子图加载哪个状态。为避免这种情况，请将每个子智能体包装到自己的 `StateGraph` 中，并使用唯一的节点名称——这会为每个子图提供稳定且唯一的命名空间：
 
   ```typescript
   import { StateGraph, StateSchema, MessagesValue, START } from "@langchain/langgraph";
@@ -1196,17 +1196,17 @@ const agent = createAgent({
   // Veggie subagent message count: 8 (remembers broccoli!)
   ```
 
-  Subgraphs [added as nodes](#add-a-subgraph-as-a-node) already get name-based namespaces automatically, so they don't need this wrapper.
+  [作为节点添加的子图](#add-a-subgraph-as-a-node)已经会自动获得基于名称的命名空间，因此不需要这个包装器。
   </Tab>
 </Tabs>
 :::
 
 ### Stateless
 
-Use this when you want to run a subagent like a plain function call with no checkpointing overhead. The subgraph cannot pause/resume and does not benefit from [durable execution](/oss/langgraph/persistence). Compile with `checkpointer=False`.
+当你希望像普通函数调用一样运行子智能体、且不想承担 checkpoint 开销时，请使用此模式。子图不能暂停/恢复，也无法受益于[持久执行](/oss/langgraph/persistence)。使用 `checkpointer=False` 编译。
 
 <Warning>
-Without checkpointing, the subgraph has no durable execution. If the process crashes mid-run, the subgraph cannot recover and must be re-run from the beginning.
+如果没有 checkpoint，子图就没有持久执行能力。如果进程在运行中崩溃，子图无法恢复，必须从头重新运行。
 </Warning>
 
 :::python
@@ -1225,7 +1225,7 @@ const subgraph = subgraphBuilder.compile({ checkpointer: false });  // [!code hi
 
 ### Checkpointer reference
 
-Control subgraph persistence with the `checkpointer` parameter on `.compile()`:
+通过 `.compile()` 上的 `checkpointer` 参数控制子图持久化：
 
 :::python
 ```python
@@ -1248,24 +1248,24 @@ const subgraph = builder.compile({ checkpointer: false });  // or true, or null
 | Multiple calls (same subgraph) | ✅ | ❌ | ✅ |
 | State inspection | <Tooltip tip="State inspection with per-invocation persistence is available for the current invocation only (while interrupted). Each invocation starts fresh, so there is no accumulated state to inspect after the invocation completes.">⚠️</Tooltip> | ✅ | ❌ |
 
-- **Interrupts (HITL)**: The subgraph can use [interrupt()](/oss/langgraph/interrupts) to pause execution and wait for user input, then resume where it left off.
-- **Multi-turn memory**: The subgraph retains its state across multiple invocations within the same [thread](/oss/langgraph/persistence#threads). Each call picks up where the last one left off rather than starting fresh.
-- **Multiple calls (different subgraphs)**: Multiple different subgraph instances can be invoked within a single node without checkpoint namespace conflicts.
-- **Multiple calls (same subgraph)**: The same subgraph instance can be invoked multiple times within a single node. With stateful persistence, these calls write to the same checkpoint namespace and conflict—use per-invocation persistence instead.
-- **State inspection**: The subgraph's state is available via `get_state(config, subgraphs=True)` for debugging and monitoring.
+- **Interrupts (HITL)**：子图可以使用 [interrupt()](/oss/langgraph/interrupts) 暂停执行并等待用户输入，然后从暂停处继续。
+- **Multi-turn memory**：子图会在同一[线程](/oss/langgraph/persistence#threads)内的多次调用之间保留其状态。每次调用都会从上一次结束的位置继续，而不是重新开始。
+- **Multiple calls (different subgraphs)**：可以在单个节点中调用多个不同的子图实例，而不会产生 checkpoint 命名空间冲突。
+- **Multiple calls (same subgraph)**：同一个子图实例可以在单个节点中被调用多次。使用有状态持久化时，这些调用会写入同一个 checkpoint 命名空间并产生冲突——请改用按调用持久化。
+- **State inspection**：可通过 `get_state(config, subgraphs=True)` 获取子图状态，用于调试和监控。
 
 ## View subgraph state
 
-When you enable [persistence](/oss/langgraph/persistence), you can inspect the subgraph state using the subgraphs option. With [stateless](#stateless) checkpointing (`checkpointer=False`), no subgraph checkpoints are saved, so subgraph state is not available.
+启用[持久化](/oss/langgraph/persistence)后，你可以使用 subgraphs 选项检查子图状态。使用[无状态](#stateless) checkpoint（`checkpointer=False`）时，不会保存任何子图 checkpoint，因此无法获取子图状态。
 
 <Note>
-Viewing subgraph state requires that LangGraph can **statically discover** the subgraph—i.e., it is [added as a node](#add-a-subgraph-as-a-node) or [called inside a node](#call-a-subgraph-inside-a-node). It does not work when a subgraph is called inside a [tool](/oss/langchain/tools) function or other indirection (e.g., the [subagents](/oss/langchain/multi-agent/subagents) pattern). Interrupts still propagate to the top-level graph regardless of nesting.
+查看子图状态要求 LangGraph 能够**静态发现**该子图——也就是说，它是[作为节点添加](#add-a-subgraph-as-a-node)的，或是在[节点内部调用](#call-a-subgraph-inside-a-node)的。当子图在[工具](/oss/langchain/tools)函数内部或其他间接方式中被调用时（例如，[subagents](/oss/langchain/multi-agent/subagents) 模式），该功能不起作用。无论嵌套层级如何，中断仍会传播到顶层图。
 </Note>
 
 :::python
 <Tabs>
   <Tab title="Per-invocation">
-  Returns subgraph state for the **current invocation only**. Each invocation starts fresh.
+  仅返回**当前调用**的子图状态。每次调用都会重新开始。
 
   ```python
   from langgraph.graph import START, StateGraph
@@ -1306,7 +1306,7 @@ Viewing subgraph state requires that LangGraph can **statically discover** the s
   ```
   </Tab>
   <Tab title="Per-thread">
-  Returns **accumulated** subgraph state across all invocations on this thread.
+  返回该线程上所有调用累积得到的子图状态。
 
   ```python
   from langgraph.graph import START, StateGraph, MessagesState
@@ -1340,7 +1340,7 @@ Viewing subgraph state requires that LangGraph can **statically discover** the s
 :::js
 <Tabs>
   <Tab title="Per-invocation">
-  Returns subgraph state for the **current invocation only**. Each invocation starts fresh.
+  仅返回**当前调用**的子图状态。每次调用都会重新开始。
 
   ```typescript
   import { StateGraph, StateSchema, START, MemorySaver, interrupt, Command } from "@langchain/langgraph";
@@ -1380,7 +1380,7 @@ Viewing subgraph state requires that LangGraph can **statically discover** the s
   ```
   </Tab>
   <Tab title="Per-thread">
-  Returns **accumulated** subgraph state across all invocations on this thread.
+  返回该线程上所有调用累积得到的子图状态。
 
   ```typescript
   import { StateGraph, StateSchema, MessagesValue, START, MemorySaver } from "@langchain/langgraph";
@@ -1416,7 +1416,7 @@ Viewing subgraph state requires that LangGraph can **statically discover** the s
 
 ## Stream subgraph outputs
 
-To observe nested graph executions, we recommend [event streaming](/oss/langgraph/event-streaming): the `stream.subgraphs` projection discovers each nested run and exposes its `path`, `messages`, and `values` without parsing namespace strings.
+若要观察嵌套图的执行，我们推荐使用[事件流](/oss/langgraph/event-streaming)：`stream.subgraphs` 投影会发现每个嵌套运行，并暴露其 `path`、`messages` 和 `values`，无需解析命名空间字符串。
 
 :::python
 ```python
@@ -1429,7 +1429,7 @@ for subgraph in stream.subgraphs:
         print(subgraph.path, snapshot)
 ```
 
-If you need the raw protocol events, iterate the stream directly and filter on `event["method"]` and `event["params"]["namespace"]`:
+如果你需要原始协议事件，请直接迭代 stream，并根据 `event["method"]` 和 `event["params"]["namespace"]` 进行过滤：
 
 ```python
 stream = graph.stream_events({"foo": "foo"}, version="v3")
@@ -1452,7 +1452,7 @@ for await (const chunk of await graph.stream(
 }
 ```
 
-1. Set `subgraphs: true` to stream outputs from subgraphs.
+1. 设置 `subgraphs: true` 以流式传输子图的输出。
 :::
 
 <Accordion title="Stream from subgraphs">
@@ -1560,7 +1560,7 @@ for await (const chunk of await graph.stream(
   }
   ```
 
-  1. Set `subgraphs: true` to stream outputs from subgraphs.
+  1. 设置 `subgraphs: true` 以流式传输子图的输出。
 
   ```
   [[], { node1: { foo: 'hi! foo' } }]

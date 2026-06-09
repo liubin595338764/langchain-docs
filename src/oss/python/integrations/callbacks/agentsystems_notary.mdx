@@ -1,50 +1,50 @@
 ---
 title: AgentSystems Notary
-description: Cryptographically verifiable audit trails for LangChain applications.
+description: 为 LangChain 应用提供可通过密码学验证的审计轨迹。
 ---
 
-## Overview
+## 概述
 
-AgentSystems Notary creates tamper-evident audit trails for AI agent interactions.
+AgentSystems Notary 为 AI 智能体交互创建可篡改检测的审计轨迹。
 
-## Why
+## 为什么需要
 
-When AI behavior is questioned by customers, auditors, regulators, insurers, etc., you need to prove what actually happened. Traditional logs don't work: you control them, so third parties have to trust you didn't modify them.
+当客户、审计员、监管机构、保险公司等对 AI 行为提出质疑时，你需要证明实际发生了什么。传统日志并不适用：日志由你控制，因此第三方必须相信你没有修改过它们。
 
-Tamper-evident logging removes that trust requirement.
+可篡改检测日志消除了这种信任要求。
 
-## How it works
+## 工作原理
 
-Raw LLM interactions stay in your storage. No third party sees them during normal operation. But cryptographic hashes of each interaction are written to independent, tamper-evident storage (Arweave or the AgentSystems custodied service) at the same time.
+原始 LLM 交互保留在你的存储中。正常运行期间，任何第三方都看不到这些内容。但与此同时，每次交互的密码学哈希会被写入独立的、可篡改检测的存储（Arweave 或 AgentSystems 托管服务）。
 
-If there's ever an audit or dispute, you provide the raw logs. The auditor re-hashes them and compares against the stored hashes. A match indicates the logs are unaltered. A mismatch indicates tampering or corruption.
+如果之后发生审计或争议，你提供原始日志。审计员会重新计算这些日志的哈希，并与已存储的哈希进行比较。匹配表示日志未被修改。不匹配则表示存在篡改或损坏。
 
-You control your data, but can't alter it without detection.
+你控制自己的数据，但无法在不被发现的情况下修改它。
 
-**What gets logged:**
-- To your storage: full raw LLM payload (prompts, responses, metadata, timestamps)
-- To hash storage: SHA-256 hash + metadata (e.g. namespace, session ID, timestamps)
+**会记录哪些内容：**
+- 到你的存储：完整的原始 LLM 载荷（提示词、响应、元数据、时间戳）
+- 到哈希存储：SHA-256 哈希 + 元数据（例如命名空间、会话 ID、时间戳）
 
-## Hash storage options
+## 哈希存储选项
 
-Hashes (not raw data) can be written to either storage option:
+哈希（不是原始数据）可以写入以下任一存储选项：
 
-| Storage | Best For | Features |
+| 存储 | 最适合 | 特性 |
 |---------|----------|----------|
-| [Decentralized (Arweave)](https://docs.agentsystems.ai/notary/configuration/hash-storage?utm_source=langchain-docs&utm_medium=docs) | No vendor lock-in | Public append-only ledger, open-source verification, no account needed |
-| [`Custodied`](https://agentsystems.ai/notary?utm_source=langchain-docs&utm_medium=docs) | Managed compliance | Write-once storage, verification UI, signed attestations for audits |
+| [去中心化（Arweave）](https://docs.agentsystems.ai/notary/configuration/hash-storage?utm_source=langchain-docs&utm_medium=docs) | 无供应商锁定 | 公共追加式账本、开源验证、无需账户 |
+| [`Custodied`](https://agentsystems.ai/notary?utm_source=langchain-docs&utm_medium=docs) | 托管式合规 | 一次写入存储、验证 UI、用于审计的签名证明 |
 
 <Info>
-[Custodied plans](https://agentsystems.ai/notary?utm_source=langchain-docs&utm_medium=docs) offer WORM-compliant hash storage, managed signing, and signed attestations.
+[Custodied plans](https://agentsystems.ai/notary?utm_source=langchain-docs&utm_medium=docs) 提供符合 WORM 要求的哈希存储、托管签名以及签名证明。
 </Info>
 
-## Prerequisites
+## 前提条件
 
 ```shell
 pip install agentsystems-notary langchain langchain-anthropic python-dotenv
 ```
 
-## Example (decentralized)
+## 示例（去中心化）
 
 <Steps>
   <Step title="Generate signing key">
@@ -52,13 +52,13 @@ pip install agentsystems-notary langchain langchain-anthropic python-dotenv
     openssl genrsa -out arweave-key.pem 4096
     ```
     <Warning>
-    Retain this key. It is required to prove ownership of on-chain hashes during verification.
+    请保留此密钥。在验证期间，需要用它来证明链上哈希的所有权。
     </Warning>
 
-    For production, use a [cloud key management service](https://docs.agentsystems.ai/notary/configuration/signing?utm_source=langchain-docs&utm_medium=docs).
+    生产环境中，请使用[云密钥管理服务](https://docs.agentsystems.ai/notary/configuration/signing?utm_source=langchain-docs&utm_medium=docs)。
   </Step>
   <Step title="Create .env file">
-    Create a `.env` file in your project root:
+    在项目根目录中创建一个 `.env` 文件：
     ```
     # AWS S3 for raw payload storage
     ORG_AWS_S3_BUCKET_NAME=your-bucket
@@ -132,9 +132,9 @@ pip install agentsystems-notary langchain langchain-anthropic python-dotenv
   </Step>
 </Steps>
 
-## Verification
+## 验证
 
-**Decentralized (Arweave)**: Download raw payloads from your storage bucket, zip them, and verify with the open-source CLI:
+**去中心化（Arweave）**：从你的存储桶下载原始载荷，将其打包为 zip，然后使用开源 CLI 进行验证：
 
 ```shell
 aws s3 sync s3://your-bucket/arweave/tenant_a1b2c3d4/ ./logs
@@ -143,18 +143,18 @@ npm install -g agentsystems-verify
 agentsystems-verify --logs logs.zip
 ```
 
-The CLI re-hashes each payload and compares against the hashes stored on Arweave. See the [full verification guide](https://docs.agentsystems.ai/notary/verification/arweave?utm_source=langchain-docs&utm_medium=docs) for details.
+CLI 会重新计算每个载荷的哈希，并与存储在 Arweave 上的哈希进行比较。详情请参阅[完整验证指南](https://docs.agentsystems.ai/notary/verification/arweave?utm_source=langchain-docs&utm_medium=docs)。
 
-Alternatively, the [Verify UI](https://verify.agentsystems.ai?utm_source=langchain-docs&utm_medium=docs) supports both decentralized and custodied verification.
+另外，[Verify UI](https://verify.agentsystems.ai?utm_source=langchain-docs&utm_medium=docs) 同时支持去中心化验证和托管验证。
 
-## Configuration
+## 配置
 
-- [Raw payload storage options](https://docs.agentsystems.ai/notary/configuration/raw-payload-storage?utm_source=langchain-docs&utm_medium=docs)
-- [Signing configuration](https://docs.agentsystems.ai/notary/configuration/signing?utm_source=langchain-docs&utm_medium=docs)
-- [Hash storage options](https://docs.agentsystems.ai/notary/configuration/hash-storage?utm_source=langchain-docs&utm_medium=docs)
+- [原始载荷存储选项](https://docs.agentsystems.ai/notary/configuration/raw-payload-storage?utm_source=langchain-docs&utm_medium=docs)
+- [签名配置](https://docs.agentsystems.ai/notary/configuration/signing?utm_source=langchain-docs&utm_medium=docs)
+- [哈希存储选项](https://docs.agentsystems.ai/notary/configuration/hash-storage?utm_source=langchain-docs&utm_medium=docs)
 
-## Resources
+## 资源
 
-- [Website](https://agentsystems.ai/notary?utm_source=langchain-docs&utm_medium=docs)
-- [Documentation](https://docs.agentsystems.ai/notary/?utm_source=langchain-docs&utm_medium=docs)
+- [网站](https://agentsystems.ai/notary?utm_source=langchain-docs&utm_medium=docs)
+- [文档](https://docs.agentsystems.ai/notary/?utm_source=langchain-docs&utm_medium=docs)
 - [GitHub](https://github.com/agentsystems/agentsystems-notary?utm_source=langchain-docs&utm_medium=docs)

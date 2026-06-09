@@ -1,51 +1,51 @@
 ---
-title: "AzureChatOpenAI integration"
-description: "Integrate with the AzureChatOpenAI chat model using LangChain Python."
+title: "AzureChatOpenAI 集成"
+description: "使用 LangChain Python 集成 AzureChatOpenAI 聊天模型。"
 ---
 
-You can find information about Azure OpenAI's latest models and their costs, context windows, and supported input types in the [Azure docs](https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/models). For the full set of Microsoft integrations in LangChain (including tools like Azure AI Search, Azure Database for PostgreSQL, and the M365 suite), see the [Microsoft provider page](/oss/integrations/providers/microsoft).
+你可以在 [Azure 文档](https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/models)中找到有关 Azure OpenAI 最新模型及其成本、上下文窗口和支持的输入类型的信息。若要查看 LangChain 中完整的 Microsoft 集成（包括 Azure AI Search、Azure Database for PostgreSQL 和 M365 套件等工具），请参阅 [Microsoft 提供商页面](/oss/integrations/providers/microsoft)。
 
 <Info>
-    **Azure OpenAI vs OpenAI**
+    **Azure OpenAI 与 OpenAI**
 
-    Azure OpenAI refers to OpenAI models hosted on the [Microsoft Azure platform](https://azure.microsoft.com/en-us/products/ai-services/openai-service). Models hosted on Azure come with added enterprise features including support for keyless authentication with Entra ID.
+    Azure OpenAI 指的是托管在 [Microsoft Azure 平台](https://azure.microsoft.com/en-us/products/ai-services/openai-service)上的 OpenAI 模型。托管在 Azure 上的模型带有额外的企业级功能，包括支持使用 Entra ID 进行无密钥身份验证。
 </Info>
 
 <Info>
-    **Use `ChatOpenAI` with v1 API (recommended)**
+    **将 `ChatOpenAI` 与 v1 API 一起使用（推荐）**
 
-    Azure OpenAI's [v1 API](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/api-version-lifecycle?tabs=python) (Generally Available as of August 2025) allows you to use [`ChatOpenAI`](/oss/integrations/chat/openai/#using-with-azure-openai) directly with Azure endpoints. This removes the need for dated `api-version` parameters and provides native support for Microsoft Entra ID authentication with automatic token refresh.
+    Azure OpenAI 的 [v1 API](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/api-version-lifecycle?tabs=python)（截至 2025 年 8 月已正式可用）允许你直接将 [`ChatOpenAI`](/oss/integrations/chat/openai/#using-with-azure-openai) 与 Azure 端点一起使用。这样就不再需要过时的 `api-version` 参数，并且原生支持 Microsoft Entra ID 身份验证和自动令牌刷新。
 
-    We continue to support @[`AzureChatOpenAI`], which now shares the same underlying base implementation as @[`ChatOpenAI`], which interfaces with OpenAI services directly.
+    我们会继续支持 @[`AzureChatOpenAI`]，它现在与直接对接 OpenAI 服务的 @[`ChatOpenAI`] 共享相同的底层基础实现。
 
-    This page serves as a quickstart for authenticating and connecting your Azure OpenAI Chat Models to LangChain.
+    本页面是一份快速入门指南，用于将你的 Azure OpenAI 聊天模型完成身份验证并连接到 LangChain。
 </Info>
 
 <Tip>
-    **API Reference**
+    **API 参考**
 
-    For detailed documentation of all features and configuration options, head to the @[`AzureChatOpenAI`] API reference. Visit the [`ChatOpenAI` docs](/oss/integrations/chat/openai/) for details on available features.
+    如需查看所有功能和配置选项的详细文档，请前往 @[`AzureChatOpenAI`] API 参考。有关可用功能的详细信息，请访问 [`ChatOpenAI` 文档](/oss/integrations/chat/openai/)。
 </Tip>
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | JS/TS Support | Downloads | Latest Version |
+| 类 | 包 | 可序列化 | JS/TS 支持 | 下载量 | 最新版本 |
 | :--- | :--- | :---: |  :---: | :---: | :---: |
 | @[`AzureChatOpenAI`] | @[`langchain-openai`] | beta | ✅ [(npm)](https://js.langchain.com/docs/integrations/chat/openai) | <a href="https://pypi.org/project/langchain-openai/" target="_blank"><img src="https://static.pepy.tech/badge/langchain-openai/month" alt="Downloads per month" noZoom height="100" class="rounded" /></a> | <a href="https://pypi.org/project/langchain-openai/" target="_blank"><img src="https://img.shields.io/pypi/v/langchain-openai?style=flat-square&label=%20&color=orange" alt="PyPI - Latest version" noZoom height="100" class="rounded" /></a> |
 
-### Model features
+### 模型功能
 
-| [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output) | [Image input](/oss/langchain/messages#multimodal) | Audio input | Video input | [Token-level streaming](/oss/langchain/streaming/) | Native async | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output) | [图像输入](/oss/langchain/messages#multimodal) | 音频输入 | 视频输入 | [Token 级流式传输](/oss/langchain/streaming/) | 原生异步 | [Token 使用量](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
 | :---: | :---: | :---: |  :---: | :---: | :---: | :---: | :---: | :---: |
 | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ |
 
-## Setup
+## 设置
 
-To access Azure OpenAI models you'll need to [create an Azure account](https://account.azure.com/signup), create a deployment of an Azure OpenAI model, get the name and endpoint for your deployment, and install the `langchain-openai` integration package.
+要访问 Azure OpenAI 模型，你需要[创建 Azure 账号](https://account.azure.com/signup)，创建一个 Azure OpenAI 模型部署，获取该部署的名称和端点，并安装 `langchain-openai` 集成包。
 
-### Installation
+### 安装
 
 <CodeGroup>
     ```bash pip
@@ -56,13 +56,13 @@ To access Azure OpenAI models you'll need to [create an Azure account](https://a
     ```
 </CodeGroup>
 
-## Credentials
+## 凭据
 
-Both @[`ChatOpenAI`] and @[`AzureChatOpenAI`] support authenticating to Azure OpenAI with either **Microsoft Entra ID** (recommended) or an **API key**.
+@[`ChatOpenAI`] 和 @[`AzureChatOpenAI`] 都支持使用 **Microsoft Entra ID**（推荐）或 **API 密钥** 对 Azure OpenAI 进行身份验证。
 
 ### Microsoft Entra ID
 
-[Microsoft Entra ID](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/managed-identity) provides keyless authentication with automatic token refresh. Install the `azure-identity` package and create a token provider—the same provider works with both `ChatOpenAI` and `AzureChatOpenAI`:
+[Microsoft Entra ID](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/managed-identity) 提供无密钥身份验证，并支持自动令牌刷新。安装 `azure-identity` 包并创建一个令牌提供程序——同一个提供程序可同时用于 `ChatOpenAI` 和 `AzureChatOpenAI`：
 
 ```bash
 pip install azure-identity
@@ -77,9 +77,9 @@ token_provider = get_bearer_token_provider(
 )
 ```
 
-### API key
+### API 密钥
 
-Head to the [Azure docs](https://learn.microsoft.com/en-us/azure/ai-services/openai/chatgpt-quickstart?tabs=command-line%2Cpython-new&pivots=programming-language-python) to create your deployment and generate an API key. Set the `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT` environment variables:
+请前往 [Azure 文档](https://learn.microsoft.com/en-us/azure/ai-services/openai/chatgpt-quickstart?tabs=command-line%2Cpython-new&pivots=programming-language-python)创建你的部署并生成 API 密钥。设置 `AZURE_OPENAI_API_KEY` 和 `AZURE_OPENAI_ENDPOINT` 环境变量：
 
 ```python
 import getpass
@@ -92,22 +92,22 @@ if "AZURE_OPENAI_API_KEY" not in os.environ:
 os.environ["AZURE_OPENAI_ENDPOINT"] = "https://YOUR-RESOURCE-NAME.openai.azure.com/"
 ```
 
-To enable automated tracing of your model calls, set your [LangSmith](/langsmith/home) API key:
+若要启用对模型调用的自动追踪，请设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```python
 os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
 os.environ["LANGSMITH_TRACING"] = "true"
 ```
 
-## Instantiation
+## 实例化
 
-### ChatOpenAI with v1 API
+### 将 ChatOpenAI 与 v1 API 一起使用
 
-Set `base_url` to your Azure endpoint with `/openai/v1/` appended. With the v1 API you can call any model deployed in [Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/) (including OpenAI, Llama, DeepSeek, Mistral, and Phi) through a single interface by pointing `model` at your deployment name.
+将 `base_url` 设置为你的 Azure 端点，并在后面追加 `/openai/v1/`。使用 v1 API 时，你可以通过单一接口调用部署在 [Microsoft Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/) 中的任何模型（包括 OpenAI、Llama、DeepSeek、Mistral 和 Phi），只需将 `model` 指向你的部署名称即可。
 
 <Tabs>
     <Tab title="Entra ID (recommended)">
-        Pass the token provider to `api_key`:
+        将令牌提供程序传给 `api_key`：
 
         ```python
         from langchain_openai import ChatOpenAI
@@ -134,11 +134,11 @@ Set `base_url` to your Azure endpoint with `/openai/v1/` appended. With the v1 A
 
 ### AzureChatOpenAI
 
-Use @[`AzureChatOpenAI`] when working with traditional Azure OpenAI API versions that require `api_version`.
+在使用需要 `api_version` 的传统 Azure OpenAI API 版本时，请使用 @[`AzureChatOpenAI`]。
 
 <Tabs>
     <Tab title="Entra ID (recommended)">
-        Pass the token provider to `azure_ad_token_provider`:
+        将令牌提供程序传给 `azure_ad_token_provider`：
 
         ```python
         from langchain_openai import AzureChatOpenAI
@@ -151,7 +151,7 @@ Use @[`AzureChatOpenAI`] when working with traditional Azure OpenAI API versions
         ```
     </Tab>
     <Tab title="API key">
-        Reads `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT` from the environment:
+        从环境中读取 `AZURE_OPENAI_API_KEY` 和 `AZURE_OPENAI_ENDPOINT`：
 
         ```python
         from langchain_openai import AzureChatOpenAI
@@ -169,7 +169,7 @@ Use @[`AzureChatOpenAI`] when working with traditional Azure OpenAI API versions
     </Tab>
 </Tabs>
 
-## Invocation
+## 调用
 
 ```python
 messages = [
@@ -187,9 +187,9 @@ print(ai_msg.text)
 J'adore la programmation.
 ```
 
-## Tool calling
+## 工具调用
 
-Bind tools to the model using Pydantic classes, dict schemas, LangChain tools, or functions:
+使用 Pydantic 类、字典 schema、LangChain 工具或函数将工具绑定到模型：
 
 ```python
 from langchain_openai import ChatOpenAI
@@ -221,11 +221,11 @@ ai_msg.tool_calls
   'type': 'tool_call'}]
 ```
 
-For more on binding tools and tool call outputs, head to the [tool calling](/oss/langchain/tools) docs.
+关于绑定工具和工具调用输出的更多信息，请前往[工具调用](/oss/langchain/tools)文档。
 
-## Build an agent
+## 构建智能体
 
-Use @[`create_agent`] to build an agent with Azure OpenAI and tools:
+使用 @[`create_agent`] 构建带有 Azure OpenAI 和工具的智能体：
 
 ```python
 from langchain.agents import create_agent
@@ -259,11 +259,11 @@ for chunk in agent.stream(
         print(f"content: {data['messages'][-1].text}")
 ```
 
-## Streaming usage metadata
+## 流式使用量元数据
 
-OpenAI's Chat Completions API does not stream token usage statistics by default (see the [OpenAI API reference for stream options](https://platform.openai.com/docs/api-reference/completions/create#completions-create-stream_options)).
+OpenAI 的 Chat Completions API 默认不会流式传输 token 使用统计信息（请参阅 [OpenAI API 中关于流式选项的参考](https://platform.openai.com/docs/api-reference/completions/create#completions-create-stream_options)）。
 
-To recover token counts when streaming, set `stream_usage=True` as an initialization parameter or on invocation:
+要在流式传输时恢复 token 计数，请将 `stream_usage=True` 作为初始化参数或在调用时设置：
 
 ```python
 from langchain_openai import ChatOpenAI
@@ -278,7 +278,7 @@ llm = ChatOpenAI(
 
 ## Responses API
 
-Azure OpenAI supports the [Responses API](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/responses), which provides stateful conversations, built-in server-side tools (code interpreter, image generation, file search, and remote MCP), and structured reasoning summaries. @[`ChatOpenAI`] automatically routes to the Responses API when you set the `reasoning` parameter, or you can opt in explicitly with `use_responses_api=True`:
+Azure OpenAI 支持 [Responses API](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/responses)，它提供有状态对话、内置的服务端工具（代码解释器、图像生成、文件搜索和远程 MCP）以及结构化推理摘要。当你设置 `reasoning` 参数时，@[`ChatOpenAI`] 会自动路由到 Responses API；你也可以通过 `use_responses_api=True` 显式启用：
 
 <Tabs>
     <Tab title="Entra ID (recommended)">
@@ -327,15 +327,15 @@ Azure OpenAI supports the [Responses API](https://learn.microsoft.com/en-us/azur
     </Tab>
 </Tabs>
 
-For details on built-in tools and how to use them, see the [Azure OpenAI Responses API docs](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/responses).
+有关内置工具及其使用方法的详细信息，请参阅 [Azure OpenAI Responses API 文档](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/responses)。
 
-## Reasoning effort and summary
+## 推理强度和摘要
 
-Azure OpenAI [reasoning models](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/reasoning) (for example, `o4-mini`, `gpt-5`) spend extra tokens thinking through a request before producing their final answer. With `ChatOpenAI` on the v1 API, you can configure how much effort the model spends reasoning and optionally request a summary of its chain of thought.
+Azure OpenAI [推理模型](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/reasoning)（例如 `o4-mini`、`gpt-5`）在生成最终答案之前，会消耗额外 token 来思考请求。通过 v1 API 使用 `ChatOpenAI` 时，你可以配置模型在推理上投入多少强度，并可选择请求其思维链摘要。
 
-### Reasoning effort
+### 推理强度
 
-Set `reasoning_effort` to `"low"`, `"medium"`, or `"high"`. Higher settings let the model spend more tokens on reasoning, which typically improves quality for complex tasks at the cost of latency:
+将 `reasoning_effort` 设置为 `"low"`、`"medium"` 或 `"high"`。更高的设置会让模型在推理上消耗更多 token，这通常可以提升复杂任务的质量，但代价是延迟增加：
 
 ```python
 from langchain_openai import ChatOpenAI
@@ -352,12 +352,12 @@ print(response.text)
 ```
 
 <Note>
-    Reasoning models use tokens for internal reasoning (`reasoning_tokens` in `completion_tokens_details`). These tokens aren't returned in the message content but count toward the output token limit. If you see empty responses, increase `max_tokens` or leave it unset so the model has room for both reasoning and output.
+    推理模型会使用 token 进行内部推理（`completion_tokens_details` 中的 `reasoning_tokens`）。这些 token 不会在消息内容中返回，但会计入输出 token 限制。如果你看到空响应，请增大 `max_tokens`，或保持不设置，让模型有足够空间同时进行推理和输出。
 </Note>
 
-### Reasoning summary
+### 推理摘要
 
-When using a reasoning model via the Responses API, you can request a summary of the model's chain of thought by passing a `reasoning` dict. Setting `reasoning` automatically routes `ChatOpenAI` to the Responses API:
+通过 Responses API 使用推理模型时，你可以通过传入 `reasoning` 字典来请求模型思维链的摘要。设置 `reasoning` 会自动将 `ChatOpenAI` 路由到 Responses API：
 
 ```python
 from langchain_openai import ChatOpenAI
@@ -386,20 +386,20 @@ for block in response.content_blocks:
 ```
 
 <Warning>
-    Attempting to extract raw reasoning tokens through methods other than the reasoning summary parameter isn't supported and may violate Azure's Acceptable Use Policy. Use the `summary` field to access model reasoning.
+    不支持通过推理摘要参数以外的方法尝试提取原始推理 token，并且这可能违反 Azure 的可接受使用政策。请使用 `summary` 字段来访问模型推理。
 </Warning>
 
 <Note>
-    Even when enabled, reasoning summaries aren't guaranteed for every step or request—this is expected behavior.
+    即使启用了推理摘要，也不能保证每一步或每个请求都会返回摘要——这是预期行为。
 </Note>
 
-## Specifying model version (legacy API)
+## 指定模型版本（旧版 API）
 
 <Note>
-    This section applies only when using `AzureChatOpenAI` with traditional API versions. The v1 API does not require `api_version` parameters.
+    本节仅适用于通过传统 API 版本使用 `AzureChatOpenAI` 的情况。v1 API 不需要 `api_version` 参数。
 </Note>
 
-When using `AzureChatOpenAI`, Azure OpenAI responses contain a `model_name` response metadata property. Unlike native OpenAI responses, it does not contain the specific version of the model (which is set on the deployment in Azure). Pass `model_version` to distinguish between different versions:
+使用 `AzureChatOpenAI` 时，Azure OpenAI 响应包含一个 `model_name` 响应元数据属性。与原生 OpenAI 响应不同，它不包含模型的具体版本（该版本是在 Azure 中的部署上设置的）。传入 `model_version` 可用于区分不同版本：
 
 ```python
 from langchain_openai import AzureChatOpenAI
@@ -413,6 +413,6 @@ llm = AzureChatOpenAI(
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all features and configuration options, head to the @[`AzureChatOpenAI`] API reference.
+如需查看所有功能和配置选项的详细文档，请前往 @[`AzureChatOpenAI`] API 参考。

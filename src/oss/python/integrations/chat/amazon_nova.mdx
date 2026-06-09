@@ -1,41 +1,41 @@
 ---
-title: "ChatAmazonNova integration"
-description: "Integrate with the ChatAmazonNova chat model using LangChain Python."
+title: "ChatAmazonNova 集成"
+description: "使用 LangChain Python 集成 ChatAmazonNova 聊天模型。"
 ---
 
-This guide provides a quick overview for getting started with Amazon Nova [chat models](/oss/langchain/models). Amazon Nova models are OpenAI-compatible and accessed via the OpenAI SDK pointed at Nova's endpoint, providing seamless integration with LangChain's standard interfaces. The Amazon Nova API is free tier with rate limits.
+本指南提供了一个快速概览，帮助你开始使用 Amazon Nova [聊天模型](/oss/langchain/models)。Amazon Nova 模型兼容 OpenAI，并通过指向 Nova 端点的 OpenAI SDK 访问，可与 LangChain 的标准接口无缝集成。Amazon Nova API 提供有速率限制的免费套餐。
 
-For production deployments requiring higher throughput and enterprise features, consider using Amazon Nova models via [Amazon Bedrock](/oss/integrations/chat/bedrock).
+对于需要更高吞吐量和企业级功能的生产部署，建议通过 [Amazon Bedrock](/oss/integrations/chat/bedrock) 使用 Amazon Nova 模型。
 
-You can find information about Amazon Nova's models, their features, and API details in the [Amazon Nova documentation](https://nova.amazon.com/dev/documentation).
+你可以在 [Amazon Nova 文档](https://nova.amazon.com/dev/documentation)中找到有关 Amazon Nova 模型、功能和 API 详细信息的内容。
 
 <Tip>
-    **API Reference**
+    **API 参考**
 
-    For detailed documentation of all @[`ChatAmazonNova`] features and configuration options, head to the @[`ChatAmazonNova`] API reference.
+    如需了解所有 @[`ChatAmazonNova`] 功能和配置选项的详细文档，请前往 @[`ChatAmazonNova`] API 参考。
 
-    For Amazon Nova model details and capabilities, see the [Amazon Nova documentation](https://nova.amazon.com/dev/documentation).
+    如需了解 Amazon Nova 模型详情和功能，请参阅 [Amazon Nova 文档](https://nova.amazon.com/dev/documentation)。
 </Tip>
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | JS/TS Support | Downloads | Latest Version |
+| 类 | 包 | 可序列化 | JS/TS 支持 | 下载量 | 最新版本 |
 | :--- | :--- | :---: |  :---: | :---: | :---: |
 | @[`ChatAmazonNova`] | @[`langchain-amazon-nova`] | beta | ❌ | ![PyPI - Downloads](https://img.shields.io/pypi/dm/langchain-amazon-nova?style=flat-square&label=%20) | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-amazon-nova?style=flat-square&label=%20) |
 
-### Model features
+### 模型功能
 
-| [Tool calling](/oss/langchain/tools) | [Structured output](/oss/langchain/structured-output) | [Image input](/oss/langchain/messages#multimodal) | Audio input | Video input | [Token-level streaming](/oss/langchain/streaming/) | Native async | [Token usage](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
+| [工具调用](/oss/langchain/tools) | [结构化输出](/oss/langchain/structured-output) | [图像输入](/oss/langchain/messages#multimodal) | 音频输入 | 视频输入 | [Token 级流式传输](/oss/langchain/streaming/) | 原生异步 | [Token 使用量](/oss/langchain/models#token-usage) | [Logprobs](/oss/langchain/models#log-probabilities) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| ✅ | ✅ | Model-dependent | ❌ | Model-dependent (Nova 2) | ✅ | ✅ | ✅ | ❌ |
+| ✅ | ✅ | 取决于模型 | ❌ | 取决于模型 (Nova 2) | ✅ | ✅ | ✅ | ❌ |
 
-## Setup
+## 设置
 
-To access Amazon Nova models, you'll need to [obtain API credentials](https://nova.amazon.com/dev) and install the @[`langchain-amazon-nova`] integration package.
+要访问 Amazon Nova 模型，你需要[获取 API 凭证](https://nova.amazon.com/dev)并安装 @[`langchain-amazon-nova`] 集成包。
 
-### Installation
+### 安装
 
 <CodeGroup>
     ```bash pip
@@ -46,9 +46,9 @@ To access Amazon Nova models, you'll need to [obtain API credentials](https://no
     ```
 </CodeGroup>
 
-### Credentials
+### 凭证
 
-Set your Nova API credentials as environment variables:
+将你的 Nova API 凭证设置为环境变量：
 
 ```python
 import getpass
@@ -61,16 +61,16 @@ if "NOVA_BASE_URL" not in os.environ:
     os.environ["NOVA_BASE_URL"] = getpass.getpass("Enter your Nova base URL: ")
 ```
 
-To enable automated tracing of your model calls, set your [LangSmith](/langsmith/home) API key:
+要启用对模型调用的自动追踪，请设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```python
 os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
 os.environ["LANGSMITH_TRACING"] = "true"
 ```
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our model object and generate chat completions:
+现在我们可以实例化模型对象并生成聊天补全：
 
 ```python
 from langchain_amazon_nova import ChatAmazonNova
@@ -86,10 +86,10 @@ model = ChatAmazonNova(
 ```
 
 <Info>
-    For a complete list of supported parameters and their descriptions, see the [Amazon Nova documentation](https://nova.amazon.com/dev/documentation).
+    如需查看受支持参数及其说明的完整列表，请参阅 [Amazon Nova 文档](https://nova.amazon.com/dev/documentation)。
 </Info>
 
-## Invocation
+## 调用
 
 ```python
 messages = [
@@ -115,19 +115,19 @@ print(ai_msg.content)
 J'adore la programmation.
 ```
 
-## Content blocks
+## 内容块
 
-Amazon Nova messages can contain either a single string or a list of content blocks. You can access standardized content blocks using the `content_blocks` property:
+Amazon Nova 消息可以包含单个字符串，也可以包含内容块列表。你可以使用 `content_blocks` 属性访问标准化的内容块：
 
 ```python
 ai_msg.content_blocks
 ```
 
-Using `content_blocks` will render the content in a standard format that is consistent across other model providers. Read more about [content blocks](/oss/langchain/messages#standard-content-blocks).
+使用 `content_blocks` 会以标准格式渲染内容，并与其他模型提供商保持一致。阅读更多关于[内容块](/oss/langchain/messages#standard-content-blocks)的信息。
 
-## Streaming
+## 流式传输
 
-Amazon Nova supports token-level streaming for real-time response generation:
+Amazon Nova 支持 Token 级流式传输，用于实时生成响应：
 
 ```python
 for chunk in model.stream(messages):
@@ -138,9 +138,9 @@ for chunk in model.stream(messages):
 J'adore la programmation.
 ```
 
-### Async streaming
+### 异步流式传输
 
-For async applications, use `astream`:
+对于异步应用，请使用 `astream`：
 
 ```python
 import asyncio
@@ -152,17 +152,17 @@ async def main():
 asyncio.run(main())
 ```
 
-## Tool calling
+## 工具调用
 
-Amazon Nova supports tool calling (function calling) on compatible models. You can check if a model supports tool calling using LangChain model profiles.
+Amazon Nova 在兼容模型上支持工具调用（函数调用）。你可以使用 LangChain 模型配置文件检查某个模型是否支持工具调用。
 
 <Info>
-    For details on Nova's tool calling implementation and available parameters, see the [tool calling documentation](https://nova.amazon.com/dev/documentation).
+    如需了解 Nova 工具调用实现和可用参数的详细信息，请参阅[工具调用文档](https://nova.amazon.com/dev/documentation)。
 </Info>
 
-### Basic tool usage
+### 基本工具使用
 
-Bind tools to the model using Pydantic models or LangChain @[`@tool`]:
+使用 Pydantic 模型或 LangChain @[`@tool`] 将工具绑定到模型：
 
 ```python
 from pydantic import BaseModel, Field
@@ -181,7 +181,7 @@ print(response.tool_calls)
 [{'name': 'GetWeather', 'args': {'location': 'Paris'}, 'id': 'call_abc123', 'type': 'tool_call'}]
 ```
 
-You can also access tool calls specifically in a standard format using the `tool_calls` attribute:
+你也可以使用 `tool_calls` 属性，以标准格式专门访问工具调用：
 
 ```python
 response.tool_calls
@@ -194,9 +194,9 @@ response.tool_calls
   'type': 'tool_call'}]
 ```
 
-### Using LangChain tools
+### 使用 LangChain 工具
 
-You can also use standard LangChain tools:
+你也可以使用标准的 LangChain 工具：
 
 ```python
 from langchain.tools import tool
@@ -210,9 +210,9 @@ model_with_tools = model.bind_tools([get_weather])
 response = model_with_tools.invoke("What's the weather in San Francisco?")
 ```
 
-### Controlling tool choice
+### 控制工具选择
 
-Amazon Nova supports controlling when the model should use tools via the `tool_choice` parameter:
+Amazon Nova 支持通过 `tool_choice` 参数控制模型何时应使用工具：
 
 ```python
 # Model decides whether to call tools (default)
@@ -226,25 +226,25 @@ model_none = model.bind_tools([get_weather], tool_choice="none")
 ```
 
 <Warning>
-    **Nova's tool_choice values**
+    **Nova 的 tool_choice 值**
 
-    Amazon Nova supports `tool_choice` values of `"auto"`, `"required"`, and `"none"`. Unlike some other providers, Nova does not support `tool_choice="any"` or specifying a specific tool name as the choice value.
+    Amazon Nova 支持 `"auto"`、`"required"` 和 `"none"` 这些 `tool_choice` 值。与某些其他提供商不同，Nova 不支持 `tool_choice="any"`，也不支持将某个具体工具名称指定为选择值。
 </Warning>
 
-The `tool_choice="required"` option is particularly useful for ensuring the model always uses tools, such as in structured output scenarios.
+`tool_choice="required"` 选项在确保模型始终使用工具时特别有用，例如在结构化输出场景中。
 
 
-## System tools
+## 系统工具
 
-Amazon Nova provides built-in system tools that enhance the model's capabilities with integrated functionality. These tools are enabled by passing them to the model initialization or as invocation parameters.
+Amazon Nova 提供内置系统工具，通过集成功能增强模型能力。可以在模型初始化时或作为调用参数传入这些工具来启用它们。
 
-### Available system tools
+### 可用的系统工具
 
-Amazon Nova supports the following built-in tools:
+Amazon Nova 支持以下内置工具：
 
 #### Web grounding (nova_grounding)
 
-The grounding tool allows the model to search the web and ground its responses with real-time information from external sources.
+grounding 工具允许模型搜索网页，并使用来自外部来源的实时信息为响应提供依据。
 
 ```python
 from langchain_amazon_nova import ChatAmazonNova
@@ -257,11 +257,11 @@ model_with_grounding = ChatAmazonNova(
 response = model_with_grounding.invoke("What are the latest developments in AI?")
 ```
 
-The grounding tool will automatically search for relevant information and include citations in the response.
+grounding 工具会自动搜索相关信息，并在响应中包含引用。
 
-#### Code interpreter (nova_code_interpreter)
+#### 代码解释器 (nova_code_interpreter)
 
-The code interpreter tool enables the model to write and execute Python code in a sandboxed environment, useful for mathematical computations, data analysis, and code generation tasks.
+代码解释器工具让模型能够在沙盒环境中编写并执行 Python 代码，适用于数学计算、数据分析和代码生成任务。
 
 ```python
 from langchain_amazon_nova import ChatAmazonNova
@@ -274,11 +274,11 @@ model_with_code = ChatAmazonNova(
 response = model_with_code.invoke("Calculate the fibonacci sequence up to the 10th number")
 ```
 
-The code interpreter executes code securely and returns both the code and its output.
+代码解释器会安全地执行代码，并返回代码及其输出。
 
-### Combining system tools
+### 组合系统工具
 
-You can enable multiple system tools simultaneously:
+你可以同时启用多个系统工具：
 
 ```python
 from langchain_amazon_nova import ChatAmazonNova
@@ -293,11 +293,11 @@ response = model_with_tools.invoke(
 )
 ```
 
-The model will automatically determine which tool(s) to use based on the query.
+模型会根据查询自动判断要使用哪些工具。
 
-### System tools as invocation parameters
+### 将系统工具作为调用参数
 
-You can also specify system tools at invocation time instead of during initialization:
+你也可以在调用时指定系统工具，而不是在初始化期间指定：
 
 ```python
 from langchain_amazon_nova import ChatAmazonNova
@@ -311,28 +311,28 @@ response = model.invoke(
 )
 ```
 
-This approach is useful when you want to use different system tools for different queries with the same model instance.
+当你希望同一个模型实例针对不同查询使用不同系统工具时，这种方式很有用。
 
 <Info>
-    **Tool outputs and citations**
+    **工具输出和引用**
 
-    When using system tools, the model's response will include:
-    - The main text response
-    - Citations or references (for grounding tool)
-    - Code execution results (for code interpreter)
+    使用系统工具时，模型响应将包含：
+    - 主要文本响应
+    - 引用或参考资料（用于 grounding 工具）
+    - 代码执行结果（用于代码解释器）
 
-    These outputs are included in the message's `response_metadata` and can be accessed for displaying sources or debugging.
+    这些输出包含在消息的 `response_metadata` 中，可用于显示来源或调试。
 </Info>
 
-For complete details on system tools, their parameters, and capabilities, see the [Amazon Nova documentation](https://nova.amazon.com/dev/documentation).
+如需了解系统工具、其参数和功能的完整详情，请参阅 [Amazon Nova 文档](https://nova.amazon.com/dev/documentation)。
 
-## Structured output
+## 结构化输出
 
-Amazon Nova supports structured output through the `with_structured_output()` method, enabling you to get LLM responses in structured formats using Pydantic models or JSON schemas.
+Amazon Nova 通过 `with_structured_output()` 方法支持结构化输出，使你可以使用 Pydantic 模型或 JSON schema 获取结构化格式的 LLM 响应。
 
-### Basic usage with Pydantic
+### 使用 Pydantic 的基本用法
 
-You can constrain LLM responses to match a specific structure using Pydantic models:
+你可以使用 Pydantic 模型约束 LLM 响应，使其匹配特定结构：
 
 ```python
 from pydantic import BaseModel, Field
@@ -354,9 +354,9 @@ print(result)
 Person(name='John', age=30)
 ```
 
-### JSON schema support
+### JSON schema 支持
 
-You can also provide JSON schemas directly:
+你也可以直接提供 JSON schema：
 
 ```python
 json_schema = {
@@ -377,9 +377,9 @@ print(result)
 {'name': 'Sarah', 'age': 28}
 ```
 
-### Streaming structured output
+### 流式传输结构化输出
 
-Structured output works with streaming. The parsed object is returned once the complete response arrives:
+结构化输出支持流式传输。解析后的对象会在完整响应到达后返回：
 
 ```python
 from pydantic import BaseModel, Field
@@ -399,9 +399,9 @@ for chunk in structured_model.stream("Michael is 35 years old"):
 Person(name='Michael', age=35)
 ```
 
-### Accessing raw messages
+### 访问原始消息
 
-The `include_raw` parameter allows access to both the parsed output and the raw AIMessage:
+`include_raw` 参数允许同时访问解析后的输出和原始 AIMessage：
 
 ```python
 structured_model = model.with_structured_output(Person, include_raw=True)
@@ -416,11 +416,11 @@ Parsed: Person(name='John', age=30)
 Raw message: AIMessage(content='', additional_kwargs={'tool_calls': [...]}, ...)
 ```
 
-This is useful for debugging, accessing metadata, or handling edge cases where parsing might fail.
+这对于调试、访问元数据，或处理解析可能失败的边缘情况非常有用。
 
-### Nested and complex schemas
+### 嵌套和复杂 schema
 
-You can use nested Pydantic models for complex data structures:
+你可以使用嵌套的 Pydantic 模型来表示复杂数据结构：
 
 ```python
 from pydantic import BaseModel, Field
@@ -447,26 +447,26 @@ print(result)
 ```
 
 <Info>
-    **Implementation details**
+    **实现细节**
 
-    Structured output uses Nova's tool calling capabilities under the hood with `tool_choice='required'` to ensure consistent structured responses. The schema is converted to a tool definition, and the tool call response is parsed back into the requested format.
+    结构化输出在底层使用 Nova 的工具调用能力，并通过 `tool_choice='required'` 确保响应结构保持一致。schema 会被转换为工具定义，工具调用响应会再解析回请求的格式。
 </Info>
 
-## Model profile
+## 模型配置文件
 
-Amazon Nova provides different models with varying capabilities. It includes support for LangChain [model profiles](/oss/langchain/models#model-profiles).
+Amazon Nova 提供多种能力不同的模型。它支持 LangChain [模型配置文件](/oss/langchain/models#model-profiles)。
 
 <Info>
-    **Model capabilities vary by model**
+    **模型能力因模型而异**
 
-    Some Amazon Nova models support vision inputs while others do not. Always check model capabilities before using multimodal features.
+    一些 Amazon Nova 模型支持视觉输入，而另一些则不支持。在使用多模态功能之前，请务必检查模型能力。
 
-    For a complete list of available models and their capabilities, see the [Amazon Nova documentation](https://nova.amazon.com/dev/documentation).
+    如需查看可用模型及其能力的完整列表，请参阅 [Amazon Nova 文档](https://nova.amazon.com/dev/documentation)。
 </Info>
 
-## Async operations
+## 异步操作
 
-For production applications requiring high throughput, use native async operations:
+对于需要高吞吐量的生产应用，请使用原生异步操作：
 
 ```python
 import asyncio
@@ -486,9 +486,9 @@ asyncio.run(main())
 The capital of France is Paris.
 ```
 
-## Chaining
+## 链式组合
 
-Amazon Nova models work seamlessly with LangChain's LCEL (LangChain Expression Language) for building chains:
+Amazon Nova 模型可与 LangChain 的 LCEL (LangChain Expression Language) 无缝配合，用于构建链：
 
 ```python
 from langchain_core.output_parsers import StrOutputParser
@@ -513,9 +513,9 @@ print(result)
 Hola, ¿cómo estás?
 ```
 
-## Error handling
+## 错误处理
 
-The model includes built-in retry logic with configurable parameters:
+该模型包含内置重试逻辑，并支持可配置参数：
 
 ```python
 model = ChatAmazonNova(
@@ -525,7 +525,7 @@ model = ChatAmazonNova(
 )
 ```
 
-For additional control over retries, use the `with_retry` method:
+如需对重试进行额外控制，请使用 `with_retry` 方法：
 
 ```python
 model_with_custom_retry = model.with_retry(
@@ -534,11 +534,11 @@ model_with_custom_retry = model.with_retry(
 )
 ```
 
-## Troubleshooting
+## 故障排查
 
-### Connection issues
+### 连接问题
 
-If you encounter connection errors, verify your environment variables are set correctly:
+如果遇到连接错误，请确认你的环境变量已正确设置：
 
 ```python
 import os
@@ -546,15 +546,15 @@ print(f"API Key set: {'NOVA_API_KEY' in os.environ}")
 print(f"Base URL: {os.environ.get('NOVA_BASE_URL', 'Not set')}")
 ```
 
-For authentication and connection issues, refer to the [Amazon Nova documentation](https://nova.amazon.com/dev/documentation).
+对于身份验证和连接问题，请参阅 [Amazon Nova 文档](https://nova.amazon.com/dev/documentation)。
 
-### Compression errors
+### 压缩错误
 
 <Note>
-    The @[`ChatAmazonNova`] client automatically disables compression to avoid potential decompression issues.
+    @[`ChatAmazonNova`] 客户端会自动禁用压缩，以避免潜在的解压问题。
 </Note>
 
-If you need to customize HTTP client behavior, you can access the underlying OpenAI client:
+如果你需要自定义 HTTP 客户端行为，可以访问底层 OpenAI 客户端：
 
 ```python
 # The client is automatically configured with no compression
@@ -562,14 +562,14 @@ model = ChatAmazonNova(model="nova-2-lite-v1")
 # model.client is the configured OpenAI client
 ```
 
-### Tool calling validation errors
+### 工具调用验证错误
 
-If you receive a validation error when binding tools, ensure the model supports tool calling.
+如果在绑定工具时收到验证错误，请确保该模型支持工具调用。
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all @[`ChatAmazonNova`] features and configurations, head to the @[`ChatAmazonNova`] API reference.
+如需了解所有 @[`ChatAmazonNova`] 功能和配置的详细文档，请前往 @[`ChatAmazonNova`] API 参考。
 
-For Amazon Nova-specific features, model details, and API specifications, see the [Amazon Nova documentation](https://nova.amazon.com/dev/documentation).
+如需了解 Amazon Nova 特定功能、模型详情和 API 规范，请参阅 [Amazon Nova 文档](https://nova.amazon.com/dev/documentation)。
