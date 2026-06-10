@@ -1,11 +1,11 @@
 ---
-title: "You integrations"
-description: "Integrate with You using LangChain Python."
+title: "You 集成"
+description: "使用 LangChain Python 与 You 集成。"
 ---
 
-[You.com](https://you.com) is an AI productivity platform providing real-time web search and content extraction APIs designed for LLM applications.
+[You.com](https://you.com) 是一个 AI 生产力平台，提供面向 LLM 应用的实时网络搜索和内容提取 API。
 
-## Installation and setup
+## 安装和设置
 
 <CodeGroup>
     ```bash pip
@@ -17,7 +17,7 @@ description: "Integrate with You using LangChain Python."
     ```
 </CodeGroup>
 
-Set your You.com API key. Get your API key at [you.com/platform](https://you.com/platform).
+设置你的 You.com API 密钥。你可以在 [you.com/platform](https://you.com/platform) 获取 API 密钥。
 
 ```python
 import os
@@ -25,17 +25,17 @@ import os
 os.environ["YDC_API_KEY"] = "your-api-key"
 ```
 
-## Retriever
+## 检索器
 
-See a [usage example](/oss/integrations/retrievers/you-retriever).
+查看[使用示例](/oss/integrations/retrievers/you-retriever)。
 
 ```python
 from langchain_youdotcom import YouRetriever
 ```
 
-## Tools
+## 工具
 
-See a [usage example](/oss/integrations/tools/you).
+查看[使用示例](/oss/integrations/tools/you)。
 
 ```python
 from langchain_youdotcom import YouSearchTool, YouContentsTool

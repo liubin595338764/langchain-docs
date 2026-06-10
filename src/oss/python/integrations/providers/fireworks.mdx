@@ -1,12 +1,12 @@
 ---
-title: "Fireworks integrations"
-description: "Integrate with Fireworks AI using LangChain Python."
+title: "Fireworks 集成"
+description: "使用 LangChain Python 与 Fireworks AI 集成。"
 sidebarTitle: "Fireworks"
 ---
 
-[Fireworks AI](https://fireworks.ai/) hosts open and proprietary language models with fast inference. The `langchain-fireworks` package implements LangChain chat and embedding interfaces for the Fireworks API.
+[Fireworks AI](https://fireworks.ai/) 托管开放和专有语言模型，并提供快速推理能力。`langchain-fireworks` 包为 Fireworks API 实现了 LangChain 聊天和嵌入接口。
 
-## Installation and setup
+## 安装和设置
 
 <CodeGroup>
 ```bash pip
@@ -18,22 +18,22 @@ uv add langchain-fireworks
 ```
 </CodeGroup>
 
-Get an API key from [fireworks.ai](https://app.fireworks.ai/login) and set the `FIREWORKS_API_KEY` environment variable.
+从 [fireworks.ai](https://app.fireworks.ai/login) 获取 API 密钥，并设置 `FIREWORKS_API_KEY` 环境变量。
 
-## Model interfaces
+## 模型接口
 
 <Columns cols={2}>
     <Card title="ChatFireworks" href="/oss/integrations/chat/fireworks" cta="Get started" icon="message" arrow>
-        Interface to chat models hosted on Fireworks AI.
+        用于 Fireworks AI 上托管的聊天模型的接口。
     </Card>
     <Card title="FireworksEmbeddings" href="/oss/integrations/embeddings/fireworks" cta="Get started" icon="layers-difference" arrow>
-        Embedding models served by Fireworks AI.
+        由 Fireworks AI 提供服务的嵌入模型。
     </Card>
 </Columns>
 
-## Components reference
+## 组件参考
 
-| Class | Abstraction | Import path | Description |
+| 类 | 抽象 | 导入路径 | 描述 |
 |-------|-------------|-------------|-------------|
-| `ChatFireworks` | Chat model | `from langchain_fireworks import ChatFireworks` | Chat model for Fireworks AI language models. |
-| `FireworksEmbeddings` | Embeddings | `from langchain_fireworks import FireworksEmbeddings` | Embedding model for Fireworks AI. |
+| `ChatFireworks` | 聊天模型 | `from langchain_fireworks import ChatFireworks` | 用于 Fireworks AI 语言模型的聊天模型。 |
+| `FireworksEmbeddings` | 嵌入 | `from langchain_fireworks import FireworksEmbeddings` | 用于 Fireworks AI 的嵌入模型。 |

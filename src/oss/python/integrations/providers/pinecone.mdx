@@ -1,14 +1,14 @@
 ---
-title: "Pinecone integrations"
-description: "Integrate with Pinecone using LangChain Python."
+title: "Pinecone 集成"
+description: "使用 LangChain Python 与 Pinecone 集成。"
 ---
 
->[Pinecone](https://docs.pinecone.io/docs/overview) is a vector database with broad functionality.
+>[Pinecone](https://docs.pinecone.io/docs/overview) 是一个功能广泛的向量数据库。
 
 
-## Installation and setup
+## 安装和设置
 
-Install the Python SDK:
+安装 Python SDK：
 
 <CodeGroup>
 ```bash pip
@@ -21,61 +21,61 @@ uv add langchain-pinecone
 </CodeGroup>
 
 
-## Vector store
+## 向量存储
 
-There exists a wrapper around Pinecone indexes, allowing you to use it as a vectorstore,
-whether for semantic search or example selection.
+Pinecone 索引有一个封装器，可让你将其用作向量存储，
+无论是用于语义搜索还是示例选择。
 
 ```python
 from langchain_pinecone import PineconeVectorStore
 ```
 
-For a more detailed walkthrough of the Pinecone vectorstore, see [this notebook](/oss/integrations/vectorstores/pinecone)
+如需更详细了解 Pinecone 向量存储，请参阅[此 notebook](/oss/integrations/vectorstores/pinecone)
 
-### Sparse vector store
+### 稀疏向量存储
 
-LangChain's `PineconeSparseVectorStore` enables sparse retrieval using Pinecone's sparse English model. It maps text to sparse vectors and supports adding documents and similarity search.
+LangChain 的 `PineconeSparseVectorStore` 支持使用 Pinecone 的稀疏英语模型进行稀疏检索。它会将文本映射为稀疏向量，并支持添加文档和相似度搜索。
 
 ```python
 from langchain_pinecone import PineconeSparseVectorStore
 
-# Initialize sparse vector store
+# 初始化稀疏向量存储
 vector_store = PineconeSparseVectorStore(
     index=my_index,
     embedding_model="pinecone-sparse-english-v0"
 )
-# Add documents
+# 添加文档
 vector_store.add_documents(documents)
-# Query
-results = vector_store.similarity_search("your query", k=3)
+# 查询
+results = vector_store.similarity_search("你的查询", k=3)
 ```
 
-For a more detailed walkthrough, see the [Pinecone Sparse Vector Store notebook](/oss/integrations/vectorstores/pinecone_sparse).
+如需更详细的演示，请参阅 [Pinecone 稀疏向量存储 notebook](/oss/integrations/vectorstores/pinecone_sparse)。
 
-### Sparse embedding
+### 稀疏嵌入
 
-LangChain's `PineconeSparseEmbeddings` provides sparse embedding generation using Pinecone's `pinecone-sparse-english-v0` model.
+LangChain 的 `PineconeSparseEmbeddings` 使用 Pinecone 的 `pinecone-sparse-english-v0` 模型生成稀疏嵌入。
 
 ```python
 from langchain_pinecone.embeddings import PineconeSparseEmbeddings
 
-# Initialize sparse embeddings
+# 初始化稀疏嵌入
 sparse_embeddings = PineconeSparseEmbeddings(
     model="pinecone-sparse-english-v0"
 )
-# Embed a single query (returns SparseValues)
-query_embedding = sparse_embeddings.embed_query("sample text")
+# 嵌入单个查询（返回 SparseValues）
+query_embedding = sparse_embeddings.embed_query("示例文本")
 
-# Embed multiple documents (returns list of SparseValues)
-docs = ["Document 1 content", "Document 2 content"]
+# 嵌入多个文档（返回 SparseValues 列表）
+docs = ["文档 1 内容", "文档 2 内容"]
 doc_embeddings = sparse_embeddings.embed_documents(docs)
 ```
 
-For more detailed usage, see the [Pinecone Sparse Embeddings notebook](/oss/integrations/vectorstores/pinecone_sparse).
+如需更详细的用法，请参阅 [Pinecone 稀疏嵌入 notebook](/oss/integrations/vectorstores/pinecone_sparse)。
 
 
-## Retrievers
+## 检索器
 
-### Self query retriever
+### 自查询检索器
 
-Pinecone vector store can be used as a retriever for self-querying.
+Pinecone 向量存储可以用作自查询检索器。

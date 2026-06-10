@@ -1,25 +1,25 @@
 ---
-title: "ParallelSearchRetriever integration"
-description: "Integrate with the ParallelSearchRetriever retriever using LangChain Python."
+title: "ParallelSearchRetriever 集成"
+description: "使用 LangChain Python 集成 ParallelSearchRetriever 检索器。"
 ---
 
-@[`ParallelSearchRetriever`] is a LangChain [`BaseRetriever`](/oss/langchain/retrieval) backed by [Parallel](https://platform.parallel.ai/)'s [Search API](https://docs.parallel.ai/search/search-quickstart). It returns `list[Document]` with rich `metadata` (`url`, `title`, `publish_date`, `search_id`, `excerpts`, `query`) and slots into any RAG pipeline.
+@[`ParallelSearchRetriever`] 是一个 LangChain [`BaseRetriever`](/oss/langchain/retrieval)，由 [Parallel](https://platform.parallel.ai/) 的 [Search API](https://docs.parallel.ai/search/search-quickstart) 提供支持。它会返回包含丰富 `metadata`（`url`、`title`、`publish_date`、`search_id`、`excerpts`、`query`）的 `list[Document]`，并且可以接入任何 RAG 流水线。
 
 <Note>
-    Looking for an LLM-callable tool that returns the raw search response instead of `Document`s? See [ParallelSearchTool](/oss/integrations/tools/parallel_search).
+    想找一个可由 LLM 调用、返回原始搜索响应而不是 `Document` 的工具？请参阅 [ParallelSearchTool](/oss/integrations/tools/parallel_search)。
 </Note>
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | JS support | Package latest |
+| 类 | 包 | JS 支持 | 包最新版本 |
 | :--- | :--- | :---: | :---: |
-| @[`ParallelSearchRetriever`] | @[`langchain-parallel`] | ❌ | <a href="https://pypi.org/project/langchain-parallel/" target="_blank"><img src="https://img.shields.io/pypi/v/langchain-parallel?style=flat-square&label=%20&color=orange" alt="PyPI - Latest version" noZoom height="100" class="rounded" /></a> |
+| @[`ParallelSearchRetriever`] | @[`langchain-parallel`] | ❌ | <a href="https://pypi.org/project/langchain-parallel/" target="_blank"><img src="https://img.shields.io/pypi/v/langchain-parallel?style=flat-square&label=%20&color=orange" alt="PyPI - 最新版本" noZoom height="100" class="rounded" /></a> |
 
-## Setup
+## 设置
 
-The integration lives in the `langchain-parallel` package.
+该集成位于 `langchain-parallel` 包中。
 
 <CodeGroup>
     ```bash pip
@@ -30,19 +30,19 @@ The integration lives in the `langchain-parallel` package.
     ```
 </CodeGroup>
 
-### Credentials
+### 凭证
 
-Head to [Parallel](https://platform.parallel.ai) to sign up and generate an API key. Set `PARALLEL_API_KEY` in your environment:
+前往 [Parallel](https://platform.parallel.ai) 注册并生成 API 密钥。在你的环境中设置 `PARALLEL_API_KEY`：
 
 ```python
 import getpass
 import os
 
 if not os.environ.get("PARALLEL_API_KEY"):
-    os.environ["PARALLEL_API_KEY"] = getpass.getpass("Parallel API key:\n")
+    os.environ["PARALLEL_API_KEY"] = getpass.getpass("Parallel API 密钥：\n")
 ```
 
-## Instantiation
+## 实例化
 
 ```python
 from langchain_parallel import ParallelSearchRetriever
@@ -53,12 +53,12 @@ retriever = ParallelSearchRetriever(
 )
 ```
 
-## Usage
+## 用法
 
-Each returned `Document` has its excerpts joined into `page_content` and exposes the source URL, title, and publish date in `metadata`:
+每个返回的 `Document` 都会将其摘录合并到 `page_content` 中，并在 `metadata` 中公开来源 URL、标题和发布日期：
 
 ```python
-docs = retriever.invoke("breakthroughs in fusion energy 2025")
+docs = retriever.invoke("2025 年聚变能源的突破")
 for d in docs:
     print(d.metadata.get("title"), "—", d.metadata.get("url"))
     print(d.page_content[:200], "...\n")
@@ -72,34 +72,34 @@ Commonwealth Fusion's SPARC milestone — https://news.mit.edu/...
 SPARC is on track for first plasma in 2026 ...
 ```
 
-### Configured search
+### 配置搜索
 
-Pass an `objective` for a richer retrieval target alongside the keyword `search_queries`. The retriever forwards source and fetch policies to the underlying Search API.
+传入 `objective`，可以在关键词 `search_queries` 之外提供更丰富的检索目标。检索器会将来源策略和抓取策略转发到底层 Search API。
 
 ```python
 configured = ParallelSearchRetriever(
     max_results=5,
     excerpts={"max_chars_per_result": 1500},
-    mode="basic",  # 'basic' (lower latency) or 'advanced' (higher quality)
+    mode="basic",  # 'basic'（更低延迟）或 'advanced'（更高质量）
     source_policy={
         "include_domains": ["nature.com", "science.org", "iter.org"],
     },
 )
 
 docs = configured.invoke(
-    "What's the latest peer-reviewed result on net-energy-gain fusion?"
+    "关于净能量增益聚变，最新的同行评审结果是什么？"
 )
 ```
 
-### Async
+### 异步
 
 ```python
-docs = await retriever.ainvoke("Latest GLP-1 trial results 2025")
+docs = await retriever.ainvoke("2025 年最新 GLP-1 试验结果")
 ```
 
-## Use within a chain
+## 在链中使用
 
-`ParallelSearchRetriever` plugs into any LangChain chain:
+`ParallelSearchRetriever` 可以接入任何 LangChain 链：
 
 ```python
 from langchain_core.output_parsers import StrOutputParser
@@ -110,8 +110,8 @@ from langchain.chat_models import init_chat_model
 llm = init_chat_model(model="claude-opus-4-7")
 
 prompt = ChatPromptTemplate.from_messages([
-    ("system", "Answer using only the context below. Cite URLs."),
-    ("human", "Context:\n{context}\n\nQuestion: {question}"),
+    ("system", "仅使用下面的上下文回答。引用 URL。"),
+    ("human", "上下文：\n{context}\n\n问题：{question}"),
 ])
 
 def format_docs(docs):
@@ -126,9 +126,9 @@ chain = (
     | StrOutputParser()
 )
 
-chain.invoke("What was the most recent fusion energy breakthrough?")
+chain.invoke("最近一次聚变能源突破是什么？")
 ```
 
-## API reference
+## API 参考
 
-For detailed documentation, head to the @[`ParallelSearchRetriever`] API reference or the [Parallel Search API guides](https://docs.parallel.ai/search/search-quickstart).
+有关详细文档，请查看 @[`ParallelSearchRetriever`] API 参考或 [Parallel Search API 指南](https://docs.parallel.ai/search/search-quickstart)。

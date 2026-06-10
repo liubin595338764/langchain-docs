@@ -1,17 +1,15 @@
 ---
-title: "Perplexity integrations"
-description: "Integrate with Perplexity using LangChain Python."
+title: "Perplexity 集成"
+description: "使用 LangChain Python 与 Perplexity 集成。"
 ---
 
->[Perplexity](https://www.perplexity.ai/pro) is the most powerful way to search
-> the internet with unlimited Pro Search, upgraded AI models, unlimited file upload,
-> image generation, and API credits.
+>[Perplexity](https://www.perplexity.ai/pro) 是最强大的互联网搜索方式，提供无限 Pro Search、升级版 AI 模型、无限文件上传、图像生成和 API 额度。
 >
-> You can check a [list of available models](https://docs.perplexity.ai/docs/model-cards).
+> 你可以查看[可用模型列表](https://docs.perplexity.ai/docs/model-cards)。
 
-## Installation and setup
+## 安装和设置
 
-Install the Perplexity x LangChain integration package:
+安装 Perplexity x LangChain 集成包：
 
 <CodeGroup>
 ```bash pip
@@ -23,47 +21,47 @@ uv add langchain-perplexity
 ```
 </CodeGroup>
 
-Get your API key from the [Perplexity API key dashboard](https://www.perplexity.ai/account/api/keys) and set it as the `PERPLEXITY_API_KEY` (or `PPLX_API_KEY`) environment variable. See the [Perplexity getting started guide](https://docs.perplexity.ai/docs/getting-started) for more details.
+从 [Perplexity API 密钥面板](https://www.perplexity.ai/account/api/keys)获取你的 API 密钥，并将其设置为 `PERPLEXITY_API_KEY`（或 `PPLX_API_KEY`）环境变量。更多详情请参阅 [Perplexity 入门指南](https://docs.perplexity.ai/docs/getting-started)。
 
-## Chat models
+## 聊天模型
 
-See a variety of [Perplexity usage examples](/oss/integrations/chat/perplexity).
+查看各种 [Perplexity 使用示例](/oss/integrations/chat/perplexity)。
 
 ```python
 from langchain_perplexity import ChatPerplexity
 ```
 
-`ChatPerplexity` can also target the [Perplexity Agent API](https://docs.perplexity.ai/api-reference/agent-api) by passing `use_responses_api=True` (or by passing `tools=[{"type": "web_search"}]`, which auto-enables it). See [Agent API support](/oss/integrations/chat/perplexity#agent-api-support-use_responses_api) on the chat page for details and examples.
+`ChatPerplexity` 也可以通过传入 `use_responses_api=True` 来使用 [Perplexity Agent API](https://docs.perplexity.ai/api-reference/agent-api)（或者传入 `tools=[{"type": "web_search"}]`，这会自动启用它）。更多详情和示例请参阅聊天页面中的 [Agent API 支持](/oss/integrations/chat/perplexity#agent-api-support-use_responses_api)。
 
-## Retriever
+## 检索器
 
-You can use the [`PerplexitySearchRetriever`](/oss/integrations/retrievers/perplexity_search) to fetch web search results from the [Perplexity Search API](https://docs.perplexity.ai/docs/search/quickstart) as @[`Document`] objects in a standard retrieval pipeline.
+你可以使用 [`PerplexitySearchRetriever`](/oss/integrations/retrievers/perplexity_search)，在标准检索流水线中从 [Perplexity Search API](https://docs.perplexity.ai/docs/search/quickstart) 获取网页搜索结果，并以 @[`Document`] 对象形式返回。
 
-See a [usage example](/oss/integrations/retrievers/perplexity_search).
+查看一个[使用示例](/oss/integrations/retrievers/perplexity_search)。
 
 ```python
 from langchain_perplexity import PerplexitySearchRetriever
 ```
 
-## Tools
+## 工具
 
-You can use Perplexity as an agent tool to give your agent access to the Perplexity Search API.
+你可以将 Perplexity 作为智能体工具使用，让你的智能体能够访问 Perplexity Search API。
 
-See a [usage example](/oss/integrations/tools/perplexity_search).
+查看一个[使用示例](/oss/integrations/tools/perplexity_search)。
 
 ### PerplexitySearchResults
 
-A tool that queries the Perplexity Search API and returns a JSON array of results (title, URL, snippet, date, last updated).
+这是一个查询 Perplexity Search API 并返回结果 JSON 数组（标题、URL、摘要、日期、最后更新时间）的工具。
 
 ```python
 from langchain_perplexity import PerplexitySearchResults
 ```
 
-## Embedding models
+## 嵌入模型
 
-You can use [`PerplexityEmbeddings`](/oss/integrations/embeddings/perplexity) to generate embeddings via the [Perplexity Embeddings API](https://docs.perplexity.ai/api-reference/embeddings-post).
+你可以使用 [`PerplexityEmbeddings`](/oss/integrations/embeddings/perplexity)，通过 [Perplexity Embeddings API](https://docs.perplexity.ai/api-reference/embeddings-post) 生成嵌入。
 
-See a [usage example](/oss/integrations/embeddings/perplexity).
+查看一个[使用示例](/oss/integrations/embeddings/perplexity)。
 
 ```python
 from langchain_perplexity import PerplexityEmbeddings
@@ -71,9 +69,9 @@ from langchain_perplexity import PerplexityEmbeddings
 
 ## Deep Agents Code
 
-Use Perplexity as a first-class provider in [Deep Agents Code](/oss/deepagents/code/providers).
+在 [Deep Agents Code](/oss/deepagents/code/providers) 中将 Perplexity 作为一等提供方使用。
 
-Install Deep Agents Code with the Perplexity extra:
+安装带 Perplexity extra 的 Deep Agents Code：
 
 <CodeGroup>
 ```bash uv
@@ -81,13 +79,13 @@ uv tool install 'deepagents-code[perplexity]'
 ```
 </CodeGroup>
 
-Then set `PERPLEXITY_API_KEY` and reference Perplexity models with the `perplexity:` prefix (e.g. `perplexity:sonar-pro`) in the interactive `/model` switcher or your config.
+然后设置 `PERPLEXITY_API_KEY`，并在交互式 `/model` 切换器或你的配置中，使用 `perplexity:` 前缀引用 Perplexity 模型（例如 `perplexity:sonar-pro`）。
 
-## Components reference
+## 组件参考
 
-| Class | Abstraction | Import path | Description |
+| 类 | 抽象 | 导入路径 | 描述 |
 |-------|-------------|-------------|-------------|
-| `ChatPerplexity` | Chat model | `from langchain_perplexity import ChatPerplexity` | Chat model wrapping the Perplexity API for grounded chat completions. |
-| `PerplexitySearchRetriever` | Retriever | `from langchain_perplexity import PerplexitySearchRetriever` | Retriever that returns `Document` objects from the Perplexity Search API. |
-| `PerplexitySearchResults` | Tool | `from langchain_perplexity import PerplexitySearchResults` | Tool that returns Perplexity Search API results as a JSON array for agents. |
-| `PerplexityEmbeddings` | Embeddings | `from langchain_perplexity import PerplexityEmbeddings` | Embedding model wrapping the Perplexity Embeddings API. |
+| `ChatPerplexity` | 聊天模型 | `from langchain_perplexity import ChatPerplexity` | 封装 Perplexity API 的聊天模型，用于有依据的聊天补全。 |
+| `PerplexitySearchRetriever` | 检索器 | `from langchain_perplexity import PerplexitySearchRetriever` | 从 Perplexity Search API 返回 `Document` 对象的检索器。 |
+| `PerplexitySearchResults` | 工具 | `from langchain_perplexity import PerplexitySearchResults` | 将 Perplexity Search API 结果作为 JSON 数组返回给智能体的工具。 |
+| `PerplexityEmbeddings` | 嵌入 | `from langchain_perplexity import PerplexityEmbeddings` | 封装 Perplexity Embeddings API 的嵌入模型。 |

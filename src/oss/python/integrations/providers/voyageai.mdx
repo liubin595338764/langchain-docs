@@ -1,15 +1,15 @@
 ---
-title: "VoyageAI integrations"
-description: "Integrate with VoyageAI using LangChain Python."
+title: "VoyageAI 集成"
+description: "使用 LangChain Python 与 VoyageAI 集成。"
 ---
 
-All functionality related to VoyageAI
+所有与 VoyageAI 相关的功能
 
->[VoyageAI](https://www.voyageai.com/) Voyage AI builds embedding models, customized for your domain and company, for better retrieval quality.
+>[VoyageAI](https://www.voyageai.com/) Voyage AI 构建针对你的领域和公司定制的嵌入模型，以获得更好的检索质量。
 
-## Installation and setup
+## 安装和设置
 
-Install the integration package with
+使用以下命令安装集成包
 <CodeGroup>
 ```bash pip
 pip install langchain-voyageai
@@ -20,21 +20,21 @@ uv add langchain-voyageai
 ```
 </CodeGroup>
 
-Get a VoyageAI API key and set it as an environment variable (`VOYAGE_API_KEY`)
+获取 VoyageAI API 密钥，并将其设置为环境变量（`VOYAGE_API_KEY`）
 
 
-## Text embedding model
+## 文本嵌入模型
 
-See a [usage example](/oss/integrations/embeddings/voyageai).
+查看[使用示例](/oss/integrations/embeddings/voyageai)。
 
 ```python
 from langchain_voyageai import VoyageAIEmbeddings
 ```
 
 
-## Reranking
+## 重排序
 
-See a [usage example](/oss/integrations/document_transformers/voyageai-reranker).
+查看[使用示例](/oss/integrations/document_transformers/voyageai-reranker)。
 
 ```python
 from langchain_voyageai import VoyageAIRerank

@@ -1,60 +1,60 @@
 ---
-title: "AgentMail Toolkit"
-description: "Integrate with the AgentMail toolkit using LangChain Python."
+title: "AgentMail 工具包"
+description: "使用 LangChain Python 集成 AgentMail 工具包。"
 ---
 
-[AgentMail](https://agentmail.to) is an inbox-as-an-API platform for AI agents. The `langchain-agentmail` package provides LangChain tools for sending messages, replying inside a thread, managing drafts, downloading attachments, and labeling—all wired to a real AgentMail inbox.
+[AgentMail](https://agentmail.to) 是一个面向 AI 智能体的“收件箱即 API”平台。`langchain-agentmail` 包提供了用于发送消息、在线程中回复、管理草稿、下载附件以及打标签的 LangChain 工具——所有这些都连接到真实的 AgentMail 收件箱。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
 | Class | Package | Serializable | [JS support](https://js.langchain.com) | Version |
 |:------|:--------| :---: | :---: | :---: |
 | `AgentMailToolkit` | [`langchain-agentmail`](https://pypi.org/project/langchain-agentmail/) | ❌ | ❌ | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-agentmail?style=flat-square&label=%20) |
 
-### Available tools
+### 可用工具
 
 | Tool | Description |
 |:-----|:------------|
-| `AgentMailListInboxesTool` | List inboxes on the account |
-| `AgentMailCreateInboxTool` | Create a new inbox |
-| `AgentMailListThreadsTool` | List threads inside an inbox |
-| `AgentMailGetThreadTool` | Fetch a thread with its messages |
-| `AgentMailListMessagesTool` | List messages inside an inbox |
-| `AgentMailGetMessageTool` | Fetch a single message with its body |
-| `AgentMailSendTool` | Send a new email from an inbox |
-| `AgentMailReplyTool` | Reply inside an existing thread |
-| `AgentMailUpdateMessageLabelsTool` | Add or remove labels on a message |
-| `AgentMailCreateDraftTool` | Stage a draft (with optional `send_at` for scheduled delivery) |
-| `AgentMailUpdateDraftTool` | Revise an existing draft |
-| `AgentMailSendDraftTool` | Send a previously created draft |
-| `AgentMailDeleteDraftTool` | Permanently delete a draft |
-| `AgentMailGetAttachmentTool` | Get a presigned download URL for a message attachment |
+| `AgentMailListInboxesTool` | 列出账户上的收件箱 |
+| `AgentMailCreateInboxTool` | 创建新的收件箱 |
+| `AgentMailListThreadsTool` | 列出收件箱中的线程 |
+| `AgentMailGetThreadTool` | 获取一个线程及其消息 |
+| `AgentMailListMessagesTool` | 列出收件箱中的消息 |
+| `AgentMailGetMessageTool` | 获取单条消息及其正文 |
+| `AgentMailSendTool` | 从收件箱发送新邮件 |
+| `AgentMailReplyTool` | 在现有线程中回复 |
+| `AgentMailUpdateMessageLabelsTool` | 为消息添加或移除标签 |
+| `AgentMailCreateDraftTool` | 暂存草稿（可选使用 `send_at` 进行定时发送） |
+| `AgentMailUpdateDraftTool` | 修改现有草稿 |
+| `AgentMailSendDraftTool` | 发送之前创建的草稿 |
+| `AgentMailDeleteDraftTool` | 永久删除草稿 |
+| `AgentMailGetAttachmentTool` | 获取消息附件的预签名下载 URL |
 
-## Setup
+## 设置
 
-Install the package:
+安装该包：
 
 ```bash
 pip install -qU langchain-agentmail
 ```
 
-### Credentials
+### 凭证
 
-You need an AgentMail API key. Sign up at [agentmail.to](https://agentmail.to) to get one.
+你需要一个 AgentMail API 密钥。请在 [agentmail.to](https://agentmail.to) 注册以获取密钥。
 
 ```python
 import getpass
 import os
 
 if not os.environ.get("AGENTMAIL_API_KEY"):
-    os.environ["AGENTMAIL_API_KEY"] = getpass.getpass("AgentMail API key:\n")
+    os.environ["AGENTMAIL_API_KEY"] = getpass.getpass("AgentMail API 密钥：\n")
 ```
 
-## Instantiation
+## 实例化
 
-Use the toolkit to get all tools at once:
+使用工具包一次性获取所有工具：
 
 ```python
 from langchain_agentmail import AgentMailToolkit
@@ -63,7 +63,7 @@ toolkit = AgentMailToolkit.from_api_key()
 tools = toolkit.get_tools()
 ```
 
-You can also instantiate individual tools directly:
+你也可以直接实例化单个工具：
 
 ```python
 from langchain_agentmail import AgentMailSendTool, AgentMailReplyTool
@@ -72,9 +72,9 @@ send = AgentMailSendTool()
 reply = AgentMailReplyTool()
 ```
 
-## Invocation
+## 调用
 
-### Invoke directly with args
+### 使用参数直接调用
 
 ```python
 from langchain_agentmail import AgentMailSendTool
@@ -83,21 +83,21 @@ tool = AgentMailSendTool()
 result = tool.invoke({
     "inbox_id": "ib_abc123",
     "to": "alice@example.com",
-    "subject": "Hello from LangChain",
-    "text": "This message was sent through langchain-agentmail.",
+    "subject": "来自 LangChain 的问候",
+    "text": "这条消息是通过 langchain-agentmail 发送的。",
 })
 print(result)
 ```
 
-### Invoke with ToolCall
+### 使用 ToolCall 调用
 
 ```python
 model_generated_tool_call = {
     "args": {
         "inbox_id": "ib_abc123",
         "to": "alice@example.com",
-        "subject": "Follow up",
-        "text": "Just checking in.",
+        "subject": "跟进",
+        "text": "只是来确认一下。",
     },
     "id": "1",
     "name": "agentmail_send_message",
@@ -107,7 +107,7 @@ tool_msg = tool.invoke(model_generated_tool_call)
 print(tool_msg.content)
 ```
 
-## Use within an agent
+## 在智能体中使用
 
 ```python
 from langchain_agentmail import AgentMailToolkit
@@ -122,14 +122,14 @@ agent = create_react_agent(model, toolkit.get_tools())
 response = agent.invoke({
     "messages": [(
         "user",
-        "Check my inbox for anything new. Summarize the most recent thread in 2 sentences.",
+        "检查我的收件箱里有没有新内容。用 2 句话总结最近的线程。",
     )]
 })
 ```
 
-## Drafts
+## 草稿
 
-The draft tools let an agent compose iteratively, revise, and ship—useful when a model wants to stage a message and confirm before sending, or schedule delivery via `send_at`:
+草稿工具允许智能体反复撰写、修改并发送——当模型想先暂存一封消息、在发送前确认，或通过 `send_at` 定时发送时，这会很有用：
 
 ```python
 from langchain_agentmail import (
@@ -141,19 +141,19 @@ from langchain_agentmail import (
 created = AgentMailCreateDraftTool().invoke({
     "inbox_id": "ib_abc123",
     "to": "alice@example.com",
-    "subject": "Draft v1",
-    "text": "First pass — will be revised before sending.",
+    "subject": "草稿 v1",
+    "text": "第一版——发送前会进行修改。",
 })
 
-# `created` is a JSON string; parse to get the draft_id
+# `created` 是一个 JSON 字符串；解析它以获取 draft_id
 import json
 draft_id = json.loads(created)["draft_id"]
 
 AgentMailUpdateDraftTool().invoke({
     "inbox_id": "ib_abc123",
     "draft_id": draft_id,
-    "subject": "Draft v2 — ready",
-    "text": "Revised body. Sending now.",
+    "subject": "草稿 v2——已准备好",
+    "text": "修改后的正文。现在发送。",
 })
 
 AgentMailSendDraftTool().invoke({
@@ -162,9 +162,9 @@ AgentMailSendDraftTool().invoke({
 })
 ```
 
-## Attachments
+## 附件
 
-Outbound attachments can be passed as base64 file content or as a public URL. Inbound attachments are fetched via presigned download URLs:
+出站附件可以作为 base64 文件内容传入，也可以作为公开 URL 传入。入站附件通过预签名下载 URL 获取：
 
 ```python
 import base64
@@ -173,8 +173,8 @@ from langchain_agentmail import AgentMailSendTool, SendAttachmentSpec
 AgentMailSendTool().invoke({
     "inbox_id": "ib_abc123",
     "to": "alice@example.com",
-    "subject": "Report attached",
-    "text": "See the attached file.",
+    "subject": "报告已附上",
+    "text": "请查看附件。",
     "attachments": [
         SendAttachmentSpec(
             filename="report.txt",
@@ -187,6 +187,6 @@ AgentMailSendTool().invoke({
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of the AgentMail API, visit [docs.agentmail.to](https://docs.agentmail.to). The Python package source lives at [github.com/agentmail-to/langchain-agentmail](https://github.com/agentmail-to/langchain-agentmail).
+有关 AgentMail API 的详细文档，请访问 [docs.agentmail.to](https://docs.agentmail.to)。Python 包源码位于 [github.com/agentmail-to/langchain-agentmail](https://github.com/agentmail-to/langchain-agentmail)。

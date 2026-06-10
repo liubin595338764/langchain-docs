@@ -1,19 +1,19 @@
 ---
-title: "Astra DB integration"
-description: "Integrate with the Astra DB vector store using LangChain Python."
+title: "Astra DB 集成"
+description: "使用 LangChain Python 与 Astra DB 向量存储集成。"
 ---
 
-This page provides a quickstart for using Astra DB as a Vector Store.
+本页提供了使用 Astra DB 作为向量存储的快速入门指南。
 
-> [DataStax Astra DB](https://docs.datastax.com/en/astra-db-serverless/index.html) is a serverless
-> AI-ready database built on `Apache Cassandra®` and made conveniently available
-> through an easy-to-use JSON API.
+> [DataStax Astra DB](https://docs.datastax.com/en/astra-db-serverless/index.html) 是一个无服务器、
+> 面向 AI 的数据库，基于 `Apache Cassandra®` 构建，并通过易用的 JSON API
+> 方便地提供服务。
 
-## Setup
+## 设置
 
-### Dependencies
+### 依赖项
 
-Use of the integration requires the `langchain-astradb` partner package:
+使用该集成需要安装 `langchain-astradb` 合作伙伴包：
 
 ```python
 !pip install \
@@ -22,16 +22,16 @@ Use of the integration requires the `langchain-astradb` partner package:
     "langchain-astradb>=0.6,<0.7"
 ```
 
-### Credentials
+### 凭据
 
-In order to use the AstraDB vector store, you must first head to the [AstraDB website](https://astra.datastax.com), create an account, and then create a new database - the initialization might take a few minutes.
+要使用 AstraDB 向量存储，你必须先访问 [AstraDB 网站](https://astra.datastax.com)，创建账户，然后创建一个新数据库——初始化可能需要几分钟。
 
-Once the database has been initialized, retrieve your [connection secrets](https://docs.datastax.com/en/astra-db-serverless/get-started/quickstart.html#create-a-database-and-store-your-credentials), which you'll need momentarily. These are:
+数据库初始化完成后，获取你的[连接密钥](https://docs.datastax.com/en/astra-db-serverless/get-started/quickstart.html#create-a-database-and-store-your-credentials)，稍后��用到。这些包括：
 
-- an **`API Endpoint`**, such as `"https://01234567-89ab-cdef-0123-456789abcdef-us-east1.apps.astra.datastax.com/"`
-- and a **`Database Token`**, e.g. `"AstraCS:aBcD123......"`
+- 一个 **`API Endpoint`**，例如 `"https://01234567-89ab-cdef-0123-456789abcdef-us-east1.apps.astra.datastax.com/"`
+- 以及一个 **`Database Token`**，例如 `"AstraCS:aBcD123......"`
 
-You may optionally provide a **`keyspace`** (called "namespace" in the LangChain components), which you can manage from the `Data Explorer` tab of your database dashboard. If you wish, you can leave it empty in the prompt below and fall back to a default keyspace.
+你也可以选择提供一个 **`keyspace`**（在 LangChain 组件中称为 “namespace”），可在数据库控制台的 `Data Explorer` 标签页中管理。如果愿意，你可以在下面的提示中将其留空，并回退到默认 keyspace。
 
 ```python
 import getpass
@@ -39,7 +39,7 @@ import getpass
 ASTRA_DB_API_ENDPOINT = input("ASTRA_DB_API_ENDPOINT = ").strip()
 ASTRA_DB_APPLICATION_TOKEN = getpass.getpass("ASTRA_DB_APPLICATION_TOKEN = ").strip()
 
-desired_keyspace = input("(optional) ASTRA_DB_KEYSPACE = ").strip()
+desired_keyspace = input("（可选）ASTRA_DB_KEYSPACE = ").strip()
 if desired_keyspace:
     ASTRA_DB_KEYSPACE = desired_keyspace
 else:
@@ -52,40 +52,40 @@ ASTRA_DB_APPLICATION_TOKEN =  ········
 (optional) ASTRA_DB_KEYSPACE =
 ```
 
-If you want to get best in-class automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果你想为模型调用获得同类最佳的自动化追踪，也可以通过取消下面代码的注释来设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```python
-os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
+os.environ["LANGSMITH_API_KEY"] = getpass.getpass("请输入你的 LangSmith API 密钥：")
 os.environ["LANGSMITH_TRACING"] = "true"
 ```
 
-## Initialization
+## 初始化
 
-There are various ways to create an Astra DB vector store:
+创建 Astra DB 向量存储有多种方式：
 
-#### Method 1: Explicit embeddings
+#### 方法 1：显式嵌入
 
-You can separately instantiate a `langchain_core.embeddings.Embeddings` class and pass it to the `AstraDBVectorStore` constructor, just like with most other LangChain vector stores.
+你可以单独实例化一个 `langchain_core.embeddings.Embeddings` 类，并将其传递给 `AstraDBVectorStore` 构造函数，就像大多数其他 LangChain 向量存储一样。
 
-#### Method 2: Server-side embeddings ('vectorize')
+#### 方法 2：服务端嵌入（“vectorize”）
 
-Alternatively, you can use the [server-side embedding computation](https://docs.datastax.com/en/astra-db-serverless/databases/embedding-generation.html) feature of Astra DB ('vectorize') and simply specify an embedding model when creating the server infrastructure for the store. The embedding computations will then be entirely handled within the database in subsequent read and write operations. (To proceed with this method, you must have enabled the desired embedding integration for your database, as described [in the docs](https://docs.datastax.com/en/astra-db-serverless/databases/embedding-generation.html).)
+或者，你可以使用 Astra DB 的[服务端嵌入计算](https://docs.datastax.com/en/astra-db-serverless/databases/embedding-generation.html)功能（“vectorize”），并在为存储创建服务器基础设施时简单指定一个嵌入模型。之后的读写操作中，嵌入计算将完全在数据库内部处理。（要使用这种方法，你必须按照[文档](https://docs.datastax.com/en/astra-db-serverless/databases/embedding-generation.html)所述，为你的数据库启用所需的嵌入集成。）
 
-#### Method 3: Auto-detect from a pre-existing collection
+#### 方法 3：从已有集合自动检测
 
-You may already have a [collection](https://docs.datastax.com/en/astra-db-serverless/api-reference/collections.html) in your Astra DB, possibly pre-populated with data through other means (e.g. via the Astra UI or a third-party application), and just want to start querying it within LangChain. In this case, the right approach is to enable the `autodetect_collection` mode in the vector store constructor and let the class figure out the details. (Of course, if your collection has no 'vectorize', you still need to provide an @[`Embeddings`] object).
+你的 Astra DB 中可能已经有一个[集合](https://docs.datastax.com/en/astra-db-serverless/api-reference/collections.html)，并且可能已经通过其他方式预先填充了数据（例如通过 Astra UI 或第三方应用），你只是想在 LangChain 中开始查询它。在这种情况下，正确做法是在向量存储构造函数中启用 `autodetect_collection` 模式，让该类自行确定细节。（当然，如果你的集合没有 “vectorize”，你仍然需要提供一个 @[`Embeddings`] 对象。）
 
-#### A note on "hybrid search"
+#### 关于“混合搜索”的说明
 
-Astra DB vector stores support metadata search in vector searches; furthermore, version 0.6 introduced full support for _hybrid search_ through the [findAndRerank](https://docs.datastax.com/en/astra-db-serverless/api-reference/document-methods/find-and-rerank.html) database primitive: documents are retrieved from both a vector-similarity _and_ a keyword-based ("lexical") search, and are then merged through a reranker model. This search strategy, entirely handled on server-side, can boost the accuracy of your results, thus improving the quality of your RAG application. Whenever available, hybrid search is used automatically by the vector store (though you can exert manual control over it if you wish to do so).
+Astra DB 向量存储支持在向量搜索中进行元数据搜索；此外，0.6 版本通过 [findAndRerank](https://docs.datastax.com/en/astra-db-serverless/api-reference/document-methods/find-and-rerank.html) 数据库原语引入了对_混合搜索_的完整支持：文档会同时从向量相似度搜索和基于关键词的（“词法”）搜索中检索出来，然后通过重排序模型合并。这个完全在服务端处理的搜索策略可以提升结果准确性，从而改善你的 RAG 应用质量。只要可用，向量存储会自动使用混合搜索（不过如果你愿意，也可以手动控制它）。
 
-#### Additional information
+#### 更多信息
 
-The `AstraDBVectorStore` can be configured in many ways; see the @[API reference][AstraDBVectorStore] for a full guide covering e.g. asynchronous initialization; non-Astra-DB databases; custom indexing allow-/deny-lists; manual hybrid-search control; and much more.
+`AstraDBVectorStore` 可以通过多种方式进行配置；请参阅 @[API reference][AstraDBVectorStore] 获取完整指南，其中涵盖例如异步初始化、非 Astra DB 数据库、自定义索引允许/拒绝列表、手动混合搜索控制等更多内容。
 
-### Explicit embedding initialization (method 1)
+### 显式嵌入初始化（方法 1）
 
-Instantiate our vector store using an explicit embedding class:
+使用显式嵌入类实例化我们的向量存储：
 
 <EmbeddingTabs/>
 
@@ -109,14 +109,14 @@ vector_store_explicit_embeddings = AstraDBVectorStore(
 )
 ```
 
-### Server-side embedding initialization ("vectorize", method 2)
+### 服务端嵌入初始化（“vectorize”，方法 2）
 
-In this example code, it is assumed that you have
+在这段示例代码中，假设你已经：
 
-- Enabled the OpenAI integration in your Astra DB organization,
-- Added an API Key named `"OPENAI_API_KEY"` to the integration, and scoped it to the database you are using.
+- 在你的 Astra DB 组织中启用了 OpenAI 集成，
+- 向该集成添加了一个名为 `"OPENAI_API_KEY"` 的 API Key，并将其作用范围限定到你正在使用的数据库。
 
-For more details, including instructions to switch provider/model, please consult the [documentation](https://docs.datastax.com/en/astra-db-serverless/databases/embedding-generation.html).
+有关更多详细信息，包括切换提供商/模型的说明，请参阅[文档](https://docs.datastax.com/en/astra-db-serverless/databases/embedding-generation.html)。
 
 ```python
 from astrapy.info import VectorServiceOptions
@@ -138,15 +138,15 @@ vector_store_integrated_embeddings = AstraDBVectorStore(
 )
 ```
 
-### Auto-detect initialization (method 3)
+### 自动检测初始化（方法 3）
 
-You can use this pattern if the collection already exists on the database and your `AstraDBVectorStore` needs to use it (for reads and writes). The LangChain component will inspect the collection and figure out the details.
+如果数据库中已经存在该集合，并且你的 `AstraDBVectorStore` 需要使用它（用于读写），就可以使用这种模式。LangChain 组件会检查该集合并确定相关细节。
 
-This is the recommended approach if the collection has been created and -- most importantly -- populated by tools other than LangChain, for example if the data has been ingested through the Astra DB Web interface.
+如果该集合是由 LangChain 以外的工具创建并且——最重要的是——已填充数据，那么推荐使用这种方法，例如数据是通过 Astra DB Web 界面摄入的情况。
 
-Auto-detect mode cannot coexist with _collection_ settings (such as the similarity metric and such); on the other hand, if no server-side embeddings are employed, one still needs to pass an @[`Embeddings`] object to the constructor.
+自动检测模式不能与_集合_设置（例如相似度度量等）同时使用；另一方面，如果没有使用服务端嵌入，仍然需要向构造函数传入一个 @[`Embeddings`] 对象。
 
-In the following example code, we will "auto-detect" the very same collection that was created by method 2 above ("vectorize"). Hence, no @[`Embeddings`] object needs to be supplied.
+在下面的示例代码中，我们将“自动检测”上面方法 2 创建的同一个集合（“vectorize”）。因此不需要提供 @[`Embeddings`] 对象。
 
 ```python
 vector_store_autodetected = AstraDBVectorStore(
@@ -158,88 +158,87 @@ vector_store_autodetected = AstraDBVectorStore(
 )
 ```
 
-## Manage vector store
+## 管理向量存储
 
-Once you have created your vector store, interact with it by adding and deleting different items.
+创建向量存储后，可以通过添加和删除不同条目来与其交互。
 
-All interactions with the vector store proceed regardless of the initialization method: please **adapt the following cell**, if you desire, to select a vector store you have created and want to put to test.
+无论采用哪种初始化方法，与向量存储的所有交互方式都是一样的：如果你愿意，请**调整下面的单元格**，选择一个你已创建并想要测试的向量存储。
 
 ```python
-# If desired, uncomment a different line here:
+# 如果需要，在这里取消注释其他行：
 
 # vector_store = vector_store_explicit_embeddings
 vector_store = vector_store_integrated_embeddings
 # vector_store = vector_store_autodetected
 ```
 
-### Add items to vector store
+### 向向量存储添加条目
 
-Add documents to the vector store by using the `add_documents` method.
+使用 `add_documents` 方法向向量存储添加文档。
 
-_The "id" field can be supplied separately, in a matching `ids=[...]` parameter to `add_documents`, or even left out entirely to let the store generate IDs._
+_“id” 字段可以单独提供，作为与 `add_documents` 匹配的 `ids=[...]` 参数，也可以完全省略，让存储自动生成 ID。_
 
 ```python
 from langchain_core.documents import Document
 
 documents_to_insert = [
     Document(
-        page_content="ZYX, just another tool in the world, is actually my agent-based superhero",
+        page_content="ZYX，只是世界上的另一个工具，实际上是我基于代理的超级英雄",
         metadata={"source": "tweet"},
         id="entry_00",
     ),
     Document(
-        page_content="I had chocolate chip pancakes and scrambled eggs "
-        "for breakfast this morning.",
+        page_content="今天早上我早餐吃了巧克力碎煎饼和炒鸡蛋。",
         metadata={"source": "tweet"},
         id="entry_01",
     ),
     Document(
-        page_content="The weather forecast for tomorrow is cloudy and "
-        "overcast, with a high of 62 degrees.",
+        page_content="明天的天气预报是多云且阴天，"
+        "最高气温 62 度。",
         metadata={"source": "news"},
         id="entry_02",
     ),
     Document(
-        page_content="Building an exciting new project with LangChain "
-        "- come check it out!",
+        page_content="正在用 LangChain 构建一个令人兴奋的新项目 "
+        "- 快来看看！",
         metadata={"source": "tweet"},
         id="entry_03",
     ),
     Document(
-        page_content="Robbers broke into the city bank and stole $1 million in cash.",
+        page_content="劫匪闯入城市银行，偷走了 100 万美元现金。",
         metadata={"source": "news"},
         id="entry_04",
     ),
     Document(
-        page_content="Thanks to her sophisticated language skills, the agent "
-        "managed to extract strategic information all right.",
+        page_content="凭借她精湛的语言能力，该代理 "
+        "顺利提取了战略信息。",
         metadata={"source": "tweet"},
         id="entry_05",
     ),
     Document(
-        page_content="Is the new iPhone worth the price? Read this review to find out.",
+        page_content="新款 iPhone 值这个价吗？阅读这篇评测来找答案。",
         metadata={"source": "website"},
         id="entry_06",
     ),
     Document(
-        page_content="The top 10 soccer players in the world right now.",
+        page_content="当今世界排名前 10 的足球运动员。",
         metadata={"source": "website"},
         id="entry_07",
     ),
     Document(
-        page_content="LangGraph is the best framework for building stateful, "
-        "agentic applications!",
+        page_content="LangGraph 是构建有状态、"
+        "代理式应用的最佳框架！",
         metadata={"source": "tweet"},
         id="entry_08",
     ),
     Document(
-        page_content="The stock market is down 500 points today due to "
-        "fears of a recession.",
+        page_content="由于对经济衰退的担忧，"
+        "今天股市下跌了 500 点。",
         metadata={"source": "news"},
         id="entry_09",
     ),
     Document(
-        page_content="I have a bad feeling I am going to get deleted :(",
+        page_content="我有种不好的预感，我要被删除了 :(",
         metadata={"source": "tweet"},
         id="entry_10",
     ),
@@ -263,9 +262,9 @@ vector_store.add_documents(documents=documents_to_insert)
  'entry_10']
 ```
 
-### Delete items from vector store
+### 从向量存储删除条目
 
-Delete items by ID by using the `delete` function.
+使用 `delete` 函数按 ID 删除条目。
 
 ```python
 vector_store.delete(ids=["entry_10", "entry_02"])
@@ -275,19 +274,19 @@ vector_store.delete(ids=["entry_10", "entry_02"])
 True
 ```
 
-## Query the vector store
+## 查询向量存储
 
-Once the vector store is created and populated, you can query it (e.g. as part of your chain or agent).
+向量存储创建并填充数据后，就可以查询它（例如作为链或代理的一部分）。
 
-### Query directly
+### 直接查询
 
-#### Similarity search
+#### 相似度搜索
 
-Search for documents similar to a provided text, with additional metadata filters if desired:
+搜索与给定文本相似的文档，并可根据需要添加元数据过滤器：
 
 ```python
 results = vector_store.similarity_search(
-    "LangChain provides abstractions to make working with LLMs easy",
+    "LangChain 提供了抽象，让使用 LLM 更简单",
     k=3,
     filter={"source": "tweet"},
 )
@@ -301,13 +300,13 @@ for res in results:
 * "Thanks to her sophisticated language skills, the agent managed to extract strategic information all right.", metadata={'source': 'tweet'}
 ```
 
-#### Similarity search with score
+#### 带分数的相似度搜索
 
-You can return the similarity score as well:
+你也可以返回相似度分数：
 
 ```python
 results = vector_store.similarity_search_with_score(
-    "LangChain provides abstractions to make working with LLMs easy",
+    "LangChain 提供了抽象，让使用 LLM 更简单",
     k=3,
     filter={"source": "tweet"},
 )
@@ -321,17 +320,17 @@ for res, score in results:
 * [SIM=0.61] "Thanks to her sophisticated language skills, the agent managed to extract strategic information all right.", metadata={'source': 'tweet'}
 ```
 
-#### Specify a different keyword query (requires hybrid search)
+#### 指定不同的关键词查询（需要混合搜索）
 
-> Note: this cell can be run only if the collection supports the [find-and-rerank](https://docs.datastax.com/en/astra-db-serverless/api-reference/document-methods/find-and-rerank.html) command and if the vector store is aware of this fact.
+> 注意：只有当集合支持 [find-and-rerank](https://docs.datastax.com/en/astra-db-serverless/api-reference/document-methods/find-and-rerank.html) 命令，并且向量存储知道这一点时，才能运行此单元格。
 
-If the vector store is using a hybrid-enabled collection and has detected this fact, by default it will use that capability when running searches.
+如果向量存储使用的是启用了混合搜索的集合，并且已经检测到这一点，那么默认情况下，它会在执行搜索时使用该能力。
 
-In that case, the same query text is used for both the vector-similarity and the lexical-based retrieval steps in the find-and-rerank process, _unless you explicitly provide a different query for the latter_:
+在这种情况下，在 find-and-rerank 过程中，同一查询文本会同时用于向量相似度检索步骤和基于词法的检索步骤，_除非你显式为后者提供一个不同的查询_：
 
 ```python
 results = vector_store_autodetected.similarity_search(
-    "LangChain provides abstractions to make working with LLMs easy",
+    "LangChain 提供了抽象，让使用 LLM 更简单",
     k=3,
     filter={"source": "tweet"},
     lexical_query="agent",
@@ -346,47 +345,47 @@ for res in results:
 * "ZYX, just another tool in the world, is actually my agent-based superhero", metadata={'source': 'tweet'}
 ```
 
-_The above example hardcodes the "autodetected" vector store, which has surely inspected the collection and figured out if hybrid is available. Another option is to explicitly supply hybrid-search parameters to the constructor (refer to the API Reference for more details/examples)._
+_上面的示例硬编码使用了 “autodetected” 向量存储，它肯定已经检查过集合，并确定混合搜索是否可用。另一种做法是显式向构造函数提供混合搜索参数（更多细节/示例请参阅 API Reference）。_
 
-#### Other search methods
+#### 其他搜索方法
 
-There are a variety of other search methods that are not covered in this notebook, such as MMR search and search by vector.
+还有多种其他搜索方法未在本 notebook 中介绍，例如 MMR 搜索和按向量搜索。
 
-For a full list of the search modes available in `AstraDBVectorStore` check out the @[API reference][AstraDBVectorStore].
+要查看 `AstraDBVectorStore` 中可用搜索模式的完整列表，请参阅 @[API reference][AstraDBVectorStore]。
 
-### Query by turning into retriever
+### 通过转换为检索器进行查询
 
-You can also make the vector store into a retriever, for easier usage in your chains.
+你也可以将向量存储转换为检索器，以便在链中更轻松地使用。
 
-Transform the vector store into a retriever and invoke it with a simple query + metadata filter:
+将向量存储转换为检索器，并使用简单查询 + 元数据过滤器调用它：
 
 ```python
 retriever = vector_store.as_retriever(
     search_type="similarity_score_threshold",
     search_kwargs={"k": 1, "score_threshold": 0.5},
 )
-retriever.invoke("Stealing from the bank is a crime", filter={"source": "news"})
+retriever.invoke("从银行偷东西是犯罪行为", filter={"source": "news"})
 ```
 
 ```text
 [Document(id='entry_04', metadata={'source': 'news'}, page_content='Robbers broke into the city bank and stole $1 million in cash.')]
 ```
 
-## Usage for retrieval-augmented generation
+## 用于检索增强生成
 
-For guides on how to use this vector store for retrieval-augmented generation (RAG), see the following sections:
+有关如何将此向量存储用于检索增强生成（RAG）的指南，请参阅以下部分：
 
-- [Retrieval docs](/oss/langchain/retrieval)
-- [Build a RAG app with LangChain](/oss/langchain/rag)
+- [检索文档](/oss/langchain/retrieval)
+- [使用 LangChain 构建 RAG 应用](/oss/langchain/rag)
 - [Agentic RAG](/oss/langgraph/agentic-rag)
 
-For more, check out the [complete RAG template using Astra DB](https://github.com/langchain-ai/langchain/tree/master/templates/rag-astradb).
+更多内容，请查看[使用 Astra DB 的完整 RAG 模板](https://github.com/langchain-ai/langchain/tree/master/templates/rag-astradb)。
 
-## Cleanup vector store
+## 清理向量存储
 
-If you want to completely delete the collection from your Astra DB instance, run this.
+如果你想从 Astra DB 实例中彻底删除该集合，请运行下面的代码。
 
-_(You will lose the data you stored in it.)_
+_（你将丢失存储在其中的数据。）_
 
 ```python
 vector_store.delete_collection()
@@ -396,4 +395,4 @@ vector_store.delete_collection()
 
 ## API reference
 
-For detailed documentation of all `AstraDBVectorStore` features and configurations, consult the @[API reference][AstraDBVectorStore].
+有关所有 `AstraDBVectorStore` 功能和配置的详细文档，请参阅 @[API reference][AstraDBVectorStore]。

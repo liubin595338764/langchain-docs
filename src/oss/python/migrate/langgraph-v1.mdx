@@ -1,11 +1,11 @@
 ---
-title: LangGraph v1 migration guide
+title: LangGraph v1 迁移指南
 sidebarTitle: LangGraph v1
 ---
 
-This guide outlines changes in LangGraph v1 and how to migrate from previous versions. For a high-level overview of changes, see the [what's new](/oss/releases/langgraph-v1) page.
+本指南概述了 LangGraph v1 中的变更，以及如何从旧版本迁移。若要了解变更的高层概览，请参阅[新增内容](/oss/releases/langgraph-v1)页面。
 
-To upgrade:
+升级方式：
 
 <CodeGroup>
 ```bash pip
@@ -16,35 +16,35 @@ uv add langgraph langchain-core
 ```
 </CodeGroup>
 
-## Summary of changes
+## 变更摘要
 
-LangGraph v1 is largely backwards compatible with previous versions. The main change is the deprecation of @[`create_react_agent`] in favor of LangChain's new @[`create_agent`] function.
+LangGraph v1 在很大程度上向后兼容旧版本。主要变更是弃用 @[`create_react_agent`]，改为使用 LangChain 新的 @[`create_agent`] 函数。
 
-## Deprecations
+## 弃用项
 
-The following table lists all items deprecated in LangGraph v1:
+下表列出了 LangGraph v1 中弃用的所有项目：
 
-| Deprecated item | Alternative |
+| 弃用项 | 替代方案 |
 |----------------|-------------|
 | `create_react_agent` | @[`langchain.agents.create_agent`][create_agent] |
 | `AgentState` | @[`langchain.agents.AgentState`][AgentState] |
-| `AgentStatePydantic` | `langchain.agents.AgentState` (no more pydantic state) |
+| `AgentStatePydantic` | `langchain.agents.AgentState`（不再有 pydantic 状态） |
 | `AgentStateWithStructuredResponse` | `langchain.agents.AgentState` |
-| `AgentStateWithStructuredResponsePydantic` | `langchain.agents.AgentState` (no more pydantic state) |
+| `AgentStateWithStructuredResponsePydantic` | `langchain.agents.AgentState`（不再有 pydantic 状态） |
 | `HumanInterruptConfig` | `langchain.agents.middleware.human_in_the_loop.InterruptOnConfig` |
 | `ActionRequest` | `langchain.agents.middleware.human_in_the_loop.InterruptOnConfig` |
 | `HumanInterrupt` | `langchain.agents.middleware.human_in_the_loop.HITLRequest` |
-| `ValidationNode` | Tools automatically validate input with @[`create_agent`] |
-| `MessageGraph` | @[`StateGraph`] with a `messages` key, like @[`create_agent`] provides |
+| `ValidationNode` | 工具会通过 @[`create_agent`] 自动验证输入 |
+| `MessageGraph` | 带有 `messages` 键的 @[`StateGraph`]，就像 @[`create_agent`] 提供的那样 |
 
 ## `create_react_agent` → `create_agent`
 
-LangGraph v1 deprecates the @[`create_react_agent`] prebuilt. Use LangChain's @[`create_agent`], which runs on LangGraph and adds a flexible middleware system.
+LangGraph v1 弃用了预构建的 @[`create_react_agent`]。请使用 LangChain 的 @[`create_agent`]，它运行在 LangGraph 之上，并添加了灵活的中间件系统。
 
-See the LangChain v1 docs for details:
+详情请参阅 LangChain v1 文档：
 
-- [Release notes](/oss/releases/langchain-v1#create_agent)
-- [Migration guide](/oss/migrate/langchain-v1#migrate-to-create_agent)
+- [发布说明](/oss/releases/langchain-v1#create_agent)
+- [迁移指南](/oss/migrate/langchain-v1#migrate-to-create_agent)
 
 <CodeGroup>
 ```python v1 (new)
@@ -53,7 +53,7 @@ from langchain.agents import create_agent
 agent = create_agent(  # [!code highlight]
     model,
     tools,
-    system_prompt="You are a helpful assistant.",
+    system_prompt="你是一个乐于助人的助手。",
 )
 ```
 ```python v0 (old)
@@ -62,13 +62,13 @@ from langgraph.prebuilt import create_react_agent
 agent = create_react_agent(  # [!code highlight]
     model,
     tools,
-    prompt="You are a helpful assistant.",  # [!code highlight]
+    prompt="你是一个乐于助人的助手。",  # [!code highlight]
 )
 ```
 </CodeGroup>
 
-## Breaking changes
+## 破坏性变更
 
-### Dropped Python 3.9 support
+### 已停止支持 Python 3.9
 
-All LangChain packages now require **Python 3.10 or higher**. Python 3.9 reached [end of life](https://devguide.python.org/versions/) in October 2025.
+所有 LangChain 包现在都要求使用 **Python 3.10 或更高版本**。Python 3.9 已于 2025 年 10 月达到[生命周期终止](https://devguide.python.org/versions/)。

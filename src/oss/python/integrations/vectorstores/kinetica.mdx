@@ -1,25 +1,25 @@
 ---
-title: "Kinetica vectorstore integration"
-description: "Integrate with the Kinetica VectorStore API vector store using LangChain Python."
+title: "Kinetica 向量存储集成"
+description: "使用 LangChain Python 与 Kinetica VectorStore API 向量存储集成。"
 ---
 
-[Kinetica](https://www.kinetica.com/) is a database with integrated support for vector similarity search.
+[Kinetica](https://www.kinetica.com/) 是一个内置支持向量相似度搜索的数据库。
 
-It supports:
+它支持：
 
-- exact and approximate nearest neighbor search
-- L2 distance, inner product, and cosine distance
+- 精确和近似最近邻搜索
+- L2 距离、内积和余弦距离
 
-This notebook shows how to use the Kinetica vector store (`Kinetica`).
+本笔记本展示了如何使用 Kinetica 向量存储（`Kinetica`）。
 
-This needs an instance of Kinetica which can easily be setup using the instructions given here - [installation instruction](https://www.kinetica.com/developer-edition/).
+这需要一个 Kinetica 实例，可以按照这里给出的说明轻松设置：[安装说明](https://www.kinetica.com/developer-edition/)。
 
 ```python
-# Pip install necessary package
+# 使用 Pip 安装必要的软件包
 pip install -qU langchain-kinetica
 ```
 
-We want to use `OpenAIEmbeddings` so we have to get the OpenAI API Key.
+我们想使用 `OpenAIEmbeddings`，因此需要获取 OpenAI API 密钥。
 
 
 ```python
@@ -29,21 +29,21 @@ import os
 from langchain_openai import OpenAIEmbeddings
 
 if "OPENAI_API_KEY" not in os.environ:
-    os.environ["OPENAI_API_KEY"] = getpass.getpass("OpenAI API Key:")
+    os.environ["OPENAI_API_KEY"] = getpass.getpass("OpenAI API 密钥:")
 
 embeddings = OpenAIEmbeddings(model="text-embedding-3-large")
 ```
 
-You must set the database connection in the following environment variables. If you are using a virtual environment you can set them in the `.env` file of the project:
+你必须在以下环境变量中设置数据库连接。如果你使用的是虚拟环境，可以在项目的 `.env` 文件中设置它们：
 
-* `KINETICA_URL`: Database connection URL (e.g. `http://localhost:9191`)
-* `KINETICA_USER`: Database user
-* `KINETICA_PASSWD`: Secure password.
+* `KINETICA_URL`: 数据库连接 URL（例如 `http://localhost:9191`）
+* `KINETICA_USER`: 数据库用户
+* `KINETICA_PASSWD`: 安全密码。
 
 
 ```python
-# Kinetica needs the connection to the database.
-# Set these environment variables:
+# Kinetica 需要连接到数据库。
+# 设置这些环境变量：
 from gpudb import GPUdb
 
 from langchain_kinetica import KineticaSettings, KineticaVectorstore
@@ -66,56 +66,55 @@ from uuid import uuid4
 from langchain_core.documents import Document
 
 document_1 = Document(
-    page_content="I had chocolate chip pancakes and scrambled eggs for"
-    " breakfast this morning.",
+    page_content="我今天早上早餐吃了巧克力豆煎饼和炒鸡蛋。",
     metadata={"source": "tweet"},
 )
 
 document_2 = Document(
-    page_content="The weather forecast for tomorrow is cloudy and overcast"
-    ", with a high of 62 degrees.",
+    page_content="明天的天气预报是多云阴天"
+    "，最高气温 62 度。",
     metadata={"source": "news"},
 )
 
 document_3 = Document(
-    page_content="Building an exciting new project with LangChain - come check it out!",
+    page_content="正在用 LangChain 构建一个令人兴奋的新项目——快来看看吧！",
     metadata={"source": "tweet"},
 )
 
 document_4 = Document(
-    page_content="Robbers broke into the city bank and stole $1 million in cash.",
+    page_content="劫匪闯入城市银行，偷走了 100 万美元现金。",
     metadata={"source": "news"},
 )
 
 document_5 = Document(
-    page_content="Wow! That was an amazing movie. I can't wait to see it again.",
+    page_content="哇！那真是一部精彩的电影。我迫不及待想再看一遍。",
     metadata={"source": "tweet"},
 )
 
 document_6 = Document(
-    page_content="Is the new iPhone worth the price? Read this review to find out.",
+    page_content="新款 iPhone 值这个价吗？阅读这篇评测来了解答案。",
     metadata={"source": "website"},
 )
 
 document_7 = Document(
-    page_content="The top 10 soccer players in the world right now.",
+    page_content="目前世界排名前 10 的足球运动员。",
     metadata={"source": "website"},
 )
 
 document_8 = Document(
-    page_content="LangGraph is the best framework for building stateful"
-    ", agentic applications!",
+    page_content="LangGraph 是构建有状态"
+    "、智能体应用程序的最佳框架！",
     metadata={"source": "tweet"},
 )
 
 document_9 = Document(
-    page_content="The stock market is down 500 points today due to"
-    " fears of a recession.",
+    page_content="由于担心经济衰退，今天股市下跌了"
+    " 500 点。",
     metadata={"source": "news"},
 )
 
 document_10 = Document(
-    page_content="I have a bad feeling I am going to get deleted :(",
+    page_content="我有种不好的预感，我要被删除了 :(",
     metadata={"source": "tweet"},
 )
 
@@ -150,10 +149,10 @@ uuids
 ```
 
 
-## Similarity search with euclidean distance (Default)
+## 使用欧几里得距离进行相似度搜索（默认）
 
-The Kinetica Module will try to create a table with the name of the collection.
-Make sure that the collection name is unique and the user has the permission to create a table.
+Kinetica 模块会尝试创建一个以集合名称命名的表。
+请确保集合名称是唯一的，并且用户有创建表的权限。
 
 
 ```python
@@ -169,9 +168,9 @@ vectorstore = KineticaVectorstore(
 vectorstore.add_documents(documents=documents, ids=uuids)
 
 print()
-print("Similarity Search")
+print("相似度搜索")
 results = vectorstore.similarity_search(
-    "LangChain provides abstractions to make working with LLMs easy",
+    "LangChain 提供了抽象，让使用 LLM 变得简单",
     k=2,
     filter={"source": "tweet"},
 )
@@ -179,9 +178,9 @@ for res in results:
     print(f"* {res.page_content} [{res.metadata}]")
 
 print()
-print("Similarity search with score")
+print("带分数的相似度搜索")
 results = vectorstore.similarity_search_with_score(
-    "Will it be hot tomorrow?", k=1, emb_filter={"source": "news"}
+    "明天会很热吗？", k=1, emb_filter={"source": "news"}
 )
 for res, score in results:
     print(f"* [SIM={score:3f}] {res.page_content} [{res.metadata}]")
@@ -196,12 +195,12 @@ Similarity search with score
 * [SIM=0.945353] The weather forecast for tomorrow is cloudy and overcast, with a high of 62 degrees. [{'source': 'news'}]
 ```
 
-## Working with vectorstore
+## 使用 vectorstore
 
-### Adding documents
+### 添加文档
 
-Above, we created a vectorstore from scratch. However, often times we want to work with an existing vectorstore.
-In order to do that, we can initialize it directly.
+上面，我们从零开始创建了一个 vectorstore。不过，我们经常希望使用已有的 vectorstore。
+为此，我们可以直接初始化它。
 
 
 ```python
@@ -211,13 +210,13 @@ vectorstore = KineticaVectorstore(
     collection_name=COLLECTION_NAME,
 )
 
-# We can add documents to the existing vectorstore.
+# 我们可以向已有的 vectorstore 添加文档。
 vectorstore.add_documents([Document(page_content="foo")])
 
 docs_with_score = vectorstore.similarity_search_with_score("foo")
 
-print(f"First result: {docs_with_score[0]}")
-print(f"Second result: {docs_with_score[1]}")
+print(f"第一个结果: {docs_with_score[0]}")
+print(f"第二个结果: {docs_with_score[1]}")
 ```
 
 ```text
@@ -225,9 +224,9 @@ First result: (Document(metadata={}, page_content='foo'), 0.0014664357295259833)
 Second result: (Document(metadata={'source': 'tweet'}, page_content='Building an exciting new project with LangChain - come check it out!'), 1.260981559753418)
 ```
 
-### Overriding a vectorstore
+### 覆盖 vectorstore
 
-If you have an existing collection, you override it by doing `from_documents` and setting `pre_delete_collection` = True
+如果你有一个已有集合，可以通过执行 `from_documents` 并将 `pre_delete_collection` 设置为 True 来覆盖它。
 
 
 ```python
@@ -248,7 +247,7 @@ docs_with_score[0]
     1.2609236240386963)
 ```
 
-### Using a VectorStore as a retriever
+### 将 VectorStore 用作检索器
 
 
 ```python

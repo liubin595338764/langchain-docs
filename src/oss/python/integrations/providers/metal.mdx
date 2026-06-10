@@ -1,19 +1,19 @@
 ---
-title: "Metal integrations"
-description: "Integrate with Metal using LangChain Python."
+title: "Metal 集成"
+description: "使用 LangChain Python 与 Metal 集成。"
 ---
 
-This page covers how to use [Metal](https://getmetal.io) within LangChain.
+本页介绍如何在 LangChain 中使用 [Metal](https://getmetal.io)。
 
-## What is metal?
+## 什么是 metal？
 
-Metal is a  managed retrieval & memory platform built for production. Easily index your data into `Metal` and run semantic search and retrieval on it.
+Metal 是一个面向生产环境构建的托管式检索与记忆平台。你可以轻松地将数据索引到 `Metal` 中，并在其上运行语义搜索和检索。
 
-## Quick start
+## 快速开始
 
-Get started by [creating a Metal account](https://app.getmetal.io/signup).
+首先，[创建一个 Metal 账号](https://app.getmetal.io/signup)。
 
-Then, you can easily take advantage of the `MetalRetriever` class to start retrieving your data for semantic search, prompting context, etc. This class takes a `Metal` instance and a dictionary of parameters to pass to the Metal API.
+然后，你可以轻松利用 `MetalRetriever` 类来开始检索你的数据，用于语义搜索、提示词上下文等。该类接收一个 `Metal` 实例，以及一个参数字典，用于传递给 Metal API。
 
 ```python
 from langchain_classic.retrievers import MetalRetriever

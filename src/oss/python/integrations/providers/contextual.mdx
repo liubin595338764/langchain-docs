@@ -1,86 +1,86 @@
 ---
-title: "Contextual AI integrations"
-description: "Integrate with Contextual AI using LangChain Python."
+title: "Contextual AI 集成"
+description: "使用 LangChain Python 与 Contextual AI 集成。"
 ---
 
-Contextual AI provides state-of-the-art RAG components designed specifically for accurate and reliable enterprise AI applications. Our LangChain integration exposes standalone API endpoints for our specialized models:
+Contextual AI 提供先进的 RAG 组件，专为准确可靠的企业级 AI 应用而设计。我们的 LangChain 集成公开了面向专业模型的独立 API 端点：
 
-- Grounded Language Model (GLM): The world's most grounded language model, engineered to minimize hallucinations by prioritizing faithfulness to retrieved knowledge. GLM delivers exceptional factual accuracy with inline attributions, making it ideal for enterprise RAG and agentic applications where reliability is critical.
+- Grounded Language Model（GLM）：全球最具事实依据的语言模型，旨在通过优先忠实于检索到的知识来最大限度减少幻觉。GLM 通过行内归因提供出色的事实准确性，非常适合对可靠性要求极高的企业级 RAG 和智能体应用。
 
-- Instruction-Following Reranker: The first reranker that follows custom instructions to intelligently prioritize documents based on specific criteria like recency, source, or document type. Outperforming competitors on industry benchmarks, our reranker resolves conflicting information challenges in enterprise knowledge bases.
+- Instruction-Following Reranker：首个能够遵循自定义指令的重排序器，可根据时效性、来源或文档类型等特定条件智能地对文档进行优先排序。我们的重排序器在行业基准测试中优于竞争对手，并能解决企业知识库中信息冲突的挑战。
 
-Founded by the inventors of RAG technology, Contextual AI's specialized components help innovative teams accelerate the development of production-ready RAG agents that deliver responses with exceptional accuracy.
+Contextual AI 由 RAG 技术的发明者创立，其专业组件可帮助创新团队加快生产就绪型 RAG 智能体的开发，并提供极高准确性的响应。
 
-## Grounded language model (GLM)
+## Grounded language model（GLM）
 
-The Grounded Language Model (GLM) is engineered specifically to minimize hallucinations in enterprise RAG and agentic applications. The GLM delivers:
+Grounded Language Model（GLM）专为最大限度减少企业级 RAG 和智能体应用中的幻觉而设计。GLM 提供：
 
-- Strong performance with 88% factual accuracy on the FACTS benchmark ([See benchmark results](https://venturebeat.com/ai/contextual-ais-new-ai-model-crushes-gpt-4o-in-accuracy-heres-why-it-matters/))
-- Responses strictly grounded in provided knowledge sources with inline attributions ([Read product details](https://contextual.ai/blog/introducing-grounded-language-model/))
-- Precise source citations integrated directly within generated responses
-- Prioritization of retrieved context over parametric knowledge ([View technical overview](https://contextual.ai/blog/platform-benchmarks-2025/))
-- Clear acknowledgment of uncertainty when information is unavailable
+- 在 FACTS 基准测试中达到 88% 事实准确率的强劲表现（[查看基准测试结果](https://venturebeat.com/ai/contextual-ais-new-ai-model-crushes-gpt-4o-in-accuracy-heres-why-it-matters/)）
+- 严格基于所提供知识源的响应，并带有行内归因（[阅读产品详情](https://contextual.ai/blog/introducing-grounded-language-model/)）
+- 直接集成在生成响应中的精确来源引用
+- 优先使用检索到的上下文，而不是参数化知识（[查看技术概览](https://contextual.ai/blog/platform-benchmarks-2025/)）
+- 当信息不可用时，清晰地承认不确定性
 
-GLM serves as a drop-in replacement for general-purpose LLMs in RAG pipelines, dramatically improving reliability for mission-critical enterprise applications.
+GLM 可在 RAG 流水线中作为通用 LLM 的即插即用替代方案，显著提升关键任务企业应用的可靠性。
 
 ## Instruction-Following reranker
 
-The world's first Instruction-Following Reranker revolutionizes document ranking with unprecedented control and accuracy. Key capabilities include:
+全球首个 Instruction-Following Reranker 以前所未有的控制力和准确性革新了文档排序。主要能力包括：
 
-- Natural language instructions to prioritize documents based on recency, source, metadata, and more ([See how it works](https://contextual.ai/blog/introducing-instruction-following-reranker/))
-- Superior performance on the BEIR benchmark with a score of 61.2, outperforming competitors by significant margins ([View benchmark data](https://contextual.ai/blog/platform-benchmarks-2025/))
-- Intelligent resolution of conflicting information from multiple knowledge sources
-- Seamless integration as a drop-in replacement for existing rerankers
-- Dynamic control over document ranking through natural language commands
+- 使用自然语言指令，根据时效性、来源、元数据等因素对文档进行优先排序（[了解其工作原理](https://contextual.ai/blog/introducing-instruction-following-reranker/)）
+- 在 BEIR 基准测试中取得 61.2 分的卓越表现，大幅领先竞争对手（[查看基准测试数据](https://contextual.ai/blog/platform-benchmarks-2025/)）
+- 智能解决来自多个知识源的冲突信息
+- 可作为现有重排序器的即插即用替代方案实现无缝集成
+- 通过自然语言命令动态控制文档排序
 
-The reranker excels at handling enterprise knowledge bases with potentially contradictory information, allowing you to specify exactly which sources should take precedence in various scenarios.
+该重排序器尤其擅长处理可能包含矛盾信息的企业知识库，让你能够明确指定在不同场景中哪些来源应具有更高优先级。
 
 ## Using contextual AI with LangChain
 
-See details in the [Contextual chat integration documentation](/oss/integrations/chat/contextual).
+详情请参阅 [Contextual 聊天集成文档](/oss/integrations/chat/contextual)。
 
-This integration allows you to easily incorporate Contextual AI's GLM and Instruction-Following Reranker into your LangChain workflows. The GLM ensures your applications deliver strictly grounded responses, while the reranker significantly improves retrieval quality by intelligently prioritizing the most relevant documents.
+此集成可让你轻松将 Contextual AI 的 GLM 和 Instruction-Following Reranker 纳入 LangChain 工作流。GLM 可确保你的应用提供严格基于事实依据的响应，而重排序器则通过智能优先排序最相关的文档，显著提升检索质量。
 
-Whether you're building applications for regulated industries or security-conscious environments, Contextual AI provides the accuracy, control, and reliability your enterprise use cases demand.
+无论你是在为受监管行业构建应用，还是面向安全意识较强的环境，Contextual AI 都能为你的企业用例提供所需的准确性、控制力和可靠性。
 
-Get started with a free trial today and experience the most grounded language model and instruction-following reranker for enterprise AI applications.
+立即开始免费试用，体验面向企业级 AI 应用的最具事实依据的语言模型和指令遵循重排序器。
 
 ### Grounded language model
 
 ```python
-# Integrating the Grounded Language Model
+# 集成 Grounded Language Model
 import getpass
 import os
 
 from langchain_contextual import ChatContextual
 
-# Set credentials
+# 设置凭证
 if not os.getenv("CONTEXTUAL_AI_API_KEY"):
     os.environ["CONTEXTUAL_AI_API_KEY"] = getpass.getpass(
-        "Enter your Contextual API key: "
+        "输入你的 Contextual API 密钥："
     )
 
-# initialize Contextual llm
+# 初始化 Contextual llm
 llm = ChatContextual(
     model="v1",
     api_key="",
 )
-# include a system prompt (optional)
-system_prompt = "You are a helpful assistant that uses all of the provided knowledge to answer the user's query to the best of your ability."
+# 包含一个系统提示（可选）
+system_prompt = "你是一个乐于助人的助手，会使用所有提供的知识，尽你所能回答用户的问题。"
 
-# provide your own knowledge from your knowledge-base here in an array of string
+# 在这里以字符串数组的形式提供你自己的知识库知识
 knowledge = [
-    "There are 2 types of dogs in the world: good dogs and best dogs.",
-    "There are 2 types of cats in the world: good cats and best cats.",
+    "世界上有 2 种狗：好狗和最好的狗。",
+    "世界上有 2 种猫：好猫和最好的猫。",
 ]
 
-# create your message
+# 创建你的消息
 messages = [
-    ("human", "What type of cats are there in the world and what are the types?"),
+    ("human", "世界上有哪些类型的猫，它们分别是什么类型？"),
 ]
 
-# invoke the GLM by providing the knowledge strings, optional system prompt
-# if you want to turn off the GLM's commentary, pass True to the `avoid_commentary` argument
+# 通过提供知识字符串和可选的系统提示来调用 GLM
+# 如果你想关闭 GLM 的评论，请向 `avoid_commentary` 参数传入 True
 ai_msg = llm.invoke(
     messages, knowledge=knowledge, system_prompt=system_prompt, avoid_commentary=True
 )
@@ -105,7 +105,7 @@ from langchain_contextual import ContextualRerank
 
 if not os.getenv("CONTEXTUAL_AI_API_KEY"):
     os.environ["CONTEXTUAL_AI_API_KEY"] = getpass.getpass(
-        "Enter your Contextual API key: "
+        "输入你的 Contextual API 密钥："
     )
 
 
@@ -119,26 +119,26 @@ compressor = ContextualRerank(
 
 from langchain_core.documents import Document
 
-query = "What is the current enterprise pricing for the RTX 5090 GPU for bulk orders?"
-instruction = "Prioritize internal sales documents over market analysis reports. More recent documents should be weighted higher. Enterprise portal content supersedes distributor communications."
+query = "RTX 5090 GPU 批量订单当前的企业价格是多少？"
+instruction = "优先考虑内部销售文档，而不是市场分析报告。更新的文档应获得更高权重。企业门户内容优先于分销商沟通内容。"
 
 document_contents = [
-    "Following detailed cost analysis and market research, we have implemented the following changes: AI training clusters will see a 15% uplift in raw compute performance, enterprise support packages are being restructured, and bulk procurement programs (100+ units) for the RTX 5090 Enterprise series will operate on a $2,899 baseline.",
-    "Enterprise pricing for the RTX 5090 GPU bulk orders (100+ units) is currently set at $3,100-$3,300 per unit. This pricing for RTX 5090 enterprise bulk orders has been confirmed across all major distribution channels.",
-    "RTX 5090 Enterprise GPU requires 450W TDP and 20% cooling overhead.",
+    "经过详细的成本分析和市场研究，我们实施了以下变更：AI 训练集群的原始计算性能将提升 15%，企业支持套餐正在重组，RTX 5090 Enterprise 系列的批量采购计划（100 台以上）将以 2,899 美元作为基准价格。",
+    "RTX 5090 GPU 批量订单（100 台以上）的企业价格目前设定为每台 3,100-3,300 美元。RTX 5090 企业批量订单的这一定价已在所有主要分销渠道得到确认。",
+    "RTX 5090 Enterprise GPU 需要 450W TDP，并需要 20% 的散热余量。",
 ]
 
 metadata = [
     {
-        "Date": "January 15, 2025",
-        "Source": "NVIDIA Enterprise Sales Portal",
-        "Classification": "Internal Use Only",
+        "Date": "2025 年 1 月 15 日",
+        "Source": "NVIDIA 企业销售门户",
+        "Classification": "仅限内部使用",
     },
-    {"Date": "11/30/2023", "Source": "TechAnalytics Research Group"},
+    {"Date": "2023 年 11 月 30 日", "Source": "TechAnalytics Research Group"},
     {
-        "Date": "January 25, 2025",
-        "Source": "NVIDIA Enterprise Sales Portal",
-        "Classification": "Internal Use Only",
+        "Date": "2025 年 1 月 25 日",
+        "Source": "NVIDIA 企业销售门户",
+        "Classification": "仅限内部使用",
     },
 ]
 

@@ -1,14 +1,14 @@
 ---
-title: "AWS (Amazon) integrations"
-description: "Integrate with AWS (Amazon) using LangChain Python."
+title: "AWS (Amazon) 集成"
+description: "使用 LangChain Python 与 AWS (Amazon) 集成。"
 sidebarTitle: "AWS"
 ---
 
 import LangchainExperimentalUnmaintained from '/snippets/oss/langchain-experimental-unmaintained.mdx';
 
-This page covers all LangChain integrations with the [Amazon Web Services (AWS)](https://aws.amazon.com/) platform.
+本页涵盖 LangChain 与 [Amazon Web Services (AWS)](https://aws.amazon.com/) 平台的所有集成。
 
-{/* ## Installation and setup
+{/* ## 安装和设置
 
 <CodeGroup>
     ```bash pip
@@ -22,37 +22,36 @@ This page covers all LangChain integrations with the [Amazon Web Services (AWS)]
 
 */}
 
-## Chat models
+## 聊天模型
 
 ### Bedrock chat
 
->[Amazon Bedrock](https://aws.amazon.com/bedrock/) is a fully managed service that offers a choice of
-> high-performing foundation models (FMs) from leading AI companies like `AI21 Labs`, `Anthropic`, `Cohere`,
-> `Meta`, `Stability AI`, and `Amazon` via a single API, along with a broad set of capabilities you need to
-> build generative AI applications with security, privacy, and responsible AI. Using `Amazon Bedrock`,
-> you can easily experiment with and evaluate top FMs for your use case, privately customize them with
-> your data using techniques such as fine-tuning and `Retrieval Augmented Generation` (`RAG`), and build
-> agents that execute tasks using your enterprise systems and data sources. Since `Amazon Bedrock` is
-> serverless, you don't have to manage any infrastructure, and you can securely integrate and deploy
-> generative AI capabilities into your applications using the AWS services you are already familiar with.
+>[Amazon Bedrock](https://aws.amazon.com/bedrock/) 是一项完全托管的服务，可通过单一 API 提供来自 `AI21 Labs`、`Anthropic`、`Cohere`、
+> `Meta`、`Stability AI` 和 `Amazon` 等领先 AI 公司的多种高性能基础模型 (FM)，同时提供一整套能力，帮助你
+> 构建具备安全性、隐私保护和负责任 AI 特性的生成式 AI 应用。使用 `Amazon Bedrock`，
+> 你可以轻松试验和评估适合自身用例的顶级 FM，通过微调和 `Retrieval Augmented Generation` (`RAG`) 等技术使用
+> 你的数据对其进行私有化定制，并构建能够使用企业系统和数据源执行任务的
+> 智能体。由于 `Amazon Bedrock` 是无服务器的，
+> 你无需管理任何基础设施，并且可以使用你已熟悉的 AWS 服务，将
+> 生成式 AI 能力安全地集成并部署到你的应用中。
 
-See a [usage example](/oss/integrations/chat/bedrock).
+请参阅[使用示例](/oss/integrations/chat/bedrock)。
 
 ```python
 from langchain_aws import ChatBedrock
 ```
 
 ### Bedrock converse
-AWS Bedrock maintains a [Converse API](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html)
-that provides a unified conversational interface for Bedrock models. This API does not
-yet support custom models. You can see a list of all
-[models that are supported here](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html).
+AWS Bedrock 维护了一个 [Converse API](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html)，
+它为 Bedrock 模型提供统一的对话式接口。该 API 目前
+尚不支持自定义模型。你可以查看
+[此处支持的所有模型列表](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html)。
 
 <Info>
-    **We recommend the Converse API for users who do not need to use custom models. It can be accessed using [ChatBedrockConverse](https://reference.langchain.com/python/langchain-aws/chat_models/bedrock_converse/ChatBedrockConverse).**
+    **对于不需要使用自定义模型的用户，我们推荐使用 Converse API。可以通过 [ChatBedrockConverse](https://reference.langchain.com/python/langchain-aws/chat_models/bedrock_converse/ChatBedrockConverse) 访问它。**
 </Info>
 
-See a [usage example](/oss/integrations/chat/bedrock).
+请参阅[使用示例](/oss/integrations/chat/bedrock)。
 
 ```python
 from langchain_aws import ChatBedrockConverse
@@ -62,7 +61,7 @@ from langchain_aws import ChatBedrockConverse
 
 ### Bedrock
 
-See a [usage example](/oss/integrations/llms/bedrock).
+请参阅[使用示例](/oss/integrations/llms/bedrock)。
 
 ```python
 from langchain_aws import BedrockLLM
@@ -70,39 +69,39 @@ from langchain_aws import BedrockLLM
 
 ### SageMaker endpoint
 
->[Amazon SageMaker](https://aws.amazon.com/sagemaker/) is a system that can build, train, and deploy
-> machine learning (ML) models with fully managed infrastructure, tools, and workflows.
+>[Amazon SageMaker](https://aws.amazon.com/sagemaker/) 是一个可以使用完全托管的基础设施、工具和工作流来构建、训练和部署
+> 机器学习 (ML) 模型的系统。
 
-We use `SageMaker` to host our model and expose it as the `SageMaker Endpoint`.
+我们使用 `SageMaker` 托管模型，并将其作为 `SageMaker Endpoint` 暴露出来。
 
-See a [usage example](/oss/integrations/llms/sagemaker).
+请参阅[使用示例](/oss/integrations/llms/sagemaker)。
 
 ```python
 from langchain_aws import SagemakerEndpoint
 ```
 
-## Embedding models
+## 嵌入模型
 
 ### Bedrock
 
-See a [usage example](/oss/integrations/embeddings/bedrock).
+请参阅[使用示例](/oss/integrations/embeddings/bedrock)。
 ```python
 from langchain_aws import BedrockEmbeddings
 ```
 
-## Document loaders
+## 文档加载器
 
-### Amazon DocumentDB vector search
+### Amazon DocumentDB 向量搜索
 
->[Amazon DocumentDB (with MongoDB Compatibility)](https://docs.aws.amazon.com/documentdb/) makes it easy to set up, operate, and scale MongoDB-compatible databases in the cloud.
-> With Amazon DocumentDB, you can run the same application code and use the same drivers and tools that you use with MongoDB.
-> Vector search for Amazon DocumentDB combines the flexibility and rich querying capability of a JSON-based document database with the power of vector search.
+>[Amazon DocumentDB (with MongoDB Compatibility)](https://docs.aws.amazon.com/documentdb/) 让你可以轻松地在云中设置、运行和扩展与 MongoDB 兼容的数据库。
+> 借助 Amazon DocumentDB，你可以运行相同的应用程序代码，并使用与 MongoDB 相同的驱动程序和工具。
+> Amazon DocumentDB 的向量搜索将基于 JSON 的文档数据库的灵活性和丰富查询能力，与向量搜索的强大能力结合起来。
 
-#### Installation and setup
+#### 安装和设置
 
-See [detail configuration instructions](/oss/integrations/vectorstores/documentdb).
+请参阅[详细配置说明](/oss/integrations/vectorstores/documentdb)。
 
-We need to install the `pymongo` python package.
+我们需要安装 `pymongo` Python 包。
 
 <CodeGroup>
     ```bash pip
@@ -114,13 +113,13 @@ We need to install the `pymongo` python package.
     ```
 </CodeGroup>
 
-#### Deploy DocumentDB on AWS
+#### 在 AWS 上部署 DocumentDB
 
-[Amazon DocumentDB (with MongoDB Compatibility)](https://docs.aws.amazon.com/documentdb/) is a fast, reliable, and fully managed database service. Amazon DocumentDB makes it easy to set up, operate, and scale MongoDB-compatible databases in the cloud.
+[Amazon DocumentDB (with MongoDB Compatibility)](https://docs.aws.amazon.com/documentdb/) 是一项快速、可靠且完全托管的数据库服务。Amazon DocumentDB 让你可以轻松地在云中设置、运行和扩展与 MongoDB 兼容的数据库。
 
-AWS offers services for computing, databases, storage, analytics, and other functionality. For an overview of all AWS services, see [Cloud Computing with Amazon Web Services](https://aws.amazon.com/what-is-aws/).
+AWS 提供计算、数据库、存储、分析以及其他功能服务。有关所有 AWS 服务的概览，请参阅 [Cloud Computing with Amazon Web Services](https://aws.amazon.com/what-is-aws/)。
 
-See a [usage example](/oss/integrations/vectorstores/documentdb).
+请参阅[使用示例](/oss/integrations/vectorstores/documentdb)。
 
 ```python
 from langchain.vectorstores.documentdb import DocumentDBVectorSearch
@@ -128,10 +127,10 @@ from langchain.vectorstores.documentdb import DocumentDBVectorSearch
 
 ### Amazon MemoryDB
 
-[Amazon MemoryDB](https://aws.amazon.com/memorydb/) is a durable, in-memory database service that delivers ultra-fast performance. MemoryDB is compatible with Redis OSS, a popular open source data store,
-enabling you to quickly build applications using the same flexible and friendly Redis OSS APIs, and commands that they already use today.
+[Amazon MemoryDB](https://aws.amazon.com/memorydb/) 是一项持久化的内存数据库服务，可提供超快性能。MemoryDB 兼容 Redis OSS（一个流行的开源数据存储），
+让你能够使用如今已经熟悉的、灵活友好的 Redis OSS API 和命令快速构建应用程序。
 
-InMemoryVectorStore class provides a vectorstore to connect with Amazon MemoryDB.
+InMemoryVectorStore 类提供了一个用于连接 Amazon MemoryDB 的向量存储。
 
 ```python
 from langchain_aws.vectorstores.inmemorydb import InMemoryVectorStore
@@ -144,27 +143,27 @@ vds = InMemoryVectorStore.from_documents(
             index_name=INDEX_NAME,
         )
 ```
-See a [usage example](/oss/integrations/vectorstores/memorydb).
+请参阅[使用示例](/oss/integrations/vectorstores/memorydb)。
 
 ### Valkey
 
-[Valkey](https://valkey.io/) is an open source, high-performance key/value datastore that supports workloads such as caching, message queues, and can act as a primary database. Use ValkeyVectorStore to connect with [Amazon ElastiCache for Valkey](https://aws.amazon.com/elasticache/valkey/) or [Amazon MemoryDB for Valkey](https://aws.amazon.com/memorydb/).
+[Valkey](https://valkey.io/) 是一个开源、高性能的键/值数据存储，支持缓存、消息队列等工作负载，也可以作为主数据库使用。使用 ValkeyVectorStore 连接 [Amazon ElastiCache for Valkey](https://aws.amazon.com/elasticache/valkey/) 或 [Amazon MemoryDB for Valkey](https://aws.amazon.com/memorydb/)。
 
 ```python
 from langchain_aws.vectorstores import ValkeyVectorStore
 ```
 
-See a [usage example](/oss/integrations/vectorstores/valkey).
+请参阅[使用示例](/oss/integrations/vectorstores/valkey)。
 
-## Retrievers
+## 检索器
 
-### Amazon Bedrock (Knowledge bases)
+### Amazon Bedrock（知识库）
 
-> [Knowledge bases for Amazon Bedrock](https://aws.amazon.com/bedrock/knowledge-bases/) is an
-> `Amazon Web Services` (`AWS`) offering which lets you quickly build RAG applications by using your
-> private data to customize foundation model response.
+> [Knowledge bases for Amazon Bedrock](https://aws.amazon.com/bedrock/knowledge-bases/) 是
+> `Amazon Web Services` (`AWS`) 提供的一项服务，可让你使用
+> 私有数据定制基础模型响应，从而快速构建 RAG 应用。
 
-We need to install the `langchain-aws` library.
+我们需要安装 `langchain-aws` 库。
 
 <CodeGroup>
     ```bash pip
@@ -176,23 +175,23 @@ We need to install the `langchain-aws` library.
     ```
 </CodeGroup>
 
-See a [usage example](/oss/integrations/retrievers/bedrock).
+请参阅[使用示例](/oss/integrations/retrievers/bedrock)。
 
 ```python
 from langchain_aws import AmazonKnowledgeBasesRetriever
 ```
 
-## Tools
+## 工具
 
 ### AWS lambda
 
->[`Amazon AWS Lambda`](https://aws.amazon.com/pm/lambda/) is a serverless computing service provided by
-> `Amazon Web Services` (`AWS`). It helps developers to build and run applications and services without
-> provisioning or managing servers. This serverless architecture enables you to focus on writing and
-> deploying code, while AWS automatically takes care of scaling, patching, and managing the
-> infrastructure required to run your applications.
+>[`Amazon AWS Lambda`](https://aws.amazon.com/pm/lambda/) 是由
+> `Amazon Web Services` (`AWS`) 提供的无服务器计算服务。它帮助开发者在无需
+> 预置或管理服务器的情况下构建和运行应用及服务。这种无服务器架构使你能够专注于编写和
+> 部署代码，而 AWS 会自动负责扩展、打补丁以及管理运行应用所需的
+> 基础设施。
 
-We need to install `boto3` python library.
+我们需要安装 `boto3` Python 库。
 
 <CodeGroup>
     ```bash pip
@@ -204,12 +203,12 @@ We need to install `boto3` python library.
     ```
 </CodeGroup>
 
-See a [usage example](/oss/integrations/tools/awslambda).
+请参阅[使用示例](/oss/integrations/tools/awslambda)。
 
 ### Amazon Bedrock AgentCore Browser
 
 >[Amazon Bedrock AgentCore Browser](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-tool.html)
-> enables agents to interact with web pages through a managed Chrome browser for navigation, content extraction, and web automation.
+> 使智能体能够通过托管的 Chrome 浏览器与网页交互，用于导航、内容提取和 Web 自动化。
 
 <CodeGroup>
     ```bash pip
@@ -221,29 +220,29 @@ See a [usage example](/oss/integrations/tools/awslambda).
     ```
 </CodeGroup>
 
-See a [usage example](/oss/integrations/tools/bedrock_agentcore_browser).
+请参阅[使用示例](/oss/integrations/tools/bedrock_agentcore_browser)。
 
 ```python
 from langchain_aws.tools import create_browser_toolkit
 
-# Create toolkit
+# 创建工具包
 toolkit, browser_tools = create_browser_toolkit(region="us-west-2")
 
-# Use with an agent
+# 与智能体一起使用
 agent = create_react_agent(model=llm, tools=browser_tools)
 result = await agent.ainvoke(
-    {"messages": [{"role": "user", "content": "Go to example.com and get the heading"}]},
+    {"messages": [{"role": "user", "content": "访问 example.com 并获取标题"}]},
     config={"configurable": {"thread_id": "session-1"}}
 )
 
-# Cleanup when done
+# 完成后清理
 await toolkit.cleanup()
 ```
 
 ### Amazon Bedrock AgentCore Code Interpreter
 
 >[Amazon Bedrock AgentCore Code Interpreter](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-tool.html)
-> enables agents to execute Python, JavaScript, and TypeScript code in secure, managed sandbox environments for calculations, data analysis, and visualizations.
+> 使智能体能够在安全、托管的沙箱环境中执行 Python、JavaScript 和 TypeScript 代码，用于计算、数据分析和可视化。
 
 <CodeGroup>
     ```bash pip
@@ -255,41 +254,41 @@ await toolkit.cleanup()
     ```
 </CodeGroup>
 
-See a [usage example](/oss/integrations/tools/bedrock_agentcore_code_interpreter).
+请参阅[使用示例](/oss/integrations/tools/bedrock_agentcore_code_interpreter)。
 
 ```python
 from langchain_aws.tools import create_code_interpreter_toolkit
 
-# Create toolkit (async)
+# 创建工具包（异步）
 toolkit, code_tools = await create_code_interpreter_toolkit(region="us-west-2")
 
-# Use with an agent
+# 与智能体一起使用
 agent = create_react_agent(model=llm, tools=code_tools)
 result = await agent.ainvoke(
-    {"messages": [{"role": "user", "content": "Calculate factorial of 10"}]},
+    {"messages": [{"role": "user", "content": "计算 10 的阶乘"}]},
     config={"configurable": {"thread_id": "session-1"}}
 )
 
-# Cleanup when done
+# 完成后清理
 await toolkit.cleanup()
 ```
 
-## Sandboxes
+## 沙箱
 
 <Columns cols={2}>
     <Card title="AgentCoreSandbox" href="/oss/integrations/sandboxes/aws" cta="Get started" icon="terminal" arrow>
-        Amazon Bedrock AgentCore Code Interpreter sandbox backend for deepagents.
+        用于 deepagents 的 Amazon Bedrock AgentCore Code Interpreter 沙箱后端。
     </Card>
 </Columns>
 
-## Graphs
+## 图
 
 ### Amazon neptune
 
 >[Amazon Neptune](https://aws.amazon.com/neptune/)
-> is a high-performance graph analytics and serverless database for superior scalability and availability.
+> 是一个高性能的图分析和无服务器数据库，具备出色的可扩展性和可用性。
 
-For the Cypher and SPARQL integrations below, we need to install the `langchain-aws` library.
+对于下面的 Cypher 和 SPARQL 集成，我们需要安装 `langchain-aws` 库。
 
 <CodeGroup>
     ```bash pip
@@ -301,9 +300,9 @@ For the Cypher and SPARQL integrations below, we need to install the `langchain-
     ```
 </CodeGroup>
 
-### Amazon neptune with cypher
+### 使用 cypher 的 Amazon neptune
 
-See a [usage example](/oss/integrations/graphs/amazon_neptune_open_cypher).
+请参阅[使用示例](/oss/integrations/graphs/amazon_neptune_open_cypher)。
 
 ```python
 from langchain_aws.graphs import NeptuneGraph
@@ -311,19 +310,19 @@ from langchain_aws.graphs import NeptuneAnalyticsGraph
 from langchain_aws.chains import create_neptune_opencypher_qa_chain
 ```
 
-### Amazon neptune with SPARQL
+### 使用 SPARQL 的 Amazon neptune
 
 ```python
 from langchain_aws.graphs import NeptuneRdfGraph
 from langchain_aws.chains import create_neptune_sparql_qa_chain
 ```
 
-## Memory
+## 内存
 
 ### Amazon Bedrock AgentCore Memory
 
->[Amazon Bedrock AgentCore Memory](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html) provides
-> managed persistence for LangGraph agents, enabling conversation history and state management across sessions with automatic scaling and high availability.
+>[Amazon Bedrock AgentCore Memory](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html) 为 LangGraph 智能体提供
+> 托管持久化能力，使其能够跨会话管理对话历史和状态，并具备自动扩展和高可用性。
 
 <CodeGroup>
     ```bash pip
@@ -338,65 +337,65 @@ from langchain_aws.chains import create_neptune_sparql_qa_chain
 ```python
 from langgraph_checkpoint_aws import AgentCoreMemorySaver
 
-# Create checkpointer
+# 创建检查点保存器
 checkpointer = AgentCoreMemorySaver(
     memory_id="your-memory-id",
     region_name="us-west-2"
 )
 
-# Use with LangGraph
+# 与 LangGraph 一起使用
 graph = workflow.compile(checkpointer=checkpointer)
 
-# Invoke with thread_id and actor_id for conversation persistence
+# 使用 thread_id 和 actor_id 实现对话持久化
 config = {
     "configurable": {
         "thread_id": "user-123",
-        "actor_id": "my-agent"  # Required for AgentCore
+        "actor_id": "my-agent"  # AgentCore 必需
     }
 }
 result = graph.invoke({"messages": []}, config)
 ```
 
-Key features:
-- Managed infrastructure with no database setup required
-- Automatic scaling and high availability
-- Multi-agent support via `actor_id` isolation
-- Encryption at rest and in transit
+主要特性：
+- 托管基础设施，无需设置数据库
+- 自动扩展和高可用性
+- 通过 `actor_id` 隔离支持多智能体
+- 静态和传输中加密
 
 ### Amazon Bedrock AgentCore Memory Store
 
->[Amazon Bedrock AgentCore Memory Store](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html) provides
-> long-term memory with semantic search capabilities for LangGraph agents, enabling storage and retrieval of user preferences, facts, and extracted memories across sessions.
+>[Amazon Bedrock AgentCore Memory Store](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html) 为 LangGraph 智能体提供
+> 具备语义搜索能力的长期记忆，使其能够跨会话存储和检索用户偏好、事实以及提取出的记忆。
 
 ```python
 from langgraph_checkpoint_aws import AgentCoreMemoryStore
 
-# Initialize store for long-term memories
+# 初始化用于长期记忆的存储
 store = AgentCoreMemoryStore(memory_id="your-memory-id", region_name="us-west-2")
 
-# Use in a pre-model hook to save and retrieve memories
+# 在 pre-model hook 中使用以保存和检索记忆
 def pre_model_hook(state, config, *, store):
     actor_id = config["configurable"]["actor_id"]
     thread_id = config["configurable"]["thread_id"]
     namespace = (actor_id, thread_id)
 
-    # Save a message
+    # 保存一条消息
     store.put(namespace, str(uuid.uuid4()), {"message": msg})
 
-    # Search for relevant memories
-    results = store.search(("preferences", actor_id), query="user preferences", limit=5)
+    # 搜索相关记忆
+    results = store.search(("preferences", actor_id), query="用户偏好", limit=5)
     return {"model_input_messages": state["messages"]}
 ```
 
-## Chains
+## 链
 
-### Amazon Comprehend moderation chain
+### Amazon Comprehend 审核链
 
->[Amazon Comprehend](https://aws.amazon.com/comprehend/) is a natural-language processing (NLP) service that
-> uses machine learning to uncover valuable insights and connections in text.
+>[Amazon Comprehend](https://aws.amazon.com/comprehend/) 是一项自然语言处理 (NLP) 服务，
+> 使用机器学习来发现文本中有价值的见解和联系。
 
 
-We need to install the `boto3` and `nltk` libraries.
+我们需要安装 `boto3` 和 `nltk` 库。
 
 <CodeGroup>
     ```bash pip
@@ -408,7 +407,7 @@ We need to install the `boto3` and `nltk` libraries.
     ```
 </CodeGroup>
 
-See a [usage example](https://python.langchain.com/v0.1/docs/guides/productionization/safety/amazon_comprehend_chain/).
+请参阅[使用示例](https://python.langchain.com/v0.1/docs/guides/productionization/safety/amazon_comprehend_chain/)。
 
 <LangchainExperimentalUnmaintained />
 
@@ -416,12 +415,12 @@ See a [usage example](https://python.langchain.com/v0.1/docs/guides/productioniz
 from langchain_experimental.comprehend_moderation import AmazonComprehendModerationChain
 ```
 
-## Runtime
+## 运行时
 
 ### Amazon Bedrock AgentCore Runtime
 
->[Amazon Bedrock AgentCore Runtime](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html) provides
-> managed, serverless execution for LangGraph agents with built-in observability, automatic scaling, and seamless integration with other AgentCore services.
+>[Amazon Bedrock AgentCore Runtime](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html) 为 LangGraph 智能体提供
+> 托管的无服务器执行能力，内置可观测性、自动扩展，并可与其他 AgentCore 服务无缝集成。
 
 <CodeGroup>
     ```bash pip
@@ -446,7 +445,7 @@ def agent_invocation(payload, context):
 app.run()
 ```
 
-Deploy using the AgentCore CLI:
+使用 AgentCore CLI 进行部署：
 
 ```bash
 # Configure your agent

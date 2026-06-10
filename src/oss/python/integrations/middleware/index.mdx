@@ -1,48 +1,48 @@
 ---
-title: "Middleware integrations"
-sidebarTitle: Middleware
-description: "Integrate with middleware using LangChain Python."
+title: "中间件集成"
+sidebarTitle: 中间件
+description: "使用 LangChain Python 与中间件集成。"
 ---
 
-Browse available middleware for different providers or contribute your own to the ecosystem. Learn more about how middleware works in the [middleware overview](/oss/langchain/middleware/overview) and how to use middleware with Deep Agents in the [Deep Agents docs](/oss/deepagents/customization#middleware).
+浏览不同提供商可用的中间件，或向生态系统贡献你自己的中间件。请在[中间件概览](/oss/langchain/middleware/overview)中了解中间件的工作原理，并在 [Deep Agents 文档](/oss/deepagents/customization#middleware)中了解如何将中间件与 Deep Agents 一起使用。
 
-## Share your middleware
+## 分享你的中间件
 
-Middleware enables context engineering, harness customization, and runtime safety controls. It is a useful extension point in LangChain and we love highlighting what the community builds with it:
+中间件支持上下文工程、工具链定制和运行时安全控制。它是 LangChain 中一个很有用的扩展点，我们也很乐意展示社区基于它构建的内容：
 
 <CardGroup cols={2}>
     <Card title="Add an official integration" icon="package" href="/oss/contributing/implement-langchain#middleware">
-        Follow the contributing guide to build and publish a middleware package.
+        按照贡献指南构建并发布一个中间件包。
     </Card>
     <Card title="Share a community middleware" icon="users" href="https://github.com/langchain-ai/docs">
-        Open a PR to the docs repo to add your middleware to the table below.
+        向文档仓库提交 PR，将你的中间件添加到下方表格中。
     </Card>
 </CardGroup>
 
-## Official integrations
+## 官方集成
 
-| Provider | Middleware available | Source |
+| 提供商 | 可用中间件 | 来源 |
 |------------|-------------|--------|
-| [Anthropic](/oss/integrations/middleware/anthropic) | Prompt caching, bash tool, text editor, memory, and file search | [`langchain-ai/langchain`](https://github.com/langchain-ai/langchain/tree/master/libs/partners/anthropic) |
-| [AWS](/oss/integrations/middleware/aws) | Prompt caching | [`langchain-ai/langchain-aws`](https://github.com/langchain-ai/langchain-aws/tree/main/libs/aws) |
-| [Microsoft Foundry](/oss/integrations/middleware/azure_ai) | Text moderation, image moderation, prompt shield, protected material, and groundedness | [`langchain-ai/langchain-azure`](https://github.com/langchain-ai/langchain-azure/tree/main/libs/azure-ai) |
-| [OpenAI](/oss/integrations/middleware/openai) | Content moderation | [`langchain-ai/langchain`](https://github.com/langchain-ai/langchain/tree/master/libs/partners/openai) |
+| [Anthropic](/oss/integrations/middleware/anthropic) | 提示缓存、bash 工具、文本编辑器、内存和文件搜索 | [`langchain-ai/langchain`](https://github.com/langchain-ai/langchain/tree/master/libs/partners/anthropic) |
+| [AWS](/oss/integrations/middleware/aws) | 提示缓存 | [`langchain-ai/langchain-aws`](https://github.com/langchain-ai/langchain-aws/tree/main/libs/aws) |
+| [Microsoft Foundry](/oss/integrations/middleware/azure_ai) | 文本审核、图像审核、提示防护、受保护材料和事实依据性 | [`langchain-ai/langchain-azure`](https://github.com/langchain-ai/langchain-azure/tree/main/libs/azure-ai) |
+| [OpenAI](/oss/integrations/middleware/openai) | 内容审核 | [`langchain-ai/langchain`](https://github.com/langchain-ai/langchain/tree/master/libs/partners/openai) |
 
-## Community integrations
+## 社区集成
 
 <Warning>
-Community middleware is user-contributed and unverified. LangChain does not review or endorse these integrations; use them at your own risk.
+社区中间件由用户贡献，未经验证。LangChain 不会审查或认可这些集成；请自行承担使用风险。
 </Warning>
 
-| Middleware | Description | Source |
+| 中间件 | 描述 | 来源 |
 |-----------|-------------|--------|
-| [Cisco AI Defense](https://github.com/cisco-ai-defense/ai-defense-langchain-middleware) | Runtime security inspection | [`cisco-ai-defense/ai-defense-langchain-middleware`](https://github.com/cisco-ai-defense/ai-defense-langchain-middleware) |
-| [compact-middleware](https://github.com/emanueleielo/compact-middleware) | Claude Code's compaction engine as LangChain middleware. Multi-level context compaction for long-running agents. | [`emanueleielo/compact-middleware`](https://github.com/emanueleielo/compact-middleware) |
-| [langchain-collapse](https://github.com/johanity/langchain-collapse) | Preventive context management. Collapses consecutive tool-call groups before they fill the context window. | [`johanity/langchain-collapse`](https://github.com/johanity/langchain-collapse) |
-| [langchain-task-steering](https://github.com/edvinhallvaxhiu/langchain-task-steering) | Implicit state-machine middleware for ordered task pipelines with per-task tool scoping, dynamic prompt injection, and composable completion validation. | [`edvinhallvaxhiu/langchain-task-steering`](https://github.com/edvinhallvaxhiu/langchain-task-steering) |
-| [advisor-middleware](https://github.com/emanueleielo/advisor-middleware) | Claude Code's advisor pattern as LangChain middleware. Pairs a fast executor model with a powerful advisor model that intervenes only on critical decisions. | [`emanueleielo/advisor-middleware`](https://github.com/emanueleielo/advisor-middleware) |
-| [langchain-router](https://github.com/johanity/langchain-router) | Phase-based model routing. Routes execution turns to a fast model, keeps the primary for planning and recovery. | [`johanity/langchain-router`](https://github.com/johanity/langchain-router) |
-| [CopilotKit](/oss/langchain/frontend/integrations/copilotkit) | CopilotKit `CopilotKitMiddleware` and FastAPI bridge for [Deep Agents](/oss/deepagents/overview), `create_agent` graphs, AG-UI, and the React and runtime clients. | [`CopilotKit/CopilotKit`](https://github.com/CopilotKit/CopilotKit) |
-| [eager-tools](https://github.com/cloudthinker-ai/eager-tools) | Reduces agent wall-clock latency by dispatching each tool call the moment its streaming block closes, overlapping tool execution with LLM generation. | [`cloudthinker-ai/eager-tools`](https://github.com/cloudthinker-ai/eager-tools) |
-| [NoPII](https://github.com/Enigma-Vault/NoPII/tree/main/integrations/langchain-nopii-middleware) | Runtime PII tokenization. Detects personal data in outbound prompts, replaces it with deterministic vault tokens before the request reaches the LLM, and restores the original values in the response. | [`Enigma-Vault/NoPII`](https://github.com/Enigma-Vault/NoPII/tree/main/integrations/langchain-nopii-middleware) |
-| [langgraph-state-machine](https://github.com/mahmoud661/langgraph-state-machine) | Section-based flow control for LangGraph React agents. Divides conversations into discrete phases with scoped tools, prompts, auto-transitions, branching, and optional per-section LLM override. | [`mahmoud661/langgraph-state-machine`](https://github.com/mahmoud661/langgraph-state-machine) |
+| [Cisco AI Defense](https://github.com/cisco-ai-defense/ai-defense-langchain-middleware) | 运行时安全检查 | [`cisco-ai-defense/ai-defense-langchain-middleware`](https://github.com/cisco-ai-defense/ai-defense-langchain-middleware) |
+| [compact-middleware](https://github.com/emanueleielo/compact-middleware) | 将 Claude Code 的压缩引擎作为 LangChain 中间件。为长时间运行的智能体提供多级上下文压缩。 | [`emanueleielo/compact-middleware`](https://github.com/emanueleielo/compact-middleware) |
+| [langchain-collapse](https://github.com/johanity/langchain-collapse) | 预防性上下文管理。在连续的工具调用组填满上下文窗口之前将其折叠。 | [`johanity/langchain-collapse`](https://github.com/johanity/langchain-collapse) |
+| [langchain-task-steering](https://github.com/edvinhallvaxhiu/langchain-task-steering) | 用于有序任务流水线的隐式状态机中间件，支持按任务限定工具范围、动态提示注入和可组合的完成验证。 | [`edvinhallvaxhiu/langchain-task-steering`](https://github.com/edvinhallvaxhiu/langchain-task-steering) |
+| [advisor-middleware](https://github.com/emanueleielo/advisor-middleware) | 将 Claude Code 的顾问模式作为 LangChain 中间件。将快速执行器模型与强大的顾问模型配对，后者只在关键决策时介入。 | [`emanueleielo/advisor-middleware`](https://github.com/emanueleielo/advisor-middleware) |
+| [langchain-router](https://github.com/johanity/langchain-router) | 基于阶段的模型路由。将执行轮次路由到快速模型，并保留主模型用于规划和恢复。 | [`johanity/langchain-router`](https://github.com/johanity/langchain-router) |
+| [CopilotKit](/oss/langchain/frontend/integrations/copilotkit) | CopilotKit `CopilotKitMiddleware` 以及面向 [Deep Agents](/oss/deepagents/overview)、`create_agent` 图、AG-UI、React 和运行时客户端的 FastAPI 桥接。 | [`CopilotKit/CopilotKit`](https://github.com/CopilotKit/CopilotKit) |
+| [eager-tools](https://github.com/cloudthinker-ai/eager-tools) | 在每个工具调用的流式块关闭时立即派发该工具调用，让工具执行与 LLM 生成重叠，从而降低智能体的实际等待延迟。 | [`cloudthinker-ai/eager-tools`](https://github.com/cloudthinker-ai/eager-tools) |
+| [NoPII](https://github.com/Enigma-Vault/NoPII/tree/main/integrations/langchain-nopii-middleware) | 运行时 PII 令牌化。检测出站提示中的个人数据，在请求到达 LLM 之前将其替换为确定性的保险库令牌，并在响应中恢复原始值。 | [`Enigma-Vault/NoPII`](https://github.com/Enigma-Vault/NoPII/tree/main/integrations/langchain-nopii-middleware) |
+| [langgraph-state-machine](https://github.com/mahmoud661/langgraph-state-machine) | 面向 LangGraph React 智能体的基于章节的流程控制。将对话划分为离散阶段，并支持限定范围的工具、提示、自动转换、分支，以及可选的按章节 LLM 覆盖。 | [`mahmoud661/langgraph-state-machine`](https://github.com/mahmoud661/langgraph-state-machine) |

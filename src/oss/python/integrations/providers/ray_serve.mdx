@@ -1,56 +1,56 @@
 ---
-title: "Ray serve integrations"
-description: "Integrate with Ray serve using LangChain Python."
+title: "Ray Serve 集成"
+description: "使用 LangChain Python 与 Ray Serve 集成。"
 ---
 
-[Ray Serve](https://docs.ray.io/en/latest/serve/index.html) is a scalable model serving library for building online inference APIs. Serve is particularly well suited for system composition, enabling you to build a complex inference service consisting of multiple chains and business logic all in Python code.
+[Ray Serve](https://docs.ray.io/en/latest/serve/index.html) 是一个可扩展的模型服务库，用于构建在线推理 API。Serve 特别适合系统组合，让你可以完全用 Python 代码构建由多条链和业务逻辑组成的复杂推理服务。
 
-## Goal of this notebook
+## 本笔记本的目标
 
-This notebook shows a simple example of how to deploy an OpenAI chain into production. You can extend it to deploy your own self-hosted models where you can easily define amount of hardware resources (GPUs and CPUs) needed to run your model in production efficiently. Read more about available options including autoscaling in the Ray Serve [documentation](https://docs.ray.io/en/latest/serve/getting_started.html).
+本笔记本展示了一个简单示例，说明如何将 OpenAI 链部署到生产环境。你可以在此基础上扩展，部署自己的自托管模型，并且可以轻松定义在生产环境中高效运行模型所需的硬件资源数量（GPU 和 CPU）。你可以在 Ray Serve [文档](https://docs.ray.io/en/latest/serve/getting_started.html)中阅读更多可用选项，包括自动扩缩容。
 
-## Setup ray serve
+## 设置 ray serve
 
-Install ray with `pip install ray[serve]`.
+使用 `pip install ray[serve]` 安装 ray。
 
-## General skeleton
+## 通用骨架
 
-The general skeleton for deploying a service is the following:
+部署服务的通用骨架如下：
 
 ```python
-# 0: Import ray serve and request from starlette
+# 0：从 starlette 导入 ray serve 和 request
 from ray import serve
 from starlette.requests import Request
 
 
-# 1: Define a Ray Serve deployment.
+# 1：定义一个 Ray Serve 部署。
 @serve.deployment
 class LLMServe:
     def __init__(self) -> None:
-        # All the initialization code goes here
+        # 所有初始化代码都放在这里
         pass
 
     async def __call__(self, request: Request) -> str:
-        # You can parse the request here
-        # and return a response
-        return "Hello World"
+        # 你可以在这里解析请求
+        # 并返回响应
+        return "你好，世界"
 
 
-# 2: Bind the model to deployment
+# 2：将模型绑定到部署
 deployment = LLMServe.bind()
 
-# 3: Run the deployment
+# 3：运行部署
 serve.api.run(deployment)
 ```
 
 ```python
-# Shutdown the deployment
+# 关闭部署
 serve.api.shutdown()
 ```
 
-## Example of deploying and OpenAI chain with custom prompts
+## 使用自定义提示词部署 OpenAI 链的示例
 
-Get an OpenAI API key from the [OpenAI API keys page](https://platform.openai.com/account/api-keys). By running the following code, you will be asked to provide your API key.
+从 [OpenAI API keys 页面](https://platform.openai.com/account/api-keys)获取 OpenAI API 密钥。运行以下代码后，系统会要求你提供 API 密钥。
 
 ```python
 from langchain_classic.chains import LLMChain
@@ -68,9 +68,9 @@ OPENAI_API_KEY = getpass()
 @serve.deployment
 class DeployLLM:
     def __init__(self):
-        # We initialize the LLM, template and the chain here
+        # 我们在这里初始化 LLM、模板和链
         llm = OpenAI(openai_api_key=OPENAI_API_KEY)
-        template = "Question: {question}\n\nAnswer: Let's think step by step."
+        template = "问题：{question}\n\n答案：让我们一步一步思考。"
         prompt = PromptTemplate.from_template(template)
         self.chain = LLMChain(llm=llm, prompt=prompt)
 
@@ -78,36 +78,36 @@ class DeployLLM:
         return self.chain(text)
 
     async def __call__(self, request: Request):
-        # 1. Parse the request
+        # 1. 解析请求
         text = request.query_params["text"]
-        # 2. Run the chain
+        # 2. 运行链
         resp = self._run_chain(text)
-        # 3. Return the response
+        # 3. 返回响应
         return resp["text"]
 ```
 
-Now we can bind the deployment.
+现在我们可以绑定部署。
 
 ```python
-# Bind the model to deployment
+# 将模型绑定到部署
 deployment = DeployLLM.bind()
 ```
 
-We can assign the port number and host when we want to run the deployment.
+当我们想要运行部署时，可以指定端口号和主机。
 
 ```python
-# Example port number
+# 示例端口号
 PORT_NUMBER = 8282
-# Run the deployment
+# 运行部署
 serve.api.run(deployment, port=PORT_NUMBER)
 ```
 
-Now that service is deployed on port `localhost:8282` we can send a post request to get the results back.
+现在服务已经部署在 `localhost:8282` 端口上，我们可以发送一个 post 请求来获取结果。
 
 ```python
 import requests
 
-text = "What NFL team won the Super Bowl in the year Justin Beiber was born?"
+text = "贾斯汀·比伯出生那一年，哪支 NFL 球队赢得了超级碗？"
 response = requests.post(f"http://localhost:{PORT_NUMBER}/?text={text}")
 print(response.content.decode())
 ```

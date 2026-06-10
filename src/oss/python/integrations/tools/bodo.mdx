@@ -1,55 +1,54 @@
 ---
-title: "Bodo DataFrames integration"
-description: "Integrate with the Bodo DataFrames tool using LangChain Python."
+title: "Bodo DataFrames 集成"
+description: "使用 LangChain Python 与 Bodo DataFrames 工具集成。"
 ---
 
-This notebook gives an overview of how to create agents and perform question answering over large datasets
-with the [langchain-bodo](https://pypi.org/project/langchain-bodo/) integration package, which uses [Bodo DataFrames](https://github.com/bodo-ai/Bodo) and the `Python` agent under the hood.
+本笔记本概述了如何通过 [langchain-bodo](https://pypi.org/project/langchain-bodo/) 集成包创建代理，并在大型数据集上执行问答。
+该集成包在底层使用 [Bodo DataFrames](https://github.com/bodo-ai/Bodo) 和 `Python` 代理。
 
-Bodo DataFrames is a high performance DataFrame library that can automatically accelerate and scale
-Pandas code with a simple import change (see examples below). Because of it's strong Pandas compatibility, Bodo DataFrames
-enables LLMs, which are typically good at generating Pandas code, to answer questions about larger
-datasets more efficiently and scales generated code beyond the limitations of Pandas.
+Bodo DataFrames 是一个高性能 DataFrame 库，只需简单更改导入方式，就能自动加速并扩展
+Pandas 代码（见下面的示例）。由于它与 Pandas 高度兼容，Bodo DataFrames
+让通常擅长生成 Pandas 代码的 LLM 能够更高效地回答有关更大数据集的问题，并将生成的代码扩展到 Pandas 的限制之外。
 
-**NOTE: The `Python` agent executes LLM generated Python code - this can be bad if the LLM generated Python code is harmful. Use cautiously.**
+**注意：`Python` 代理会执行 LLM 生成的 Python 代码——如果 LLM 生成的 Python 代码有害，这可能会带来风险。请谨慎使用。**
 
-## Setup
+## 设置
 
-Before running examples, copy the [titanic dataset](https://raw.githubusercontent.com/pandas-dev/pandas/main/doc/data/titanic.csv)
-and save locally as `titanic.csv`.
+运行示例之前，请复制 [titanic dataset](https://raw.githubusercontent.com/pandas-dev/pandas/main/doc/data/titanic.csv)，
+并在本地保存为 `titanic.csv`。
 
-Installing langchain-bodo will also install dependencies Bodo and Pandas:
+安装 langchain-bodo 也会安装依赖项 Bodo 和 Pandas：
 
 ```bash pip
 pip install --quiet -U langchain-bodo langchain-openai
 ```
 
-### Credentials
+### 凭证
 
-Bodo DataFrames is free and does not require additional credentials.
-The examples use OpenAI models, if not already configured, set your OPENAI_API_KEY:
+Bodo DataFrames 是免费的，不需要额外凭证。
+这些示例使用 OpenAI 模型，如果尚未配置，请设置你的 OPENAI_API_KEY：
 
 ```python
 import getpass
 import os
 
 if not os.environ.get("OPENAI_API_KEY"):
-    os.environ["OPENAI_API_KEY"] = getpass.getpass("Open AI API key:\n")
+    os.environ["OPENAI_API_KEY"] = getpass.getpass("Open AI API 密钥：\n")
 ```
 
-## Creating and invoking agents
+## 创建并调用代理
 
-The following examples are borrowed from [the Pandas DataFrames agent notebook](/oss/integrations/tools/pandas) with some modifications to highlight key differences.
+以下示例借鉴自 [Pandas DataFrames 代理笔记本](/oss/integrations/tools/pandas)，并做了一些修改以突出关键差异。
 
-This first example shows how you can directly pass Bodo DataFrame to `create_bodo_dataframes_agent` and
-ask a simple question.
+第一个示例展示了如何将 Bodo DataFrame 直接传递给 `create_bodo_dataframes_agent`，
+并提出一个简单问题。
 
 ```python
 from langchain.agents.agent_types import AgentType
 from langchain_bodo import create_bodo_dataframes_agent
 from langchain_openai import ChatOpenAI
 
-# Path to local titanic data
+# 本地 titanic 数据的路径
 datapath = "titanic.csv"
 ```
 
@@ -60,9 +59,9 @@ from langchain_openai import OpenAI
 df = pd.read_csv(datapath)
 ```
 
-## Using `ZERO_SHOT_REACT_DESCRIPTION`
+## 使用 `ZERO_SHOT_REACT_DESCRIPTION`
 
-This shows how to initialize the agent using the `ZERO_SHOT_REACT_DESCRIPTION` agent type.
+这里展示了如何使用 `ZERO_SHOT_REACT_DESCRIPTION` 代理类型初始化代理。
 
 ```python
 agent = create_bodo_dataframes_agent(
@@ -70,9 +69,9 @@ agent = create_bodo_dataframes_agent(
 )
 ```
 
-## Using OpenAI functions
+## 使用 OpenAI functions
 
-This shows how to initialize the agent using the OPENAI_FUNCTIONS agent type. Note that this is an alternative to the above.
+这里展示了如何使用 OPENAI_FUNCTIONS 代理类型初始化代理。请注意，这是上面方法的另一种选择。
 
 ```python
 agent = create_bodo_dataframes_agent(
@@ -85,7 +84,7 @@ agent = create_bodo_dataframes_agent(
 ```
 
 ```python
-agent.invoke("how many rows are there?")
+agent.invoke("有多少行？")
 ```
 
 ```text
@@ -99,21 +98,20 @@ Invoking: `python_repl_ast` with `{'query': 'len(df)'}`
 ```
 
 ```python
-{'input': 'how many rows are there?', 'output': 'There are 891 rows in the dataframe.'}
+{'input': '有多少行？', 'output': 'dataframe 中有 891 行。'}
 ```
 
-## Creating and invoking agents with bodo DataFrames and preprocessing
+## 使用 Bodo DataFrames 和预处理创建并调用代理
 
-This example shows a slightly more complex use case of passing a Bodo DataFrame to `create_bodo_dataframes_agent`
-with some additional preprocessing.
-Since Bodo DataFrames are lazily evaluated, you can potentially save on computation if not all columns
-are needed to answer the question. Note that the DataFrame(s) passed to the agent can also be
-larger than the available memory.
+这个示例展示了一个稍微复杂一些的用例：将 Bodo DataFrame 传递给 `create_bodo_dataframes_agent`，
+并进行一些额外的预处理。
+由于 Bodo DataFrames 是惰性求值的，如果并非所有列都需要用于回答问题，你就有可能节省计算量。
+请注意，传递给代理的 DataFrame 也可以大于可用内存。
 
 ```python
 df2 = df[["Age", "Pclass", "Survived", "Fare"]]
 
-# Potentially expensive computation using df.apply:
+# 使用 df.apply 的潜在高开销计算：
 df2["Age"] = df2.apply(lambda x: x["Age"] if x["Pclass"] == 3 else 0, axis=1)
 
 agent = create_bodo_dataframes_agent(
@@ -122,8 +120,8 @@ agent = create_bodo_dataframes_agent(
 ```
 
 ```python
-# The bdf["Age"] column is lazy and will not evaluate unless explicitly used by the agent.
-agent.invoke("Out of the people who survived, what was their average fare?")
+# bdf["Age"] 列是惰性的，除非代理显式使用，否则不会求值。
+agent.invoke("在幸存者中，他们的平均票价是多少？")
 ```
 
 ```text
@@ -137,23 +135,23 @@ Final Answer: 48.39540760233917
 ```
 
 ```python
-{'input': 'Out of the people who survived, what was their average fare?', 'output': '48.39540760233917'}
+{'input': '在幸存者中，他们的平均票价是多少？', 'output': '48.39540760233917'}
 ```
 
-## Multi DataFrame example
+## 多 DataFrame 示例
 
-You can also pass multiple DataFrames to the agent.
-Note that while Bodo DataFrames supports most common compute intensive operations in Pandas,
-if the agent generates code that is not currently supported (see warnings below), the DataFrames
-will be converted back to Pandas to prevent errors.
+你也可以向代理传递多个 DataFrame。
+请注意，虽然 Bodo DataFrames 支持 Pandas 中大多数常见的计算密集型操作，
+但如果代理生成了当前尚不支持的代码（见下面的警告），这些 DataFrame
+将被转换回 Pandas 以避免错误。
 
-Refer to the [Bodo DataFrames API documentation](https://docs.bodo.ai/latest/api_docs/dataframe_lib/) for more details about the currently supported features.
+有关当前支持功能的更多详细信息，请参阅 [Bodo DataFrames API documentation](https://docs.bodo.ai/latest/api_docs/dataframe_lib/)。
 
 ```python
 agent = create_bodo_dataframes_agent(
     OpenAI(temperature=0), [df, df2], verbose=True, allow_dangerous_code=True
 )
-agent.invoke("how many rows in the age column are different?")
+agent.invoke("age 列中有多少行不同？")
 ```
 
 ```text
@@ -176,15 +174,14 @@ Final Answer: 359
 ```
 
 ```python
-{'input': 'how many rows in the age column are different?', 'output': '359'}
+{'input': 'age 列中有多少行不同？', 'output': '359'}
 ```
 
-## Optimizing agent invocation with `number_of_head_rows`
+## 使用 `number_of_head_rows` 优化代理调用
 
-By default, the head of the DataFrame(s) are embedded into the prompt as a markdown table.
-Since Bodo DataFrames are lazily evaluated, this head operation can be optimized, but can
-still be slow in some cases. As an optimization, you can set number of rows in
-the head to 0 so that no evaluation occurs during prompting.
+默认情况下，DataFrame 的 head 会作为 markdown 表格嵌入到提示词中。
+由于 Bodo DataFrames 是惰性求值的，这个 head 操作可以被优化，但在某些情况下仍然可能很慢。
+作为一种优化方式，你可以将 head 中的行数设置为 0，这样在构建提示词时就不会发生求值。
 
 ```python
 agent = create_bodo_dataframes_agent(
@@ -194,7 +191,7 @@ agent = create_bodo_dataframes_agent(
     number_of_head_rows=0,
     allow_dangerous_code=True,
 )
-agent.invoke("What is the average age of all female passengers?")
+agent.invoke("所有女性乘客的平均年龄是多少？")
 ```
 
 ```text
@@ -208,13 +205,13 @@ Final Answer: 27.915708812260537
 ```
 
 ```python
-{'input': 'What is the average age of all female passengers?', 'output': '27.915708812260537'}
+{'input': '所有女性乘客的平均年龄是多少？', 'output': '27.915708812260537'}
 ```
 
-## Passing pandas DataFrames
+## 传入 pandas DataFrames
 
-You can also pass one or more Pandas DataFrames to `create_bodo_dataframes_agent`. The DataFrame(s) will
-be converted to Bodo before being passed to the agent.
+你也可以将一个或多个 Pandas DataFrames 传递给 `create_bodo_dataframes_agent`。这些 DataFrame
+会在传递给代理之前转换为 Bodo。
 
 ```python
 import pandas
@@ -227,7 +224,7 @@ agent = create_bodo_dataframes_agent(
 ```
 
 ```python
-agent.invoke("What is the square root of the average age?")
+agent.invoke("平均年龄的平方根是多少？")
 ```
 
 ```text
@@ -247,11 +244,11 @@ Final Answer: 5.449689683556195
 ```
 
 ```python
-{'input': 'What is the square root of the average age?', 'output': '5.449689683556195'}
+{'input': '平均年龄的平方根是多少？', 'output': '5.449689683556195'}
 ```
 
 ---
 
-## API reference
+## API 参考
 
 [Bodo DataFrames API documentation](https://docs.bodo.ai/latest/api_docs/dataframe_lib/)

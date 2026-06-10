@@ -1,40 +1,40 @@
 ---
-title: "PGVectorStore integration"
-description: "Integrate with the PGVectorStore using LangChain Python."
+title: "PGVectorStore 集成"
+description: "使用 LangChain Python 与 PGVectorStore 集成。"
 ---
 
-`PGVectorStore` is an implementation of a LangChain vectorstore using `postgres` as the backend.
+`PGVectorStore` 是基于 `postgres` 作为后端的 LangChain 向量存储的一种实现。
 
-This notebook goes over how to use the `PGVectorStore` API.
+本笔记将介绍如何使用 `PGVectorStore` API。
 
-The code lives in an integration package called: [langchain-postgres](https://github.com/langchain-ai/langchain-postgres/).
+相关代码位于一个名为 [langchain-postgres](https://github.com/langchain-ai/langchain-postgres/) 的集成包中。
 
-## Setup
+## 环境准备
 
-This package requires a PostgreSQL database with the `pgvector` extension.
+此软件包需要安装 `pgvector` 扩展的 PostgreSQL 数据库。
 
-You can run the following command to spin up a container for a `pgvector` enabled Postgres instance:
+你可以运行以下命令来启动一个已启用 `pgvector` 的 Postgres 实例容器：
 
 ```shell
 docker run --name pgvector-container -e POSTGRES_USER=langchain -e POSTGRES_PASSWORD=langchain -e POSTGRES_DB=langchain -p 6024:5432 -d pgvector/pgvector:pg16
 ```
 
-### Install
+### 安装
 
-Install the integration library, `langchain-postgres`.
+安装集成库 `langchain-postgres`。
 
 ```python
 pip install -qU  langchain-postgres
-# This notebook also requires the following dependencies
+# 本笔记还需要以下依赖
 pip install -qU  langchain-core langchain-cohere sqlalchemy
 ```
 
-### Set your Postgres values
+### 设置你的 Postgres 连接值
 
-Set your Postgres values to test the functionality in this notebook against a Postgres instance.
+设置你的 Postgres 连接值，以便在本笔记中测试与 Postgres 实例的功能。
 
 ```python
-# @title Set your values or use the defaults to connect to Docker { display-mode: "form" }
+# @title 设置你的值或使用默认值连接到 Docker { display-mode: "form" }
 POSTGRES_USER = "langchain"  # @param {type: "string"}
 POSTGRES_PASSWORD = "langchain"  # @param {type: "string"}
 POSTGRES_HOST = "localhost"  # @param {type: "string"}
@@ -44,27 +44,27 @@ TABLE_NAME = "vectorstore"  # @param {type: "string"}
 VECTOR_SIZE = 1024  # @param {type: "int"}
 ```
 
-## Initialization
+## 初始化
 
-### PGEngine connection pool
+### PGEngine 连接池
 
-One of the requirements and arguments to establish PostgreSQL as a vector store is a `PGEngine` object. The `PGEngine`  configures a shared connection pool  to your Postgres database. This is an industry best practice to manage number of connections and to reduce latency through cached database connections.
+将 PostgreSQL 用作向量存储的一个必备条件和参数是提供一个 `PGEngine` 对象。`PGEngine` 会配置一个到你的 Postgres 数据库的共享连接池。这是业界最佳实践，用于管理连接数量，并通过缓存数据库连接来减少延迟。
 
-`PGVectorStore` can be used with the `asyncpg` and `psycopg3` drivers.
+`PGVectorStore` 可与 `asyncpg` 和 `psycopg3` 驱动一起使用。
 
-To create a `PGEngine` using `PGEngine.from_connection_string()` you need to provide:
+要使用 `PGEngine.from_connection_string()` 方法创建 `PGEngine`，你需要提供：
 
-1. `url` : Connection string using the `postgresql+asyncpg` driver.
+1. `url`：使用 `postgresql+asyncpg` 驱动格式的连接字符串。
 
-**Note:** This tutorial demonstrates the async interface. All async methods have corresponding sync methods.
+**注意：** 本教程演示的是异步接口。所有异步方法都有对应的同步方法。
 
 ```python
-# See docker command above to launch a Postgres instance with pgvector enabled.
+# 参见上面的 docker 命令来启动一个已启用 pgvector 的 Postgres 实例。
 CONNECTION_STRING = (
     f"postgresql+asyncpg://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}"
     f":{POSTGRES_PORT}/{POSTGRES_DB}"
 )
-# To use psycopg3 driver, set your connection string to `postgresql+psycopg://`
+# 要使用 psycopg3 驱动，请将连接字符串设置为 `postgresql+psycopg://`
 ```
 
 ```python
@@ -73,14 +73,14 @@ from langchain_postgres import PGEngine
 pg_engine = PGEngine.from_connection_string(url=CONNECTION_STRING)
 ```
 
-To create a `PGEngine` using `PGEngine.from_engine()` you need to provide:
+要使用 `PGEngine.from_engine()` 创建 `PGEngine`，你需要提供：
 
-1. `engine` : An object of `AsyncEngine`
+1. `engine`：一个 `AsyncEngine` 对象
 
 ```python
 from sqlalchemy.ext.asyncio import create_async_engine
 
-# Create an SQLAlchemy Async Engine
+# 创建一个 SQLAlchemy 异步引擎 (Async Engine)
 engine = create_async_engine(
     CONNECTION_STRING,
 )
@@ -88,11 +88,11 @@ engine = create_async_engine(
 pg_engine = PGEngine.from_engine(engine=engine)
 ```
 
-### Initialize a table
+### 初始化表
 
-The `PGVectorStore` class requires a database table. The `PGEngine` engine has a helper method `ainit_vectorstore_table()` that can be used to create a table with the proper schema for you.
+`PGVectorStore` 类需要一个数据库表。`PGEngine` 引擎提供了一个辅助方法 `ainit_vectorstore_table()`，可用于为你创建具有合适模式（schema）的表。
 
-See [Create a custom Vector Store](#create-a-custom-vector-store) or [Create a Vector Store using existing table](#create-a-vector-store-using-existing-table) for customizing the schema.
+有关自定义模式，请参阅 [创建自定义向量存储](#create-a-custom-vector-store) 或 [基于已有表创建向量存储](#create-a-vector-store-using-existing-table)。
 
 ```python
 await pg_engine.ainit_vectorstore_table(
@@ -101,9 +101,9 @@ await pg_engine.ainit_vectorstore_table(
 )
 ```
 
-#### Optional tip: 💡
+#### 可选提示：💡
 
-You can also specify a schema name by passing `schema_name` wherever you pass `table_name`. Eg:
+你还可以在传递 `table_name` 的任何地方同时传递 `schema_name` 来指定模式名称。例如：
 
 ```python
 SCHEMA_NAME="my_schema"
@@ -111,13 +111,13 @@ SCHEMA_NAME="my_schema"
 await pg_engine.ainit_vectorstore_table(
     table_name=TABLE_NAME,
     vector_size=768,
-    schema_name=SCHEMA_NAME,    # Default: "public"
+    schema_name=SCHEMA_NAME,    # 默认值: "public"
 )
 ```
 
-### Create an embedding class instance
+### 创建嵌入类实例
 
-You can use any [LangChain embeddings model](https://python.langchain.com/docs/integrations/embeddings/).
+你可以使用任何 [LangChain 嵌入模型](https://python.langchain.com/docs/integrations/embeddings/)。
 
 ```python
 from langchain_cohere import CohereEmbeddings
@@ -125,11 +125,11 @@ from langchain_cohere import CohereEmbeddings
 embedding = CohereEmbeddings(model="embed-english-v3.0")
 ```
 
-### Initialize a default PGVectorStore
+### 初始化默认的 PGVectorStore
 
-Use the default table schema to connect to the vectorstore.
+使用默认表模式连接到向量存储。
 
-See [Create a custom Vector Store](#create-a-custom-vector-store) or [Create a Vector Store using existing table](#create-a-vector-store-using-existing-table) for customizing the schema.
+有关自定义模式，请参阅 [创建自定义向量存储](#create-a-custom-vector-store) 或 [基于已有表创建向量存储](#create-a-vector-store-using-existing-table)。
 
 ```python
 from langchain_postgres import PGVectorStore
@@ -142,11 +142,11 @@ store = await PGVectorStore.create(
 )
 ```
 
-## Manage vector store
+## 管理向量存储
 
-### Add documents
+### 添加文档
 
-Add documents to the vector store. Metadata is stored in a JSON column, see "Create a custom Vector Store" to store metadata to be used for filters.
+将文档添加到向量存储。元数据存储在一个 JSON 列中，参见“创建自定义向量存储”以存储用于过滤的元数据。
 
 ```python
 import uuid
@@ -174,9 +174,9 @@ docs = [
 await store.aadd_documents(docs)
 ```
 
-### Add texts
+### 添加文本
 
-Add text directly to the vectorstore, if not structured as a Document.
+如果数据不以 Document 结构表示，你可以直接将文本添加到向量存储。
 
 ```python
 import uuid
@@ -188,19 +188,19 @@ ids = [str(uuid.uuid4()) for _ in all_texts]
 await store.aadd_texts(all_texts, metadatas=metadatas, ids=ids)
 ```
 
-### Delete documents
+### 删除文档
 
-Documents can be deleted using ids.
+可以使用 ID 删除文档。
 
 ```python
 await store.adelete([ids[1]])
 ```
 
-## Query vector store
+## 查询向量存储
 
-### Search for documents
+### 搜索文档
 
-Use a natural language query to search for similar documents.
+使用自然语言查询来搜索相似文档。
 
 ```python
 query = "I'd like a fruit."
@@ -208,9 +208,9 @@ docs = await store.asimilarity_search(query)
 print(docs)
 ```
 
-### Search for documents by vector
+### 通过向量搜索文档
 
-Search for similar documents using a vector embedding.
+使用向量嵌入来搜索相似文档。
 
 ```python
 query_vector = embedding.embed_query(query)
@@ -218,11 +218,11 @@ docs = await store.asimilarity_search_by_vector(query_vector, k=2)
 print(docs)
 ```
 
-## Add a index
+## 添加索引
 
-Speed up vector search queries by applying a vector index. Learn more about [vector indexes](https://cloud.google.com/blog/products/databases/faster-similarity-search-performance-with-pgvector-indexes).
+通过应用向量索引来加速向量搜索查询。了解更多关于 [向量索引](https://cloud.google.com/blog/products/databases/faster-similarity-search-performance-with-pgvector-indexes) 的信息。
 
-Indexes will use a default index name if a name is not provided. To add multiple indexes, different index names are required.
+如果没有提供索引名称，索引将使用默认名称。要添加多个索引，则需要不同的索引名称。
 
 ```python
 from langchain_postgres.v2.indexes import HNSWIndex, IVFFlatIndex
@@ -234,44 +234,44 @@ index = HNSWIndex(name="my-hnsw-index")
 await store.aapply_vector_index(index)
 ```
 
-Set index parameters to tune the index for optimal balance between recall and QPS.
+设置索引参数以调整索引，在召回率和每秒查询数 (QPS) 之间取得最佳平衡。
 
 ```python
 index = IVFFlatIndex(name="my-ivfflat", lists=120)
 await store.aapply_vector_index(index)
 ```
 
-### Re-index
+### 重建索引
 
-Rebuild an index using the data stored in the index's table, replacing the old copy of the index. Some index types may require re-indexing after a considerable amount of new data is added.
-
-```python
-await store.areindex()  # Re-index using the default index name
-await store.areindex("my-hnsw-index")  # Re-index using the index name
-```
-
-### Drop an index
-
-Remove a vector index.
+使用索引表中存储的数据重建索引，替换旧的索引副本。某些索引类型在添加大量新数据后可能需要重建索引。
 
 ```python
-await store.adrop_vector_index()  # Delete index using the default name
-await store.adrop_vector_index("my-hnsw-index")  # Delete index using the index name
+await store.areindex()  # 使用默认索引名称重建索引
+await store.areindex("my-hnsw-index")  # 使用指定的索引名称重建索引
 ```
 
-### Create a custom vector store
+### 删除索引
 
-Customize the vectorstore with special column names or with custom metadata columns.
+移除一个向量索引。
 
-`ainit_vectorstore_table`
+```python
+await store.adrop_vector_index()  # 使用默认名称删除索引
+await store.adrop_vector_index("my-hnsw-index")  # 使用索引名称删除索引
+```
 
-* Use fields `content_column`, `embedding_column`,`metadata_columns`, `metadata_json_column`, `id_column` to rename the columns.
-* Use the `Column` class to create custom id or metadata columns. A Column is defined by a name and data type. Any Postgres [data type](https://www.postgresql.org/docs/current/datatype.html) can be used.
-* Use `store_metadata` to create a JSON column to store extra metadata.
+### 创建自定义向量存储
 
-#### Optional tip: 💡
+使用特殊的列名或自定义元数据列来自定义向量存储。
 
-To use non-uuid ids, you must customize the id column:
+`ainit_vectorstore_table` 方法
+
+* 使用 `content_column`、`embedding_column`、`metadata_columns`、`metadata_json_column`、`id_column` 字段来重命名列。
+* 使用 `Column` 类创建自定义的 id 或元数据列。`Column` 由名称和数据类型定义。可以使用任何 Postgres [数据类型](https://www.postgresql.org/docs/current/datatype.html)。
+* 使用 `store_metadata` 创建一个 JSON 列来存储额外的元数据。
+
+#### 可选提示：💡
+
+要使用非 UUID 的 id，你必须自定义 id 列：
 
 ```python
 await pg_engine.ainit_vectorstore_table(
@@ -280,17 +280,17 @@ await pg_engine.ainit_vectorstore_table(
 )
 ```
 
-`PGVectorStore`
+`PGVectorStore` 类
 
-* Use fields `content_column`, `embedding_column`,`metadata_columns`, `metadata_json_column`, `id_column` to rename the columns.
-* `ignore_metadata_columns` to ignore columns that should not be used for Document metadata. This is helpful when using a preexisting table, where all data columns are not necessary.
-* Use a different `distance_strategy` for the similarity calculation during vector search.
-* Use `index_query_options` to tune local index parameters during vector search.
+* 使用 `content_column`、`embedding_column`、`metadata_columns`、`metadata_json_column`、`id_column` 字段来重命名列。
+* `ignore_metadata_columns` 用于忽略那些不应作为 Document 元数据使用的列。在使用已有表且并非所有数据列都必需时，这非常有用。
+* 使用不同的 `distance_strategy` 进行向量搜索期间的相似度计算。
+* 使用 `index_query_options` 在向量搜索期间调整局部索引参数。
 
 ```python
 from langchain_postgres import Column
 
-# Set table name
+# 设置表名
 TABLE_NAME = "vectorstore_custom"
 # SCHEMA_NAME = "my_schema"
 
@@ -302,7 +302,7 @@ await pg_engine.ainit_vectorstore_table(
 )
 
 
-# Initialize PGVectorStore
+# 初始化 PGVectorStore
 custom_store = await PGVectorStore.create(
     engine=pg_engine,
     table_name=TABLE_NAME,
@@ -312,28 +312,28 @@ custom_store = await PGVectorStore.create(
 )
 ```
 
-### Search for documents with metadata filter
+### 使用元数据过滤搜索文档
 
-A Vector Store can take advantage of relational data to filter similarity searches. The vectorstore supports a set of filters that can be applied against the metadata fields of the documents. See the [migration guide](https://github.com/langchain-ai/langchain-postgres/blob/main/examples/migrate_pgvector_to_pgvectorstore.ipynb) for details on how to migrate to use metadata columns.
+向量存储可以利用关系数据来过滤相似性搜索。它支持一组可应用于文档元数据字段的过滤操作。有关如何迁移以使用元数据列的详细信息，请参阅 [迁移指南](https://github.com/langchain-ai/langchain-postgres/blob/main/examples/migrate_pgvector_to_pgvectorstore.ipynb)。
 
-`PGVectorStore` currently supports the following operators and all Postgres data types.
+`PGVectorStore` 目前支持以下运算符及所有 Postgres 数据类型。
 
-| Operator  | Meaning/Category        |
+| 运算符   | 含义/类别                |
 |-----------|-------------------------|
-| $eq       | Equality (==)           |
-| $ne       | Inequality (!=)         |
-| $lt       | Less than (\<)           |
-| $lte      | Less than or equal (\<=) |
-| $gt       | Greater than (>)        |
-| $gte      | Greater than or equal (>=) |
-| $in       | Special Cased (in)      |
-| $nin      | Special Cased (not in)  |
-| $between  | Special Cased (between) |
-| $exists   | Special Cased (is null) |
-| $like     | Text (like)             |
-| $ilike    | Text (case-insensitive like) |
-| $and      | Logical (and)           |
-| $or       | Logical (or)            |
+| $eq       | 等于 (==)               |
+| $ne       | 不等于 (!=)             |
+| $lt       | 小于 (\<)               |
+| $lte      | 小于或等于 (\<=)         |
+| $gt       | 大于 (>)                |
+| $gte      | 大于或等于 (>=)          |
+| $in       | 特殊情况 (in)            |
+| $nin      | 特殊情况 (not in)        |
+| $between  | 特殊情况 (between)       |
+| $exists   | 特殊情况 (is null)       |
+| $like     | 文本模糊匹配 (like)       |
+| $ilike    | 文本模糊匹配 (不区分大小写) |
+| $and      | 逻辑与 (and)             |
+| $or       | 逻辑或 (or)              |
 
 ```python
 import uuid
@@ -358,22 +358,22 @@ docs = [
 
 await custom_store.aadd_documents(docs)
 
-# Use a dictionary filter on search
+# 在搜索中使用字典过滤器
 docs = await custom_store.asimilarity_search(query, filter={"content": {"$gte": 1}})
 
 print(docs)
 ```
 
-### Create a vector store using existing table
+### 基于已有表创建向量存储
 
-A Vector Store can be built up on an existing table.
+可以在已有表的基础上构建向量存储。
 
-Assuming there's a pre-existing table in PG DB: `products`, which stores product details for an eComm venture.
+假设 PG 数据库中有一个预先存在的表：`products`，该表存储了电子商务企业的产品详细信息。
 
 <details>
-    <summary>Click for Table Schema Details</summary>
+    <summary>点击查看表模式详情</summary>
 
-### SQL query for table creation
+### 创建表的 SQL 查询
 
   ```
     CREATE TABLE products (
@@ -386,11 +386,11 @@ Assuming there's a pre-existing table in PG DB: `products`, which stores product
         sku VARCHAR(255) UNIQUE NOT NULL,
         image_url VARCHAR(255),
         metadata JSON,
-        embed vector(768) DEFAULT NULL -- vector dimensions depends on the embedding model
+        embed vector(768) DEFAULT NULL -- 向量维度取决于嵌入模型
     );
   ```
 
-### Insertion of records
+### 插入记录
 
   ```
 INSERT INTO
@@ -413,30 +413,30 @@ VALUES
 
 </details>
 
-Here is how this table mapped to `PGVectorStore`:
+该表与 `PGVectorStore` 的映射关系如下：
 
-* **`id_column="product_id"`**: ID column uniquely identifies each row in the products table.
+* **`id_column="product_id"`**: ID 列唯一标识产品表中的每一行。
 
-* **`content_column="description"`**: The `description` column contains text descriptions of each product. This text is used by the `embedding_service` to create vectors that go in embedding_column and represent the semantic meaning of each description.
+* **`content_column="description"`**: `description` 列包含每个产品的文本描述。这部分文本会被 `embedding_service` 用来创建向量，存入 embedding_column 中，用以表示每条描述的语义信息。
 
-* **`embedding_column="embed"`**: The `embed` column stores the vectors created from the product descriptions. These vectors are used to find products with similar descriptions.
+* **`embedding_column="embed"`**: `embed` 列存储根据产品描述生成的向量。通过这些向量可以找到描述相似的产品。
 
-* **`metadata_columns=["name", "category", "price_usd", "quantity", "sku", "image_url"]`**: These columns are treated as metadata for each product. Metadata provides additional information about a product, such as its name, category, price, quantity available, SKU (Stock Keeping Unit), and an image URL. This information is useful for displaying product details in search results or for filtering and categorization.
+* **`metadata_columns=["name", "category", "price_usd", "quantity", "sku", "image_url"]`**: 这些列被当作每个产品的元数据。元数据提供了关于产品的额外信息，例如名称、类别、价格、可用数量、SKU（库存单位）以及图片 URL。这些信息在展示搜索结果详情或进行筛选和分类时非常有用。
 
-* **`metadata_json_column="metadata"`**: The `metadata` column can store any additional information about the products in a flexible JSON format. This allows for storing varied and complex data that doesn't fit into the standard columns.
+* **`metadata_json_column="metadata"`**: `metadata` 列能以灵活的 JSON 格式存储产品的任何附加信息，便于保存那些无法直接放入标准列的多样化复杂数据。
 
 ```python
-# Set an existing table name
+# 设置已有表的名称
 TABLE_NAME = "products"
 # SCHEMA_NAME = "my_schema"
 
-# Initialize PGVectorStore
+# 初始化 PGVectorStore
 custom_store = await PGVectorStore.create(
     engine=pg_engine,
     table_name=TABLE_NAME,
     # schema_name=SCHEMA_NAME,
     embedding_service=embedding,
-    # Connect to existing VectorStore by customizing below column names
+    # 通过自定义下列列名来连接已有的向量存储
     id_column="product_id",
     content_column="description",
     embedding_column="embed",
@@ -445,34 +445,34 @@ custom_store = await PGVectorStore.create(
 )
 ```
 
-Note:
+注意：
 
-1. Optional: If the `embed` column is newly created or has different dimensions than supported by embedding model, it is required to one-time add the embeddings for the old records, like this:
+1. 可选：如果 `embed` 列是新增的，或者其维度与嵌入模型所支持的维度不一致，则需要一次性为旧记录添加嵌入向量，示例如下：
 
     `ALTER TABLE products ADD COLUMN embed vector(768) DEFAULT NULL`
 
-1. For new records, added via @[`VectorStore`] embeddings are automatically generated.
+1. 对于通过 @[`VectorStore`] 新增的记录，嵌入会自动生成。
 
-## Clean up
+## 清理
 
-**⚠️ WARNING: this can not be undone**
+**⚠️ 警告：此操作不可撤销**
 
-Drop the vector store table.
+删除向量存储表。
 
 ```python
 await pg_engine.adrop_table(TABLE_NAME)
 ```
 
-## Usage for retrieval-augmented generation
+## 用于检索增强生成
 
-For guides on how to use this vector store for retrieval-augmented generation (RAG), see the following sections:
+关于如何将该向量存储用于检索增强生成（RAG）的指南，请参阅以下章节：
 
-- [Retrieval docs](/oss/langchain/retrieval)
-- [Build a RAG app with LangChain](/oss/langchain/rag)
-- [Agentic RAG](/oss/langgraph/agentic-rag)
+- [检索文档](/oss/langchain/retrieval)
+- [使用 LangChain 构建 RAG 应用](/oss/langchain/rag)
+- [智能体 RAG](/oss/langgraph/agentic-rag)
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `PGVectorStore` features and configurations head to the @[API reference][PGVectorStore]
+有关 `PGVectorStore` 所有功能和配置的详细文档，请前往 @[API 参考][PGVectorStore]

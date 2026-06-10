@@ -1,34 +1,34 @@
 ---
-title: "Valyu Deep search integrations"
-description: "Integrate with Valyu Deep search using LangChain Python."
+title: "Valyu Deep search 集成"
+description: "使用 LangChain Python 集成 Valyu Deep search。"
 ---
 
->[Valyu](https://www.valyu.network/) allows AI applications and agents to search the internet and proprietary data sources for relevant LLM ready information.
+>[Valyu](https://www.valyu.network/) 允许 AI 应用和智能体搜索互联网以及专有数据源，以获取适合 LLM 使用的相关信息。
 
-This notebook goes over how to use Valyu in LangChain.
+本笔记本将介绍如何在 LangChain 中使用 Valyu。
 
-First, get an Valyu API key and add it as an environment variable. Get $10 free credit  by [signing up here](https://platform.valyu.network/).
+首先，获取一个 Valyu API 密钥，并将其添加为环境变量。你可以通过[在这里注册](https://platform.valyu.network/)获得 10 美元免费额度。
 
-## Setup
+## 设置
 
-The integration lives in the `langchain-valyu` package.
+该集成位于 `langchain-valyu` 包中。
 
 ```python
 pip install -qU langchain-valyu
 ```
 
-In order to use the package, you will also need to set the `VALYU_API_KEY` environment variable to your Valyu API key.
+要使用该包，你还需要将 `VALYU_API_KEY` 环境变量设置为你的 Valyu API 密钥。
 
-## Context retriever
+## 上下文检索器
 
-You can use the [`ValyuContextRetriever`](https://pypi.org/project/langchain-valyu/) in a standard retrieval pipeline.
+你可以在标准检索流水线中使用 [`ValyuContextRetriever`](https://pypi.org/project/langchain-valyu/)。
 
 ```python
 from langchain_valyu import ValyuRetriever
 
-valyu_api_key = "YOUR API KEY"
+valyu_api_key = "你的 API 密钥"
 
-# Create a new instance of the ValyuRetriever
+# 创建一个新的 ValyuRetriever 实例
 valyu_retriever = ValyuRetriever(
     k=5,
     search_type="all",
@@ -39,28 +39,28 @@ valyu_retriever = ValyuRetriever(
     valyu_api_key=valyu_api_key,
 )
 
-# Search for a query and save the results
-docs = valyu_retriever.invoke("What are the benefits of renewable energy?")
+# 搜索一个查询并保存结果
+docs = valyu_retriever.invoke("可再生能源有哪些好处？")
 
-# Print the results
+# 打印结果
 for doc in docs:
     print(doc.page_content)
     print(doc.metadata)
 ```
 
-## Context search tool
+## 上下文搜索工具
 
-You can use the `ValyuSearchTool` for advanced search queries.
+你可以使用 `ValyuSearchTool` 进行高级搜索查询。
 
 ```python
 from langchain_valyu import ValyuSearchTool
 
-# Initialize the ValyuSearchTool
-search_tool = ValyuSearchTool(valyu_api_key="YOUR API KEY")
+# 初始化 ValyuSearchTool
+search_tool = ValyuSearchTool(valyu_api_key="你的 API 密钥")
 
-# Perform a search query
+# 执行搜索查询
 search_results = search_tool._run(
-    query="What are agentic search-enhanced large reasoning models?",
+    query="什么是具备智能体能力并增强搜索的大型推理模型？",
     search_type="all",
     max_num_results=5,
     relevance_threshold=0.5,
@@ -69,5 +69,5 @@ search_results = search_tool._run(
     end_date="2024-12-31",
 )
 
-print("Search Results:", search_results)
+print("搜索结果：", search_results)
 ```

@@ -1,25 +1,25 @@
 ---
 title: "AgentMail"
-description: "Keyword retriever over an AgentMail inbox."
+description: "基于 AgentMail 收件箱的关键词检索器。"
 ---
 
-`AgentMailRetriever` performs a keyword search over an [AgentMail](https://agentmail.to) inbox. It loads recent messages via `AgentMailLoader`, scores them in-process with a case-insensitive substring match (subject hits weighted 2×), and returns the top-`k` as LangChain `Document`s. For semantic search, pair `AgentMailLoader` with your own vector store instead.
+`AgentMailRetriever` 会对 [AgentMail](https://agentmail.to) 收件箱执行关键词搜索。它通过 `AgentMailLoader` 加载最近的邮件，在进程内使用不区分大小写的子字符串匹配进行评分（主题命中权重为 2 倍），并将排名前 `k` 的结果作为 LangChain `Document` 返回。对于语义搜索，请将 `AgentMailLoader` 与你自己的向量存储搭配使用。
 
-## Overview
+## 概览
 
 | Class | Package |
 |:------|:--------|
 | `AgentMailRetriever` | [`langchain-agentmail`](https://pypi.org/project/langchain-agentmail/) |
 
-## Setup
+## 设置
 
-Install the package:
+安装该包：
 
 ```bash
 pip install -qU langchain-agentmail
 ```
 
-Set your AgentMail API key (get one at [agentmail.to](https://agentmail.to)):
+设置你的 AgentMail API 密钥（可在 [agentmail.to](https://agentmail.to) 获取）：
 
 ```python
 import getpass
@@ -29,20 +29,20 @@ if not os.environ.get("AGENTMAIL_API_KEY"):
     os.environ["AGENTMAIL_API_KEY"] = getpass.getpass("AgentMail API key:\n")
 ```
 
-## Instantiation
+## 实例化
 
 ```python
 from langchain_agentmail import AgentMailRetriever
 
 retriever = AgentMailRetriever(
     inbox_id="ib_abc123",
-    k=5,              # number of documents to return
-    labels=["inbox"], # optional — filter messages by label
-    scan_limit=50,    # number of messages to scan before ranking
+    k=5,              # 要返回的文档数量
+    labels=["inbox"], # 可选 — 按标签过滤邮件
+    scan_limit=50,    # 排序前要扫描的邮件数量
 )
 ```
 
-## Usage
+## 用法
 
 ```python
 docs = retriever.invoke("invoice from acme")
@@ -50,12 +50,12 @@ for doc in docs:
     print(doc.metadata["subject"], "—", doc.metadata.get("from"))
 ```
 
-The retriever returns the same `Document` shape as `AgentMailLoader` — full plain-text body in `page_content`, plus inbox/message/thread/sender metadata.
+该检索器返回的 `Document` 结构与 `AgentMailLoader` 相同 —— `page_content` 中包含完整的纯文本正文，并附带收件箱、邮件、线程和发件人元数据。
 
-## When to use the loader instead
+## 何时改用加载器
 
-`AgentMailRetriever` is the "just give me recent messages matching X" escape hatch — no embeddings, no vector store. If you need semantic retrieval, ranking by relevance, or filtering across millions of messages, use `AgentMailLoader` to materialize `Document`s and feed them into a real vector store. See the [document loader page](/oss/integrations/document_loaders/agentmail) for that flow.
+`AgentMailRetriever` 是一种“直接给我匹配 X 的最近邮件”的便捷方案 —— 不需要嵌入，也不需要向量存储。如果你需要语义检索、按相关性排序，或在数百万封邮件中进行过滤，请使用 `AgentMailLoader` 将邮件物化为 `Document`，然后送入真正的向量存储。有关该流程，请参阅[文档加载器页面](/oss/integrations/document_loaders/agentmail)。
 
-## API reference
+## API 参考
 
-The package source lives at [github.com/agentmail-to/langchain-agentmail](https://github.com/agentmail-to/langchain-agentmail).
+该包的源代码位于 [github.com/agentmail-to/langchain-agentmail](https://github.com/agentmail-to/langchain-agentmail)。

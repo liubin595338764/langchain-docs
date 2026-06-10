@@ -1,66 +1,66 @@
 ---
-title: "Dappier integration"
-description: "Integrate with the Dappier retriever using LangChain Python."
+title: "Dappier 集成"
+description: "使用 LangChain Python 与 Dappier 检索器集成。"
 ---
 
-[Dappier](https://dappier.com) connects any LLM or your Agentic AI to real-time, rights-cleared, proprietary data from trusted sources, making your AI an expert in anything. Our specialized models include Real-Time Web Search, News, Sports, Financial Stock Market Data, Crypto Data, and exclusive content from premium publishers. Explore a wide range of data models in our marketplace at [marketplace.dappier.com](https://marketplace.dappier.com).
+[Dappier](https://dappier.com) 可将任何 LLM 或你的 Agentic AI 连接到来自可信来源的实时、已获授权的专有数据，让你的 AI 成为任何领域的专家。我们的专业模型包括实时网络搜索、新闻、体育、金融股票市场数据、加密货币数据，以及来自优质出版商的独家内容。你可以在我们的 marketplace 中探索各种数据模型：[marketplace.dappier.com](https://marketplace.dappier.com)。
 
-[Dappier](https://dappier.com) delivers enriched, prompt-ready, and contextually relevant data strings, optimized for seamless integration with LangChain. Whether you're building conversational AI, recommendation engines, or intelligent search, Dappier's LLM-agnostic RAG models ensure your AI has access to verified, up-to-date data—without the complexity of building and managing your own retrieval pipeline.
+[Dappier](https://dappier.com) 提供经过增强、可直接用于提示词且上下文相关的数据字符串，并针对与 LangChain 的无缝集成进行了优化。无论你是在构建对话式 AI、推荐引擎还是智能搜索，Dappier 的 LLM 无关 RAG 模型都能确保你的 AI 访问经过验证的最新数据，而无需自行构建和管理检索管道的复杂工作。
 
 # DappierRetriever
 
-This will help you get started with the Dappier [retriever](https://python.langchain.com/docs/concepts/retrievers/). For detailed documentation of all `DappierRetriever` features and configurations head to the [API reference](https://python.langchain.com/en/latest/retrievers/langchain_dappier.retrievers.Dappier.DappierRetriever.html).
+这将帮助你开始使用 Dappier [检索器](https://python.langchain.com/docs/concepts/retrievers/)。有关所有 `DappierRetriever` 功能和配置的详细文档，请参阅 [API 参考](https://python.langchain.com/en/latest/retrievers/langchain_dappier.retrievers.Dappier.DappierRetriever.html)。
 
-### Setup
+### 设置
 
-Install `langchain-dappier` and set environment variable `DAPPIER_API_KEY`.
+安装 `langchain-dappier` 并设置环境变量 `DAPPIER_API_KEY`。
 
 ```bash
 pip install -U langchain-dappier
 export DAPPIER_API_KEY="your-api-key"
 ```
 
-We also need to set our Dappier API credentials, which can be generated at the [Dappier site.](https://platform.dappier.com/profile/api-keys).
+我们还需要设置 Dappier API 凭据，可在 [Dappier 网站](https://platform.dappier.com/profile/api-keys)生成。
 
-We can find the supported data models by heading over to the [Dappier marketplace.](https://platform.dappier.com/marketplace)
+你可以前往 [Dappier marketplace](https://platform.dappier.com/marketplace) 查看支持的数据模型。
 
-If you want to get automated tracing from individual queries, you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果你想对单个查询启用自动追踪，也可以通过取消下面的注释来设置你的 [LangSmith](/langsmith/home) API key：
 
 ```python
-os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
+os.environ["LANGSMITH_API_KEY"] = getpass.getpass("请输入你的 LangSmith API key：")
 os.environ["LANGSMITH_TRACING"] = "true"
 ```
 
-### Installation
+### 安装
 
-This retriever lives in the `langchain-dappier` package:
+该检索器位于 `langchain-dappier` 包中：
 
 ```python
 pip install -qU langchain-dappier
 ```
 
-## Instantiation
+## 实例化
 
 - data_model_id: str
-    Data model ID, starting with dm_.
-    You can find the available data model IDs at:
+    数据模型 ID，以 dm_ 开头。
+    你可以在以下位置找到可用的数据模型 ID：
     [Dappier marketplace.](https://platform.dappier.com/marketplace)
 - k: int
-    Number of documents to return.
+    要返回的文档数量。
 - ref: Optional[str]
-    Site domain where AI recommendations are displayed.
+    显示 AI 推荐的网站域名。
 - num_articles_ref: int
-    Minimum number of articles from the ref domain specified.
-    The rest will come from other sites within the RAG model.
+    来自指定 ref 域名的最少文章数量。
+    其余文章将来自该 RAG 模型中的其他网站。
 - search_algorithm: Literal[
     "most_recent",
     "most_recent_semantic",
     "semantic",
     "trending"
 ]
-    Search algorithm for retrieving articles.
+    用于检索文章的搜索算法。
 - api_key: Optional[str]
-    The API key used to interact with the Dappier APIs.
+    用于与 Dappier API 交互的 API key。
 
 ```python
 from langchain_dappier import DappierRetriever
@@ -68,10 +68,10 @@ from langchain_dappier import DappierRetriever
 retriever = DappierRetriever(data_model_id="dm_01jagy9nqaeer9hxx8z1sk1jx6")
 ```
 
-## Usage
+## 用法
 
 ```python
-query = "latest tech news"
+query = "最新科技新闻"
 
 retriever.invoke(query)
 ```
@@ -84,6 +84,6 @@ retriever.invoke(query)
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `DappierRetriever` features and configurations head to the [API reference](https://python.langchain.com/en/latest/retrievers/langchain_dappier.retrievers.Dappier.DappierRetriever.html).
+有关所有 `DappierRetriever` 功能和配置的详细文档，请参阅 [API 参考](https://python.langchain.com/en/latest/retrievers/langchain_dappier.retrievers.Dappier.DappierRetriever.html)。

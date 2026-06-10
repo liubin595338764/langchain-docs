@@ -1,44 +1,44 @@
 ---
-title: "Mariadb integrations"
-description: "Integrate with Mariadb using LangChain Python."
+title: "Mariadb 集成"
+description: "使用 LangChain Python 与 Mariadb 集成。"
 ---
 
-This page covers how to use the [MariaDB](https://github.com/mariadb/) ecosystem within LangChain.
-It is broken into two parts: installation and setup, and then references to specific PGVector wrappers.
+本页介绍如何在 LangChain 中使用 [MariaDB](https://github.com/mariadb/) 生态系统。
+内容分为两部分：安装和设置，以及特定 PGVector 包装器的参考。
 
-## Installation
-- Install c/c connector
+## 安装
+- 安装 c/c 连接器
 
-on Debian, Ubuntu
+在 Debian、Ubuntu 上
 ```bash
 sudo apt install libmariadb3 libmariadb-dev
 ```
 
-on CentOS, RHEL, Rocky Linux
+在 CentOS、RHEL、Rocky Linux 上
 ```bash
 sudo yum install MariaDB-shared MariaDB-devel
 ```
 
-- Install the Python connector package with `pip install mariadb`
+- 使用 `pip install mariadb` 安装 Python 连接器包
 
 
-## Setup
-1. The first step is to have a MariaDB 11.7.1 or later installed.
+## 设置
+1. 第一步是安装 MariaDB 11.7.1 或更高版本。
 
-    The docker image is the easiest way to get started.
+    Docker 镜像是最简单的入门方式。
 
-## Wrappers
+## 包装器
 
 ### VectorStore
 
-There exists a wrapper around MariaDB vector databases, allowing you to use it as a vectorstore,
-whether for semantic search or example selection.
+MariaDB 向量数据库有一个包装器，可让你将其用作向量存储，
+无论是用于语义搜索还是示例选择。
 
-To import this vectorstore:
+要导入此向量存储：
 ```python
 from langchain_mariadb import MariaDBStore
 ```
 
-### Usage
+### 用法
 
-For a more detailed walkthrough of the MariaDB wrapper, see [this notebook](/oss/integrations/vectorstores/mariadb).
+有关 MariaDB 包装器的更详细演示，请参阅[此 notebook](/oss/integrations/vectorstores/mariadb)。

@@ -1,33 +1,31 @@
 ---
-title: "Undatasio integrations"
-description: "Integrate with Undatasio using LangChain Python."
+title: "Undatasio 集成"
+description: "使用 LangChain Python 与 Undatasio 集成。"
 ---
 
-> The `undatasio` package from
-> [UnDatasIO](https://undatas.io) extracts clean text from raw source documents like
-> PDFs.
-> This page covers how to use the `undatasio`
-> ecosystem within LangChain.
+> 来自 [UnDatasIO](https://undatas.io) 的 `undatasio` 包可以从 PDF 等原始源文档中提取干净的文本。
+> 本页介绍如何在 LangChain 中使用 `undatasio`
+> 生态系统。
 
-## Installation and setup
+## 安装和设置
 
-- Install the Python SDK with  
+- 使用以下命令安装 Python SDK  
   `pip install undatasio`  
-  along with  
+  同时安装  
   `pip install langchain-undatasio`  
-  to use the `UnDatasIOLoader` and partition remotely against the UnDatasIO API.
-  You will need an API key, which you can generate for free at  
-  [undatas.io](https://undatas.io).
+  以便使用 `UnDatasIOLoader`，并通过 UnDatasIO API 进行远程分区。
+  你需要一个 API 密钥，可以在  
+  [undatas.io](https://undatas.io) 免费生成。
 
-- No local system dependencies are required; all processing runs in the cloud.
+- 不需要本地系统依赖；所有处理都在云端运行。
 
-## Data loaders
+## 数据加载器
 
-The primary usage of `UnDatasIO` is through the **document loader**.
+`UnDatasIO` 的主要用法是通过**文档加载器**实现的。
 
 ### UnDatasIOLoader
 
-See the [usage example](/oss/integrations/document_loaders/undatasio) for single-file parsing and lazy loading.
+请参阅[使用示例](/oss/integrations/document_loaders/undatasio)，了解单文件解析和延迟加载。
 
 ```python
 from langchain_undatasio import UnDatasIOLoader

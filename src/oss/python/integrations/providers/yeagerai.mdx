@@ -1,19 +1,19 @@
 ---
-title: "Yeager.ai integrations"
-description: "Integrate with Yeager.ai using LangChain Python."
+title: "Yeager.ai 集成"
+description: "使用 LangChain Python 与 Yeager.ai 集成。"
 ---
 
-This page covers how to use [Yeager.ai](https://yeager.ai) to generate LangChain tools and agents.
+本页介绍如何使用 [Yeager.ai](https://yeager.ai) 来生成 LangChain 工具和智能体。
 
-## What is yeager.ai?
-Yeager.ai is an ecosystem designed to simplify the process of creating AI agents and tools.
+## 什么是 yeager.ai？
+Yeager.ai 是一个生态系统，旨在简化 AI 智能体和工具的创建过程。
 
-It features yAgents, a No-code LangChain Agent Builder, which enables users to build, test, and deploy AI solutions with ease. Leveraging the LangChain framework, yAgents allows seamless integration with various language models and resources, making it suitable for developers, researchers, and AI enthusiasts across diverse applications.
+它提供了 yAgents，这是一个无代码 LangChain 智能体构建器，让用户能够轻松构建、测试和部署 AI 解决方案。借助 LangChain 框架，yAgents 可以与各种语言模型和资源无缝集成，适用于开发者、研究人员以及不同应用场景下的 AI 爱好者。
 
 ## yAgents
-Low code generative agent designed to help you build, prototype, and deploy LangChain tools with ease.
+低代码生成式智能体，旨在帮助你轻松构建、原型设计和部署 LangChain 工具。
 
-### How to use?
+### 如何使用？
 <CodeGroup>
 ```bash pip
 pip install yeagerai-agent
@@ -25,27 +25,27 @@ uv add yeagerai-agent
 yeagerai-agent
 ```
 </CodeGroup>
-Go to http://127.0.0.1:7860
+访问 http://127.0.0.1:7860
 
-This will install the necessary dependencies and set up yAgents on your system. After the first run, yAgents will create a .env file where you can input your OpenAI API key. You can do the same directly from the Gradio interface under the tab "Settings".
+这将安装必要的依赖项，并在你的系统上设置 yAgents。首次运行后，yAgents 会创建一个 .env 文件，你可以在其中输入你的 OpenAI API 密钥。你也可以直接在 Gradio 界面的“Settings”标签页中完成同样的操作。
 
 `OPENAI_API_KEY=<your_openai_api_key_here>`
 
-We recommend using GPT-4,. However, the tool can also work with GPT-3 if the problem is broken down sufficiently.
+我们推荐使用 GPT-4。不过，如果能将问题充分拆解，该工具也可以使用 GPT-3。
 
-### Creating and executing tools with yAgents
-yAgents makes it easy to create and execute AI-powered tools. Here's a brief overview of the process:
-1. Create a tool: To create a tool, provide a natural language prompt to yAgents. The prompt should clearly describe the tool's purpose and functionality. For example:
-`create a tool that returns the n-th prime number`
+### 使用 yAgents 创建和执行工具
+yAgents 让创建和执行 AI 驱动的工具变得很简单。下面是该流程的简要概览：
+1. 创建工具：要创建工具，请向 yAgents 提供一个自然语言提示词。该提示词应清楚描述工具的用途和功能。例如：
+`创建一个返回第 n 个素数的工具`
 
-2. Load the tool into the toolkit: To load a tool into yAgents, simply provide a command to yAgents that says so. For example:
-`load the tool that you just created it into your toolkit`
+2. 将工具加载到工具包中：要将工具加载到 yAgents 中，只需向 yAgents 提供一条说明该操作的命令。例如：
+`将你刚刚创建的工具加载到你的工具包中`
 
-3. Execute the tool: To run a tool or agent, simply provide a command to yAgents that includes the name of the tool and any required parameters. For example:
-`generate the 50th prime number`
+3. 执行工具：要运行工具或智能体，只需向 yAgents 提供一条命令，其中包含工具名称以及任何必需的参数。例如：
+`生成第 50 个素数`
 
-You can [watch a demo video](https://www.youtube.com/watch?v=KA5hCM3RaWE) of how it works.
+你可以[观看演示视频](https://www.youtube.com/watch?v=KA5hCM3RaWE)了解它的工作方式。
 
-As you become more familiar with yAgents, you can create more advanced tools and agents to automate your work and enhance your productivity.
+随着你对 yAgents 越来越熟悉，你可以创建更高级的工具和智能体，以自动化你的工作并提升生产力。
 
-For more information, see [yAgents' GitHub](https://github.com/yeagerai/yeagerai-agent) or our [docs](https://yeagerai.gitbook.io/docs/general/welcome-to-yeager.ai)
+更多信息，请参阅 [yAgents 的 GitHub](https://github.com/yeagerai/yeagerai-agent) 或我们的[文档](https://yeagerai.gitbook.io/docs/general/welcome-to-yeager.ai)

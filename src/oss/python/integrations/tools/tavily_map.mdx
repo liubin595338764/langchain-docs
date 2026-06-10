@@ -1,59 +1,59 @@
 ---
-title: "Tavily map integration"
-description: "Integrate with the Tavily map tool using LangChain Python."
+title: "Tavily map 集成"
+description: "使用 LangChain Python 与 Tavily map 工具集成。"
 ---
 
-[Tavily](https://tavily.com) is a search engine built specifically for AI agents (LLMs), delivering real-time, accurate, and factual results at speed. Tavily offers a [Map](https://docs.tavily.com/documentation/api-reference/endpoint/map) endpoint that traverses websites and returns a list of discovered URLs without extracting page content, which is ideal for understanding site structure or locating specific pages on a large site.
+[Tavily](https://tavily.com) 是一个专为 AI 智能体（LLM）构建的搜索引擎，能够快速提供实时、准确且基于事实的结果。Tavily 提供了一个 [Map](https://docs.tavily.com/documentation/api-reference/endpoint/map) 端点，可以遍历网站并返回发现的 URL 列表，而不提取页面内容，非常适合用于了解网站结构，或在大型网站中定位特定页面。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class                                                          | Package                                                          | Serializable | [JS support](https://js.langchain.com/docs/integrations/tools/tavily_map) |  Version |
+| 类                                                          | 包                                                          | 可序列化 | [JS 支持](https://js.langchain.com/docs/integrations/tools/tavily_map) |  版本 |
 |:---------------------------------------------------------------|:-----------------------------------------------------------------| :---: | :---: | :---: |
 | @[`TavilyMap`] | @[`langchain-tavily`] | ✅ | ✅  |  ![PyPI - Version](https://img.shields.io/pypi/v/langchain-tavily?style=flat-square&label=%20) |
 
-### Tool features
+### 工具特性
 
-| [Returns artifact](/oss/langchain/tools) | Native async |                       Return data                        | Pricing |
+| [返回 artifact](/oss/langchain/tools) | 原生异步 |                       返回数据                        | 价格 |
 | :---: | :---: |:--------------------------------------------------------:| :---: |
-| ❌ | ✅ | list of discovered URLs | 1,000 free credits / month |
+| ❌ | ✅ | 发现的 URL 列表 | 每月 1,000 个免费额度 |
 
-## Setup
+## 设置
 
-The integration lives in the `langchain-tavily` package.
+该集成位于 `langchain-tavily` 包中。
 
 ```python
 pip install -qU langchain-tavily
 ```
 
-### Credentials
+### 凭证
 
-We also need to set our Tavily API key. You can get an API key by visiting [this site](https://app.tavily.com/sign-in) and creating an account.
+我们还需要设置 Tavily API 密钥。你可以访问[此网站](https://app.tavily.com/sign-in)并创建账户来获取 API 密钥。
 
 ```python
 import getpass
 import os
 
 if not os.environ.get("TAVILY_API_KEY"):
-    os.environ["TAVILY_API_KEY"] = getpass.getpass("Tavily API key:\n")
+    os.environ["TAVILY_API_KEY"] = getpass.getpass("Tavily API 密钥:\n")
 ```
 
-## Instantiation
+## 实例化
 
-The tool accepts the following parameters during instantiation:
+该工具在实例化时接受以下参数：
 
-- `max_depth` (optional, int): Maximum number of hops from the starting URL. Default is 1.
-- `max_breadth` (optional, int): Maximum number of URLs returned per level. Default is 20.
-- `limit` (optional, int): Maximum total number of URLs to return. Default is 50.
-- `instructions` (optional, str): Natural-language instructions that guide the map traversal.
-- `select_paths` (optional, list[str]): Only include URLs containing these path regexes.
-- `select_domains` (optional, list[str]): Only include URLs from these domain regexes.
-- `exclude_paths` (optional, list[str]): Skip URLs containing these path regexes.
-- `exclude_domains` (optional, list[str]): Skip URLs from these domain regexes.
-- `allow_external` (optional, bool): Allow the map to follow external links.
+- `max_depth`（可选，int）：从起始 URL 开始的最大跳数。默认值为 1。
+- `max_breadth`（可选，int）：每一层返回的最大 URL 数量。默认值为 20。
+- `limit`（可选，int）：返回的 URL 总数上限。默认值为 50。
+- `instructions`（可选，str）：用于指导 map 遍历的自然语言指令。
+- `select_paths`（可选，list[str]）：仅包含匹配这些路径正则表达式的 URL。
+- `select_domains`（可选，list[str]）：仅包含来自这些域名正则表达式的 URL。
+- `exclude_paths`（可选，list[str]）：跳过匹配这些路径正则表达式的 URL。
+- `exclude_domains`（可选，list[str]）：跳过来自这些域名正则表达式的 URL。
+- `allow_external`（可选，bool）：允许 map 跟随外部链接。
 
-For a comprehensive overview of the available parameters, refer to the [Tavily Map API documentation](https://docs.tavily.com/documentation/api-reference/endpoint/map).
+如需全面了解可用参数，请参阅 [Tavily Map API 文档](https://docs.tavily.com/documentation/api-reference/endpoint/map)。
 
 ```python
 from langchain_tavily import TavilyMap
@@ -66,16 +66,16 @@ tool = TavilyMap(
 )
 ```
 
-## Invocation
+## 调用
 
-### [Invoke directly with args](/oss/langchain/tools)
+### [直接使用参数调用](/oss/langchain/tools)
 
-The Tavily map tool accepts the following arguments during invocation:
+Tavily map 工具在调用时接受以下参数：
 
-- `url` (required): The base URL to start mapping from.
-- The following arguments can also be set during invocation: `instructions`, `select_paths`, `select_domains`, `exclude_paths`, `exclude_domains`, `allow_external`.
+- `url`（必需）：开始映射的基础 URL。
+- 以下参数也可以在调用时设置：`instructions`、`select_paths`、`select_domains`、`exclude_paths`、`exclude_domains`、`allow_external`。
 
-NOTE: The optional arguments are available for agents to dynamically set. If you set an argument during instantiation and then invoke the tool with a different value, the tool will use the value you passed during invocation.
+注意：这些可选参数可供智能体动态设置。如果你在实例化时设置了某个参数，然后在调用工具时传入了不同的值，工具将使用你在调用时传入的值。
 
 ```python
 tool.invoke({"url": "https://docs.tavily.com"})
@@ -95,13 +95,13 @@ tool.invoke({"url": "https://docs.tavily.com"})
 }
 ```
 
-### [Invoke with ToolCall](/oss/langchain/tools)
+### [使用 ToolCall 调用](/oss/langchain/tools)
 
-We can also invoke the tool with a model-generated ToolCall, in which case a ToolMessage will be returned:
+我们也可以使用模型生成的 ToolCall 来调用该工具，在这种情况下会返回一个 ToolMessage：
 
 ```python
 model_generated_tool_call = {
-    "args": {"url": "https://docs.tavily.com", "instructions": "Find API reference pages"},
+    "args": {"url": "https://docs.tavily.com", "instructions": "查找 API 参考页面"},
     "id": "1",
     "name": "tavily_map",
     "type": "tool_call",
@@ -111,9 +111,9 @@ tool_msg = tool.invoke(model_generated_tool_call)
 print(tool_msg.content[:400])
 ```
 
-## Use within an agent
+## 在智能体中使用
 
-We can use the map tool directly with an agent by binding it to the model. The agent can then dynamically set instructions and filters to discover the URLs it needs.
+我们可以通过将 map 工具绑定到模型，直接在智能体中使用它。随后智能体可以动态设置指令和过滤条件，以发现所需的 URL。
 
 <ChatModelTabs customVarName="llm" />
 
@@ -137,7 +137,7 @@ tavily_map_tool = TavilyMap(max_depth=2, max_breadth=20, limit=30)
 
 agent = create_agent(model, [tavily_map_tool])
 
-user_input = "Map https://docs.tavily.com and list URLs that look like API reference pages."
+user_input = "映射 https://docs.tavily.com，并列出看起来像 API 参考页面的 URL。"
 
 for step in agent.stream(
     {"messages": user_input},
@@ -148,6 +148,6 @@ for step in agent.stream(
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all Tavily Map API features and configurations head to the API reference: [docs.tavily.com/documentation/api-reference/endpoint/map](https://docs.tavily.com/documentation/api-reference/endpoint/map)
+如需了解所有 Tavily Map API 功能和配置的详细文档，请访问 API 参考：[docs.tavily.com/documentation/api-reference/endpoint/map](https://docs.tavily.com/documentation/api-reference/endpoint/map)

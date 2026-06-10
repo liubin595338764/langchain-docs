@@ -1,21 +1,21 @@
 ---
-title: Self Querying with SAP HANA Cloud Vector Engine
+title: 使用 SAP HANA Cloud Vector Engine 进行自查询
 ---
-For more information on how to setup the SAP HANA vector store, take a look at the [documentation](/oss/integrations/vectorstores/sap_hanavector).
+有关如何设置 SAP HANA 向量存储的更多信息，请查看[文档](/oss/integrations/vectorstores/sap_hanavector)。
 
-We use the same setup here:
+这里我们使用相同的设置：
 
 ```python
 import os
 
-# Use OPENAI_API_KEY env variable
+# 使用 OPENAI_API_KEY 环境变量
 # os.environ["OPENAI_API_KEY"] = "Your OpenAI API key"
 from hdbcli import dbapi
 from dotenv import load_dotenv
 
 load_dotenv()
 
-# Use connection settings from the environment
+# 使用环境中的连接设置
 connection = dbapi.connect(
     address=os.environ.get("HANA_DB_ADDRESS"),
     port=os.environ.get("HANA_DB_PORT"),
@@ -24,11 +24,10 @@ connection = dbapi.connect(
 )
 ```
 
-To be able to self query with good performance we create additional metadata fields
-for our vectorstore table in HANA:
+为了能够以良好的性能进行自查询，我们会在 HANA 中为向量存储表创建额外的元数据字段：
 
 ```python
-# Create custom table with attribute
+# 创建带有属性的自定义表
 cur = connection.cursor()
 cur.execute("DROP TABLE LANGCHAIN_DEMO_SELF_QUERY", ignoreErrors=True)
 cur.execute(
@@ -47,7 +46,7 @@ cur.execute(
 True
 ```
 
-Let's add some documents.
+我们来添加一些文档。
 
 ```python
 from langchain_hana import HanaDB
@@ -56,7 +55,7 @@ from langchain_openai import OpenAIEmbeddings
 
 embeddings = OpenAIEmbeddings()
 
-# Prepare some test documents
+# 准备一些测试文档
 docs = [
     Document(
         page_content="First",
@@ -79,14 +78,14 @@ db = HanaDB(
     specific_metadata_columns=["name", "is_active", "id", "height"],
 )
 
-# Delete already existing documents from the table
+# 从表中删除已经存在的文档
 db.delete(filter={})
 db.add_documents(docs)
 ```
 
-## Self querying
+## 自查询
 
-Now for the main act: here is how to construct a SelfQueryRetriever for HANA vectorstore:
+现在进入重点：下面是如何为 HANA 向量存储构造 SelfQueryRetriever：
 
 ```python
 from langchain_classic.chains.query_constructor.schema import AttributeInfo
@@ -99,27 +98,27 @@ llm = ChatOpenAI(model="gpt-3.5-turbo")
 metadata_field_info = [
     AttributeInfo(
         name="name",
-        description="The name of the person",
+        description="人员的姓名",
         type="string",
     ),
     AttributeInfo(
         name="is_active",
-        description="Whether the person is active",
+        description="该人员是否处于活跃状态",
         type="boolean",
     ),
     AttributeInfo(
         name="id",
-        description="The ID of the person",
+        description="人员的 ID",
         type="integer",
     ),
     AttributeInfo(
         name="height",
-        description="The height of the person",
+        description="人员的身高",
         type="float",
     ),
 ]
 
-document_content_description = "A collection of persons"
+document_content_description = "人员集合"
 
 hana_translator = HanaTranslator()
 
@@ -132,10 +131,10 @@ retriever = SelfQueryRetriever.from_llm(
 )
 ```
 
-Let's use this retriever to prepare a (self) query for a person:
+让我们使用这个检索器为某个人准备一个（自）查询：
 
 ```python
-query_prompt = "Which person is not active?"
+query_prompt = "哪个人不是活跃状态？"
 
 docs = retriever.invoke(input=query_prompt)
 for doc in docs:
@@ -148,7 +147,7 @@ for doc in docs:
 Second   {'name': 'bob', 'is_active': False, 'id': 2, 'height': 5.7}
 ```
 
-We can also take a look at how the query is being constructed:
+我们还可以看看查询是如何构造的：
 
 ```python
 from langchain.chains.query_constructor.base import (
@@ -165,9 +164,9 @@ query_constructor = prompt | llm | output_parser
 
 sq = query_constructor.invoke(input=query_prompt)
 
-print("Structured query: ", sq)
+print("结构化查询：", sq)
 
-print("Translated for hana vector store: ", hana_translator.visit_structured_query(sq))
+print("已翻译为 hana 向量存储查询：", hana_translator.visit_structured_query(sq))
 ```
 
 ```text

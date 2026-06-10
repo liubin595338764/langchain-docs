@@ -1,52 +1,52 @@
 ---
-title: "Pipeshift integrations"
-description: "Integrate with Pipeshift using LangChain Python."
+title: "Pipeshift 集成"
+description: "使用 LangChain Python 与 Pipeshift 集成。"
 ---
 
-> [Pipeshift](https://pipeshift.com) is a fine-tuning and inference platform for open-source LLMs
+> [Pipeshift](https://pipeshift.com) 是一个面向开源 LLM 的微调和推理平台
 
-- You bring your datasets. Fine-tune multiple LLMs. Start inferencing in one-click and watch them scale to millions.
+- 你只需带上自己的数据集。微调多个 LLM。一键启动推理，并看着它们扩展到百万级规模。
 
-## Installation and setup
+## 安装和设置
 
-- Install the Pipeshift integration package.
+- 安装 Pipeshift 集成包。
 
   ```bash
   pip install langchain-pipeshift
   ```
 
-- Get your Pipeshift API key by signing up at [Pipeshift](https://pipeshift.com).
+- 在 [Pipeshift](https://pipeshift.com) 注册以获取你的 Pipeshift API 密钥。
 
-### Authentication
+### 身份验证
 
-You can perform authentication using your Pipeshift API key in any of the following ways:
+你可以通过以下任意方式使用 Pipeshift API 密钥进行身份验证：
 
-1. Adding API key to the environment variable as `PIPESHIFT_API_KEY`.
+1. 将 API 密钥添加到环境变量 `PIPESHIFT_API_KEY` 中。
 
     ```python
     os.environ["PIPESHIFT_API_KEY"] = "<your_api_key>"
     ```
 
-2. By passing `api_key` to the pipeshift LLM module or chat module
+2. 将 `api_key` 传递给 pipeshift LLM 模块或聊天模块
 
     ```python
     llm = Pipeshift(api_key="<your_api_key>", model="meta-llama/Meta-Llama-3.1-8B-Instruct", max_tokens=512)
 
-                        OR
+                        或
 
     chat = ChatPipeshift(api_key="<your_api_key>", model="meta-llama/Meta-Llama-3.1-8B-Instruct", max_tokens=512)
     ```
 
-## Chat models
+## 聊天模型
 
-See an [example](/oss/integrations/chat/pipeshift).
+查看一个[示例](/oss/integrations/chat/pipeshift)。
 
 ```python
 from langchain_pipeshift import ChatPipeshift
 ```
-## LLMs
+## LLM
 
-See an [example](/oss/integrations/llms/pipeshift).
+查看一个[示例](/oss/integrations/llms/pipeshift)。
 
 ```python
 from langchain_pipeshift import Pipeshift

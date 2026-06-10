@@ -1,46 +1,46 @@
 ---
-title: "Qdrant integration"
-description: "Integrate with the Qdrant vector store using LangChain Python."
+title: "Qdrant 集成"
+description: "使用 LangChain Python 与 Qdrant 向量存储集成。"
 ---
 
->[Qdrant](https://qdrant.tech/documentation/) (read: quadrant) is a vector similarity search engine. It provides a production-ready service with a convenient API to store, search, and manage vectors with additional payload and extended filtering support. It makes it useful for all sorts of neural network or semantic-based matching, faceted search, and other applications.
+>[Qdrant](https://qdrant.tech/documentation/)（读作：quadrant）是一个向量相似度搜索引擎。它提供了可用于生产环境的服务，并配有便捷的 API，用于存储、搜索和管理向量，同时支持附加 payload 和扩展过滤。它适用于各种神经网络或语义匹配、分面搜索以及其他应用场景。
 
-This documentation demonstrates how to use Qdrant with LangChain for dense (i.e., embedding-based), sparse (i.e., text search) and hybrid retrieval. The `QdrantVectorStore` class supports multiple retrieval modes via Qdrant's new [Query API](https://qdrant.tech/blog/qdrant-1.10.x/). It requires you to run Qdrant v1.10.0 or above.
+本文档演示如何在 LangChain 中使用 Qdrant 进行密集检索（即基于嵌入）、稀疏检索（即文本搜索）和混合检索。`QdrantVectorStore` 类通过 Qdrant 新的 [Query API](https://qdrant.tech/blog/qdrant-1.10.x/) 支持多种检索模式。它要求你运行 Qdrant v1.10.0 或更高版本。
 
-## Setup
+## 设置
 
-There are various modes of how to run `Qdrant`, and depending on the chosen one, there will be some subtle differences. The options include:
+运行 `Qdrant` 有多种模式，根据所选模式的不同，会有一些细微差异。可选方式包括：
 
-- Local mode, no server required
-- Docker deployments
+- 本地模式，无需服务器
+- Docker 部署
 - Qdrant Cloud
 
-Please see the [Qdrant installation instructions](https://qdrant.tech/documentation/install/).
+请参阅 [Qdrant 安装说明](https://qdrant.tech/documentation/install/)。
 
 ```python
 pip install -qU langchain-qdrant
 ```
 
-### Credentials
+### 凭证
 
-There are no credentials needed to run the code in this notebook.
+运行本 notebook 中的代码不需要任何凭证。
 
-If you want to get best in-class automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果你想为模型调用获得同类最佳的自动化追踪，也可以通过取消下面的注释来设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```python
-os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
+os.environ["LANGSMITH_API_KEY"] = getpass.getpass("输入你的 LangSmith API 密钥：")
 os.environ["LANGSMITH_TRACING"] = "true"
 ```
 
-## Initialization
+## 初始化
 
-### Local mode
+### 本地模式
 
-The Python client provides the option to run the code in local mode without running the Qdrant server. This is great for testing things out and debugging or storing just a small amount of vectors. The embeddings can be kept fully in-memory or persisted on-disk.
+Python 客户端提供了在本地模式下运行代码的选项，无需运行 Qdrant 服务器。这非常适合测试、调试，或只存储少量向量。嵌入可以完全保存在内存中，也可以持久化到磁盘。
 
-#### In-memory
+#### 内存中
 
-For some testing scenarios and quick experiments, you may prefer to keep all the data in-memory only, so it gets removed when the client is destroyed - usually at the end of your script/notebook.
+对于某些测试场景和快速实验，你可能更希望只把所有数据保存在内存中，这样当客户端被销毁时数据就会被移除——通常是在脚本/notebook 结束时。
 
 <EmbeddingTabs/>
 
@@ -71,9 +71,9 @@ vector_store = QdrantVectorStore(
 )
 ```
 
-#### On-disk storage
+#### 磁盘存储
 
-Local mode, without using the Qdrant server, may also store your vectors on-disk so they persist between runs.
+本地模式即使不使用 Qdrant 服务器，也可以将向量存储到磁盘上，这样它们可以在多次运行之间持久保留。
 
 ```python
 client = QdrantClient(path="/tmp/langchain_qdrant")
@@ -90,13 +90,13 @@ vector_store = QdrantVectorStore(
 )
 ```
 
-### On-premise server deployment
+### 本地服务器部署
 
-No matter if you choose to launch Qdrant locally with [a Docker container](https://qdrant.tech/documentation/install/) or select a Kubernetes deployment with [the official Helm chart](https://github.com/qdrant/qdrant-helm), the way you're going to connect to such an instance will be identical. You'll need to provide a URL pointing to the service.
+无论你选择使用 [Docker 容器](https://qdrant.tech/documentation/install/)在本地启动 Qdrant，还是使用[官方 Helm chart](https://github.com/qdrant/qdrant-helm) 进行 Kubernetes 部署，连接到该实例的方式都是相同的。你需要提供一个指向服务的 URL。
 
 ```python
-url = "<---qdrant url here --->"
-docs = []  # put docs here
+url = "<---此处填写 qdrant url --->"
+docs = []  # 在这里放入文档
 qdrant = QdrantVectorStore.from_documents(
     docs,
     embeddings,
@@ -108,11 +108,11 @@ qdrant = QdrantVectorStore.from_documents(
 
 ### Qdrant cloud
 
-If you prefer not to keep yourself busy with managing the infrastructure, you can choose to set up a fully-managed Qdrant cluster on [Qdrant Cloud](https://cloud.qdrant.io/). There is a free forever 1GB cluster included for trying out. The main difference with using a managed version of Qdrant is that you'll need to provide an API key to secure your deployment from being accessed publicly. The value can also be set in a `QDRANT_API_KEY` environment variable.
+如果你不想花时间管理基础设施，可以选择在 [Qdrant Cloud](https://cloud.qdrant.io/) 上设置一个完全托管的 Qdrant 集群。它包含一个永久免费 1GB 集群，可用于试用。使用托管版 Qdrant 的主要区别在于，你需要提供一个 API 密钥，以防止你的部署被公开访问。该值也可以通过 `QDRANT_API_KEY` 环境变量设置。
 
 ```python
-url = "<---qdrant cloud cluster url here --->"
-api_key = "<---api key here--->"
+url = "<---此处填写 qdrant cloud 集群 url --->"
+api_key = "<---此处填写 api key--->"
 qdrant = QdrantVectorStore.from_documents(
     docs,
     embeddings,
@@ -123,9 +123,9 @@ qdrant = QdrantVectorStore.from_documents(
 )
 ```
 
-## Using an existing collection
+## 使用现有集合
 
-To get an instance of `langchain_qdrant.Qdrant` without loading any new documents or texts, you can use the `Qdrant.from_existing_collection()` method.
+要在不加载任何新文档或文本的情况下获取 `langchain_qdrant.Qdrant` 实例，可以使用 `Qdrant.from_existing_collection()` 方法。
 
 ```python
 qdrant = QdrantVectorStore.from_existing_collection(
@@ -135,13 +135,13 @@ qdrant = QdrantVectorStore.from_existing_collection(
 )
 ```
 
-## Manage vector store
+## 管理向量存储
 
-Once you have created your vector store, we can interact with it by adding and deleting different items.
+创建向量存储后，我们可以通过添加和删除不同条目来与其交互。
 
-### Add items to vector store
+### 向量存储中添加条目
 
-We can add items to our vector store by using the `add_documents` function.
+我们可以使用 `add_documents` 函数向向量存储添加条目。
 
 ```python
 from uuid import uuid4
@@ -149,52 +149,52 @@ from uuid import uuid4
 from langchain_core.documents import Document
 
 document_1 = Document(
-    page_content="I had chocolate chip pancakes and scrambled eggs for breakfast this morning.",
+    page_content="今天早上我早餐吃了巧克力豆煎饼和炒鸡蛋。",
     metadata={"source": "tweet"},
 )
 
 document_2 = Document(
-    page_content="The weather forecast for tomorrow is cloudy and overcast, with a high of 62 degrees Fahrenheit.",
+    page_content="明天的天气预报是多云且阴天，最高气温为华氏 62 度。",
     metadata={"source": "news"},
 )
 
 document_3 = Document(
-    page_content="Building an exciting new project with LangChain - come check it out!",
+    page_content="正在用 LangChain 构建一个令人兴奋的新项目——快来看看吧！",
     metadata={"source": "tweet"},
 )
 
 document_4 = Document(
-    page_content="Robbers broke into the city bank and stole $1 million in cash.",
+    page_content="劫匪闯入城市银行，偷走了 100 万美元现金。",
     metadata={"source": "news"},
 )
 
 document_5 = Document(
-    page_content="Wow! That was an amazing movie. I can't wait to see it again.",
+    page_content="哇！那是一部很棒的电影。我迫不及待想再看一遍。",
     metadata={"source": "tweet"},
 )
 
 document_6 = Document(
-    page_content="Is the new iPhone worth the price? Read this review to find out.",
+    page_content="新款 iPhone 值这个价吗？阅读这篇评测来了解答案。",
     metadata={"source": "website"},
 )
 
 document_7 = Document(
-    page_content="The top 10 soccer players in the world right now.",
+    page_content="当前世界排名前 10 的足球运动员。",
     metadata={"source": "website"},
 )
 
 document_8 = Document(
-    page_content="LangGraph is the best framework for building stateful, agentic applications!",
+    page_content="LangGraph 是构建有状态、智能体应用的最佳框架！",
     metadata={"source": "tweet"},
 )
 
 document_9 = Document(
-    page_content="The stock market is down 500 points today due to fears of a recession.",
+    page_content="由于对经济衰退的担忧，今天股市下跌了 500 点。",
     metadata={"source": "news"},
 )
 
 document_10 = Document(
-    page_content="I have a bad feeling I am going to get deleted :(",
+    page_content="我有种不好的预感，我要被删除了 :(",
     metadata={"source": "tweet"},
 )
 
@@ -217,7 +217,7 @@ uuids = [str(uuid4()) for _ in range(len(documents))]
 vector_store.add_documents(documents=documents, ids=uuids)
 ```
 
-### Delete items from vector store
+### 从向量存储中删除条目
 
 ```python
 vector_store.delete(ids=[uuids[-1]])
@@ -227,17 +227,17 @@ vector_store.delete(ids=[uuids[-1]])
 True
 ```
 
-## Query vector store
+## 查询向量存储
 
-Once your vector store has been created and the relevant documents have been added, you will most likely wish to query it during the running of your chain or agent.
+创建向量存储并添加相关文档后，你很可能希望在链或智能体运行期间查询它。
 
-### Query directly
+### 直接查询
 
-The simplest scenario for using the Qdrant vector store is to perform a similarity search. Under the hood, our query will be encoded into vector embeddings and used to find similar documents in a Qdrant collection.
+使用 Qdrant 向量存储最简单的场景是执行相似度搜索。在底层，我们的查询会被编码为向量嵌入，并用于在 Qdrant 集合中查找相似文档。
 
 ```python
 results = vector_store.similarity_search(
-    "LangChain provides abstractions to make working with LLMs easy", k=2
+    "LangChain 提供了抽象，让使用 LLM 变得简单", k=2
 )
 for res in results:
     print(f"* {res.page_content} [{res.metadata}]")
@@ -248,28 +248,28 @@ for res in results:
 * LangGraph is the best framework for building stateful, agentic applications! [{'source': 'tweet', '_id': '91ed6c56-fe53-49e2-8199-c3bb3c33c3eb', '_collection_name': 'demo_collection'}]
 ```
 
-`QdrantVectorStore` supports 3 modes for similarity searches. They can be configured using the `retrieval_mode` parameter.
+`QdrantVectorStore` 支持 3 种相似度搜索模式。可以使用 `retrieval_mode` 参数进行配置。
 
-- Dense Vector Search (default)
-- Sparse Vector Search
-- Hybrid Search
+- 密集向量搜索（默认）
+- 稀疏向量搜索
+- 混合搜索
 
-### Dense vector search
+### 密集向量搜索
 
-Dense vector search involves calculating similarity via vector-based embeddings. To search with only dense vectors:
+密集向量搜索通过基于向量的嵌入来计算相似度。若只使用密集向量进行搜索：
 
-- The `retrieval_mode` parameter should be set to `RetrievalMode.DENSE`. This is the default behavior.
-- A [dense embeddings](https://python.langchain.com/docs/integrations/embeddings/) value should be provided to the `embedding` parameter.
+- `retrieval_mode` 参数应设置为 `RetrievalMode.DENSE`。这是默认行为。
+- 应向 `embedding` 参数提供一个[密集嵌入](https://python.langchain.com/docs/integrations/embeddings/)值。
 
 ```python
 from langchain_qdrant import QdrantVectorStore, RetrievalMode
 from qdrant_client import QdrantClient
 from qdrant_client.http.models import Distance, VectorParams
 
-# Create a Qdrant client for local storage
+# 为本地存储创建 Qdrant 客户端
 client = QdrantClient(path="/tmp/langchain_qdrant")
 
-# Create a collection with dense vectors
+# 创建包含密集向量的集合
 client.create_collection(
     collection_name="my_documents",
     vectors_config=VectorParams(size=3072, distance=Distance.COSINE),
@@ -284,21 +284,21 @@ qdrant = QdrantVectorStore(
 
 qdrant.add_documents(documents=documents, ids=uuids)
 
-query = "How much money did the robbers steal?"
+query = "劫匪偷了多少钱？"
 found_docs = qdrant.similarity_search(query)
 found_docs
 ```
 
-### Sparse vector search
+### 稀疏向量搜索
 
-To search with only sparse vectors:
+若只使用稀疏向量进行搜索：
 
-- The `retrieval_mode` parameter should be set to `RetrievalMode.SPARSE`.
-- An implementation of the [`SparseEmbeddings`](https://github.com/langchain-ai/langchain/blob/master/libs/partners/qdrant/langchain_qdrant/sparse_embeddings.py) interface using any sparse embeddings provider has to be provided as a value to the `sparse_embedding` parameter.
+- `retrieval_mode` 参数应设置为 `RetrievalMode.SPARSE`。
+- 必须向 `sparse_embedding` 参数提供一个使用任意稀疏嵌入提供方实现的 [`SparseEmbeddings`](https://github.com/langchain-ai/langchain/blob/master/libs/partners/qdrant/langchain_qdrant/sparse_embeddings.py) 接口实现。
 
-The `langchain-qdrant` package provides a [FastEmbed](https://github.com/qdrant/fastembed) based implementation out of the box.
+`langchain-qdrant` 包开箱即用地提供了一个基于 [FastEmbed](https://github.com/qdrant/fastembed) 的实现。
 
-To use it, install the FastEmbed package.
+要使用它，请安装 FastEmbed 包。
 
 ```python
 pip install -qU fastembed
@@ -311,10 +311,10 @@ from qdrant_client.http.models import Distance, SparseVectorParams, VectorParams
 
 sparse_embeddings = FastEmbedSparse(model_name="Qdrant/bm25")
 
-# Create a Qdrant client for local storage
+# 为本地存储创建 Qdrant 客户端
 client = QdrantClient(path="/tmp/langchain_qdrant")
 
-# Create a collection with sparse vectors
+# 创建包含稀疏向量的集合
 client.create_collection(
     collection_name="my_documents",
     vectors_config={"dense": VectorParams(size=3072, distance=Distance.COSINE)},
@@ -333,20 +333,20 @@ qdrant = QdrantVectorStore(
 
 qdrant.add_documents(documents=documents, ids=uuids)
 
-query = "How much money did the robbers steal?"
+query = "劫匪偷了多少钱？"
 found_docs = qdrant.similarity_search(query)
 found_docs
 ```
 
-### Hybrid vector search
+### 混合向量搜索
 
-To perform a hybrid search using dense and sparse vectors with score fusion,
+要使用密集向量和稀疏向量并结合分数融合来执行混合搜索：
 
-- The `retrieval_mode` parameter should be set to `RetrievalMode.HYBRID`.
-- A [dense embeddings](https://python.langchain.com/docs/integrations/embeddings/) value should be provided to the `embedding` parameter.
-- An implementation of the [`SparseEmbeddings`](https://github.com/langchain-ai/langchain/blob/master/libs/partners/qdrant/langchain_qdrant/sparse_embeddings.py) interface using any sparse embeddings provider has to be provided as a value to the `sparse_embedding` parameter.
+- `retrieval_mode` 参数应设置为 `RetrievalMode.HYBRID`。
+- 应向 `embedding` 参数提供一个[密集嵌入](https://python.langchain.com/docs/integrations/embeddings/)值。
+- 必须向 `sparse_embedding` 参数提供一个使用任意稀疏嵌入提供方实现的 [`SparseEmbeddings`](https://github.com/langchain-ai/langchain/blob/master/libs/partners/qdrant/langchain_qdrant/sparse_embeddings.py) 接口实现。
 
-Note that if you've added documents with the `HYBRID` mode, you can switch to any retrieval mode when searching, since both the dense and sparse vectors are available in the collection.
+请注意，如果你使用 `HYBRID` 模式添加了文档，那么搜索时可以切换到任意检索模式，因为集合中同时包含密集向量和稀疏向量。
 
 ```python
 from langchain_qdrant import FastEmbedSparse, QdrantVectorStore, RetrievalMode
@@ -355,10 +355,10 @@ from qdrant_client.http.models import Distance, SparseVectorParams, VectorParams
 
 sparse_embeddings = FastEmbedSparse(model_name="Qdrant/bm25")
 
-# Create a Qdrant client for local storage
+# 为本地存储创建 Qdrant 客户端
 client = QdrantClient(path="/tmp/langchain_qdrant")
 
-# Create a collection with both dense and sparse vectors
+# 创建同时包含密集向量和稀疏向量的集合
 client.create_collection(
     collection_name="my_documents",
     vectors_config={"dense": VectorParams(size=3072, distance=Distance.COSINE)},
@@ -379,16 +379,16 @@ qdrant = QdrantVectorStore(
 
 qdrant.add_documents(documents=documents, ids=uuids)
 
-query = "How much money did the robbers steal?"
+query = "劫匪偷了多少钱？"
 found_docs = qdrant.similarity_search(query)
 found_docs
 ```
 
-If you want to execute a similarity search and receive the corresponding scores you can run:
+如果你想执行相似度搜索并接收相应的分数，可以运行：
 
 ```python
 results = vector_store.similarity_search_with_score(
-    query="Will it be hot tomorrow", k=1
+    query="明天会很热吗", k=1
 )
 for doc, score in results:
     print(f"* [SIM={score:3f}] {doc.page_content} [{doc.metadata}]")
@@ -398,24 +398,24 @@ for doc, score in results:
 * [SIM=0.531834] The weather forecast for tomorrow is cloudy and overcast, with a high of 62 degrees. [{'source': 'news', '_id': '9e6ba50c-794f-4b88-94e5-411f15052a02', '_collection_name': 'demo_collection'}]
 ```
 
-For a full list of all the search functions available for a `QdrantVectorStore`, read the [API reference](https://reference.langchain.com/python/langchain-qdrant/qdrant/QdrantVectorStore)
+有关 `QdrantVectorStore` 可用的所有搜索函数的完整列表，请阅读 [API 参考](https://reference.langchain.com/python/langchain-qdrant/qdrant/QdrantVectorStore)
 
-### Metadata filtering
+### 元数据过滤
 
-Qdrant has an [extensive filtering system](https://qdrant.tech/documentation/concepts/filtering/) with rich type support. It is also possible to use the filters in LangChain, by passing an additional param to both the `similarity_search_with_score` and `similarity_search` methods.
+Qdrant 拥有一个[功能丰富的过滤系统](https://qdrant.tech/documentation/concepts/filtering/)，并支持丰富的数据类型。也可以在 LangChain 中使用这些过滤器，只需向 `similarity_search_with_score` 和 `similarity_search` 方法传入额外参数即可。
 
 ```python
 from qdrant_client import models
 
 results = vector_store.similarity_search(
-    query="Who are the best soccer players in the world?",
+    query="谁是世界上最好的足球运动员？",
     k=1,
     filter=models.Filter(
         should=[
             models.FieldCondition(
                 key="page_content",
                 match=models.MatchValue(
-                    value="The top 10 soccer players in the world right now."
+                    value="当前世界排名前 10 的足球运动员。"
                 ),
             ),
         ]
@@ -429,34 +429,34 @@ for doc in results:
 * The top 10 soccer players in the world right now. [{'source': 'website', '_id': 'b0964ab5-5a14-47b4-a983-37fa5c5bd154', '_collection_name': 'demo_collection'}]
 ```
 
-### Query by turning into retriever
+### 通过转换为检索器来查询
 
-You can also transform the vector store into a retriever for easier usage in your chains.
+你还可以将向量存储转换为检索器，以便在链中更轻松地使用。
 
 ```python
 retriever = vector_store.as_retriever(search_type="mmr", search_kwargs={"k": 1})
-retriever.invoke("Stealing from the bank is a crime")
+retriever.invoke("从银行偷窃是一种犯罪")
 ```
 
 ```text
 [Document(metadata={'source': 'news', '_id': '50d8d6ee-69bf-4173-a6a2-b254e9928965', '_collection_name': 'demo_collection'}, page_content='Robbers broke into the city bank and stole $1 million in cash.')]
 ```
 
-## Usage for retrieval-augmented generation
+## 用于检索增强生成
 
-For guides on how to use this vector store for retrieval-augmented generation (RAG), see the following sections:
+有关如何将此向量存储用于检索增强生成（RAG）的指南，请参阅以下章节：
 
-- [Retrieval docs](/oss/langchain/retrieval)
-- [Build a RAG app with LangChain](/oss/langchain/rag)
+- [检索文档](/oss/langchain/retrieval)
+- [使用 LangChain 构建 RAG 应用](/oss/langchain/rag)
 - [Agentic RAG](/oss/langgraph/agentic-rag)
 
-## Customizing qdrant
+## 自定义 qdrant
 
-There are options to use an existing Qdrant collection within your LangChain application. In such cases, you may need to define how to map Qdrant point into the LangChain `Document`.
+你可以在 LangChain 应用中使用现有的 Qdrant 集合。在这种情况下，你可能需要定义如何将 Qdrant point 映射为 LangChain `Document`。
 
-### Named vectors
+### 命名向量
 
-Qdrant supports [multiple vectors per point](https://qdrant.tech/documentation/concepts/collections/#collection-with-multiple-vectors) by named vectors. If you work with a collection created externally or want to have the differently named vector used, you can configure it by providing its name.
+Qdrant 通过命名向量支持[每个 point 多个向量](https://qdrant.tech/documentation/concepts/collections/#collection-with-multiple-vectors)。如果你使用的是外部创建的集合，或者想使用名称不同的向量，可以通过提供其名称来配置。
 
 ```python
 from langchain_qdrant import RetrievalMode
@@ -473,11 +473,11 @@ QdrantVectorStore.from_documents(
 )
 ```
 
-### Metadata
+### 元数据
 
-Qdrant stores your vector embeddings along with the optional JSON-like payload. Payloads are optional, but since LangChain assumes the embeddings are generated from the documents, we keep the context data, so you can extract the original texts as well.
+Qdrant 会将你的向量嵌入与可选的类 JSON payload 一起存储。Payload 是可选的，但由于 LangChain 假定嵌入是从文档生成的，因此我们会保留上下文数据，这样你也可以提取原始文本。
 
-By default, your document is going to be stored in the following payload structure:
+默认情况下，你的文档会存储在以下 payload 结构中：
 
 ```json
 {
@@ -488,7 +488,7 @@ By default, your document is going to be stored in the following payload structu
 }
 ```
 
-You can, however, decide to use different keys for the page content and metadata. That's useful if you already have a collection that you'd like to reuse.
+不过，你也可以决定为页面内容和元数据使用不同的键。如果你已经有一个想要复用的集合，这会很有用。
 
 ```python
 QdrantVectorStore.from_documents(
@@ -503,6 +503,6 @@ QdrantVectorStore.from_documents(
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `QdrantVectorStore` features and configurations head to the @[API reference][QdrantVectorStore]
+有关所有 `QdrantVectorStore` 功能和配置的详细文档，请前往 @[API reference][QdrantVectorStore]

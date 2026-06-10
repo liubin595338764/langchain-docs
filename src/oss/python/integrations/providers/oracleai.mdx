@@ -1,19 +1,19 @@
 ---
-title: "OracleAI vector search integrations"
-description: "Integrate with OracleAI vector search using LangChain Python."
+title: "OracleAI 向量搜索集成"
+description: "使用 LangChain Python 集成 OracleAI 向量搜索。"
 ---
 
-Oracle AI Database is built for AI workloads where you query data by **meaning** (semantics), not just keywords. It combines **semantic search over unstructured content** with **relational filtering over business data** in one system—so you can build AI retrieval workflows (like RAG) without introducing a separate vector database and fragmenting data across multiple platforms.
+Oracle AI Database 专为 AI 工作负载而构建，你可以按**含义**（语义）而不仅仅是关键词来查询数据。它在同一个系统中将**对非结构化内容的语义搜索**与**对业务数据的关系型过滤**结合起来——因此你可以构建 AI 检索工作流（如 RAG），而无需引入单独的向量数据库，也无需将数据分散到多个平台。
 
-### Why it matters
+### 为什么它很重要
 
-- **One system for AI + business data:** vectors and operational data live together.
-- **Less fragmentation:** fewer moving parts than a separate vector store.
-- **Database-grade guarantees:** apply security, transactions, scale, and availability to the same AI workload.
+- **AI + 业务数据使用同一个系统：** 向量和运营数据放在一起。
+- **减少碎片化：** 相比单独的向量存储，移动部件更少。
+- **数据库级保障：** 将安全性、事务、扩展性和可用性应用到同一个 AI 工作负载。
 
-## Prerequisites
+## 前提条件
 
-Install `langchain-oracledb`. The `python-oracledb` driver will be installed automatically as a dependency.
+安装 `langchain-oracledb`。`python-oracledb` 驱动会作为依赖自动安装。
 
 <CodeGroup>
 ```bash pip
@@ -24,46 +24,46 @@ uv add langchain-oracledb
 ```
 </CodeGroup>
 
-## Document loaders
+## 文档加载器
 
-Please check the [usage example](/oss/integrations/document_loaders/oracleai).
+请查看[使用示例](/oss/integrations/document_loaders/oracleai)。
 
 ```python
 from langchain_oracledb.document_loaders.oracleai import OracleDocLoader
 ```
 
-## Text splitter
+## 文本切分器
 
-Please check the [usage example](/oss/integrations/document_loaders/oracleai).
+请查看[使用示例](/oss/integrations/document_loaders/oracleai)。
 
 ```python
 from langchain_oracledb.document_loaders.oracleai import OracleTextSplitter
 ```
 
-## Embeddings
+## 嵌入
 
-Please check the [usage example](/oss/integrations/embeddings/oracleai).
+请查看[使用示例](/oss/integrations/embeddings/oracleai)。
 
 ```python
 from langchain_oracledb.embeddings.oracleai import OracleEmbeddings
 ```
 
-## Summary
+## 摘要
 
-Please check the [usage example](/oss/integrations/tools/oracleai).
+请查看[使用示例](/oss/integrations/tools/oracleai)。
 
 ```python
 from langchain_oracledb.utilities.oracleai import OracleSummary
 ```
 
-## Vector store
+## 向量存储
 
-Please check the [usage example](/oss/integrations/vectorstores/oracle).
+请查看[使用示例](/oss/integrations/vectorstores/oracle)。
 
 ```python
 from langchain_oracledb.vectorstores.oraclevs import OracleVS
 ```
 
-## End to end demo
+## 端到端演示
 
-Please check the [Oracle AI Vector Search End-to-End Demo Guide](https://github.com/langchain-ai/langchain/blob/v0.3/cookbook/oracleai_demo.ipynb).
+请查看 [Oracle AI 向量搜索端到端演示指南](https://github.com/langchain-ai/langchain/blob/v0.3/cookbook/oracleai_demo.ipynb)。

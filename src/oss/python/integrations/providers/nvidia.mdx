@@ -1,34 +1,34 @@
 ---
 title: "NVIDIA"
-description: "Integrate with NVIDIA using LangChain Python."
+description: "使用 LangChain Python 与 NVIDIA 集成。"
 ---
 
-LangChain and NVIDIA have partnered to accelerate agents through four mechanisms:
+LangChain 和 NVIDIA 通过四种机制合作加速智能体：
 
-1. [Components](#components)
-2. [LangGraph acceleration primitives](#accelerate-langgraph-with-nvidia)
-3. [NeMo Agent Toolkit optimizations](#nemo-agent-toolkit-optimizations-with-langsmith-telemetry)
-4. [Full Stack blueprints](#full-stack-blueprints)
+1. [组件](#components)
+2. [LangGraph 加速原语](#accelerate-langgraph-with-nvidia)
+3. [NeMo Agent Toolkit 优化](#nemo-agent-toolkit-optimizations-with-langsmith-telemetry)
+4. [全栈蓝图](#full-stack-blueprints)
 
 ## Components
 
-The `langchain-nvidia-ai-endpoints` package provides LangChain integrations for chat, embeddings, reranking, and retrieval powered by NVIDIA AI—including [Nemotron](https://www.nvidia.com/en-us/ai-data-science/foundation-models/nemotron/), NVIDIA's open model family built for agentic AI, and hundreds of community models on the [NVIDIA API Catalog](https://build.nvidia.com/).
+`langchain-nvidia-ai-endpoints` 包提供由 NVIDIA AI 驱动的 LangChain 集成，支持聊天、嵌入、重排序和检索——包括 [Nemotron](https://www.nvidia.com/en-us/ai-data-science/foundation-models/nemotron/)，这是 NVIDIA 为智能体 AI 构建的开放模型系列，以及 [NVIDIA API Catalog](https://build.nvidia.com/) 上的数百个社区模型。
 
-Models run on NVIDIA NIM microservices: container images that expose a standard OpenAI-compatible API, optimized with TensorRT-LLM for peak throughput on NVIDIA hardware. They can be accessed via the hosted API Catalog or self-hosted on-premises.
+模型运行在 NVIDIA NIM 微服务上：这些容器镜像会暴露标准的 OpenAI 兼容 API，并通过 TensorRT-LLM 进行优化，以在 NVIDIA 硬件上实现最高吞吐量。你可以通过托管的 API Catalog 访问它们，也可以在本地自托管。
 
 
 | Component | Class | Description |
 | :--- | :--- | :--- |
-| Chat | [`ChatNVIDIA`](#chat-chatnvidia) | Chat completions with any NVIDIA-hosted model or local NIM |
-| Chat (Dynamo) | [`ChatNVIDIADynamo`](#chat-chatnvidiadynamo) | `ChatNVIDIA` with KV cache routing hints for Dynamo deployments |
-| Embeddings | [`NVIDIAEmbeddings`](#embeddings-nvidiaembeddings) | Dense vector embeddings for semantic search and RAG |
-| Reranking | [`NVIDIARerank`](#reranking-nvidiarerank) | Document reranking by query relevance |
-| Retrieval | [`NVIDIARAGRetriever`](#retrieval-nvidiaragretriever) | Retrieval from an NVIDIA RAG Blueprint server |
+| 聊天 | [`ChatNVIDIA`](#chat-chatnvidia) | 使用任何 NVIDIA 托管模型或本地 NIM 进行聊天补全 |
+| 聊天（Dynamo） | [`ChatNVIDIADynamo`](#chat-chatnvidiadynamo) | 带有 Dynamo 部署 KV 缓存路由提示的 `ChatNVIDIA` |
+| 嵌入 | [`NVIDIAEmbeddings`](#embeddings-nvidiaembeddings) | 用于语义搜索和 RAG 的稠密向量嵌入 |
+| 重排序 | [`NVIDIARerank`](#reranking-nvidiarerank) | 根据查询相关性对文档进行重排序 |
+| 检索 | [`NVIDIARAGRetriever`](#retrieval-nvidiaragretriever) | 从 NVIDIA RAG Blueprint 服务器进行检索 |
 
 
 ### Chat: ChatNVIDIA
 
-`ChatNVIDIA` provides chat completions over NVIDIA-hosted models and local NIM deployments. It supports tool calling, structured output, image inputs, and streaming.
+`ChatNVIDIA` 基于 NVIDIA 托管模型和本地 NIM 部署提供聊天补全。它支持工具调用、结构化输出、图像输入和流式传输。
 
 #### Install
 
@@ -38,44 +38,44 @@ pip install -qU langchain-nvidia-ai-endpoints
 
 #### Access the NVIDIA API Catalog
 
-1. Create a free account on the [NVIDIA API Catalog](https://build.nvidia.com/) and log in.
-2. Click your profile icon, then **API Keys** > **Generate API Key**.
-3. Copy and save the key as `NVIDIA_API_KEY`.
+1. 在 [NVIDIA API Catalog](https://build.nvidia.com/) 上创建一个免费账户并登录。
+2. 点击你的个人资料图标，然后点击 **API Keys** > **Generate API Key**。
+3. 复制该密钥并将其保存为 `NVIDIA_API_KEY`。
 
 ```python
 import getpass
 import os
 
 if os.environ.get("NVIDIA_API_KEY", "").startswith("nvapi-"):
-    print("Valid NVIDIA_API_KEY already in environment. Delete to reset")
+    print("环境中已存在有效的 NVIDIA_API_KEY。删除后可重置")
 else:
-    nvapi_key = getpass.getpass("NVAPI Key (starts with nvapi-): ")
+    nvapi_key = getpass.getpass("NVAPI 密钥（以 nvapi- 开头）：")
     assert nvapi_key.startswith(
         "nvapi-"
-    ), f"{nvapi_key[:5]}... is not a valid key"
+    ), f"{nvapi_key[:5]}... 不是有效密钥"
     os.environ["NVIDIA_API_KEY"] = nvapi_key
 ```
 
 #### Nemotron: featured models for agentic AI
 
-[Nemotron](https://www.nvidia.com/en-us/ai-data-science/foundation-models/nemotron/) is NVIDIA's open model family designed for agentic AI. The models use a hybrid Mamba-Transformer mixture-of-experts architecture that delivers leading benchmark performance with high throughput and support for up to 1M token context windows. Nemotron model weights, training data, and implementation recipes are published openly under the NVIDIA Open Model License.
+[Nemotron](https://www.nvidia.com/en-us/ai-data-science/foundation-models/nemotron/) 是 NVIDIA 专为智能体 AI 设计的开放模型系列。这些模型采用混合 Mamba-Transformer 专家混合架构，在提供高吞吐量并支持最多 100 万 token 上下文窗口的同时，实现了领先的基准测试性能。Nemotron 模型权重、训练数据和实现方案都根据 NVIDIA Open Model License 公开发布。
 
 
 ```python
 from langchain_nvidia_ai_endpoints import ChatNVIDIA
 
-# Nemotron 3 Super — efficient reasoning and agentic tasks
+# Nemotron 3 Super — 高效推理和智能体任务
 llm = ChatNVIDIA(model="nvidia/nemotron-3-super-120b-a12b")
-result = llm.invoke("Plan a three-step research workflow for competitive analysis.")
+result = llm.invoke("为竞品分析规划一个三步研究工作流。")
 print(result.content)
 ```
 
-See the [`ChatNVIDIA` integration page](/oss/integrations/chat/nvidia_ai_endpoints) for full documentation including tool calling, multimodal inputs, and Nemotron-specific examples.
+请参阅 [`ChatNVIDIA` 集成页面](/oss/integrations/chat/nvidia_ai_endpoints)，了解包括工具调用、多模态输入和 Nemotron 专用示例在内的完整文档。
 
 
 ### Chat: ChatNVIDIADynamo
 
-`ChatNVIDIADynamo` is a drop-in replacement for `ChatNVIDIA` for use with [NVIDIA Dynamo](https://developer.nvidia.com/dynamo) deployments. It automatically injects KV cache routing hints into every request, allowing the Dynamo scheduler to optimize memory allocation, load routing, and request priority.
+`ChatNVIDIADynamo` 是 `ChatNVIDIA` 的直接替代品，用于 [NVIDIA Dynamo](https://developer.nvidia.com/dynamo) 部署。它会自动向每个请求注入 KV 缓存路由提示，使 Dynamo 调度器能够优化内存分配、负载路由和请求优先级。
 
 ```python
 from langchain_nvidia_ai_endpoints import ChatNVIDIADynamo
@@ -83,35 +83,35 @@ from langchain_nvidia_ai_endpoints import ChatNVIDIADynamo
 llm = ChatNVIDIADynamo(
     base_url="http://localhost:8099/v1",
     model="nvidia/nemotron-3-super-120b-a12b",
-    osl=512,             # expected output sequence length (tokens)
-    iat=250,             # expected inter-arrival time (ms)
+    osl=512,             # 预期输出序列长度（token）
+    iat=250,             # 预期到达间隔时间（毫秒）
     latency_sensitivity=1.0,
     priority=1,
 )
-result = llm.invoke("Summarize KV cache routing in one sentence.")
+result = llm.invoke("用一句话总结 KV 缓存路由。")
 print(result.content)
 ```
 
-See the [`ChatNVIDIA` integration page](/oss/integrations/chat/nvidia_ai_endpoints#use-with-nvidia-dynamo) for the full `ChatNVIDIADynamo` reference including per-invocation overrides and streaming.
+请参阅 [`ChatNVIDIA` 集成页面](/oss/integrations/chat/nvidia_ai_endpoints#use-with-nvidia-dynamo)，了解完整的 `ChatNVIDIADynamo` 参考信息，包括单次调用覆盖和流式传输。
 
 
 ### Embeddings: NVIDIAEmbeddings
 
-`NVIDIAEmbeddings` generates dense vector embeddings for use in semantic search and RAG pipelines.
+`NVIDIAEmbeddings` 会生成稠密向量嵌入，用于语义搜索和 RAG 流水线。
 
 ```python
 from langchain_nvidia_ai_endpoints import NVIDIAEmbeddings
 
 embedder = NVIDIAEmbeddings(model="NV-Embed-QA")
-embedder.embed_query("What's the temperature today?")
+embedder.embed_query("今天的温度是多少？")
 ```
 
-See the [`NVIDIAEmbeddings` integration page](/oss/integrations/embeddings/nvidia_ai_endpoints) for full documentation.
+请参阅 [`NVIDIAEmbeddings` 集成页面](/oss/integrations/embeddings/nvidia_ai_endpoints) 了解完整文档。
 
 
 ### Reranking: NVIDIARerank
 
-`NVIDIARerank` reranks a list of documents by relevance to a query using a NeMo Retriever reranking NIM.
+`NVIDIARerank` 使用 NeMo Retriever 重排序 NIM，根据与查询的相关性对文档列表进行重排序。
 
 ```python
 from langchain_core.documents import Document
@@ -119,7 +119,7 @@ from langchain_nvidia_ai_endpoints import NVIDIARerank
 
 ranker = NVIDIARerank(model="nvidia/llama-3.2-nv-rerankqa-1b-v1")
 docs = ranker.compress_documents(
-    query="What is GPU memory bandwidth?",
+    query="什么是 GPU 内存带宽？",
     documents=[Document(page_content=p) for p in passages],
 )
 ```
@@ -127,44 +127,44 @@ docs = ranker.compress_documents(
 
 ### Retrieval: NVIDIARAGRetriever
 
-`NVIDIARAGRetriever` connects LangChain to a running [NVIDIA RAG Blueprint](https://docs.nvidia.com/rag/latest/index.html) server and retrieves relevant documents via the `/v1/search` endpoint. It supports reranking, query rewriting, and metadata filtering.
+`NVIDIARAGRetriever` 将 LangChain 连接到正在运行的 [NVIDIA RAG Blueprint](https://docs.nvidia.com/rag/latest/index.html) 服务器，并通过 `/v1/search` 端点检索相关文档。它支持重排序、查询重写和元数据过滤。
 
 ```python
 from langchain_nvidia_ai_endpoints import NVIDIARAGRetriever
 
 retriever = NVIDIARAGRetriever(base_url="http://localhost:8081", k=4)
-docs = retriever.invoke("What is NVIDIA NIM?")
+docs = retriever.invoke("什么是 NVIDIA NIM？")
 ```
 
-See the [`NVIDIARAGRetriever` integration page](/oss/integrations/retrievers/nvidia) for full documentation.
+请参阅 [`NVIDIARAGRetriever` 集成页面](/oss/integrations/retrievers/nvidia) 了解完整文档。
 
 
 ### Self-host with NVIDIA NIM Microservices
 
-When you are ready to deploy your AI application, you can self-host models with NVIDIA NIM. For more information, refer to [NVIDIA NIM Microservices](https://www.nvidia.com/en-us/ai-data-science/products/nim-microservices/).
+当你准备部署 AI 应用时，可以使用 NVIDIA NIM 自托管模型。更多信息请参考 [NVIDIA NIM Microservices](https://www.nvidia.com/en-us/ai-data-science/products/nim-microservices/)。
 
 ```python
 from langchain_nvidia_ai_endpoints import ChatNVIDIA, NVIDIAEmbeddings, NVIDIARerank
 
-# connect to a chat NIM running at localhost:8000, specifying a model
+# 连接到运行在 localhost:8000 的聊天 NIM，并指定模型
 llm = ChatNVIDIA(base_url="http://localhost:8000/v1", model="nvidia/nemotron-3-super-120b-a12b")
 
-# connect to an embedding NIM running at localhost:8080
+# 连接到运行在 localhost:8080 的嵌入 NIM
 embedder = NVIDIAEmbeddings(base_url="http://localhost:8080/v1")
 
-# connect to a reranking NIM running at localhost:2016
+# 连接到运行在 localhost:2016 的重排序 NIM
 ranker = NVIDIARerank(base_url="http://localhost:2016/v1")
 ```
 
 
 ## Accelerate LangGraph with NVIDIA
 
-The `langchain-nvidia-langgraph` package provides NVIDIA-optimized execution strategies for LangGraph graphs. It offers two complementary optimizations applied at compile time:
+`langchain-nvidia-langgraph` 包为 LangGraph 图提供 NVIDIA 优化的执行策略。它提供两种在编译时应用的互补优化：
 
-- **Parallel execution**: independent nodes are automatically identified and run concurrently, eliminating unnecessary sequential bottlenecks.
-- **Speculative execution**: both branches of a conditional edge run simultaneously; the wrong branch is discarded once the routing condition resolves.
+- **并行执行**：自动识别独立节点并并发运行，消除不必要的顺序瓶颈。
+- **推测执行**：条件边的两个分支会同时运行；一旦路由条件确定，就丢弃错误的分支。
 
-Neither optimization requires changes to node logic or graph edges.
+这两种优化都不需要修改节点逻辑或图边。
 
 ### Install
 
@@ -174,7 +174,7 @@ pip install -qU langchain-nvidia-langgraph
 
 ### Parallel execution
 
-Replace `StateGraph` from LangGraph with `StateGraph` from `langchain_nvidia_langgraph.graph`. The rest of your graph definition stays the same.
+将 LangGraph 中的 `StateGraph` 替换为 `langchain_nvidia_langgraph.graph` 中的 `StateGraph`。图定义的其余部分保持不变。
 
 ```python
 from langchain_nvidia_langgraph.graph import StateGraph, OptimizationConfig
@@ -188,7 +188,7 @@ graph = StateGraph(AgentState)
 app = graph.compile(optimization=OptimizationConfig(enable_parallel=True))
 ```
 
-Or wrap an existing `StateGraph`:
+或者包装一个现有的 `StateGraph`：
 
 ```
 from langgraph.graph import StateGraph as LangGraphStateGraph
@@ -196,17 +196,17 @@ graph = LangGraphStateGraph(AgentState)
 app = with_app_compile(graph).compile(optimization=OptimizationConfig(enable_parallel=True))
 ```
 
-Decorators give explicit control over which nodes participate in optimization:
+装饰器可以让你显式控制哪些节点参与优化：
 
 ```python
 from langchain_nvidia_langgraph.graph import sequential, depends_on, speculation_unsafe
 
-# Prevent a node from being parallelized (e.g., it writes to shared state)
+# 防止某个节点被并行化（例如，它会写入共享状态）
 @sequential
 def write_to_db(state):
     ...
 
-# Declare a dependency not expressed in graph edges
+# 声明一个未在图边中表达的依赖关系
 @depends_on("write_to_db")
 def next_action(state):
     ...
@@ -214,7 +214,7 @@ def next_action(state):
 
 ### Speculative execution
 
-Enable speculation via `OptimizationConfig` at compile time. The executor runs conditional branches in parallel and keeps the result that matches the routing decision.
+在编译时通过 `OptimizationConfig` 启用推测执行。执行器会并行运行条件分支，并保留与路由决策匹配的结果。
 
 ```python
 app = graph.compile(optimization=OptimizationConfig(enable_speculation=True))
@@ -222,28 +222,28 @@ app = graph.compile(optimization=OptimizationConfig(enable_speculation=True))
 
 ## NeMo Agent Toolkit Optimizations with LangSmith Telemetry
 
-The NVIDIA NeMo Agent Toolkit is an open-source AI toolkit for building, profiling, and optimizing agents. Developers can use LangChain with NeMo Agent Toolkit with minimal code changes to enable profiling, evaluation, GPU capacity plans, and automated optimization. NeMo Agent Toolkit is interoperable with LangSmith.
+NVIDIA NeMo Agent Toolkit 是一个开源 AI 工具包，用于构建、分析和优化智能体。开发者可以在只做少量代码修改的情况下，将 LangChain 与 NeMo Agent Toolkit 一起使用，以启用性能分析、评估、GPU 容量规划和自动优化。NeMo Agent Toolkit 可与 LangSmith 互操作。
 
-- [Get Started with NeMo Agent Toolkit and LangChain](https://github.com/NVIDIA/NeMo-Agent-Toolkit/blob/develop/examples/frameworks/auto_wrapper/langchain_deep_research/langgraph_deep_research.ipynb)
+- [开始使用 NeMo Agent Toolkit 和 LangChain](https://github.com/NVIDIA/NeMo-Agent-Toolkit/blob/develop/examples/frameworks/auto_wrapper/langchain_deep_research/langgraph_deep_research.ipynb)
 
-- [Optimize LangChain with NeMo Agent Toolkit and LangSmith](https://github.com/NVIDIA/NeMo-Agent-Toolkit/blob/develop/docs/source/run-workflows/observe/observe-workflow-with-langsmith.md)
+- [使用 NeMo Agent Toolkit 和 LangSmith 优化 LangChain](https://github.com/NVIDIA/NeMo-Agent-Toolkit/blob/develop/docs/source/run-workflows/observe/observe-workflow-with-langsmith.md)
 
 ## Full Stack Blueprints
 
-NVIDIA and LangChain have collaborated on [full stack examples](https://github.com/langchain-ai/deepagents/tree/main/examples) showing how all these components are combined for two enterprise use cases, with focus on production readiness:
+NVIDIA 和 LangChain 合作推出了[全栈示例](https://github.com/langchain-ai/deepagents/tree/main/examples)，展示如何将这些组件组合起来用于两个企业用例，并重点关注生产就绪性：
 
-- [NVIDIA AI-Q](https://github.com/NVIDIA-AI-Blueprints/aiq/tree/develop) is a blueprint for deep research across enterprise data sources using LangChain Deep Agents
-- [NVIDIA VSS](https://github.com/NVIDIA-AI-Blueprints/video-search-and-summarization) is a blueprint for video search and summarization using LangChain and LangGraph
+- [NVIDIA AI-Q](https://github.com/NVIDIA-AI-Blueprints/aiq/tree/develop) 是一个使用 LangChain Deep Agents 跨企业数据源进行深度研究的蓝图
+- [NVIDIA VSS](https://github.com/NVIDIA-AI-Blueprints/video-search-and-summarization) 是一个使用 LangChain 和 LangGraph 进行视频搜索与摘要的蓝图
 
 ## Additional Resources
 
-- [`langchain-nvidia-ai-endpoints` package README](https://github.com/langchain-ai/langchain-nvidia/blob/main/libs/ai-endpoints/README.md)
-- [`langchain-nvidia-langgraph` package](https://github.com/langchain-ai/langchain-nvidia/tree/main/libs/langgraph)
-- [Nemotron model family](https://www.nvidia.com/en-us/ai-data-science/foundation-models/nemotron/)
-- [Overview of NVIDIA NIM for Large Language Models (LLMs)](https://docs.nvidia.com/nim/large-language-models/latest/introduction.html)
-- [Overview of NeMo Retriever Embedding NIM](https://docs.nvidia.com/nim/nemo-retriever/text-embedding/latest/overview.html)
-- [Overview of NeMo Retriever Reranking NIM](https://docs.nvidia.com/nim/nemo-retriever/text-reranking/latest/overview.html)
-- [`ChatNVIDIA` Model](/oss/integrations/chat/nvidia_ai_endpoints)
-- [`NVIDIAEmbeddings` Model for RAG Workflows](/oss/integrations/embeddings/nvidia_ai_endpoints)
+- [`langchain-nvidia-ai-endpoints` 包 README](https://github.com/langchain-ai/langchain-nvidia/blob/main/libs/ai-endpoints/README.md)
+- [`langchain-nvidia-langgraph` 包](https://github.com/langchain-ai/langchain-nvidia/tree/main/libs/langgraph)
+- [Nemotron 模型系列](https://www.nvidia.com/en-us/ai-data-science/foundation-models/nemotron/)
+- [面向大型语言模型（LLMs）的 NVIDIA NIM 概览](https://docs.nvidia.com/nim/large-language-models/latest/introduction.html)
+- [NeMo Retriever Embedding NIM 概览](https://docs.nvidia.com/nim/nemo-retriever/text-embedding/latest/overview.html)
+- [NeMo Retriever Reranking NIM 概览](https://docs.nvidia.com/nim/nemo-retriever/text-reranking/latest/overview.html)
+- [`ChatNVIDIA` 模型](/oss/integrations/chat/nvidia_ai_endpoints)
+- [用于 RAG 工作流的 `NVIDIAEmbeddings` 模型](/oss/integrations/embeddings/nvidia_ai_endpoints)
 - [`NVIDIARAGRetriever`](/oss/integrations/retrievers/nvidia)
 - [NVIDIA Dynamo](https://developer.nvidia.com/dynamo)

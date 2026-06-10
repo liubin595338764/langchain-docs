@@ -1,73 +1,72 @@
 ---
-title: "IBM integrations"
-description: "Integrate with IBM using LangChain Python."
+title: "IBM 集成"
+description: "使用 LangChain Python 与 IBM 集成。"
 ---
 
-LangChain integrations related to IBM technologies, including the
-[IBM watsonx.ai](https://www.ibm.com/products/watsonx-ai) platform and DB2 database.
+与 IBM 技术相关的 LangChain 集成，包括
+[IBM watsonx.ai](https://www.ibm.com/products/watsonx-ai) 平台和 DB2 数据库。
 
 ## Watsonx AI
 
-IBM® watsonx.ai™ AI studio is part of the IBM [watsonx](https://www.ibm.com/watsonx)™ AI and data platform, bringing together new generative
-AI capabilities powered by [foundation models](https://www.ibm.com/products/watsonx-ai/foundation-models) and traditional machine learning (ML)
-into a powerful studio spanning the AI lifecycle. Tune and guide models with your enterprise data to meet your needs with easy-to-use tools for
-building and refining performant prompts. With watsonx.ai, you can build AI applications in a fraction of the time and with a fraction of the data.
-Watsonx.ai offers:
+IBM® watsonx.ai™ AI studio 是 IBM [watsonx](https://www.ibm.com/watsonx)™ AI 和数据平台的一部分，它将由[基础模型](https://www.ibm.com/products/watsonx-ai/foundation-models)驱动的新一代生成式
+AI 能力与传统机器学习（ML）结合在一起，形成一个覆盖 AI 生命周期的强大工作室。你可以使用企业数据对模型进行调优和引导，通过易用工具来满足需求，
+构建和优化高性能提示词。借助 watsonx.ai，你可以用更少的时间和更少的数据构建 AI 应用。
+Watsonx.ai 提供：
 
-- **Multi-model variety and flexibility:** Choose from IBM-developed, open-source and third-party models, or build your own model.
-- **Differentiated client protection:** IBM stands behind IBM-developed models and indemnifies the client against third-party IP claims.
-- **End-to-end AI governance:** Enterprises can scale and accelerate the impact of AI with trusted data across the business, using data wherever it resides.
-- **Hybrid, multi-cloud deployments:** IBM provides the flexibility to integrate and deploy your AI workloads into your hybrid-cloud stack of choice.
+- **多模型选择与灵活性：** 可选择 IBM 开发的模型、开源模型和第三方模型，也可以构建自己的模型。
+- **差异化的客户保护：** IBM 为 IBM 开发的模型提供支持，并针对第三方知识产权索赔为客户提供赔偿保障。
+- **端到端 AI 治理：** 企业可以在整个业务中使用可信数据，并在数据所在位置直接使用数据，从而扩展并加速 AI 的影响力。
+- **混合、多云部署：** IBM 提供灵活性，可将你的 AI 工作负载集成并部署到你选择的混合云技术栈中。
 
-### Model interfaces
+### 模型接口
 
 <Columns cols={2}>
     <Card title="ChatWatsonx" href="/oss/integrations/chat/ibm_watsonx" cta="Get started" icon="message" arrow>
-        IBM watsonx.ai chat models.
+        IBM watsonx.ai 聊天模型。
     </Card>
     <Card title="WatsonxLLM" href="/oss/integrations/llms/ibm_watsonx" cta="Get started" icon="cursor-text" arrow>
-        (Legacy) IBM watsonx.ai text completion models.
+        （旧版）IBM watsonx.ai 文本补全模型。
     </Card>
     <Card title="WatsonxEmbeddings" href="/oss/integrations/embeddings/ibm_watsonx" cta="Get started" icon="stack-2" arrow>
-        IBM watsonx.ai embedding models.
+        IBM watsonx.ai 嵌入模型。
     </Card>
 </Columns>
 
-### Tools and toolkits
+### 工具和工具包
 
 <Columns cols={2}>
     <Card title="WatsonxToolkit" href="/oss/integrations/tools/ibm_watsonx" cta="Get started" icon="tools" arrow>
-        IBM watsonx.ai toolkit.
+        IBM watsonx.ai 工具包。
     </Card>
     <Card title="WatsonxSQLDatabaseToolkit" href="/oss/integrations/tools/ibm_watsonx_sql" cta="Get started" icon="tools" arrow>
-        IBM watsonx.ai SQL Database toolkit.
+        IBM watsonx.ai SQL 数据库工具包。
     </Card>
 </Columns>
 
-### Retrievers
+### 检索器
 
 <Columns cols={2}>
     <Card title="WatsonxRerank" href="/oss/integrations/retrievers/ibm_watsonx_ranker" cta="Get started" icon="download" arrow>
-        IBM watsonx.ai document retriever.
+        IBM watsonx.ai 文档检索器。
     </Card>
 </Columns>
 
 ## DB2
 
-The IBM DB2 relational database v12.1.2 and above offers the abilities of vector store
-and vector search. Installation of `langchain-db2` package will give LangChain users
-the support of DB2 vector store and vector search.
+IBM DB2 关系型数据库 v12.1.2 及以上版本提供向量存储
+和向量搜索能力。安装 `langchain-db2` 包后，LangChain 用户
+即可获得对 DB2 向量存储和向量搜索的支持。
 
 
 <Note>
-`langchain-db2` is a separate package for Vector Store feature only, and can be run without the `langchain-ibm` package.
+`langchain-db2` 是一个仅用于向量存储功能的独立包，可以在不安装 `langchain-ibm` 包的情况下运行。
 </Note>
 
 
-### Vector stores
+### 向量存储
 
 <Columns cols={2}>
     <Card title="DB2VS" href="/oss/integrations/vectorstores/db2" cta="Get started" icon="database" arrow>
-        IBM DB2 Vector Store and Vector Search
+        IBM DB2 向量存储和向量搜索
     </Card>
 </Columns>

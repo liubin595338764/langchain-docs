@@ -1,39 +1,39 @@
 ---
-title: "Elasticsearch integration"
-description: "Integrate with the Elasticsearch retriever using LangChain Python."
+title: "Elasticsearch 集成"
+description: "使用 LangChain Python 与 Elasticsearch 检索器集成。"
 ---
 
 import LangchainCommunityUnmaintained from '/snippets/oss/langchain-community-unmaintained.mdx';
 
->[Elasticsearch](https://www.elastic.co/elasticsearch/) is a distributed, RESTful search and analytics engine. It provides a distributed, multitenant-capable full-text search engine with an HTTP web interface and schema-free JSON documents. It supports keyword search, vector search, hybrid search and complex filtering.
+>[Elasticsearch](https://www.elastic.co/elasticsearch/) 是一个分布式、RESTful 的搜索和分析引擎。它提供了一个支持分布式、多租户的全文搜索引擎，带有 HTTP Web 接口和无模式 JSON 文档。它支持关键词搜索、向量搜索、混合搜索以及复杂过滤。
 
-The `ElasticsearchRetriever` is a generic wrapper to enable flexible access to all `Elasticsearch` features through the [Query DSL](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl.html).  For most use cases the other classes (`ElasticsearchStore`, `ElasticsearchEmbeddings`, etc.) should suffice, but if they don't you can use `ElasticsearchRetriever`.
+`ElasticsearchRetriever` 是一个通用包装器，可通过 [Query DSL](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl.html) 灵活访问所有 `Elasticsearch` 功能。对于大多数用例，其他类（`ElasticsearchStore`、`ElasticsearchEmbeddings` 等）应该已经足够，但如果它们不能满足需求，你可以使用 `ElasticsearchRetriever`。
 
-This guide will help you get started with the Elasticsearch [retriever](/oss/langchain/retrieval). For detailed documentation of all `ElasticsearchRetriever` features and configurations head to the [API reference](https://reference.langchain.com/python/langchain-elasticsearch/retrievers/ElasticsearchRetriever).
+本指南将帮助你开始使用 Elasticsearch [检索器](/oss/langchain/retrieval)。有关所有 `ElasticsearchRetriever` 功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/python/langchain-elasticsearch/retrievers/ElasticsearchRetriever)。
 
-### Integration details
+### 集成详情
 
 <ItemTable category="document_retrievers" item="ElasticsearchRetriever" />
 
-## Setup
+## 设置
 
-There are two main ways to set up an Elasticsearch instance:
+设置 Elasticsearch 实例主要有两种方式：
 
-- Elastic Cloud: [Elastic Cloud](https://cloud.elastic.co/) is a managed Elasticsearch service. Sign up for a [free trial](https://www.elastic.co/cloud/cloud-trial-overview).
-To connect to an Elasticsearch instance that does not require login credentials (starting the docker instance with security enabled), pass the Elasticsearch URL and index name along with the embedding object to the constructor.
+- Elastic Cloud：[Elastic Cloud](https://cloud.elastic.co/) 是托管的 Elasticsearch 服务。注册即可获得[免费试用](https://www.elastic.co/cloud/cloud-trial-overview)。
+要连接到不需要登录凭据的 Elasticsearch 实例（启动启用了安全性的 docker 实例），请将 Elasticsearch URL 和索引名称以及嵌入对象一起传给构造函数。
 
-- Local Install Elasticsearch: Get started with Elasticsearch by running it locally. The easiest way is to use the official Elasticsearch Docker image. See the [Elasticsearch Docker documentation](https://www.elastic.co/guide/en/elasticsearch/reference/current/docker.html) for more information.
+- 本地安装 Elasticsearch：通过在本地运行 Elasticsearch 开始使用。最简单的方式是使用官方 Elasticsearch Docker 镜像。更多信息请参阅 [Elasticsearch Docker 文档](https://www.elastic.co/guide/en/elasticsearch/reference/current/docker.html)。
 
-If you want to get automated tracing from individual queries, you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果你想从单个查询中获取自动追踪，也可以取消下面的注释来设置你的 [LangSmith](/langsmith/home) API key：
 
 ```python
-os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
+os.environ["LANGSMITH_API_KEY"] = getpass.getpass("输入你的 LangSmith API key：")
 os.environ["LANGSMITH_TRACING"] = "true"
 ```
 
-### Installation
+### 安装
 
-This retriever lives in the `langchain-elasticsearch` package. For demonstration purposes, we will also install `langchain-community` to generate text [embeddings](/oss/integrations/embeddings).
+此检索器位于 `langchain-elasticsearch` 包中。为了演示，我们还会安装 `langchain-community` 来生成文本[嵌入](/oss/integrations/embeddings)。
 
 <LangchainCommunityUnmaintained />
 
@@ -52,9 +52,9 @@ from langchain_core.embeddings import Embeddings
 from langchain_elasticsearch import ElasticsearchRetriever
 ```
 
-### Configure
+### 配置
 
-Here we define the connection to Elasticsearch. In this example we use a locally running instance. Alternatively, you can make an account in [Elastic Cloud](https://cloud.elastic.co/) and start a [free trial](https://www.elastic.co/cloud/cloud-trial-overview).
+这里我们定义与 Elasticsearch 的连接。在此示例中，我们使用本地运行的实例。或者，你也可以在 [Elastic Cloud](https://cloud.elastic.co/) 创建账号并开始[免费试用](https://www.elastic.co/cloud/cloud-trial-overview)。
 
 ```python
 es_url = "http://localhost:9200"
@@ -62,13 +62,13 @@ es_client = Elasticsearch(hosts=[es_url])
 es_client.info()
 ```
 
-For vector search, we are going to use random embeddings just for illustration. For real use cases, pick one of the available LangChain [Embeddings](/oss/integrations/embeddings) classes.
+对于向量搜索，我们将使用随机嵌入，仅用于演示。在真实用例中，请选择可用的 LangChain [Embeddings](/oss/integrations/embeddings) 类之一。
 
 ```python
 embeddings = DeterministicFakeEmbedding(size=3)
 ```
 
-#### Define example data
+#### 定义示例数据
 
 ```python
 index_name = "test-langchain-retriever"
@@ -86,9 +86,9 @@ texts = [
 ]
 ```
 
-#### Index data
+#### 索引数据
 
-Typically, users make use of `ElasticsearchRetriever` when they already have data in an Elasticsearch index. Here we index some example text documents. If you created an index for example using `ElasticsearchStore.from_documents` that's also fine.
+通常，用户会在已经有数据存放在 Elasticsearch 索引中时使用 `ElasticsearchRetriever`。这里我们索引一些示例文本文档。如果你是用 `ElasticsearchStore.from_documents` 等方式创建索引，也没有问题。
 
 ```python
 def create_index(
@@ -152,15 +152,15 @@ index_data(es_client, index_name, text_field, dense_vector_field, embeddings, te
 7
 ```
 
-## Instantiation
+## 实例化
 
-### Vector search
+### 向量搜索
 
-Dense vector retrieval using fake embeddings in this example.
+此示例中使用假嵌入进行密集向量检索。
 
 ```python
 def vector_query(search_query: str) -> Dict:
-    vector = embeddings.embed_query(search_query)  # same embeddings as for indexing
+    vector = embeddings.embed_query(search_query)  # 与索引时使用相同的嵌入
     return {
         "knn": {
             "field": dense_vector_field,
@@ -191,7 +191,7 @@ vector_retriever.invoke("foo")
 
 ### BM25
 
-Traditional keyword matching.
+传统关键词匹配。
 
 ```python
 def bm25_query(search_query: str) -> Dict:
@@ -220,13 +220,13 @@ bm25_retriever.invoke("foo")
  Document(page_content='bla bla foo', metadata={'_index': 'test-langchain-index', '_id': '6', '_score': 0.6025789, '_source': {'fake_embedding': [1.7365927060137358, -0.5230400847844948, 0.7978339724186192], 'num_characters': 11}})]
 ```
 
-### Hybrid search
+### 混合搜索
 
-The combination of vector search and BM25 search using [Reciprocal Rank Fusion](https://www.elastic.co/guide/en/elasticsearch/reference/current/rrf.html) (RRF) to combine the result sets.
+结合向量搜索和 BM25 搜索，并使用 [Reciprocal Rank Fusion](https://www.elastic.co/guide/en/elasticsearch/reference/current/rrf.html)（RRF）合并结果集。
 
 ```python
 def hybrid_query(search_query: str) -> Dict:
-    vector = embeddings.embed_query(search_query)  # same embeddings as for indexing
+    vector = embeddings.embed_query(search_query)  # 与索引时使用相同的嵌入
     return {
         "retriever": {
             "rrf": {
@@ -270,9 +270,9 @@ hybrid_retriever.invoke("foo")
  Document(page_content='bla bla foo', metadata={'_index': 'test-langchain-index', '_id': '6', '_score': 0.6025789, '_source': {'fake_embedding': [1.7365927060137358, -0.5230400847844948, 0.7978339724186192], 'num_characters': 11}})]
 ```
 
-### Fuzzy matching
+### 模糊匹配
 
-Keyword matching with typo tolerance.
+支持拼写错误容忍的关键词匹配。
 
 ```python
 def fuzzy_query(search_query: str) -> Dict:
@@ -295,7 +295,7 @@ fuzzy_retriever = ElasticsearchRetriever.from_es_params(
     url=es_url,
 )
 
-fuzzy_retriever.invoke("fox")  # note the character tolernace
+fuzzy_retriever.invoke("fox")  # 注意字符容错
 ```
 
 ```python
@@ -304,9 +304,9 @@ fuzzy_retriever.invoke("fox")  # note the character tolernace
  Document(page_content='bla bla foo', metadata={'_index': 'test-langchain-index', '_id': '6', '_score': 0.40171927, '_source': {'fake_embedding': [1.7365927060137358, -0.5230400847844948, 0.7978339724186192], 'num_characters': 11}})]
 ```
 
-### Complex filtering
+### 复杂过滤
 
-Combination of filters on different fields.
+组合不同字段上的过滤条件。
 
 ```python
 def filter_query_func(search_query: str) -> Dict:
@@ -344,18 +344,18 @@ filtering_retriever.invoke("foo")
  Document(page_content='hello', metadata={'_index': 'test-langchain-index', '_id': '4', '_score': 1.0, '_source': {'fake_embedding': [-0.28560441330564046, 0.9958894823084921, 1.5489829880195058], 'num_characters': 5}})]
 ```
 
-Note that the query match is on top. The other documents that got passed the filter are also in the result set, but they all have the same score.
+请注意，查询匹配的结果排在最前面。其他通过过滤条件的文档也会出现在结果集中，但它们的分数都相同。
 
-### Custom document mapper
+### 自定义文档映射器
 
-It is possible to customize the function that maps an Elasticsearch result (hit) to a LangChain document.
+可以自定义将 Elasticsearch 结果（hit）映射为 LangChain 文档的函数。
 
 ```python
 def num_characters_mapper(hit: Dict[str, Any]) -> Document:
     num_chars = hit["_source"][num_characters_field]
     content = hit["_source"][text_field]
     return Document(
-        page_content=f"This document has {num_chars} characters",
+        page_content=f"此文档有 {num_chars} 个字符",
         metadata={"text_content": content},
     )
 
@@ -371,18 +371,18 @@ custom_mapped_retriever.invoke("foo")
 ```
 
 ```python
-[Document(page_content='This document has 7 characters', metadata={'text_content': 'foo bar'}),
- Document(page_content='This document has 5 characters', metadata={'text_content': 'world'}),
- Document(page_content='This document has 11 characters', metadata={'text_content': 'hello world'}),
- Document(page_content='This document has 5 characters', metadata={'text_content': 'hello'})]
+[Document(page_content='此文档有 7 个字符', metadata={'text_content': 'foo bar'}),
+ Document(page_content='此文档有 5 个字符', metadata={'text_content': 'world'}),
+ Document(page_content='此文档有 11 个字符', metadata={'text_content': 'hello world'}),
+ Document(page_content='此文档有 5 个字符', metadata={'text_content': 'hello'})]
 ```
 
-## Usage
+## 用法
 
-Following the above examples, we use `invoke` to issue a single query.
+按照上面的示例，我们使用 `invoke` 发起单次查询。
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `ElasticsearchRetriever` features and configurations head to the [API reference](https://reference.langchain.com/python/langchain-elasticsearch/retrievers/ElasticsearchRetriever).
+有关所有 `ElasticsearchRetriever` 功能和配置的详细文档，请参阅 [API 参考](https://reference.langchain.com/python/langchain-elasticsearch/retrievers/ElasticsearchRetriever)。

@@ -1,15 +1,15 @@
 ---
-title: "LangChain Python integrations"
-sidebarTitle: "LangChain integrations"
+title: "LangChain Python 集成"
+sidebarTitle: "LangChain 集成"
 mode: "wide"
-description: "Integrate with providers using LangChain Python."
+description: "使用 LangChain Python 与提供商集成。"
 ---
-{/* File generated automatically by pipeline/tools/partner_pkg_table.py */}
-{/* Do not manually edit */}
+{/* 文件由 pipeline/tools/partner_pkg_table.py 自动生成 */}
+{/* 请勿手动编辑 */}
 
-LangChain offers an extensive ecosystem with 1000+ integrations across chat & embedding models, tools & toolkits, document loaders, vector stores, and more.
+LangChain 提供了一个庞大的生态系统，拥有 1000+ 个集成，涵盖聊天和嵌入模型、工具和工具包、文档加载器、向量存储等。
 
-A **provider** is a company or platform that hosts AI models and exposes them through an API (e.g., OpenAI, Anthropic, Google). Many providers have a dedicated `langchain-<provider>` package that implements one or more of LangChain's standard interfaces—chat models, embedding models, vector stores, and more—giving you a consistent API regardless of the underlying provider. Install the package, pick a model name, and swap providers without changing your code.
+**提供商**是指托管 AI 模型并通过 API 对外提供服务的公司或平台（例如 OpenAI、Anthropic、Google）。许多提供商都有专门的 `langchain-<provider>` 包，用来实现一个或多个 LangChain 标准接口——聊天模型、嵌入模型、向量存储等——无论底层提供商是谁，都能为你提供一致的 API。安装对应包，选择模型名称，就可以在不修改代码的情况下切换提供商。
 
 <Columns cols={3}>
     <Card title="Chat models" icon="message" href="/oss/integrations/chat" arrow />
@@ -20,15 +20,15 @@ A **provider** is a company or platform that hosts AI models and exposes them th
     <Card title="Sandboxes" icon="cube" href="/oss/integrations/sandboxes" arrow />
 </Columns>
 
-To see a full list of integrations by component type, refer to the categories in the sidebar.
+要按组件类型查看完整的集成列表，请参考侧边栏中的分类。
 
 <Tip>
-    For a conceptual overview of how providers and models work in LangChain, including how to find model names, use new models immediately, and work with routers—see [Providers and models](/oss/concepts/providers-and-models).
+    如需了解 LangChain 中提供商和模型如何工作的概念性概览，包括如何查找模型名称、立即使用新模型以及使用路由器，请参阅 [提供商和模型](/oss/concepts/providers-and-models)。
 </Tip>
 
-## Popular providers
+## 热门提供商
 
-| Provider | Package | Downloads | Latest version | <Tooltip tip="Whether an equivalent version exists in the TypeScript version of LangChain. Click the checkmark to visit the respective package.">JS/TS support</Tooltip> |
+| 提供商 | 包 | 下载量 | 最新版本 | <Tooltip tip="Whether an equivalent version exists in the TypeScript version of LangChain. Click the checkmark to visit the respective package.">JS/TS 支持</Tooltip> |
 | :--- | :--- | :--- | :--- | :--- |
 | [OpenAI](/oss/integrations/providers/openai/) | [`langchain-openai`](https://reference.langchain.com/python/integrations/langchain_openai/) | <a href="https://pypi.org/project/langchain-openai/" target="_blank"><img src="https://static.pepy.tech/badge/langchain-openai/month" alt="Downloads per month" noZoom class="rounded not-prose" /></a> | <a href="https://pypi.org/project/langchain-openai/" target="_blank"><img src="https://img.shields.io/pypi/v/langchain-openai?style=flat-square&label=%20" alt="PyPI - Latest version" noZoom class="rounded not-prose" /></a> | [✅](https://www.npmjs.com/package/@langchain/openai) |
 | [Google (Vertex AI)](/oss/integrations/providers/google) | [`langchain-google-vertexai`](https://reference.langchain.com/python/integrations/langchain_google_vertexai/) | <a href="https://pypi.org/project/langchain-google-vertexai/" target="_blank"><img src="https://static.pepy.tech/badge/langchain-google-vertexai/month" alt="Downloads per month" noZoom class="rounded not-prose" /></a> | <a href="https://pypi.org/project/langchain-google-vertexai/" target="_blank"><img src="https://img.shields.io/pypi/v/langchain-google-vertexai?style=flat-square&label=%20" alt="PyPI - Latest version" noZoom class="rounded not-prose" /></a> | [✅](https://www.npmjs.com/package/@langchain/google-vertexai) |
@@ -72,11 +72,11 @@ To see a full list of integrations by component type, refer to the categories in
 | [Weaviate](/oss/integrations/providers/weaviate/) | [`langchain-weaviate`](https://reference.langchain.com/python/integrations/langchain_weaviate/) | <a href="https://pypi.org/project/langchain-weaviate/" target="_blank"><img src="https://static.pepy.tech/badge/langchain-weaviate/month" alt="Downloads per month" noZoom class="rounded not-prose" /></a> | <a href="https://pypi.org/project/langchain-weaviate/" target="_blank"><img src="https://img.shields.io/pypi/v/langchain-weaviate?style=flat-square&label=%20" alt="PyPI - Latest version" noZoom class="rounded not-prose" /></a> | [✅](https://www.npmjs.com/package/@langchain/weaviate) |
 | [Cerebras](/oss/integrations/providers/cerebras/) | [`langchain-cerebras`](https://reference.langchain.com/python/integrations/langchain_cerebras/) | <a href="https://pypi.org/project/langchain-cerebras/" target="_blank"><img src="https://static.pepy.tech/badge/langchain-cerebras/month" alt="Downloads per month" noZoom class="rounded not-prose" /></a> | <a href="https://pypi.org/project/langchain-cerebras/" target="_blank"><img src="https://img.shields.io/pypi/v/langchain-cerebras?style=flat-square&label=%20" alt="PyPI - Latest version" noZoom class="rounded not-prose" /></a> | [✅](https://www.npmjs.com/package/@langchain/cerebras) |
 
-## All providers
+## 所有提供商
 
-[See all providers](/oss/integrations/providers/all_providers) or search for a provider using the search field.
+[查看所有提供商](/oss/integrations/providers/all_providers)，或使用搜索框搜索提供商。
 
 <Info>
-    If you'd like to contribute an integration, see the [contributing guide](/oss/contributing).
+    如果你想贡献一个集成，请参阅[贡献指南](/oss/contributing)。
 </Info>
 

@@ -1,61 +1,61 @@
 ---
-title: "Cdp agentkit toolkit integration"
-description: "Integrate with the Cdp agentkit toolkit using LangChain Python."
+title: "Cdp agentkit 工具包集成"
+description: "使用 LangChain Python 集成 Cdp agentkit 工具包。"
 ---
 
-The `CDP Agentkit` toolkit contains tools that enable an LLM agent to interact with the [Coinbase Developer Platform](https://docs.cdp.coinbase.com/). The toolkit provides a wrapper around the CDP SDK, allowing agents to perform onchain operations like transfers, trades, and smart contract interactions.
+`CDP Agentkit` 工具包包含一些工具，可让 LLM 智能体与 [Coinbase Developer Platform](https://docs.cdp.coinbase.com/) 进行交互。该工具包提供了对 CDP SDK 的封装，使智能体能够执行链上操作，例如转账、交易和智能合约交互。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
 | Class | Package | Serializable | JS support |  Version |
 | :--- | :--- | :---: | :---: | :---: |
 | `CdpToolkit` | `cdp-langchain` | ❌ | ❌ |  ![PyPI - Version](https://img.shields.io/pypi/v/cdp-langchain?style=flat-square&label=%20) |
 
-### Tool features
+### 工具特性
 
-The toolkit provides the following tools:
+该工具包提供以下工具：
 
-1. **get_wallet_details** - Get details about the MPC Wallet
-2. **get_balance** - Get balance for specific assets
-3. **request_faucet_funds** - Request test tokens from faucet
-4. **transfer** - Transfer assets between addresses
-5. **trade** - Trade assets (Mainnet only)
-6. **deploy_token** - Deploy ERC-20 token contracts
-7. **mint_nft** - Mint NFTs from existing contracts
-8. **deploy_nft** - Deploy new NFT contracts
-9. **register_basename** - Register a basename for the wallet
+1. **get_wallet_details** - 获取 MPC 钱包的详细信息
+2. **get_balance** - 获取特定资产的余额
+3. **request_faucet_funds** - 从水龙头请求测试代币
+4. **transfer** - 在地址之间转移资产
+5. **trade** - 交易资产（仅限主网）
+6. **deploy_token** - 部署 ERC-20 代币合约
+7. **mint_nft** - 从现有合约铸造 NFT
+8. **deploy_nft** - 部署新的 NFT 合约
+9. **register_basename** - 为钱包注册 basename
 
-We encourage you to add your own tools, both using CDP and web2 APIs, to create an agent that is tailored to your needs.
+我们鼓励你添加自己的工具，可以使用 CDP，也可以使用 web2 API，从而创建一个符合你需求的智能体。
 
-## Setup
+## 设置
 
-At a high-level, we will:
+从整体上看，我们将：
 
-1. Install the langchain package
-2. Set up your CDP API credentials
-3. Initialize the CDP wrapper and toolkit
-4. Pass the tools to your agent with `toolkit.get_tools()`
+1. 安装 langchain 包
+2. 设置你的 CDP API 凭据
+3. 初始化 CDP 封装器和工具包
+4. 使用 `toolkit.get_tools()` 将工具传递给你的智能体
 
-To enable automated tracing of individual tools, set your [LangSmith](/langsmith/home) API key:
+要启用对各个工具的自动跟踪，请设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```python
-os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
+os.environ["LANGSMITH_API_KEY"] = getpass.getpass("请输入你的 LangSmith API 密钥：")
 os.environ["LANGSMITH_TRACING"] = "true"
 ```
 
-### Installation
+### 安装
 
-This toolkit lives in the `cdp-langchain` package:
+该工具包位于 `cdp-langchain` 包中：
 
 ```python
 pip install -qU cdp-langchain
 ```
 
-#### Set environment variables
+#### 设置环境变量
 
-To use this toolkit, you must first set the following environment variables to access the [CDP APIs](https://docs.cdp.coinbase.com/mpc-wallet/docs/quickstart) to create wallets and interact onchain. You can sign up for an API key for free on the [CDP Portal](https://cdp.coinbase.com/):
+要使用此工具包，你必须先设置以下环境变量，以访问 [CDP APIs](https://docs.cdp.coinbase.com/mpc-wallet/docs/quickstart)，从而创建钱包并进行链上交互。你可以在 [CDP Portal](https://cdp.coinbase.com/) 免费注册 API 密钥：
 
 ```python
 import getpass
@@ -66,30 +66,30 @@ for env_var in [
     "CDP_API_KEY_PRIVATE_KEY",
 ]:
     if not os.getenv(env_var):
-        os.environ[env_var] = getpass.getpass(f"Enter your {env_var}: ")
+        os.environ[env_var] = getpass.getpass(f"请输入你的 {env_var}：")
 
-# Optional: Set network (defaults to base-sepolia)
-os.environ["NETWORK_ID"] = "base-sepolia"  # or "base-mainnet"
+# 可选：设置网络（默认值为 base-sepolia）
+os.environ["NETWORK_ID"] = "base-sepolia"  # 或 "base-mainnet"
 ```
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our toolkit:
+现在我们可以实例化工具包：
 
 ```python
 from cdp_langchain.agent_toolkits import CdpToolkit
 from cdp_langchain.utils import CdpAgentkitWrapper
 
-# Initialize CDP wrapper
+# 初始化 CDP 封装器
 cdp = CdpAgentkitWrapper()
 
-# Create toolkit from wrapper
+# 从封装器创建工具包
 toolkit = CdpToolkit.from_cdp_agentkit_wrapper(cdp)
 ```
 
-## Tools
+## 工具
 
-View [available tools](#tool-features):
+查看[可用工具](#tool-features)：
 
 ```python
 tools = toolkit.get_tools()
@@ -97,9 +97,9 @@ for tool in tools:
     print(tool.name)
 ```
 
-## Use within an agent
+## 在智能体中使用
 
-We will need a LLM or chat model:
+我们需要一个 LLM 或聊天模型：
 
 ```python
 from langchain_openai import ChatOpenAI
@@ -107,7 +107,7 @@ from langchain_openai import ChatOpenAI
 llm = ChatOpenAI(model="gpt-5.4-mini")
 ```
 
-Initialize the agent with the tools:
+使用这些工具初始化智能体：
 
 ```python
 from langchain.agents import create_agent
@@ -117,10 +117,10 @@ tools = toolkit.get_tools()
 agent_executor = create_agent(llm, tools)
 ```
 
-Example usage:
+使用示例：
 
 ```python
-example_query = "Send 0.005 ETH to john2879.base.eth"
+example_query = "向 john2879.base.eth 发送 0.005 ETH"
 
 events = agent_executor.stream(
     {"messages": [("user", example_query)]},
@@ -130,43 +130,43 @@ for event in events:
     event["messages"][-1].pretty_print()
 ```
 
-Expected output:
+预期输出：
 
 ```
-Transferred 0.005 of eth to john2879.base.eth.
-Transaction hash for the transfer: 0x78c7c2878659a0de216d0764fc87eff0d38b47f3315fa02ba493a83d8e782d1e
-Transaction link for the transfer: https://sepolia.basescan.org/tx/0x78c7c2878659a0de216d0764fc87eff0d38b47f3315fa02ba493a83d8e782d1
+已向 john2879.base.eth 转账 0.005 eth。
+此次转账的交易哈希：0x78c7c2878659a0de216d0764fc87eff0d38b47f3315fa02ba493a83d8e782d1e
+此次转账的交易链接：https://sepolia.basescan.org/tx/0x78c7c2878659a0de216d0764fc87eff0d38b47f3315fa02ba493a83d8e782d1
 ```
 
-## CDP toolkit specific features
+## CDP 工具包专有特性
 
-### Wallet management
+### 钱包管理
 
-The toolkit maintains an MPC wallet. The wallet data can be exported and imported to persist between sessions:
+该工具包会维护一个 MPC 钱包。钱包数据可以导出和导入，以便在不同会话之间持久保存：
 
 ```python
-# Export wallet data
+# 导出钱包数据
 wallet_data = cdp.export_wallet()
 
-# Import wallet data
+# 导入钱包数据
 values = {"cdp_wallet_data": wallet_data}
 cdp = CdpAgentkitWrapper(**values)
 ```
 
-### Network support
+### 网络支持
 
-The toolkit supports [multiple networks](https://docs.cdp.coinbase.com/cdp-sdk/docs/networks)
+该工具包支持[多个网络](https://docs.cdp.coinbase.com/cdp-sdk/docs/networks)
 
-### Gasless transactions
+### 免 Gas 交易
 
-Some operations support gasless transactions on Base Mainnet:
+某些操作在 Base Mainnet 上支持免 Gas 交易：
 
-- USDC transfers
-- EURC transfers
-- cbBTC transfers
+- USDC 转账
+- EURC 转账
+- cbBTC 转账
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all CDP features and configurations head to the [CDP docs](https://docs.cdp.coinbase.com/mpc-wallet/docs/welcome).
+有关所有 CDP 功能和配置的详细文档，请前往 [CDP 文档](https://docs.cdp.coinbase.com/mpc-wallet/docs/welcome)。

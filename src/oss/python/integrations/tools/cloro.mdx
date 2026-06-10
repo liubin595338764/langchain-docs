@@ -2,134 +2,134 @@
 title: cloro
 ---
 
-[cloro](https://cloro.dev) provides tools for monitoring AI platforms and search engines with structured data extraction.
+[cloro](https://cloro.dev) 提供用于监控 AI 平台和搜索引擎的工具，并支持结构化数据提取。
 
-## Setup
+## 设置
 
-Install the `langchain-cloro` package:
+安装 `langchain-cloro` 包：
 
 ```python
 pip install -U langchain-cloro
 ```
 
-Get your API key from the [cloro dashboard](https://dashboard.cloro.dev) and set it as an environment variable:
+从 [cloro dashboard](https://dashboard.cloro.dev) 获取你的 API 密钥，并将其设置为环境变量：
 
 ```python
 import os
 os.environ["CLORO_API_KEY"] = "your-api-key"
 ```
 
-## Google Search scraper
+## Google Search 抓取器
 
-Extract structured data from Google Search results, including organic results, People Also Ask questions, related searches, and optional AI Overview.
+从 Google Search 结果中提取结构化数据，包括自然搜索结果、People Also Ask 问题、相关搜索，以及可选的 AI Overview。
 
 ```python
 from langchain_cloro import CloroGoogleSearch
 
 tool = CloroGoogleSearch()
-result = tool.invoke({"query": "best laptops for programming"})
+result = tool.invoke({"query": "最适合编程的笔记本电脑"})
 ```
 
-### Include AI Overview
+### 包含 AI Overview
 
 ```python
 result = tool.invoke({
-    "query": "best laptops for programming",
+    "query": "最适合编程的笔记本电脑",
     "include_aioverview": True,
     "aioverview_markdown": True
 })
 ```
 
-### Custom parameters
+### 自定义参数
 
 ```python
 result = tool.invoke({
-    "query": "python tutorials",
-    "country": "GB",  # UK results
-    "device": "mobile",  # or "desktop"
-    "pages": 3  # Number of pages (1-20)
+    "query": "python 教程",
+    "country": "GB",  # 英国结果
+    "device": "mobile",  # 或 "desktop"
+    "pages": 3  # 页数（1-20）
 })
 ```
 
-## ChatGPT scraper
+## ChatGPT 抓取器
 
-Extract structured data from ChatGPT with shopping cards, entity extraction, and advanced features for monitoring products, prices, and brand mentions.
+从 ChatGPT 中提取结构化数据，支持购物卡片、实体提取，以及用于监控产品、价格和品牌提及的高级功能。
 
 ```python
 from langchain_cloro import CloroChatGPT
 
 tool = CloroChatGPT()
-result = tool.invoke({"prompt": "What are the best sneakers under $100?"})
+result = tool.invoke({"prompt": "100 美元以下最好的运动鞋有哪些？"})
 ```
 
-### Include raw response and search queries
+### 包含原始响应和搜索查询
 
 ```python
 result = tool.invoke({
-    "prompt": "best running shoes 2024",
+    "prompt": "2024 年最佳跑鞋",
     "include_raw_response": True,
     "include_search_queries": True,
     "country": "US"
 })
 ```
 
-## Gemini scraper
+## Gemini 抓取器
 
-Extract structured data from Google's Gemini AI with source citations and confidence levels.
+从 Google 的 Gemini AI 中提取结构化数据，并包含来源引用和置信度级别。
 
 ```python
 from langchain_cloro import CloroGemini
 
 tool = CloroGemini()
-result = tool.invoke({"prompt": "Explain quantum entanglement"})
+result = tool.invoke({"prompt": "解释量子纠缠"})
 ```
 
-### Include markdown response
+### 包含 markdown 响应
 
 ```python
 result = tool.invoke({
-    "prompt": "What is machine learning?",
+    "prompt": "什么是机器学习？",
     "include_markdown": True,
     "country": "US"
 })
 ```
 
-## Perplexity scraper
+## Perplexity 抓取器
 
-Extract comprehensive structured data from Perplexity AI with real-time web sources, shopping products, media content, and travel information.
+从 Perplexity AI 中提取全面的结构化数据，包括实时网页来源、购物产品、媒体内容和旅行信息。
 
 ```python
 from langchain_cloro import CloroPerplexity
 
 tool = CloroPerplexity()
-result = tool.invoke({"prompt": "Best hotels in San Francisco"})
+result = tool.invoke({"prompt": "旧金山最好的酒店"})
 ```
 
-## Grok scraper
+## Grok 抓取器
 
-Extract comprehensive structured data from Grok with real-time web sources and enhanced source metadata including preview text, creator details, and images.
+从 Grok 中提取全面的结构化数据，包含实时网页来源和增强的来源元数据，例如预览文本、创建者详情和图片。
 
 ```python
 from langchain_cloro import CloroGrok
 
 tool = CloroGrok()
-result = tool.invoke({"prompt": "Latest news about AI"})
+result = tool.invoke({"prompt": "关于 AI 的最新新闻"})
 ```
 
-## Copilot scraper
+## Copilot 抓取器
 
-Extract structured data from Microsoft Copilot with source citations.
+从 Microsoft Copilot 中提取结构化数据，并包含来源引用。
 
 ```python
 from langchain_cloro import CloroCopilot
 
 tool = CloroCopilot()
-result = tool.invoke({"prompt": "What is the capital of France?"})
+result = tool.invoke({"prompt": "法国的首都是哪里？"})
 ```
 
-## Use with agents
+## 与代理一起使用
 
-All cloro tools can be used with LangChain agents:
+所有 cloro 工具都可以与 LangChain 代理一起使用：
 
 ```python
 from langchain.agents import AgentExecutor, create_tool_calling_agent
@@ -137,49 +137,49 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 from langchain_cloro import CloroGoogleSearch, CloroChatGPT
 
-# Initialize tools
+# 初始化工具
 search_tool = CloroGoogleSearch()
 chatgpt_tool = CloroChatGPT()
 tools = [search_tool, chatgpt_tool]
 
-# Create agent
+# 创建代理
 llm = ChatOpenAI(model="gpt-4", temperature=0)
 prompt = ChatPromptTemplate.from_messages([
-    ("system", "You are a helpful assistant"),
+    ("system", "你是一个乐于助人的助手"),
     ("human", "{input}"),
     ("placeholder", "{agent_scratchpad}"),
 ])
 agent = create_tool_calling_agent(llm, tools, prompt)
 agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
 
-# Run agent
-result = agent_executor.invoke({"input": "Search for information about AI trends and summarize what you find"})
+# 运行代理
+result = agent_executor.invoke({"input": "搜索有关 AI 趋势的信息，并总结你找到的内容"})
 ```
 
-## Response format
+## 响应格式
 
-All cloro tools return JSON-formatted responses with structured data:
+所有 cloro 工具都会返回 JSON 格式的响应，其中包含结构化数据：
 
 ```python
 import json
 
-result = tool.invoke({"query": "python programming"})
+result = tool.invoke({"query": "python 编程"})
 data = json.loads(result)
 
-# Access structured results
+# 访问结构化结果
 if "result" in data:
     if "organicResults" in data["result"]:
         for item in data["result"]["organicResults"]:
             print(f"{item['title']}: {item['link']}")
 ```
 
-## API reference
+## API 参考
 
-- **`CloroGoogleSearch`**: Google Search with AI Overview support
-- **`CloroChatGPT`**: ChatGPT monitoring with shopping cards
-- **`CloroGemini`**: Google Gemini AI with citations
-- **`CloroPerplexity`**: Perplexity AI with sources and media
-- **`CloroGrok`**: Grok with enhanced metadata
-- **`CloroCopilot`**: Microsoft Copilot monitoring
+- **`CloroGoogleSearch`**：支持 AI Overview 的 Google Search
+- **`CloroChatGPT`**：支持购物卡片的 ChatGPT 监控
+- **`CloroGemini`**：带引用的 Google Gemini AI
+- **`CloroPerplexity`**：带来源和媒体内容的 Perplexity AI
+- **`CloroGrok`**：带增强元数据的 Grok
+- **`CloroCopilot`**：Microsoft Copilot 监控
 
-For more details, visit the [cloro documentation](https://docs.cloro.dev).
+更多详情，请访问 [cloro 文档](https://docs.cloro.dev)。

@@ -1,42 +1,42 @@
 ---
-title: "turbopuffer integration"
-description: "Integrate with the turbopuffer vector store using LangChain Python."
+title: "turbopuffer 集成"
+description: "使用 LangChain Python 与 turbopuffer 向量存储集成。"
 ---
 
->[turbopuffer](https://turbopuffer.com) is a fast, cost-efficient vector database for search and retrieval.
+>[turbopuffer](https://turbopuffer.com) 是一个快速且高性价比的向量数据库，适用于搜索和检索。
 
-This guide shows how to use the `TurbopufferVectorStore` with LangChain.
+本指南展示如何在 LangChain 中使用 `TurbopufferVectorStore`。
 
-## Setup
+## 设置
 
-To use the turbopuffer vector store, you need to install the `langchain-turbopuffer` integration package.
+要使用 turbopuffer 向量存储，你需要安装 `langchain-turbopuffer` 集成包。
 
 ```python
 pip install -qU langchain-turbopuffer
 ```
 
-### Credentials
+### 凭证
 
-Create a turbopuffer account at [turbopuffer.com](https://turbopuffer.com) and get an API key.
+在 [turbopuffer.com](https://turbopuffer.com) 创建一个 turbopuffer 账号并获取 API 密钥。
 
 ```python
 import getpass
 import os
 
 if not os.getenv("TURBOPUFFER_API_KEY"):
-    os.environ["TURBOPUFFER_API_KEY"] = getpass.getpass("Enter your turbopuffer API key: ")
+    os.environ["TURBOPUFFER_API_KEY"] = getpass.getpass("请输入你的 turbopuffer API 密钥：")
 ```
 
-If you want to get automated tracing of your model calls you can also set your [LangSmith](https://docs.langchain.com/langsmith/home) API key by uncommenting below:
+如果你想自动追踪模型调用，也可以通过取消下面代码的注释来设置你的 [LangSmith](https://docs.langchain.com/langsmith/home) API 密钥：
 
 ```python
-os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
+os.environ["LANGSMITH_API_KEY"] = getpass.getpass("请输入你的 LangSmith API 密钥：")
 os.environ["LANGSMITH_TRACING"] = "true"
 ```
 
-## Initialization
+## 初始化
 
-Create a turbopuffer client and namespace, then initialize the vector store:
+创建 turbopuffer 客户端和命名空间，然后初始化向量存储：
 
 ```python
 from langchain_openai import OpenAIEmbeddings
@@ -54,11 +54,11 @@ from langchain_turbopuffer import TurbopufferVectorStore
 vector_store = TurbopufferVectorStore(embedding=embeddings, namespace=ns)
 ```
 
-## Manage vector store
+## 管理向量存储
 
-Once you have created your vector store, you can interact with it by adding and deleting items.
+创建向量存储后，你可以通过添加和删除条目来与它交互。
 
-### Add items to vector store
+### 向向量存储添加条目
 
 ```python
 from uuid import uuid4
@@ -66,52 +66,52 @@ from uuid import uuid4
 from langchain_core.documents import Document
 
 document_1 = Document(
-    page_content="I had chocolate chip pancakes and scrambled eggs for breakfast this morning.",
+    page_content="今天早上我早餐吃了巧克力碎片煎饼和炒鸡蛋。",
     metadata={"source": "tweet"},
 )
 
 document_2 = Document(
-    page_content="The weather forecast for tomorrow is cloudy and overcast, with a high of 62 degrees.",
+    page_content="明天的天气预报是多云且阴天，最高气温为 62 度。",
     metadata={"source": "news"},
 )
 
 document_3 = Document(
-    page_content="Building an exciting new project with LangChain - come check it out!",
+    page_content="正在用 LangChain 构建一个令人兴奋的新项目——快来看看！",
     metadata={"source": "tweet"},
 )
 
 document_4 = Document(
-    page_content="Robbers broke into the city bank and stole $1 million in cash.",
+    page_content="劫匪闯入城市银行，偷走了 100 万美元现金。",
     metadata={"source": "news"},
 )
 
 document_5 = Document(
-    page_content="Wow! That was an amazing movie. I can't wait to see it again.",
+    page_content="哇！那是一部很棒的电影。我迫不及待想再看一遍。",
     metadata={"source": "tweet"},
 )
 
 document_6 = Document(
-    page_content="Is the new iPhone worth the price? Read this review to find out.",
+    page_content="新 iPhone 值这个价吗？阅读这篇评测来了解答案。",
     metadata={"source": "website"},
 )
 
 document_7 = Document(
-    page_content="The top 10 soccer players in the world right now.",
+    page_content="目前世界排名前 10 的足球运动员。",
     metadata={"source": "website"},
 )
 
 document_8 = Document(
-    page_content="LangGraph is the best framework for building stateful, agentic applications!",
+    page_content="LangGraph 是构建有状态、智能体应用的最佳框架！",
     metadata={"source": "tweet"},
 )
 
 document_9 = Document(
-    page_content="The stock market is down 500 points today due to fears of a recession.",
+    page_content="由于对经济衰退的担忧，今天股市下跌了 500 点。",
     metadata={"source": "news"},
 )
 
 document_10 = Document(
-    page_content="I have a bad feeling I am going to get deleted :(",
+    page_content="我有一种不好的预感，我要被删除了 :(",
     metadata={"source": "tweet"},
 )
 
@@ -131,23 +131,23 @@ uuids = [str(uuid4()) for _ in range(len(documents))]
 vector_store.add_documents(documents=documents, ids=uuids)
 ```
 
-### Delete items from vector store
+### 从向量存储删除条目
 
 ```python
 vector_store.delete(ids=[uuids[-1]])
 ```
 
-## Query vector store
+## 查询向量存储
 
-Once your vector store has been created and the relevant documents have been added you will most likely wish to query it during the running of your chain or agent.
+创建向量存储并添加相关文档后，你很可能希望在链或智能体运行期间查询它。
 
-### Query directly
+### 直接查询
 
-Performing a simple similarity search can be done as follows:
+可以按如下方式执行简单的相似度搜索：
 
 ```python
 results = vector_store.similarity_search(
-    "LangChain provides abstractions to make working with LLMs easy",
+    "LangChain 提供了抽象能力，让使用 LLM 变得更简单",
     k=2,
     filters=("source", "Eq", "tweet"),
 )
@@ -155,45 +155,45 @@ for res in results:
     print(f"* {res.page_content} [{res.metadata}]")
 ```
 
-#### Similarity search with score
+#### 带分数的相似度搜索
 
-You can also search with score. Lower distance means more similar:
+你也可以带分数进行搜索。距离越小表示越相似：
 
 ```python
 results = vector_store.similarity_search_with_score(
-    "Will it be hot tomorrow?", k=1, filters=("source", "Eq", "news")
+    "明天会热吗？", k=1, filters=("source", "Eq", "news")
 )
 for res, score in results:
     print(f"* [SIM={score:3f}] {res.page_content} [{res.metadata}]")
 ```
 
-### Query by turning into retriever
+### 通过转换为检索器进行查询
 
-You can also transform the vector store into a retriever for easier usage in your chains.
+你也可以将向量存储转换为检索器，以便在链中更方便地使用。
 
 ```python
 retriever = vector_store.as_retriever(
     search_type="similarity_score_threshold",
     search_kwargs={"k": 1, "score_threshold": 0.4},
 )
-retriever.invoke("Stealing from the bank is a crime")
+retriever.invoke("从银行偷东西是犯罪行为")
 ```
 
-## Filtering
+## 过滤
 
-turbopuffer supports metadata filtering using tuple expressions. Pass filters to any search method:
+turbopuffer 支持使用元组表达式进行元数据过滤。将 filters 传递给任意搜索方法：
 
 ```python
 results = vector_store.similarity_search(
-    "interesting articles",
+    "有趣的文章",
     k=2,
     filters=("source", "Eq", "website"),
 )
 ```
 
-See the [turbopuffer filter documentation](https://turbopuffer.com/docs/reference/query#filter-parameters) for the full list of supported filter operators.
+请参阅 [turbopuffer 过滤器文档](https://turbopuffer.com/docs/reference/query#filter-parameters)，了解支持的过滤运算符完整列表。
 
-## Related
+## 相关
 
-- Vector store [conceptual guide](/oss/integrations/vectorstores)
-- Vector store [how-to guides](/oss/integrations/vectorstores)
+- 向量存储[概念指南](/oss/integrations/vectorstores)
+- 向量存储[操作指南](/oss/integrations/vectorstores)

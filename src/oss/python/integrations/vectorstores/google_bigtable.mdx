@@ -1,57 +1,57 @@
 
 # BigtableVectorStore
 
-This guide covers the `BigtableVectorStore` integration for using Google Cloud Bigtable as a vector store.
+本指南介绍 `BigtableVectorStore` 集成，用于将 Google Cloud Bigtable 用作向量存储。
 
-[Bigtable](https://cloud.google.com/bigtable) is a key-value and wide-column store, ideal for fast access to structured, semi-structured, or unstructured data.
+[Bigtable](https://cloud.google.com/bigtable) 是一种键值和宽列存储，非常适合快速访问结构化、半结构化或非结构化数据。
 
-## Overview
+## 概览
 
-The `BigtableVectorStore` uses Google Cloud Bigtable to store documents and their vector embeddings for similarity search and retrieval. It supports powerful metadata filtering to refine search results.
+`BigtableVectorStore` 使用 Google Cloud Bigtable 存储文档及其向量嵌入，以用于相似性搜索和检索。它支持强大的元数据过滤功能，可用于优化搜索结果。
 
-### Integration details
-| Class | Package | Local | JS support | Package downloads | Package latest |
+### 集成详情
+| 类 | 包 | 本地 | JS 支持 | 包下载量 | 包最新版本 |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | [`BigtableVectorStore`](https://github.com/googleapis/langchain-google-bigtable-python/blob/main/src/langchain_google_bigtable/vector_store.py) | [`langchain-google-bigtable`](https://pypi.org/project/langchain-google-bigtable/) | ❌ | ❌ | ![PyPI - Downloads](https://img.shields.io/pypi/dm/langchain-google-bigtable?style=flat-square&label=%20) | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-google-bigtable) |
 
-## Setup
+## 设置
 
-### Prerequisites
+### 前提条件
 
-To get started, you will need a Google Cloud project with an active Bigtable instance.
-* [Create a Google Cloud Project](https://developers.google.com/workspace/guides/create-project)
-* [Enable the Bigtable API](https://console.cloud.google.com/flows/enableapi?apiid=bigtable.googleapis.com)
-* [Create a Bigtable instance](https://cloud.google.com/bigtable/docs/creating-instance)
+要开始使用，你需要一个 Google Cloud 项目，并且该项目中有一个处于活动状态的 Bigtable 实例。
+* [创建 Google Cloud 项目](https://developers.google.com/workspace/guides/create-project)
+* [启用 Bigtable API](https://console.cloud.google.com/flows/enableapi?apiid=bigtable.googleapis.com)
+* [创建 Bigtable 实例](https://cloud.google.com/bigtable/docs/creating-instance)
 
-### Installation
+### 安装
 
-The integration is in the `langchain-google-bigtable` package. The command below also installs `langchain-google-vertexai` to use for an embedding service.
+该集成位于 `langchain-google-bigtable` 包中。下面的命令还会安装 `langchain-google-vertexai`，用于使用嵌入服务。
 
 ```python
 %pip install -qU langchain-google-bigtable langchain-google-vertexai
 ```
 
-**Colab only**: Uncomment the following cell to restart the kernel or use the button to restart the kernel. For Vertex AI Workbench you can restart the terminal using the button on top.
+**仅限 Colab**：取消注释以下单元格以重启内核，或使用按钮重启内核。对于 Vertex AI Workbench，你可以使用顶部的按钮重启终端。
 
 ```python
-# Automatically restart kernel after installs so that your environment can access the new packages
+# 安装完成后自动重启内核，以便你的环境可以访问新安装的包
 # import IPython
 
 # app = IPython.Application.instance()
 # app.kernel.do_shutdown(True)
 ```
 
-###  Set Your Google Cloud Project
-Set your Google Cloud project so that you can leverage Google Cloud resources within this notebook.
+###  设置你的 Google Cloud 项目
+设置你的 Google Cloud 项目，以便你可以在此 notebook 中使用 Google Cloud 资源。
 
-If you don't know your project ID, try the following:
+如果你不知道自己的项目 ID，可以尝试以下方法：
 
-* Run `gcloud config list`.
-* Run `gcloud projects list`.
-* See the support page: [Locate the project ID](https://support.google.com/googleapi/answer/7014113).
+* 运行 `gcloud config list`。
+* 运行 `gcloud projects list`。
+* 查看支持页面：[查找项目 ID](https://support.google.com/googleapi/answer/7014113)。
 
 ```python
-# @markdown Please fill in your project, instance, and a new table name.
+# @markdown 请填写你的项目、实例和一个新的表名。
 PROJECT_ID = "test-project"  # @param {type:"string"}
 INSTANCE_ID = "test-instance"  # @param {type:"string"}
 TABLE_ID = "your-vector-store-table-3"  # @param {type:"string"}
@@ -59,12 +59,12 @@ TABLE_ID = "your-vector-store-table-3"  # @param {type:"string"}
 !gcloud config set project {PROJECT_ID}
 ```
 
-### 🔐 Authentication
+### 🔐 身份验证
 
-Authenticate to Google Cloud as the IAM user logged into this notebook in order to access your Google Cloud Project.
+以登录到此 notebook 的 IAM 用户身份向 Google Cloud 进行身份验证，以便访问你的 Google Cloud 项目。
 
-- If you are using Colab to run this notebook, use the cell below and continue.
-- If you are using Vertex AI Workbench, check out the [Vertex AI Workbench setup instructions](https://github.com/GoogleCloudPlatform/generative-ai/tree/main/setup-env).
+- 如果你使用 Colab 运行此 notebook，请使用下面的单元格并继续。
+- 如果你使用 Vertex AI Workbench，请查看 [Vertex AI Workbench 设置说明](https://github.com/GoogleCloudPlatform/generative-ai/tree/main/setup-env)。
 
 ```python
 from google.colab import auth
@@ -72,12 +72,12 @@ from google.colab import auth
 auth.authenticate_user(project_id=PROJECT_ID)
 ```
 
-## Initialization
+## 初始化
 
-Initializing the `BigtableVectorStore` involves three steps: setting up the embedding service, ensuring the Bigtable table is created, and configuring the store's parameters.
+初始化 `BigtableVectorStore` 包含三个步骤：设置嵌入服务、确保 Bigtable 表已创建，以及配置存储的参数。
 
-### 1. Set up Embedding Service
-First, we need a model to create the vector embeddings for our documents. We'll use a Vertex AI model for this example.
+### 1. 设置嵌入服务
+首先，我们需要一个模型来为文档创建向量嵌入。本示例将使用 Vertex AI 模型。
 
 ```python
 from langchain_google_vertexai import VertexAIEmbeddings
@@ -85,8 +85,8 @@ from langchain_google_vertexai import VertexAIEmbeddings
 embeddings = VertexAIEmbeddings(project=PROJECT_ID, model_name="gemini-embedding-001")
 ```
 
-### 2. Initialize a Table
-Before creating a `BigtableVectorStore`, a table with the correct column families must exist. The `init_vector_store_table` helper function is the recommended way to create and configure a table. If the table already exists, it will do nothing.
+### 2. 初始化表
+在创建 `BigtableVectorStore` 之前，必须存在一个包含正确列族的表。推荐使用 `init_vector_store_table` 辅助函数来创建和配置表。如果表已经存在，它不会执行任何操作。
 
 ```python
 from langchain_google_bigtable.vector_store import init_vector_store_table
@@ -101,16 +101,16 @@ try:
         content_column_family=DATA_COLUMN_FAMILY,
         embedding_column_family=DATA_COLUMN_FAMILY,
     )
-    print(f"Table '{TABLE_ID}' is ready.")
+    print(f"表 '{TABLE_ID}' 已准备就绪。")
 except ValueError as e:
     print(e)
 ```
 
-### 3. Configure the Vector Store
-Now we define the parameters that control how the vector store connects to Bigtable and how it handles data.
+### 3. 配置向量存储
+现在，我们定义用于控制向量存储如何连接到 Bigtable 以及如何处理数据的参数。
 
-#### The BigtableEngine
-A `BigtableEngine` object manages clients and async operations. It is highly recommended to initialize a single engine and reuse it across multiple stores for better performance and resource management.
+#### BigtableEngine
+`BigtableEngine` 对象负责管理客户端和异步操作。强烈建议初始化一个单一的 engine，并在多个 store 之间复用它，以获得更好的性能和资源管理效果。
 
 ```python
 from langchain_google_bigtable import BigtableEngine
@@ -119,22 +119,22 @@ engine = await BigtableEngine.async_initialize(project_id=PROJECT_ID)
 ```
 
 #### Collections
-A `collection` provides a logical namespace for your documents within a single Bigtable table. It is used as a prefix for the row keys, allowing multiple vector stores to coexist in the same table without interfering with each other.
+`collection` 为单个 Bigtable 表中的文档提供逻辑命名空间。它会用作行键的前缀，使多个向量存储可以共存于同一张表中，并且互不干扰。
 
 ```python
 collection_name = "my_docs"
 ```
 
-#### Metadata Configuration
-When creating a `BigtableVectorStore`, you have two optional parameters for handling metadata:
+#### 元数据配置
+创建 `BigtableVectorStore` 时，有两个用于处理元数据的可选参数：
 
-* `metadata_mappings`: This is a list of `VectorMetadataMapping` objects. You **must** define a mapping for any metadata key you wish to use for filtering in your search queries. Each mapping specifies the data type (`encoding`) for the metadata field, which is crucial for correct filtering.
-* `metadata_as_json_column`: This is an optional `ColumnConfig` that tells the store to save the *entire* metadata dictionary as a single JSON string in a specific column. This is useful for efficiently retrieving all of a document's metadata at once, including fields not defined in `metadata_mappings`. **Note:** Fields stored only in this JSON column cannot be used for filtering.
+* `metadata_mappings`：这是一个由 `VectorMetadataMapping` 对象组成的列表。对于你希望在搜索查询中过滤的任何元数据键，都**必须**定义一个映射。每个映射都会指定元数据字段的数据类型（`encoding`），这对于正确过滤至关重要。
+* `metadata_as_json_column`：这是一个可选的 `ColumnConfig`，用于告诉 store 将*整个*元数据字典作为单个 JSON 字符串保存到特定列中。这有助于一次性高效检索文档的全部元数据，包括未在 `metadata_mappings` 中定义的字段。**注意：** 仅存储在此 JSON 列中的字段不能用于过滤。
 
 ```python
 from langchain_google_bigtable import ColumnConfig, VectorMetadataMapping, Encoding
 
-# Define mappings for metadata fields you want to filter on.
+# 为你想要过滤的元数据字段定义映射。
 metadata_mappings = [
     VectorMetadataMapping(metadata_key="author", encoding=Encoding.UTF8),
     VectorMetadataMapping(metadata_key="year", encoding=Encoding.INT_BIG_ENDIAN),
@@ -142,16 +142,16 @@ metadata_mappings = [
     VectorMetadataMapping(metadata_key="rating", encoding=Encoding.FLOAT),
 ]
 
-# Define the optional column for storing all metadata as a single JSON string.
+# 定义用于将所有元数据作为单个 JSON 字符串存储的可选列。
 metadata_as_json_column = ColumnConfig(
     column_family=DATA_COLUMN_FAMILY, column_qualifier="metadata_json"
 )
 ```
 
-### 4. Create the BigtableVectorStore Instance
+### 4. 创建 BigtableVectorStore 实例
 
 ```python
-# Configure the columns for your store.
+# 为你的 store 配置列。
 content_column = ColumnConfig(
     column_family=DATA_COLUMN_FAMILY, column_qualifier="content"
 )
@@ -177,17 +177,17 @@ vector_store = await BigtableVectorStore.create(
 )
 ```
 
-## Manage vector store
+## 管理向量存储
 
-### Add Documents
-You can add documents with pre-defined IDs. If a `Document` is added without an `id` attribute, the vector store will automatically generate a **`uuid4` string** for it.
+### 添加文档
+你可以添加带有预定义 ID 的文档。如果添加的 `Document` 没有 `id` 属性，向量存储会自动为它生成一个 **`uuid4` 字符串**。
 
 ```python
 from langchain_core.documents import Document
 
 docs_to_add = [
     Document(
-        page_content="A young farm boy, Luke Skywalker, is thrust into a galactic conflict.",
+        page_content="一个年轻的农场男孩 Luke Skywalker 被卷入一场银河系冲突。",
         id="doc_1",
         metadata={
             "author": "George Lucas",
@@ -197,7 +197,7 @@ docs_to_add = [
         },
     ),
     Document(
-        page_content="A hobbit named Frodo Baggins must destroy a powerful ring.",
+        page_content="一个名叫 Frodo Baggins 的霍比特人必须摧毁一枚强大的戒指。",
         id="doc_2",
         metadata={
             "author": "J.R.R. Tolkien",
@@ -206,13 +206,13 @@ docs_to_add = [
             "rating": 4.9,
         },
     ),
-    # Document without a pre-defined ID, one will be generated.
+    # 没有预定义 ID 的文档，将会生成一个 ID。
     Document(
-        page_content="A group of children confront an evil entity emerging from the sewers.",
+        page_content="一群孩子面对一个从下水道中出现的邪恶实体。",
         metadata={"author": "Stephen King", "year": 1986, "category": "horror"},
     ),
     Document(
-        page_content="In a distant future, the noble House Atreides rules the desert planet Arrakis.",
+        page_content="在遥远的未来，贵族 Atreides 家族统治着沙漠星球 Arrakis。",
         id="doc_3",
         metadata={
             "author": "Frank Herbert",
@@ -224,93 +224,93 @@ docs_to_add = [
 ]
 
 added_ids = await vector_store.aadd_documents(docs_to_add)
-print(f"Added documents with IDs: {added_ids}")
+print(f"已添加文档，ID 为：{added_ids}")
 ```
 
-### Update Documents
-`BigtableVectorStore` handles updates by overwriting. To update a document, simply add it again with the same ID but with new content or metadata.
+### 更新文档
+`BigtableVectorStore` 通过覆盖来处理更新。要更新文档，只需使用相同的 ID 再次添加它，但提供新的内容或元数据即可。
 
 ```python
 doc_to_update = [
     Document(
-        page_content="An old hobbit, Frodo Baggins, must take a powerful ring to be destroyed.",  # Updated content
-        id="doc_2",  # Same ID
+        page_content="年迈的霍比特人 Frodo Baggins 必须带着一枚强大的戒指去将其摧毁。",  # 更新后的内容
+        id="doc_2",  # 相同的 ID
         metadata={
             "author": "J.R.R. Tolkien",
             "year": 1954,
             "category": "epic-fantasy",
             "rating": 4.9,
-        },  # Updated metadata
+        },  # 更新后的元数据
     )
 ]
 
 await vector_store.aadd_documents(doc_to_update)
-print("Document 'doc_2' has been updated.")
+print("文档 'doc_2' 已更新。")
 ```
 
-### Delete Documents
+### 删除文档
 
 ```python
 is_deleted = await vector_store.adelete(ids=["doc_2"])
 ```
 
-## Query vector store
+## 查询向量存储
 
-### Search
+### 搜索
 
 ```python
-results = await vector_store.asimilarity_search("a story about a powerful ring", k=1)
+results = await vector_store.asimilarity_search("一个关于强大戒指的故事", k=1)
 print(results[0].page_content)
 ```
 
-### Search with Filters
+### 带过滤器的搜索
 
-Apply filters before the vector search runs.
+在向量搜索运行之前应用过滤器。
 
-#### The kNN Search Algorithm and Filtering
+#### kNN 搜索算法和过滤
 
-By default, `BigtableVectorStore` uses a **k-Nearest Neighbors (kNN)** search algorithm to find the `k` vectors in the database that are most similar to your query vector. The vector store offers filtering to reduce the search space *before* the kNN search is performed, which can make queries faster and more relevant.
+默认情况下，`BigtableVectorStore` 使用 **k-Nearest Neighbors (kNN)** 搜索算法，在数据库中查找与查询向量最相似的 `k` 个向量。向量存储提供过滤功能，可以在执行 kNN 搜索*之前*缩小搜索空间，从而让查询更快且结果更相关。
 
-#### Configuring Queries with `QueryParameters`
+#### 使用 `QueryParameters` 配置查询
 
-All search settings are controlled via the `QueryParameters` object. This object allows you to specify not only filters but also other important search aspects:
-* `algorithm`: The search algorithm to use. Defaults to `"kNN"`.
-* `distance_strategy`: The metric used for comparison, such as `COSINE` (default) or `EUCLIDEAN`.
-* `vector_data_type`: The data type of the stored vectors, like `FLOAT32` or `DOUBLE64`. This should match the precision of your embeddings.
-* `filters`: A dictionary defining the filtering logic to apply.
+所有搜索设置都通过 `QueryParameters` 对象控制。该对象不仅允许你指定过滤器，还允许你指定其他重要的搜索方面：
+* `algorithm`：要使用的搜索算法。默认为 `"kNN"`。
+* `distance_strategy`：用于比较的指标，例如 `COSINE`（默认）或 `EUCLIDEAN`。
+* `vector_data_type`：已存储向量的数据类型，例如 `FLOAT32` 或 `DOUBLE64`。它应与你的嵌入精度相匹配。
+* `filters`：定义要应用的过滤逻辑的字典。
 
-#### Understanding Encodings
+#### 理解编码
 
-To filter on metadata fields, you must define them in `metadata_mappings` with the correct `encoding` so Bigtable can properly interpret the data. Supported encodings include:
-* **String**: `UTF8`, `UTF16`, `ASCII` for text-based metadata.
-* **Numeric**: `INT_BIG_ENDIAN` or `INT_LITTLE_ENDIAN` for integers, and `FLOAT` or `DOUBLE` for decimal numbers.
-* **Boolean**: `BOOL` for true/false values.
+要根据元数据字段进行过滤，必须在 `metadata_mappings` 中使用正确的 `encoding` 定义这些字段，以便 Bigtable 能够正确解释数据。支持的编码包括：
+* **字符串**：`UTF8`、`UTF16`、`ASCII`，用于基于文本的元数据。
+* **数值**：`INT_BIG_ENDIAN` 或 `INT_LITTLE_ENDIAN` 用于整数，`FLOAT` 或 `DOUBLE` 用于小数。
+* **布尔值**：`BOOL`，用于 true/false 值。
 
-#### Filtering Support Table
+#### 过滤支持表
 
-| Filter Category | Key / Operator | Meaning |
+| 过滤类别 | 键 / 操作符 | 含义 |
 |---|---|---|
-| **Row Key** | `RowKeyFilter` | Narrows search to document IDs with a specific prefix. |
-| **Metadata Key** | `ColumnQualifiers` | Checks for the presence of one or more exact metadata keys. |
-| | `ColumnQualifierPrefix` | Checks if a metadata key starts with a given prefix. |
-| | `ColumnQualifierRegex` | Checks if a metadata key matches a regular expression. |
-| **Metadata Value** | `ColumnValueFilter` | Container for all value-based conditions. |
-| | `==` | Equality |
-| | `!=` | Inequality |
-| | `>` | Greater than |
-| | `<` | Less than |
-| | `>=` | Greater than or equal |
-| | `<=` | Less than or equal |
-| | `in` | Value is in a list. |
-| | `nin` | Value is not in a list. |
-| | `contains` | Checks for substring presence. |
-| | `like` | Performs a regex match on a string. |
-| **Logical**| `ColumnValueChainFilter` | Logical AND for combining value conditions. |
-| | `ColumnValueUnionFilter` | Logical OR for combining value conditions. |
+| **行键** | `RowKeyFilter` | 将搜索范围缩小到具有特定前缀的文档 ID。 |
+| **元数据键** | `ColumnQualifiers` | 检查是否存在一个或多个精确的元数据键。 |
+| | `ColumnQualifierPrefix` | 检查元数据键是否以给定前缀开头。 |
+| | `ColumnQualifierRegex` | 检查元数据键是否匹配正则表达式。 |
+| **元数据值** | `ColumnValueFilter` | 所有基于值的条件的容器。 |
+| | `==` | 等于 |
+| | `!=` | 不等于 |
+| | `>` | 大于 |
+| | `<` | 小于 |
+| | `>=` | 大于或等于 |
+| | `<=` | 小于或等于 |
+| | `in` | 值在列表中。 |
+| | `nin` | 值不在列表中。 |
+| | `contains` | 检查是否包含子字符串。 |
+| | `like` | 对字符串执行正则匹配。 |
+| **逻辑**| `ColumnValueChainFilter` | 用于组合值条件的逻辑 AND。 |
+| | `ColumnValueUnionFilter` | 用于组合值条件的逻辑 OR。 |
 
-#### Complex Filter Example
+#### 复杂过滤器示例
 
-This example uses multiple nested logical filters. It searches for documents that are either (`category` is 'sci-fi' AND `year` between 1970-2000) OR (`author` is 'J.R.R. Tolkien') OR (`rating` > 4.5).
+此示例使用多个嵌套的逻辑过滤器。它会搜索满足以下条件之一的文档：（`category` 为 'sci-fi' 且 `year` 在 1970-2000 之间）或（`author` 为 'J.R.R. Tolkien'）或（`rating` > 4.5）。
 
 ```python
 from langchain_google_bigtable.vector_store import QueryParameters
@@ -318,7 +318,7 @@ from langchain_google_bigtable.vector_store import QueryParameters
 complex_filter = {
     "ColumnValueFilter": {
         "ColumnValueUnionFilter": {  # OR
-            "ColumnValueChainFilter": {  # First AND condition
+            "ColumnValueChainFilter": {  # 第一个 AND 条件
                 "category": {"==": "sci-fi"},
                 "year": {">": 1970, "<": 2000},
             },
@@ -330,53 +330,53 @@ complex_filter = {
 query_params_complex = QueryParameters(filters=complex_filter)
 
 complex_results = await vector_store.asimilarity_search(
-    "a story about a hero's journey", k=5, query_parameters=query_params_complex
+    "一个关于英雄旅程的故事", k=5, query_parameters=query_params_complex
 )
 
-print(f"Found {len(complex_results)} documents matching the complex filter:")
+print(f"找到 {len(complex_results)} 个匹配复杂过滤器的文档：")
 for doc in complex_results:
     print(f"- ID: {doc.id}, Metadata: {doc.metadata}")
 ```
 
-### Search with score
-You can also retrieve the distance score along with the documents.
+### 带分数的搜索
+你也可以同时检索文档及其距离分数。
 
 ```python
 results_with_scores = await vector_store.asimilarity_search_with_score(
-    query="an evil entity", k=1
+    query="一个邪恶实体", k=1
 )
 for doc, score in results_with_scores:
     print(f"* [SCORE={score:.4f}] {doc.page_content} [{doc.metadata}]")
 ```
 
-### Use as Retriever
-The vector store can be easily used as a retriever in RAG applications. You can specify the search type (e.g., `similarity` or `mmr`) and pass search-time arguments like `k` and `query_parameters`.
+### 用作 Retriever
+向量存储可以很容易地在 RAG 应用中用作 retriever。你可以指定搜索类型（例如 `similarity` 或 `mmr`），并传入搜索时参数，例如 `k` 和 `query_parameters`。
 
 ```python
-# Define a filter to use with the retriever
+# 定义一个与 retriever 一起使用的过滤器
 retriever_filter = {"ColumnValueFilter": {"category": {"==": "horror"}}}
 retriever_query_params = QueryParameters(filters=retriever_filter)
 
 retriever = vector_store.as_retriever(
-    search_type="mmr",  # Specify MMR for retrieval
+    search_type="mmr",  # 指定 MMR 用于检索
     search_kwargs={
         "k": 1,
         "lambda_mult": 0.8,
-        "query_parameters": retriever_query_params,  # Pass filter parameters
+        "query_parameters": retriever_query_params,  # 传入过滤器参数
     },
 )
-retrieved_docs = await retriever.ainvoke("a story about a hobbit")
+retrieved_docs = await retriever.ainvoke("一个关于霍比特人的故事")
 print(retrieved_docs[0].page_content)
 ```
 
-## Usage for retrieval-augmented generation
+## 用于检索增强生成
 
-For guides on how to use this vector store for retrieval-augmented generation (RAG), see the following sections:
+有关如何将此向量存储用于检索增强生成（RAG）的指南，请参阅以下部分：
 
-- [Retrieval docs](/oss/langchain/retrieval)
-- [Build a RAG app with LangChain](/oss/langchain/rag)
+- [检索文档](/oss/langchain/retrieval)
+- [使用 LangChain 构建 RAG 应用](/oss/langchain/rag)
 - [Agentic RAG](/oss/langgraph/agentic-rag)
 
-## API reference
+## API 参考
 
-For full details on the `BigtableVectorStore` class, see the source code on [GitHub](https://github.com/googleapis/langchain-google-bigtable-python/blob/main/src/langchain_google_bigtable/vector_store.py).
+有关 `BigtableVectorStore` 类的完整详细信息，请参阅 [GitHub](https://github.com/googleapis/langchain-google-bigtable-python/blob/main/src/langchain_google_bigtable/vector_store.py) 上的源代码。

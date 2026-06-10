@@ -1,11 +1,11 @@
 ---
-title: "LiteLLM integrations"
-description: "Integrate with LiteLLM using LangChain Python."
+title: "LiteLLM 集成"
+description: "使用 LangChain Python 与 LiteLLM 集成。"
 ---
 
-> [LiteLLM](https://github.com/BerriAI/litellm) is a library that simplifies calling Anthropic, Azure, Huggingface, Replicate, and many other LLM providers through a single unified interface.
+> [LiteLLM](https://github.com/BerriAI/litellm) 是一个库，可通过单一统一接口简化对 Anthropic、Azure、Huggingface、Replicate 以及许多其他 LLM 提供商的调用。
 
-## Installation and setup
+## 安装和设置
 
 <CodeGroup>
 ```bash pip
@@ -17,7 +17,7 @@ uv add langchain-litellm
 ```
 </CodeGroup>
 
-## Chat models
+## 聊天模型
 
 ```python
 from langchain_litellm import ChatLiteLLM
@@ -26,7 +26,7 @@ from langchain_litellm import ChatLiteLLM
 from langchain_litellm import ChatLiteLLMRouter
 ```
 
-See the [LiteLLM chat guide](/oss/integrations/chat/litellm) for full usage details, including streaming, tool calling, structured output, and Vertex AI Grounding.
+查看 [LiteLLM 聊天指南](/oss/integrations/chat/litellm) 了解完整用法详情，包括流式输出、工具调用、结构化输出和 Vertex AI Grounding。
 
 ## Embeddings
 
@@ -38,7 +38,7 @@ from langchain_litellm import LiteLLMEmbeddings
 from langchain_litellm import LiteLLMEmbeddingsRouter
 ```
 
-`LiteLLMEmbeddings` embeds text across 100+ providers with a single consistent interface. All configuration is explicit, with no environment variables required.
+`LiteLLMEmbeddings` 通过单一一致的接口，支持跨 100 多个提供商嵌入文本。所有配置都是显式的，不需要环境变量。
 
 ```python
 from langchain_litellm import LiteLLMEmbeddings
@@ -52,7 +52,7 @@ vectors = embeddings.embed_documents(["hello", "world"])
 query_vector = embeddings.embed_query("hello")
 ```
 
-Switch providers by changing `model`. The interface stays the same:
+通过更改 `model` 来切换提供商。接口保持不变：
 
 ```python
 # Cohere
@@ -77,7 +77,7 @@ embeddings = LiteLLMEmbeddings(
 )
 ```
 
-For load-balancing across multiple deployments of the same model, use `LiteLLMEmbeddingsRouter`:
+如需在同一模型的多个部署之间进行负载均衡，请使用 `LiteLLMEmbeddingsRouter`：
 
 ```python
 from litellm import Router
@@ -103,13 +103,13 @@ router = Router(model_list=[
 embeddings = LiteLLMEmbeddingsRouter(router=router)
 ```
 
-## Document loaders
+## 文档加载器
 
 ```python
 from langchain_litellm import LiteLLMOCRLoader
 ```
 
-`LiteLLMOCRLoader` loads documents via a LiteLLM proxy's OCR endpoint (e.g. Azure Document Intelligence). The proxy handles all provider-specific authentication and configuration.
+`LiteLLMOCRLoader` 通过 LiteLLM 代理的 OCR 端点（例如 Azure Document Intelligence）加载文档。该代理会处理所有特定于提供商的身份验证和配置。
 
 ```python
 from langchain_litellm import LiteLLMOCRLoader
@@ -119,12 +119,12 @@ loader = LiteLLMOCRLoader(
     api_key="my-bearer-token",
     url_path="https://example.com/document.pdf",
     model="azure-document",
-    mode="page",  # "page" = one Document per page; "single" = concatenate all pages
+    mode="page",  # "page" = 每页一个 Document；"single" = 拼接所有页面
 )
 documents = loader.load()
 ```
 
-Async loading is also supported:
+也支持异步加载：
 
 ```python
 documents = await loader.aload()
@@ -132,14 +132,14 @@ documents = await loader.aload()
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all classes and configurations, see the @[langchain-litellm] API reference.
+如需查看所有类和配置的详细文档，请参阅 @[langchain-litellm] API 参考。
 
-| Class | Description |
+| 类 | 描述 |
 | :--- | :--- |
-| @[ChatLiteLLM] | LangChain chat model wrapper for LiteLLM |
-| @[ChatLiteLLMRouter] | Router-backed chat model for load balancing and fallbacks |
-| @[LiteLLMEmbeddings] | Embed text across 100+ providers with a single consistent interface |
-| @[LiteLLMEmbeddingsRouter] | Router-backed embeddings for load balancing across deployments |
-| @[LiteLLMOCRLoader] | Document loader via LiteLLM proxy's OCR endpoint |
+| @[ChatLiteLLM] | 用于 LiteLLM 的 LangChain 聊天模型封装器 |
+| @[ChatLiteLLMRouter] | 基于 Router 的聊天模型，用于负载均衡和回退 |
+| @[LiteLLMEmbeddings] | 通过单一一致的接口，跨 100 多个提供商嵌入文本 |
+| @[LiteLLMEmbeddingsRouter] | 基于 Router 的嵌入，用于在多个部署之间进行负载均衡 |
+| @[LiteLLMOCRLoader] | 通过 LiteLLM 代理的 OCR 端点加载文档 |

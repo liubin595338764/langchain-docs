@@ -1,25 +1,25 @@
 ---
-title: "Naver integrations"
-description: "Integrate with Naver using LangChain Python."
+title: "Naver 集成"
+description: "使用 LangChain Python 与 Naver 集成。"
 ---
 
-All functionality related to `Naver`, including HyperCLOVA X models, particularly those accessible through `Naver Cloud` [CLOVA Studio](https://clovastudio.ncloud.com/).
+所有与 `Naver` 相关的功能，包括 HyperCLOVA X 模型，尤其是可通过 `Naver Cloud` [CLOVA Studio](https://clovastudio.ncloud.com/) 访问的模型。
 
-> [Naver](https://navercorp.com/) is a global technology company with cutting-edge technologies and a diverse business portfolio including search, commerce, fintech, content, cloud, and AI.
+> [Naver](https://navercorp.com/) 是一家全球科技公司，拥有前沿技术和多元化的业务组合，涵盖搜索、商业、金融科技、内容、云和 AI 等领域。
 
-> [Naver Cloud](https://www.navercloudcorp.com/lang/en/) is the cloud computing arm of Naver, a leading cloud service provider offering a comprehensive suite of cloud services to businesses through its [Naver Cloud Platform (NCP)](https://www.ncloud.com/).
+> [Naver Cloud](https://www.navercloudcorp.com/lang/en/) 是 Naver 的云计算部门，也是领先的云服务提供商，通过其 [Naver Cloud Platform (NCP)](https://www.ncloud.com/) 为企业提供全面的云服务套件。
 
-Please refer to [NCP User Guide](https://guide.ncloud-docs.com/docs/clovastudio-overview) for more detailed instructions (also in Korean).
+更多详细说明请参考 [NCP 用户指南](https://guide.ncloud-docs.com/docs/clovastudio-overview)（也提供韩文版本）。
 
-## Installation and setup
+## 安装和设置
 
-- Get a CLOVA Studio API Key by [issuing it](https://api.ncloud-docs.com/docs/ai-naver-clovastudio-summary#API%ED%82%A4) and set it as an environment variable (`CLOVASTUDIO_API_KEY`).
+- 通过[签发](https://api.ncloud-docs.com/docs/ai-naver-clovastudio-summary#API%ED%82%A4)获取 CLOVA Studio API Key，并将其设置为环境变量（`CLOVASTUDIO_API_KEY`）。
 
 
-Naver integrations live in two packages:
+Naver 集成位于两个包中：
 
-- `langchain-naver`: a dedicated integration package for Naver.
-- `langchain-naver-community`: a community-maintained package and is not officially maintained by Naver or LangChain.
+- `langchain-naver`：专用于 Naver 的集成包。
+- `langchain-naver-community`：由社区维护的包，并非由 Naver 或 LangChain 官方维护。
 
 <CodeGroup>
 ```bash pip
@@ -33,64 +33,64 @@ uv add langchain-naver
 ```
 </CodeGroup>
 
-> **(Note)** Naver integration via `langchain-community`, a collection of [third-party integrations](https://python.langchain.com/docs/concepts/architecture/#langchain-community), is outdated.
-> - **Use `langchain-naver` instead as new features should only be implemented via this package**.
-> - If you are using `langchain-community` (outdated) and got a legacy API Key (that doesn't start with `nv-*` prefix), you should set it as `NCP_CLOVASTUDIO_API_KEY`, and might need to get an additional API Gateway API Key by [creating your app](https://guide.ncloud-docs.com/docs/en/clovastudio-playground01#create-test-app) and set it as `NCP_APIGW_API_KEY`.
+> **（注意）** 通过 `langchain-community`（一组[第三方集成](https://python.langchain.com/docs/concepts/architecture/#langchain-community)）使用的 Naver 集成已经过时。
+> - **请改用 `langchain-naver`，因为新功能只应通过该包实现**。
+> - 如果你正在使用 `langchain-community`（已过时），并且获得的是旧版 API Key（不以 `nv-*` 前缀开头），则应将其设置为 `NCP_CLOVASTUDIO_API_KEY`，并且可能还需要通过[创建你的应用](https://guide.ncloud-docs.com/docs/en/clovastudio-playground01#create-test-app)来获取额外的 API Gateway API Key，并将其设置为 `NCP_APIGW_API_KEY`。
 
-## Chat models
+## 聊天模型
 
 ### ChatClovaX
 
-See a [usage example](/oss/integrations/chat/naver).
+参见[使用示例](/oss/integrations/chat/naver)。
 
 ```python
 from langchain_naver import ChatClovaX
 ```
 
-## Embedding models
+## 嵌入模型
 
 ### ClovaXEmbeddings
 
-See a [usage example](/oss/integrations/embeddings/naver).
+参见[使用示例](/oss/integrations/embeddings/naver)。
 
 ```python
 from langchain_naver import ClovaXEmbeddings
 ```
 
-## Tools
+## 工具
 
-### Naver search
+### Naver 搜索
 
-The Naver Search integration allows your LangChain applications to retrieve information from Naver's search engine. This is particularly useful for Korean language queries and getting up-to-date information about Korean topics.
+Naver Search 集成允许你的 LangChain 应用从 Naver 搜索引擎检索信息。这对于韩语查询以及获取有关韩国主题的最新信息尤其有用。
 
-To use the Naver Search tools, you need to:
+要使用 Naver Search 工具，你需要：
 
-1. Sign in to the [Naver Developers portal](https://developers.naver.com/main/)
-2. Create a new application and enable the Search API
-3. Obtain your **NAVER_CLIENT_ID** and **NAVER_CLIENT_SECRET** from the "Application List" section
-4. Set these as environment variables in your application
+1. 登录 [Naver Developers 门户](https://developers.naver.com/main/)
+2. 创建一个新应用并启用 Search API
+3. 从 "Application List" 部分获取你的 **NAVER_CLIENT_ID** 和 **NAVER_CLIENT_SECRET**
+4. 在你的应用中将这些设置为环境变量
 
 ```python
 from langchain_naver_community.tool import NaverSearchResults
 from langchain_naver_community.utils import NaverSearchAPIWrapper
 
-# Set up the search wrapper
+# 设置搜索包装器
 search = NaverSearchAPIWrapper()
 
-# Create a tool
+# 创建一个工具
 tool = NaverSearchResults(api_wrapper=search)
 ```
 
-See a [usage example](/oss/integrations/tools/naver_search) for more details.
+更多详情请参见[使用示例](/oss/integrations/tools/naver_search)。
 
-### Specialized search tools
+### 专用搜索工具
 
-The package also provides specialized search tools for different types of content:
+该包还为不同类型的内容提供了专用搜索工具：
 
 ```python
-from langchain_naver_community.tool import NaverNewsSearch  # For news articles
-from langchain_naver_community.tool import NaverBlogSearch  # For blog posts
-from langchain_naver_community.tool import NaverImageSearch  # For images
+from langchain_naver_community.tool import NaverNewsSearch  # 用于新闻文章
+from langchain_naver_community.tool import NaverBlogSearch  # 用于博客文章
+from langchain_naver_community.tool import NaverImageSearch  # 用于图片
 ```
 
-Each of these can be used within LangChain agents to provide more targeted search capabilities.
+这些工具中的每一个都可以在 LangChain agent 中使用，以提供更有针对性的搜索能力。

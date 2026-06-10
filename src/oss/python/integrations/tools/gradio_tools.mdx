@@ -1,19 +1,19 @@
 ---
-title: "Gradio integration"
-description: "Integrate with the Gradio tool using LangChain Python."
+title: "Gradio 集成"
+description: "使用 LangChain Python 与 Gradio 工具集成。"
 ---
 
-There are many 1000s of `Gradio` apps on `Hugging Face Spaces`. This library puts them at the tips of your LLM's fingers 🦾
+在 `Hugging Face Spaces` 上有成千上万个 `Gradio` 应用。这个库可以让你的 LLM 轻松调用它们 🦾
 
-Specifically, `gradio-tools` is a Python library for converting `Gradio` apps into tools that can be leveraged by a large language model (LLM)-based agent to complete its task. For example, an LLM could use a `Gradio` tool to transcribe a voice recording it finds online and then summarize it for you. Or it could use a different `Gradio` tool to apply OCR to a document on your Google Drive and then answer questions about it.
+具体来说，`gradio-tools` 是一个 Python 库，用于将 `Gradio` 应用转换成工具，让基于大语言模型（LLM）的代理可以利用这些工具完成任务。例如，LLM 可以使用一个 `Gradio` 工具来转录它在网上找到的一段语音录音，然后为你总结内容。或者，它也可以使用另一个 `Gradio` 工具对你 Google Drive 上的文档执行 OCR，然后回答与该文档相关的问题。
 
-It's very easy to create you own tool if you want to use a space that's not one of the prebuilt tools. Please see this section of the gradio-tools documentation for information on how to do that. All contributions are welcome!
+如果你想使用的 Space 不是预构建工具之一，创建自己的工具也非常简单。请查看 gradio-tools 文档中的这一部分，了解具体做法。欢迎所有贡献！
 
 ```python
 pip install -qU  gradio_tools
 ```
 
-## Using a tool
+## 使用工具
 
 ```python
 from gradio_tools.tools import StableDiffusionTool
@@ -21,7 +21,7 @@ from gradio_tools.tools import StableDiffusionTool
 
 ```python
 local_file_path = StableDiffusionTool().langchain.run(
-    "Please create a photo of a dog riding a skateboard"
+    "请创建一张狗骑滑板的照片"
 )
 local_file_path
 ```
@@ -50,7 +50,7 @@ from IPython.display import display
 display(im)
 ```
 
-## Using within an agent
+## 在代理中使用
 
 ```python
 from gradio_tools.tools import (
@@ -82,9 +82,9 @@ agent = create_agent(
 output = agent.invoke(
     {
         "input": (
-            "Please create a photo of a dog riding a skateboard "
-            "but improve my prompt prior to using an image generator."
-            "Please caption the generated image and create a video for it using the improved prompt."
+            "请创建一张狗骑滑板的照片"
+            "但在使用图像生成器之前先优化我的提示词。"
+            "请为生成的图像添加说明，并使用优化后的提示词为它创建一个视频。"
         )
     }
 )

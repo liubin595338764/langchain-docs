@@ -1,16 +1,16 @@
 ---
-title: "Pandas Dataframe integration"
-description: "Integrate with the Pandas Dataframe tool using LangChain Python."
+title: "Pandas Dataframe 集成"
+description: "使用 LangChain Python 与 Pandas Dataframe 工具集成。"
 ---
 
 import LangchainExperimentalUnmaintained from '/snippets/oss/langchain-experimental-unmaintained.mdx';
 
 
-This notebook shows how to use agents to interact with a `Pandas DataFrame`. It is mostly optimized for question answering.
+本笔记本展示了如何使用代理与 `Pandas DataFrame` 交互。它主要针对问答场景进行了优化。
 
-**NOTE: this agent calls the `Python` agent under the hood, which executes LLM generated Python code - this can be bad if the LLM generated Python code is harmful. Use cautiously.**
+**注意：该代理在底层会调用 `Python` 代理，而后者会执行 LLM 生成的 Python 代码——如果 LLM 生成的 Python 代码有害，可能会带来风险。请谨慎使用。**
 
-**NOTE: Since langchain migrated to v0.3 you should upgrade langchain_openai and langchain.   This would avoid import errors.**
+**注意：由于 langchain 已迁移到 v0.3，你应该升级 langchain_openai 和 langchain。这样可以避免导入错误。**
 
 pip install -U langchain_openai
 pip install -U langchain
@@ -32,17 +32,17 @@ df = pd.read_csv(
 )
 ```
 
-## Using `ZERO_SHOT_REACT_DESCRIPTION`
+## 使用 `ZERO_SHOT_REACT_DESCRIPTION`
 
-This shows how to initialize the agent using the `ZERO_SHOT_REACT_DESCRIPTION` agent type.
+这里展示了如何使用 `ZERO_SHOT_REACT_DESCRIPTION` 代理类型来初始化代理。
 
 ```python
 agent = create_pandas_dataframe_agent(OpenAI(temperature=0), df, verbose=True)
 ```
 
-## Using OpenAI functions
+## 使用 OpenAI functions
 
-This shows how to initialize the agent using the OPENAI_FUNCTIONS agent type. Note that this is an alternative to the above.
+这里展示了如何使用 OPENAI_FUNCTIONS 代理类型来初始化代理。请注意，这是上面方法的另一种选择。
 
 ```python
 agent = create_pandas_dataframe_agent(
@@ -54,7 +54,7 @@ agent = create_pandas_dataframe_agent(
 ```
 
 ```python
-agent.invoke("how many rows are there?")
+agent.invoke("有多少行？")
 ```
 
 ```text
@@ -73,7 +73,7 @@ Invoking: `python_repl_ast` with `df.shape[0]`
 ```
 
 ```python
-agent.invoke("how many people have more than 3 siblings")
+agent.invoke("有多少人的兄弟姐妹超过 3 个")
 ```
 
 ```text
@@ -93,7 +93,7 @@ Final Answer: 30 people have more than 3 siblings.
 ```
 
 ```python
-agent.invoke("what's the square root of the average age?")
+agent.invoke("平均年龄的平方根是多少？")
 ```
 
 ```text
@@ -124,9 +124,9 @@ Final Answer: The square root of the average age is 5.449689683556195.
 'The square root of the average age is 5.449689683556195.'
 ```
 
-## Multi DataFrame example
+## 多 DataFrame 示例
 
-This next part shows how the agent can interact with multiple dataframes passed in as a list.
+接下来这部分展示了代理如何与以列表形式传入的多个 dataframe 交互。
 
 ```python
 df1 = df.copy()
@@ -135,7 +135,7 @@ df1["Age"] = df1["Age"].fillna(df1["Age"].mean())
 
 ```python
 agent = create_pandas_dataframe_agent(OpenAI(temperature=0), [df, df1], verbose=True)
-agent.invoke("how many rows in the age column are different?")
+agent.invoke("年龄列中有多少行是不同的？")
 ```
 
 ```text

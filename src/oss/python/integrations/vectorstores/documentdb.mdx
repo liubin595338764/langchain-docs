@@ -1,19 +1,19 @@
 ---
-title: "Amazon DocumentDB integration"
-description: "Integrate with the Amazon DocumentDB vector store using LangChain Python."
+title: "Amazon DocumentDB 集成"
+description: "使用 LangChain Python 与 Amazon DocumentDB 向量存储集成。"
 ---
 
 import LangchainCommunityUnmaintained from '/snippets/oss/langchain-community-unmaintained.mdx';
 
->[Amazon DocumentDB (with MongoDB Compatibility)](https://docs.aws.amazon.com/documentdb/) makes it easy to set up, operate, and scale MongoDB-compatible databases in the cloud.
-> With Amazon DocumentDB, you can run the same application code and use the same drivers and tools that you use with MongoDB.
-> Vector search for Amazon DocumentDB combines the flexibility and rich querying capability of a JSON-based document database with the power of vector search.
+>[Amazon DocumentDB（兼容 MongoDB）](https://docs.aws.amazon.com/documentdb/) 可以让你轻松在云端设置、操作和扩展兼容 MongoDB 的数据库。
+> 使用 Amazon DocumentDB，你可以运行与 MongoDB 相同的应用程序代码，并使用与 MongoDB 相同的驱动程序和工具。
+> Amazon DocumentDB 的向量搜索结合了基于 JSON 的文档数据库的灵活性和丰富查询能力，以及向量搜索的强大能力。
 
-This notebook shows you how to use [Amazon Document DB Vector Search](https://docs.aws.amazon.com/documentdb/latest/developerguide/vector-search.html) to store documents in collections, create indices and perform vector search queries using approximate nearest neighbor algorithms such "cosine", "euclidean", and "dotProduct". By default, DocumentDB creates Hierarchical Navigable Small World (HNSW) indexes. To learn about other supported vector index types, please refer to the document linked above.
+本笔记本将向你展示如何使用 [Amazon Document DB Vector Search](https://docs.aws.amazon.com/documentdb/latest/developerguide/vector-search.html) 将文档存储到集合中、创建索引，并使用近似最近邻算法（如 "cosine"、"euclidean" 和 "dotProduct"）执行向量搜索查询。默认情况下，DocumentDB 会创建分层可导航小世界（Hierarchical Navigable Small World，HNSW）索引。要了解其他支持的向量索引类型，请参考上面链接的文档。
 
-To use DocumentDB, you must first deploy a cluster. Please refer to the [Developer Guide](https://docs.aws.amazon.com/documentdb/latest/developerguide/what-is.html) for more details.
+要使用 DocumentDB，你必须先部署一个集群。更多详细信息请参考[开发者指南](https://docs.aws.amazon.com/documentdb/latest/developerguide/what-is.html)。
 
-[Sign Up](https://aws.amazon.com/free/) for free to get started today.
+立即[注册](https://aws.amazon.com/free/)即可免费开始使用。
 
 ```python
 !pip install pymongo
@@ -22,33 +22,33 @@ To use DocumentDB, you must first deploy a cluster. Please refer to the [Develop
 ```python
 import getpass
 
-# DocumentDB connection string
-# i.e., "mongodb://{username}:{pass}@{cluster_endpoint}:{port}/?{params}"
-CONNECTION_STRING = getpass.getpass("DocumentDB Cluster URI:")
+# DocumentDB 连接字符串
+# 例如，"mongodb://{username}:{pass}@{cluster_endpoint}:{port}/?{params}"
+CONNECTION_STRING = getpass.getpass("DocumentDB 集群 URI:")
 
 INDEX_NAME = "izzy-test-index"
 NAMESPACE = "izzy_test_db.izzy_test_collection"
 DB_NAME, COLLECTION_NAME = NAMESPACE.split(".")
 ```
 
-We want to use `OpenAIEmbeddings` so we need to set up our OpenAI environment variables.
+我们想使用 `OpenAIEmbeddings`，因此需要设置 OpenAI 环境变量。
 
 ```python
 import getpass
 import os
 
-# Set up the OpenAI environment variables
+# 设置 OpenAI 环境变量
 if "OPENAI_API_KEY" not in os.environ:
     os.environ["OPENAI_API_KEY"] = getpass.getpass("OpenAI API Key:")
 os.environ["OPENAI_EMBEDDINGS_DEPLOYMENT"] = (
-    "smart-agent-embedding-ada"  # the deployment name for the embedding model
+    "smart-agent-embedding-ada"  # 嵌入模型的部署名称
 )
-os.environ["OPENAI_EMBEDDINGS_MODEL_NAME"] = "text-embedding-ada-002"  # the model name
+os.environ["OPENAI_EMBEDDINGS_MODEL_NAME"] = "text-embedding-ada-002"  # 模型名称
 ```
 
-Now, we will load the documents into the collection, create the index, and then perform queries against the index.
+现在，我们会将文档加载到集合中，创建索引，然后对索引执行查询。
 
-Please refer to the [documentation](https://docs.aws.amazon.com/documentdb/latest/developerguide/vector-search.html) if you have questions about certain parameters
+如果你对某些参数有疑问，请参考[文档](https://docs.aws.amazon.com/documentdb/latest/developerguide/vector-search.html)。
 
 <LangchainCommunityUnmaintained />
 
@@ -68,7 +68,7 @@ documents = loader.load()
 text_splitter = CharacterTextSplitter(chunk_size=1000, chunk_overlap=0)
 docs = text_splitter.split_documents(documents)
 
-# OpenAI Settings
+# OpenAI 设置
 model_deployment = os.getenv(
     "OPENAI_EMBEDDINGS_DEPLOYMENT", "smart-agent-embedding-ada"
 )
@@ -102,10 +102,10 @@ vectorstore = DocumentDBVectorSearch.from_documents(
     index_name=INDEX_NAME,
 )
 
-# number of dimensions used by model above
+# 上方模型使用的维度数量
 dimensions = 1536
 
-# specify similarity algorithm, valid options are:
+# 指定相似度算法，有效选项包括：
 #   cosine (COS), euclidean (EUC), dotProduct (DOT)
 similarity_algorithm = DocumentDBSimilarityType.COS
 
@@ -121,8 +121,8 @@ vectorstore.create_index(dimensions, similarity_algorithm)
 ```
 
 ```python
-# perform a similarity search between the embedding of the query and the embeddings of the documents
-query = "What did the President say about Ketanji Brown Jackson"
+# 在查询的嵌入向量与文档的嵌入向量之间执行相似度搜索
+query = "总统对 Ketanji Brown Jackson 说了什么"
 docs = vectorstore.similarity_search(query)
 ```
 
@@ -140,7 +140,7 @@ One of the most serious constitutional responsibilities a President has is nomin
 And I did that 4 days ago, when I nominated Circuit Court of Appeals Judge Ketanji Brown Jackson. One of our nation’s top legal minds, who will continue Justice Breyer’s legacy of excellence.
 ```
 
-Once the documents have been loaded and the index has been created, you can now instantiate the vector store directly and run queries against the index
+文档加载完成并且索引创建完成后，你现在可以直接实例化向量存储，并对索引运行查询。
 
 ```python
 vectorstore = DocumentDBVectorSearch.from_connection_string(
@@ -150,8 +150,8 @@ vectorstore = DocumentDBVectorSearch.from_connection_string(
     index_name=INDEX_NAME,
 )
 
-# perform a similarity search between a query and the ingested documents
-query = "What did the president say about Ketanji Brown Jackson"
+# 在查询与已摄取的文档之间执行相似度搜索
+query = "总统对 Ketanji Brown Jackson 说了什么"
 docs = vectorstore.similarity_search(query)
 ```
 
@@ -170,8 +170,8 @@ And I did that 4 days ago, when I nominated Circuit Court of Appeals Judge Ketan
 ```
 
 ```python
-# perform a similarity search between a query and the ingested documents
-query = "Which stats did the President share about the U.S. economy"
+# 在查询与已摄取的文档之间执行相似度搜索
+query = "总统分享了哪些关于美国经济的统计数据"
 docs = vectorstore.similarity_search(query)
 ```
 
@@ -194,7 +194,7 @@ For the past 40 years we were told that if we gave tax breaks to those at the ve
 But that trickle-down theory led to weaker economic growth, lower wages, bigger deficits, and the widest gap between those at the top and everyone else in nearly a century.
 ```
 
-## Question answering
+## 问答
 
 ```python
 qa_retriever = vectorstore.as_retriever(
@@ -206,11 +206,11 @@ qa_retriever = vectorstore.as_retriever(
 ```python
 from langchain_core.prompts import PromptTemplate
 
-prompt_template = """Use the following pieces of context to answer the question at the end. If you don't know the answer, just say that you don't know, don't try to make up an answer.
+prompt_template = """使用以下上下文片段来回答最后的问题。如果你不知道答案，就直接说不知道，不要试图编造答案。
 
 {context}
 
-Question: {question}
+问题：{question}
 """
 PROMPT = PromptTemplate(
     template=prompt_template, input_variables=["context", "question"]
@@ -229,7 +229,7 @@ qa = RetrievalQA.from_chain_type(
     chain_type_kwargs={"prompt": PROMPT},
 )
 
-docs = qa({"query": "gpt-4 compute requirements"})
+docs = qa({"query": "gpt-4 计算需求"})
 
 print(docs["result"])
 print(docs["source_documents"])

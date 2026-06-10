@@ -1,48 +1,48 @@
 ---
-title: "Mariadb integration"
-description: "Integrate with the Mariadb vector store using LangChain Python."
+title: "Mariadb 集成"
+description: "使用 LangChain Python 与 Mariadb 向量存储集成。"
 ---
 
-LangChain's MariaDB integration (langchain-mariadb) provides vector capabilities for working with MariaDB version 11.7.1 and above, distributed under the MIT license. Users can use the provided implementations as-is or customize them for specific needs.
- Key features include:
+LangChain 的 MariaDB 集成（langchain-mariadb）为 MariaDB 11.7.1 及以上版本提供向量能力，并以 MIT 许可证发布。用户可以直接使用提供的实现，也可以根据特定需求进行自定义。
+ 主要功能包括：
 
-* Built-in vector similarity search
-* Support for cosine and euclidean distance metrics
-* Robust metadata filtering options
-* Performance optimization through connection pooling
-* Configurable table and column settings
+* 内置向量相似度搜索
+* 支持余弦距离和欧几里得距离指标
+* 强大的元数据过滤选项
+* 通过连接池进行性能优化
+* 可配置的表和列设置
 
-## Setup
+## 设置
 
-Launch a MariaDB Docker container with:
+使用以下命令启动 MariaDB Docker 容器：
 
 ```python
 !docker run --name mariadb-container -e MARIADB_ROOT_PASSWORD=langchain -e MARIADB_DATABASE=langchain -p 3306:3306 -d mariadb:11.7
 ```
 
-### Installing the package
+### 安装包
 
-The package uses SQLAlchemy but works best with the MariaDB connector, which requires C/C++ components:
+该包使用 SQLAlchemy，但与 MariaDB 连接器配合使用效果最佳，而 MariaDB 连接器需要 C/C++ 组件：
 
 ```python
-# Debian, Ubuntu
+# Debian、Ubuntu
 !sudo apt install libmariadb3 libmariadb-dev
 
-# CentOS, RHEL, Rocky Linux
+# CentOS、RHEL、Rocky Linux
 !sudo yum install MariaDB-shared MariaDB-devel
 
-# Install Python connector
+# 安装 Python 连接器
 !pip install -U mariadb
 ```
 
-Then install `langchain-mariadb` package
+然后安装 `langchain-mariadb` 包
 
 ```python
 pip install -U langchain-mariadb
 
 ```
 
-VectorStore works along with an LLM model, here using `langchain-openai` as example.
+VectorStore 会与 LLM 模型配合使用，这里以 `langchain-openai` 为例。
 
 ```python
 pip install langchain-openai
@@ -50,17 +50,17 @@ export OPENAI_API_KEY=...
 
 ```
 
-## Initialization
+## 初始化
 
 ```python
 from langchain_core.documents import Document
 from langchain_mariadb import MariaDBStore
 from langchain_openai import OpenAIEmbeddings
 
-# connection string
+# 连接字符串
 url = f"mariadb+mariadbconnector://myuser:mypassword@localhost/langchain"
 
-# Initialize vector store
+# 初始化向量存储
 vectorstore = MariaDBStore(
     embeddings=OpenAIEmbeddings(),
     embedding_length=1536,
@@ -69,81 +69,81 @@ vectorstore = MariaDBStore(
 )
 ```
 
-## Manage vector store
+## 管理向量存储
 
-### Adding data
+### 添加数据
 
-You can add data as documents with metadata:
+你可以将数据作为带有元数据的文档添加：
 
 ```python
 docs = [
     Document(
-        page_content="there are cats in the pond",
-        metadata={"id": 1, "location": "pond", "topic": "animals"},
+        page_content="池塘里有猫",
+        metadata={"id": 1, "location": "池塘", "topic": "动物"},
     ),
     Document(
-        page_content="ducks are also found in the pond",
-        metadata={"id": 2, "location": "pond", "topic": "animals"},
+        page_content="池塘里也能看到鸭子",
+        metadata={"id": 2, "location": "池塘", "topic": "动物"},
     ),
-    # More documents...
+    # 更多文档...
 ]
 vectorstore.add_documents(docs)
 ```
 
-Or as plain text with optional metadata:
+也可以作为纯文本添加，并可选择附带元数据：
 
 ```python
 texts = [
-    "a sculpture exhibit is also at the museum",
-    "a new coffee shop opened on Main Street",
+    "博物馆里也有一个雕塑展",
+    "主街上新开了一家咖啡店",
 ]
 metadatas = [
-    {"id": 6, "location": "museum", "topic": "art"},
-    {"id": 7, "location": "Main Street", "topic": "food"},
+    {"id": 6, "location": "博物馆", "topic": "艺术"},
+    {"id": 7, "location": "主街", "topic": "食物"},
 ]
 
 vectorstore.add_texts(texts=texts, metadatas=metadatas)
 ```
 
-## Query vector store
+## 查询向量存储
 
 ```python
-# Basic similarity search
-results = vectorstore.similarity_search("Hello", k=2)
+# 基本相似度搜索
+results = vectorstore.similarity_search("你好", k=2)
 
-# Search with metadata filtering
-results = vectorstore.similarity_search("Hello", filter={"category": "greeting"})
+# 使用元数据过滤进行搜索
+results = vectorstore.similarity_search("你好", filter={"category": "问候"})
 ```
 
-### Filter options
+### 过滤选项
 
-The system supports various filtering operations on metadata:
+系统支持对元数据执行多种过滤操作：
 
-* Equality: $eq
-* Inequality: $ne
-* Comparisons: $lt, $lte, $gt, $gte
-* List operations: $in, $nin
-* Text matching: $like, $nlike
-* Logical operations: $and, $or, $not
+* 相等：$eq
+* 不相等：$ne
+* 比较：$lt, $lte, $gt, $gte
+* 列表操作：$in, $nin
+* 文本匹配：$like, $nlike
+* 逻辑操作：$and, $or, $not
 
-Example:
+示例：
 
 ```python
-# Search with simple filter
+# 使用简单过滤器搜索
 results = vectorstore.similarity_search(
-    "kitty", k=10, filter={"id": {"$in": [1, 5, 2, 9]}}
+    "小猫", k=10, filter={"id": {"$in": [1, 5, 2, 9]}}
 )
 
-# Search with multiple conditions (AND)
+# 使用多个条件搜索（AND）
 results = vectorstore.similarity_search(
-    "ducks",
+    "鸭子",
     k=10,
-    filter={"id": {"$in": [1, 5, 2, 9]}, "location": {"$in": ["pond", "market"]}},
+    filter={"id": {"$in": [1, 5, 2, 9]}, "location": {"$in": ["池塘", "市场"]}},
 )
 ```
 
 ---
 
-## API reference
+## API 参考
 
-See the [langchain-mariadb API documentation](https://mariadb.com/docs/connectors/other/langchain-mariadb/api-reference) for more detail.
+更多详情请参阅 [langchain-mariadb API 文档](https://mariadb.com/docs/connectors/other/langchain-mariadb/api-reference)。

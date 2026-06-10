@@ -1,30 +1,30 @@
 ---
-title: "Browserbase integrations"
-description: "Integrate with Browserbase using LangChain Python."
+title: "Browserbase 集成"
+description: "使用 LangChain Python 与 Browserbase 集成。"
 ---
 
 import LangchainCommunityUnmaintained from '/snippets/oss/langchain-community-unmaintained.mdx';
 
-[Browserbase](https://browserbase.com) is a developer platform to reliably run, manage, and monitor headless browsers.
+[Browserbase](https://browserbase.com) 是一个开发者平台，用于可靠地运行、管理和监控无头浏览器。
 
-Power your AI data retrievals with:
-- [Serverless Infrastructure](https://docs.browserbase.com/under-the-hood) providing reliable browsers to extract data from complex UIs
-- [Stealth Mode](https://docs.browserbase.com/features/stealth-mode) with included fingerprinting tactics and automatic captcha solving
-- [Session Debugger](https://docs.browserbase.com/features/sessions) to inspect your Browser Session with networks timeline and logs
-- [Live Debug](https://docs.browserbase.com/guides/session-debug-connection/browser-remote-control) to quickly debug your automation
+用以下能力为你的 AI 数据检索提供支持：
+- [无服务器基础设施](https://docs.browserbase.com/under-the-hood)，提供可靠的浏览器，用于从复杂 UI 中提取数据
+- [隐身模式](https://docs.browserbase.com/features/stealth-mode)，内置指纹策略并自动解决验证码
+- [会话调试器](https://docs.browserbase.com/features/sessions)，可通过网络时间线和日志检查你的浏览器会话
+- [实时调试](https://docs.browserbase.com/guides/session-debug-connection/browser-remote-control)，可快速调试你的自动化流程
 
-## Installation and setup
+## 安装和设置
 
-- Get an API key and Project ID from [browserbase.com](https://browserbase.com) and set it in environment variables (`BROWSERBASE_API_KEY`, `BROWSERBASE_PROJECT_ID`).
-- Install the [Browserbase SDK](https://github.com/browserbase/python-sdk):
+- 从 [browserbase.com](https://browserbase.com) 获取 API 密钥和项目 ID，并将它们设置到环境变量中（`BROWSERBASE_API_KEY`、`BROWSERBASE_PROJECT_ID`）。
+- 安装 [Browserbase SDK](https://github.com/browserbase/python-sdk)：
 
 ```bash
 pip install browserbase
 ```
 
-## Document loader
+## 文档加载器
 
-See a [usage example](/oss/integrations/document_loaders/browserbase).
+请参阅[使用示例](/oss/integrations/document_loaders/browserbase)。
 
 <LangchainCommunityUnmaintained />
 
@@ -32,30 +32,30 @@ See a [usage example](/oss/integrations/document_loaders/browserbase).
 from langchain_community.document_loaders import BrowserbaseLoader
 ```
 
-## Deep Agents integration
+## Deep Agents 集成
 
-[Deep Agents](/oss/deepagents/overview) work well with Browserbase by exposing browser capabilities as Python tools rather than routing through the CLI. The integration pattern gives the main planner cheap, stateless tools for search and page retrieval, while delegating expensive rendered and interactive browser work to a dedicated `browser-specialist` subagent.
+[Deep Agents](/oss/deepagents/overview) 与 Browserbase 配合良好，它会将浏览器能力作为 Python 工具暴露出来，而不是通过 CLI 路由。该集成模式为主规划器提供低成本、无状态的搜索和页面检索工具，同时将开销较大的渲染和交互式浏览器工作委托给专用的 `browser-specialist` 子智能体。
 
-### Install
+### 安装
 
 ```bash
 pip install deepagents browserbase stagehand langchain-openai python-dotenv
 ```
 
-### Architecture
+### 架构
 
-The recommended pattern uses four tools:
+推荐模式使用四个工具：
 
-| Tool | Description | When to use |
+| 工具 | 描述 | 何时使用 |
 |------|-------------|-------------|
-| `browserbase_search` | Web search via Browserbase Search API | Discovery — always try this first |
-| `browserbase_fetch` | Headless page retrieval via Browserbase Fetch API | Static pages, quick reads, no JS needed |
-| `browserbase_rendered_extract` | Full browser session via Stagehand | JS-heavy or rendered pages (read-only) |
-| `browserbase_interactive_task` | Stagehand agent for multi-step browser tasks | Clicks, form fills, login flows |
+| `browserbase_search` | 通过 Browserbase Search API 进行网页搜索 | 发现阶段 —— 始终先尝试这个 |
+| `browserbase_fetch` | 通过 Browserbase Fetch API 进行无头页面检索 | 静态页面、快速读取、不需要 JS |
+| `browserbase_rendered_extract` | 通过 Stagehand 使用完整浏览器会话 | 大量依赖 JS 或已渲染的页面（只读） |
+| `browserbase_interactive_task` | 用于多步骤浏览器任务的 Stagehand 智能体 | 点击、填写表单、登录流程 |
 
-The cheap tools (`search`, `fetch`) live on the main planner. The expensive browser tools live on the `browser-specialist` subagent, isolating noisy session output from the main thread.
+低成本工具（`search`、`fetch`）放在主规划器上。开销较大的浏览器工具放在 `browser-specialist` 子智能体上，从而将嘈杂的会话输出与主线程隔离开来。
 
-### Environment variables
+### 环境变量
 
 ```bash
 export BROWSERBASE_API_KEY="bb_..."
@@ -67,7 +67,7 @@ export STAGEHAND_MODEL="google/gemini-3-flash-preview"
 export STAGEHAND_AGENT_MODEL="anthropic/claude-sonnet-4-6"
 ```
 
-### Define the tools
+### 定义工具
 
 ```python
 import asyncio
@@ -79,7 +79,7 @@ from stagehand import AsyncStagehand
 
 @tool
 def browserbase_search(query: str, num_results: int = 5) -> str:
-    """Search the web with Browserbase. Use this first for discovery before opening pages."""
+    """使用 Browserbase 搜索网页。在打开页面之前，请先用它进行发现。"""
     bb = Browserbase(api_key=os.environ["BROWSERBASE_API_KEY"])
     response = bb.search.web(query=query, num_results=max(1, min(num_results, 10)))
     results = [
@@ -91,7 +91,7 @@ def browserbase_search(query: str, num_results: int = 5) -> str:
 
 @tool
 def browserbase_fetch(url: str, use_proxy: bool = False, max_chars: int = 12000) -> str:
-    """Fetch page content without a browser session. Best for static pages and quick reads."""
+    """无需浏览器会话即可获取页面内容。最适合静态页面和快速读取。"""
     bb = Browserbase(api_key=os.environ["BROWSERBASE_API_KEY"])
     response = bb.fetch_api.create(url=url, proxies=use_proxy)
     content = str(getattr(response, "content", ""))
@@ -104,13 +104,13 @@ def browserbase_fetch(url: str, use_proxy: bool = False, max_chars: int = 12000)
 
 @tool
 def browserbase_rendered_extract(start_url: str, instruction: str) -> str:
-    """Open a full Browserbase browser session and extract rendered content with Stagehand."""
+    """打开完整的 Browserbase 浏览器会话，并使用 Stagehand 提取渲染后的内容。"""
     return asyncio.run(_rendered_extract(start_url, instruction))
 
 
 @tool
 def browserbase_interactive_task(start_url: str, task: str) -> str:
-    """Open a Browserbase-hosted Stagehand session and execute a multi-step browser task."""
+    """打开由 Browserbase 托管的 Stagehand 会话，并执行多步骤浏览器任务。"""
     return asyncio.run(_interactive_task(start_url, task))
 
 
@@ -136,7 +136,7 @@ async def _interactive_task(start_url: str, task: str) -> str:
         result = await client.sessions.execute(
             id=session_id,
             execute_options={"instruction": task, "max_steps": 20},
-            agent_config={"model": model, "instructions": "Execute the browser task precisely and stop when done."},
+            agent_config={"model": model, "instructions": "精确执行浏览器任务，并在完成后停止。"},
             timeout=300.0,
         )
         return str(result)
@@ -144,7 +144,7 @@ async def _interactive_task(start_url: str, task: str) -> str:
         await client.sessions.end(id=session_id)
 ```
 
-### Build the agent
+### 构建智能体
 
 ```python
 import uuid
@@ -154,12 +154,12 @@ from langchain_openai import ChatOpenAI
 
 BROWSER_SUBAGENT = {
     "name": "browser-specialist",
-    "description": "Handles JS-heavy browsing, rendered extraction, and interactive browser tasks through Browserbase.",
+    "description": "通过 Browserbase 处理大量依赖 JS 的浏览、渲染内容提取和交互式浏览器任务。",
     "system_prompt": (
-        "You are a Browserbase browsing specialist. "
-        "Use browserbase_rendered_extract for read-only work on rendered pages. "
-        "Use browserbase_interactive_task only for stateful actions such as clicking, typing, or submitting forms. "
-        "Return concise summaries with the relevant page URL and whether the task succeeded."
+        "你是 Browserbase 浏览专家。"
+        "对于渲染页面上的只读工作，请使用 browserbase_rendered_extract。"
+        "仅在需要点击、输入或提交表单等有状态操作时，才使用 browserbase_interactive_task。"
+        "返回简明摘要，并包含相关页面 URL 以及任务是否成功。"
     ),
     "tools": [browserbase_rendered_extract, browserbase_interactive_task],
 }
@@ -169,12 +169,12 @@ agent = create_deep_agent(
     tools=[browserbase_search, browserbase_fetch],
     subagents=[BROWSER_SUBAGENT],
     system_prompt=(
-        "You are a research-oriented Deep Agent with Browserbase tools. "
-        "Start with browserbase_search for discovery. "
-        "Prefer browserbase_fetch for quick reads of static pages. "
-        "Delegate JS-heavy or interactive work to the browser-specialist subagent."
+        "你是一个以研究为导向、带有 Browserbase 工具的 Deep Agent。"
+        "从 browserbase_search 开始进行发现。"
+        "对于静态页面的快速读取，优先使用 browserbase_fetch。"
+        "将大量依赖 JS 或交互式的工作委托给 browser-specialist 子智能体。"
     ),
-    # Gate interactive browser actions behind human approval
+    # 将交互式浏览器操作置于人工审批之后
     interrupt_on={
         "browserbase_interactive_task": {
             "allowed_decisions": ["approve", "edit", "reject"]
@@ -184,26 +184,26 @@ agent = create_deep_agent(
 )
 ```
 
-### Run with human-in-the-loop approval
+### 运行并进行人在回路审批
 
-`interrupt_on` pauses execution before any `browserbase_interactive_task` call so you can review the proposed action before the agent commits it.
+`interrupt_on` 会在任何 `browserbase_interactive_task` 调用之前暂停执行，这样你就可以在智能体提交操作前审查拟执行的动作。
 
 ```python
 from langgraph.types import Command
 
 config = {"configurable": {"thread_id": str(uuid.uuid4())}}
 result = agent.invoke(
-    {"messages": [{"role": "user", "content": "Research the Browserbase Fetch API and explain when to escalate to a full browser session."}]},
+    {"messages": [{"role": "user", "content": "研究 Browserbase Fetch API，并解释什么时候需要升级到完整浏览器会话。"}]},
     config=config,
     version="v2",
 )
 
-# Resume after each interrupt (approve / edit / reject)
+# 每次中断后继续执行（approve / edit / reject）
 while result.interrupts:
     interrupt_value = result.interrupts[0].value
     for action in interrupt_value["action_requests"]:
-        print(f"Pending: {action['name']}\nArgs: {action['args']}")
-    decision = input("Decision [approve/edit/reject]: ").strip().lower()
+        print(f"待处理：{action['name']}\n参数：{action['args']}")
+    decision = input("决策 [approve/edit/reject]: ").strip().lower()
     result = agent.invoke(
         Command(resume={"decisions": [{"type": decision}]}),
         config=config,
@@ -211,21 +211,21 @@ while result.interrupts:
     )
 ```
 
-### Decision tree: which tool to use
+### 决策树：使用哪个工具
 
 ```
-User query
-  └─ Is a specific URL already known?
-       ├─ No  → browserbase_search (discover URLs first)
-       └─ Yes ↓
-            Is the page JavaScript-rendered?
-              ├─ No  → browserbase_fetch (fast, stateless)
-              └─ Yes ↓
-                   Does the task require interaction (click / login / form)?
-                     ├─ No  → browserbase_rendered_extract (read-only full browser)
-                     └─ Yes → browserbase_interactive_task (Stagehand agent, triggers interrupt_on)
+用户查询
+  └─ 是否已经知道具体 URL？
+       ├─ 否  → browserbase_search（先发现 URL）
+       └─ 是 ↓
+            页面是否由 JavaScript 渲染？
+              ├─ 否  → browserbase_fetch（快速、无状态）
+              └─ 是 ↓
+                   任务是否需要交互（点击 / 登录 / 表单）？
+                     ├─ 否  → browserbase_rendered_extract（只读完整浏览器）
+                     └─ 是 → browserbase_interactive_task（Stagehand 智能体，触发 interrupt_on）
 ```
 
-### Full example
+### 完整示例
 
-See the complete runnable example in the [deepagents repository](https://github.com/browserbase/integrations/tree/main/examples/integrations/langchain/deepagents-browserbase).
+请参阅 [deepagents 代码库](https://github.com/browserbase/integrations/tree/main/examples/integrations/langchain/deepagents-browserbase)中的完整可运行示例。

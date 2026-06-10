@@ -1,81 +1,81 @@
 ---
-title: "Perigon integrations"
-description: "Integrate with Perigon using LangChain Python."
+title: "Perigon 集成"
+description: "使用 LangChain Python 与 Perigon 集成。"
 ---
 
->[Perigon](https://perigon.io/) is a comprehensive news API that provides access to real-time contextual information in news articles, stories, metadata and wikipedia pages from thousands of sources worldwide.
+>[Perigon](https://perigon.io/) 是一个全面的新闻 API，可从全球数千个来源获取新闻文章、报道、元数据和维基百科页面中的实时上下文信息。
 >
 
-## Installation and setup
+## 安装和设置
 
-`Perigon` integration exists in its own [partner package](https://pypi.org/project/langchain-perigon/). You can install it with:
+`Perigon` 集成位于其自己的[合作伙伴包](https://pypi.org/project/langchain-perigon/)中。你可以使用以下命令安装：
 
 ```python
 pip install -qU langchain-perigon
 ```
 
-In order to use the package, you will also need to set the `PERIGON_API_KEY` environment variable to your Perigon API key.
+为了使用该包，你还需要将 `PERIGON_API_KEY` 环境变量设置为你的 Perigon API 密钥。
 
-## Retrievers
+## 检索器
 
-Perigon provides two retrievers:
+Perigon 提供两个检索器：
 
 ### ArticlesRetriever
 
-This retriever retrieves articles based on a given query and optional filters.
+该检索器会根据给定查询和可选过滤条件检索文章。
 
-See a [full usage example](/oss/integrations/retrievers/perigon#using-articlesretriever).
+请参阅[完整使用示例](/oss/integrations/retrievers/perigon#using-articlesretriever)。
 
 ```python
-# Make sure PERIGON_API_KEY environment variable is set to your Perigon API key
+# 确保 PERIGON_API_KEY 环境变量已设置为你的 Perigon API 密钥
 from langchain_perigon import ArticlesRetriever, ArticlesFilter
 
-# Create retriever with specific number of results
+# 创建具有指定结果数量的检索器
 retriever = ArticlesRetriever(k=12)
 
-# Configure filter options to exclude reprints and focus on US articles
+# 配置过滤选项，以排除转载文章并聚焦美国文章
 options: ArticlesFilter = {
-    "showReprints": False,  # Exclude duplicate/reprint articles
-    "filter": {"country": "us"},  # Only US-based news
+    "showReprints": False,  # 排除重复/转载文章
+    "filter": {"country": "us"},  # 仅限美国新闻
 }
 
 try:
-    documents = retriever.invoke("Recent big tech layoffs", options=options)
+    documents = retriever.invoke("近期大型科技公司裁员", options=options)
 
-    # Check if we got results before accessing
+    # 在访问前检查是否获取到了结果
     if documents:
-        print(f"First document: {documents[0].page_content[:200]}...")
+        print(f"第一篇文档：{documents[0].page_content[:200]}...")
     else:
-        print("No articles found for the given query.")
+        print("未找到与给定查询相关的文章。")
 except Exception as e:
-    print(f"Error retrieving articles: {e}")
+    print(f"检索文章时出错：{e}")
 ```
 
-You can use the `ArticlesRetriever` in a standard retrieval pipeline:
+你可以在标准检索流水线中使用 `ArticlesRetriever`：
 
 ### WikipediaRetriever
 
-This retriever retrieves wikipedia pages based on a given query and optional filters.
+该检索器会根据给定查询和可选过滤条件检索维基百科页面。
 
-See a [full usage example](/oss/integrations/retrievers/perigon#using-wikipediaretriever).
+请参阅[完整使用示例](/oss/integrations/retrievers/perigon#using-wikipediaretriever)。
 
 ```python
-# Make sure PERIGON_API_KEY environment variable is set to your Perigon API key
+# 确保 PERIGON_API_KEY 环境变量已设置为你的 Perigon API 密钥
 from langchain_perigon import WikipediaRetriever
 
-# Create retriever with specific number of results
+# 创建具有指定结果数量的检索器
 retriever = WikipediaRetriever(k=12)
 
 try:
-    documents = retriever.invoke("machine learning")
+    documents = retriever.invoke("机器学习")
 
-    # Safely access results with error handling
+    # 通过错误处理安全地访问结果
     if documents:
-        print(f"First document: {documents[0].page_content[:200]}...")
+        print(f"第一篇文档：{documents[0].page_content[:200]}...")
     else:
-        print("No Wikipedia articles found for the given query.")
+        print("未找到与给定查询相关的维基百科文章。")
 except Exception as e:
-    print(f"Error retrieving Wikipedia articles: {e}")
+    print(f"检索维基百科文章时出错：{e}")
 ```
 
-You can use the `WikipediaRetriever` in a standard retrieval pipeline:
+你可以在标准检索流水线中使用 `WikipediaRetriever`：

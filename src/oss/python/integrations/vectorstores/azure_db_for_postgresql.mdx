@@ -1,35 +1,35 @@
 ---
-title: "Azure database for postgresql - flexible server integration"
-description: "Integrate with the Azure database for postgresql - flexible server vector store using LangChain Python."
+title: "Azure database for postgresql - flexible server 集成"
+description: "使用 LangChain Python 与 Azure database for postgresql - flexible server 向量存储集成。"
 ---
 
-[Azure Database for PostgreSQL - Flexible Server](https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/service-overview) is a relational database service based on the open-source Postgres database engine. It's a fully managed database-as-a-service that can handle mission-critical workloads with predictable performance, security, high availability, and dynamic scalability.
+[Azure Database for PostgreSQL - Flexible Server](https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/service-overview) 是一项基于开源 Postgres 数据库引擎的关系数据库服务。它是一种完全托管的数据库即服务，可以通过可预测的性能、安全性、高可用性和动态可扩展性来处理关键任务工作负载。
 
-This guide shows you how to leverage this integrated [vector database](https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/how-to-use-pgvector) to store documents in collections, create indices and perform vector search queries using approximate nearest neighbor algorithms such as Cosine Distance, L2 (Euclidean distance), and IP (inner product) to locate documents close to the query vectors.
+本指南展示如何利用这个集成的[向量数据库](https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/how-to-use-pgvector)，将文档存储在集合中、创建索引，并使用近似最近邻算法执行向量搜索查询，例如余弦距离、L2（欧几里得距离）和 IP（内积），以定位与查询向量接近的文档。
 
 ## Vector support
 
-Azure Database for PostgreSQL - Flexible Server enables you to efficiently store and query millions of vector embeddings in PostgreSQL. As well as scale your AI use cases from POC to production:
+Azure Database for PostgreSQL - Flexible Server 使你能够在 PostgreSQL 中高效存储和查询数百万个向量嵌入。同时也能将你的 AI 使用场景从概念验证扩展到生产环境：
 
-* Provides a familiar SQL interface for querying vector embeddings and relational data.
-* Boosts `pgvector` with a faster and more precise similarity search across 100M+ vectors using [DiskANN indexing algorithm.](https://aka.ms/pg-diskann-docs)
-* Simplifies operations by integrating relational metadata, vector embeddings, and time-series data into a single database.
-* Leverages the power of the robust PostgreSQL ecosystem and Azure Cloud for enterprise-grade features including replication, and high availability.
+* 提供熟悉的 SQL 接口，用于查询向量嵌入和关系型数据。
+* 通过 [DiskANN 索引算法](https://aka.ms/pg-diskann-docs)增强 `pgvector`，可在 1 亿多个向量中进行更快、更精确的相似性搜索。
+* 通过将关系型元数据、向量嵌入和时间序列数据集成到单个数据库中，简化运维。
+* 利用强大的 PostgreSQL 生态系统和 Azure Cloud 的能力，提供企业级功能，包括复制和高可用性。
 
 ## Authentication
 
-Azure Database for PostgreSQL - Flexible Server supports password-based as well as [Microsoft Entra](https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-azure-ad-authentication) (formerly Azure Active Directory) authentication.
+Azure Database for PostgreSQL - Flexible Server 支持基于密码的身份验证，也支持 [Microsoft Entra](https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/concepts-azure-ad-authentication)（以前称为 Azure Active Directory）身份验证。
 
-Entra authentication allows you to use Entra identity to authenticate to your PostgreSQL server. This eliminates the need to manage separate usernames and passwords for your database users, and allows
-you to leverage the same security mechanisms that you use for other Azure services.
+Entra 身份验证允许你使用 Entra 身份向 PostgreSQL 服务器进行身份验证。这无需为数据库用户单独管理用户名和密码，并允许
+你复用其他 Azure 服务中使用的相同安全机制。
 
-This guide is set up to use either authentication method. You can configure whether or not to use Entra authentication later in the notebook.
+本指南设置为可使用任一身份验证方法。你可以在 notebook 后续部分配置是否使用 Entra 身份验证。
 
 ## Setup
 
-Azure Database for PostgreSQL is based on open-source Postgres. This integration uses the dedicated [`langchain-azure-postgresql`](https://pypi.org/project/langchain-azure-postgresql/) package, which provides optimized support including DiskANN indexing and Microsoft Entra authentication.
+Azure Database for PostgreSQL 基于开源 Postgres。此集成使用专用的 [`langchain-azure-postgresql`](https://pypi.org/project/langchain-azure-postgresql/) 包，该包提供优化支持，包括 DiskANN 索引和 Microsoft Entra 身份验证。
 
-First download the partner packages:
+首先下载合作伙伴包：
 
 ```python
 pip install -qU langchain-azure-postgresql langchain-openai azure-identity
@@ -37,13 +37,13 @@ pip install -qU langchain-azure-postgresql langchain-openai azure-identity
 
 ### Enable pgvector
 
-See [enablement instructions](https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/how-to-use-pgvector) for Azure Database for PostgreSQL.
+请参阅 Azure Database for PostgreSQL 的[启用说明](https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/how-to-use-pgvector)。
 
 ### Set up credentials
 
-You will need your Azure Database for PostgreSQL [connection details](https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/quickstart-create-server-portal#get-the-connection-information) and add them as environment variables to run this notebook.
+你需要 Azure Database for PostgreSQL 的[连接详细信息](https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/quickstart-create-server-portal#get-the-connection-information)，并将其添加为环境变量，才能运行此 notebook。
 
-Set the `USE_ENTRA_AUTH` flag to `True` if you want to use Microsoft Entra authentication. If using Entra authentication, you will only need to supply the host and database name. If using password authentication, you'll also need to set the username and password.
+如果你想使用 Microsoft Entra 身份验证，请将 `USE_ENTRA_AUTH` 标志设置为 `True`。如果使用 Entra 身份验证，你只需要提供主机和数据库名称。如果使用密码身份验证，还需要设置用户名和密码。
 
 ```python
 import getpass
@@ -51,22 +51,22 @@ import os
 
 USE_ENTRA_AUTH = True
 
-# Supply the connection details for the database
+# 提供数据库的连接详细信息
 os.environ["DBHOST"] = "REPLACE_WITH_SERVER_NAME"
 os.environ["DBNAME"] = "REPLACE_WITH_DATABASE_NAME"
 os.environ["SSLMODE"] = "require"
 
 if not USE_ENTRA_AUTH:
-    # If using a username and password, supply them here
+    # 如果使用用户名和密码，请在此处提供
     os.environ["DBUSER"] = "REPLACE_WITH_USERNAME"
-    os.environ["DBPASSWORD"] = getpass.getpass("Database Password:")
+    os.environ["DBPASSWORD"] = getpass.getpass("数据库密码：")
 ```
 
 ### Setup `AzureOpenAIEmbeddings`
 
 ```python
 os.environ["AZURE_OPENAI_ENDPOINT"] = "REPLACE_WITH_AZURE_OPENAI_ENDPOINT"
-os.environ["AZURE_OPENAI_API_KEY"] = getpass.getpass("Azure OpenAI API Key:")
+os.environ["AZURE_OPENAI_API_KEY"] = getpass.getpass("Azure OpenAI API 密钥：")
 ```
 
 ```python
@@ -87,19 +87,19 @@ embeddings = AzureOpenAIEmbeddings(
 
 ### Use Microsoft entra authentication
 
-The following sections demonstrate how to set up LangChain to use Microsoft Entra authentication. The class `AzurePGConnectionPool` in the LangChain Azure Postgres package retrieves tokens for the Azure Database for PostgreSQL service by using `DefaultAzureCredential` from the `azure.identity` library.
+以下部分演示如何设置 LangChain 以使用 Microsoft Entra 身份验证。LangChain Azure Postgres 包中的 `AzurePGConnectionPool` 类会使用 `azure.identity` 库中的 `DefaultAzureCredential` 为 Azure Database for PostgreSQL 服务检索令牌。
 
-The connection can be passed into the `connection` parameter of the `AzurePGVectorStore` LangChain vector store.
+该连接可以传递给 `AzurePGVectorStore` LangChain 向量存储的 `connection` 参数。
 
 #### Sign in to Azure
 
-To log into Azure, ensure you have the [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) installed. You will need to run the following command in your terminal:
+要登录 Azure，请确保你已安装 [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli)。你需要在终端中运行以下命令：
 
 ```bash
 az login
 ```
 
-Once you have logged in, the below code will be able to fetch the token.
+登录后，下面的代码将能够获取令牌。
 
 ```python
 from langchain_azure_postgresql.common import (
@@ -118,7 +118,7 @@ entra_connection_pool = AzurePGConnectionPool(
 
 ### Password authentication
 
-If you're not using Microsoft Entra authentication, the `BasicAuth` class allows the use of username and password:
+如果你不使用 Microsoft Entra 身份验证，`BasicAuth` 类允许使用用户名和密码：
 
 ```python
 basic_auth_connection_pool = AzurePGConnectionPool(
@@ -141,7 +141,7 @@ from langchain_azure_postgresql.langchain import AzurePGVectorStore
 
 table_name = "my_docs"
 
-# The connection is either using Entra ID or Basic Auth
+# 该连接使用 Entra ID 或 Basic Auth
 connection = entra_connection_pool if USE_ENTRA_AUTH else basic_auth_connection_pool
 
 vector_store = AzurePGVectorStore(
@@ -160,34 +160,34 @@ Embedding index is not specified, defaulting to 'DiskANN' with 'vector_cosine_op
 
 ## Configuring vector store parameters
 
-You can override the default parameters for metadata type, embedding dimension, index type, and more when initializing `AzurePGVectorStore`. This allows you to tailor the vector store to your specific use case and data.
+初始化 `AzurePGVectorStore` 时，你可以覆盖元数据类型、嵌入维度、索引类型等默认参数。这使你能够根据具体使用场景和数据定制向量存储。
 
-**Key configuration options:**
+**关键配置选项：**
 
-- `metadata_column_type`: The type of the metadata column (default: `'jsonb'`). Set to `'jsonb'`, `'text'`, etc.
-- `embedding_column_type`: The type of the embedding column (default: `'vector'`).
-- `embedding_dimension`: The dimension of your embedding vectors (default: `1536`).
-- `embedding_index_type`: The index type for vector search (default: `'DiskANN'`). Other options may include `'ivfflat'`, `'hnsw'`, etc.
-- `embedding_index_opclass`: The operator class for the index (default: `'vector_cosine_ops'`).
+- `metadata_column_type`：元数据列的类型（默认值：`'jsonb'`）。可设置为 `'jsonb'`、`'text'` 等。
+- `embedding_column_type`：嵌入列的类型（默认值：`'vector'`）。
+- `embedding_dimension`：你的嵌入向量维度（默认值：`1536`）。
+- `embedding_index_type`：向量搜索的索引类型（默认值：`'DiskANN'`）。其他选项可能包括 `'ivfflat'`、`'hnsw'` 等。
+- `embedding_index_opclass`：索引的操作符类（默认值：`'vector_cosine_ops'`）。
 
-**Example:**
+**示例：**
 
 ```python
 vector_store = AzurePGVectorStore(
     embedding=embeddings,
     table_name=table_name,
     connection=connection,
-    metadata_column_type="jsonb",           # or "text"
+    metadata_column_type="jsonb",           # 或 "text"
     embedding_column_type="vector",
-    embedding_dimension=768,                # set to match your model's output
-    embedding_index_type="DiskANN",         # or "ivfflat", "hnsw", etc.
-    embedding_index_opclass="vector_cosine_ops",  # or "vector_l2_ops", etc.
+    embedding_dimension=768,                # 设置为与你模型的输出匹配
+    embedding_index_type="DiskANN",         # 或 "ivfflat", "hnsw" 等
+    embedding_index_opclass="vector_cosine_ops",  # 或 "vector_l2_ops" 等
 )
 ```
 
 ## Initialize the DiskANN vector index for more efficient vector search
 
-[DiskANN](https://aka.ms/pg-diskann-blog) is a scalable approximate nearest neighbor search algorithm for efficient vector search at any scale. It offers high recall, high queries per second, and low query latency, even for billion-point datasets. Those characteristics make it a powerful tool for handling large volumes of data.
+[DiskANN](https://aka.ms/pg-diskann-blog) 是一种可扩展的近似最近邻搜索算法，可用于任何规模的高效向量搜索。即使面对十亿级数据集，它也能提供高召回率、高每秒查询数和低查询延迟。这些特性使其成为处理大规模数据的强大工具。
 
 ```python
 vector_store.create_index()
@@ -201,49 +201,49 @@ True
 
 ### Add items
 
-Note that adding documents by ID will over-write any existing documents that match that ID.
+请注意，通过 ID 添加文档会覆盖与该 ID 匹配的任何现有文档。
 
 ```python
 docs = [
     Document(
-        page_content="there are cats in the pond",
-        metadata={"doc_id": 1, "location": "pond", "topic": "animals"},
+        page_content="池塘里有猫",
+        metadata={"doc_id": 1, "location": "池塘", "topic": "动物"},
     ),
     Document(
-        page_content="ducks are also found in the pond",
-        metadata={"doc_id": 2, "location": "pond", "topic": "animals"},
+        page_content="池塘里也能找到鸭子",
+        metadata={"doc_id": 2, "location": "池塘", "topic": "动物"},
     ),
     Document(
-        page_content="fresh apples are available at the market",
-        metadata={"doc_id": 3, "location": "market", "topic": "food"},
+        page_content="市场上有新鲜苹果",
+        metadata={"doc_id": 3, "location": "市场", "topic": "食物"},
     ),
     Document(
-        page_content="the market also sells fresh oranges",
-        metadata={"doc_id": 4, "location": "market", "topic": "food"},
+        page_content="市场也出售新鲜橙子",
+        metadata={"doc_id": 4, "location": "市场", "topic": "食物"},
     ),
     Document(
-        page_content="the new art exhibit is fascinating",
-        metadata={"doc_id": 5, "location": "museum", "topic": "art"},
+        page_content="新的艺术展览很吸引人",
+        metadata={"doc_id": 5, "location": "博物馆", "topic": "艺术"},
     ),
     Document(
-        page_content="a sculpture exhibit is also at the museum",
-        metadata={"doc_id": 6, "location": "museum", "topic": "art"},
+        page_content="博物馆里也有一个雕塑展",
+        metadata={"doc_id": 6, "location": "博物馆", "topic": "艺术"},
     ),
     Document(
-        page_content="a new coffee shop opened on Main Street",
-        metadata={"doc_id": 7, "location": "Main Street", "topic": "food"},
+        page_content="一家新的咖啡店在主街开业了",
+        metadata={"doc_id": 7, "location": "主街", "topic": "食物"},
     ),
     Document(
-        page_content="the book club meets at the library",
-        metadata={"doc_id": 8, "location": "library", "topic": "reading"},
+        page_content="读书俱乐部在图书馆聚会",
+        metadata={"doc_id": 8, "location": "图书馆", "topic": "阅读"},
     ),
     Document(
-        page_content="the library hosts a weekly story time for kids",
-        metadata={"doc_id": 9, "location": "library", "topic": "reading"},
+        page_content="图书馆每周为孩子们举办故事时间",
+        metadata={"doc_id": 9, "location": "图书馆", "topic": "阅读"},
     ),
     Document(
-        page_content="a cooking class for beginners is offered at the community center",
-        metadata={"doc_id": 10, "location": "community center", "topic": "classes"},
+        page_content="社区中心提供面向初学者的烹饪课",
+        metadata={"doc_id": 10, "location": "社区中心", "topic": "课程"},
     ),
 ]
 
@@ -269,8 +269,8 @@ uuids
 ```python
 updated_docs = [
     Document(
-        page_content="Updated - cooking class for beginners is offered at the community center",
-        metadata={"doc_id": 10, "location": "community center", "topic": "classes"},
+        page_content="已更新 - 社区中心提供面向初学者的烹饪课",
+        metadata={"doc_id": 10, "location": "社区中心", "topic": "课程"},
         id=uuids[-1],
     )
 ]
@@ -303,40 +303,40 @@ True
 
 ## Query vector store
 
-After you create your vector store and add the relevant documents, you can query the vector store in your chain or agent.
+创建向量存储并添加相关文档后，你可以在链或代理中查询该向量存储。
 
 ### Filtering
 
-The vector store supports a set of filters that can be applied against the metadata fields of the documents via the `FilterCondition`, `OrFilter`, and `AndFilter` in the [LangChain Azure PostgreSQL](https://pypi.org/project/langchain-azure-postgresql/) package:
+该向量存储支持一组过滤器，可以通过 [LangChain Azure PostgreSQL](https://pypi.org/project/langchain-azure-postgresql/) 包中的 `FilterCondition`、`OrFilter` 和 `AndFilter` 应用于文档的元数据字段：
 
 | Operator | Meaning/Category                |
 | -------- | ------------------------------- |
-| `=`      | Equality                    |
-| `!=`      | Inequality                  |
-| `<`      | Less than                    |
-| `<=`     | Less than or equal          |
-| `>`      | Greater than                 |
-| `>=`     | Greater than or equal      |
-| `in`      | Special cased (in)              |
-| `not in`     | Special cased (not in)          |
-| `is null`     | Special cased (is null)          |
-| `is not null`     | Special cased (is not null)          |
-| `between` | Special cased (between)         |
-| `not between` | Special cased (not between)         |
-| `like`    | Text (like)                     |
-| `ilike`   | Text (case-insensitive like)    |
-| `AND`     | Logical (and)                   |
-| `OR`      | Logical (or)                    |
+| `=`      | 等于                    |
+| `!=`      | 不等于                  |
+| `<`      | 小于                    |
+| `<=`     | 小于或等于          |
+| `>`      | 大于                 |
+| `>=`     | 大于或等于      |
+| `in`      | 特殊处理（in）              |
+| `not in`     | 特殊处理（not in）          |
+| `is null`     | 特殊处理（is null）          |
+| `is not null`     | 特殊处理（is not null）          |
+| `between` | 特殊处理（between）         |
+| `not between` | 特殊处理（not between）         |
+| `like`    | 文本（like）                     |
+| `ilike`   | 文本（不区分大小写的 like）    |
+| `AND`     | 逻辑（and）                   |
+| `OR`      | 逻辑（or）                    |
 
 ### Query directly
 
-Performing a simple similarity search can be done as follows:
+可以按如下方式执行简单的相似性搜索：
 
 ```python
 from langchain_azure_postgresql import FilterCondition, AndFilter
 
 results = vector_store.similarity_search(
-    "kitty",
+    "小猫",
     k=10,
     filter=FilterCondition(
         column="(metadata->>'doc_id')::int",
@@ -356,11 +356,11 @@ for doc in results:
 * the library hosts a weekly story time for kids [{'topic': 'reading', 'doc_id': 9, 'location': 'library'}]
 ```
 
-If you want to use logical `AND` filters, here is an example:
+如果你想使用逻辑 `AND` 过滤器，下面是一个示例：
 
 ```python
 results = vector_store.similarity_search(
-    "ducks",
+    "鸭子",
     k=10,
     filter=AndFilter(
         AND=[
@@ -372,7 +372,7 @@ results = vector_store.similarity_search(
             FilterCondition(
                 column="metadata->>'location'",
                 operator="in",
-                value=["pond", "market"],
+                value=["池塘", "市场"],
             ),
         ]
     ),
@@ -387,10 +387,10 @@ for doc in results:
 * there are cats in the pond [{'topic': 'animals', 'doc_id': 1, 'location': 'pond'}]
 ```
 
-If you want to execute a similarity search and receive the corresponding scores you can run:
+如果你想执行相似性搜索并接收对应的分数，可以运行：
 
 ```python
-results = vector_store.similarity_search_with_score(query="cats", k=1)
+results = vector_store.similarity_search_with_score(query="猫", k=1)
 for doc, score in results:
     print(f"* [SIM={score:3f}] {doc.page_content} [{doc.metadata}]")
 ```
@@ -401,22 +401,22 @@ for doc, score in results:
 
 ### Query by turning into retriever
 
-You can also transform the vector store into a retriever for easier usage in your chains.
+你还可以将向量存储转换为检索器，以便在链中更轻松地使用。
 
 ```python
 retriever = vector_store.as_retriever(search_kwargs={"k": 1})
-retriever.invoke("kitty")
+retriever.invoke("小猫")
 ```
 
 ```text
 [Document(id='00e2cfe6-6e58-4733-9ebf-a708fd16488a', metadata={'topic': 'animals', 'doc_id': 1, 'location': 'pond'}, page_content='there are cats in the pond')]
 ```
 
-If you want to use max marginal relevance search on your vector store:
+如果你想在向量存储上使用最大边际相关性搜索：
 
 ```python
 results = vector_store.max_marginal_relevance_search(
-    "query about cats",
+    "关于猫的查询",
     k=10,
     lambda_mult=0.5,
     filter=FilterCondition(
@@ -437,16 +437,16 @@ for doc in results:
 * ducks are also found in the pond [{'topic': 'animals', 'doc_id': 2, 'location': 'pond'}]
 ```
 
-For a full list of the different searches you can execute on a `AzurePGVectorStore` vector store, please refer to the [documentation](https://github.com/langchain-ai/langchain-azure/tree/main/libs/azure-postgresql).
+有关可在 `AzurePGVectorStore` 向量存储上执行的不同搜索的完整列表，请参阅[文档](https://github.com/langchain-ai/langchain-azure/tree/main/libs/azure-postgresql)。
 
 ## Usage for retrieval-augmented generation
 
-For guides on how to use this vector store for retrieval-augmented generation (RAG), see the following sections:
+有关如何将此向量存储用于检索增强生成（RAG）的指南，请参阅以下部分：
 
-- [Retrieval docs](/oss/langchain/retrieval)
-- [Build a RAG app with LangChain](/oss/langchain/rag)
+- [检索文档](/oss/langchain/retrieval)
+- [使用 LangChain 构建 RAG 应用](/oss/langchain/rag)
 - [Agentic RAG](/oss/langgraph/agentic-rag)
 
 ## API reference
 
-For detailed documentation of all `AzurePGVectorStore` features and configurations head to the API reference: https://github.com/langchain-ai/langchain-azure/tree/main/libs/azure-postgresql/src/langchain_azure_postgresql/langchain
+有关所有 `AzurePGVectorStore` 功能和配置的详细文档，请前往 API 参考：https://github.com/langchain-ai/langchain-azure/tree/main/libs/azure-postgresql/src/langchain_azure_postgresql/langchain

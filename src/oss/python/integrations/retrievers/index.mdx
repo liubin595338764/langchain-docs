@@ -1,24 +1,24 @@
 ---
-title: "Retriever integrations"
-sidebarTitle: "Retrievers"
-description: "Integrate with retrievers using LangChain Python."
+title: "检索器集成"
+sidebarTitle: "检索器"
+description: "使用 LangChain Python 与检索器集成。"
 ---
 
-A [retriever](/oss/langchain/retrieval#building-blocks) is an interface that returns documents given an unstructured query.
-It is more general than a vector store.
-A retriever does not need to be able to store documents, only to return (or retrieve) them.
-Retrievers can be created from vector stores, but are also broad enough to include other sources.
+[检索器](/oss/langchain/retrieval#building-blocks)是一种接口，它会根据非结构化查询返回文档。
+它比向量存储更通用。
+检索器不需要具备存储文档的能力，只需要能够返回（或检索）文档即可。
+检索器可以从向量存储创建，但其范围也足够广，可以涵盖其他来源。
 
-Retrievers accept a string query as input and return a list of @[`Document`] objects as output.
+检索器接受字符串查询作为输入，并返回 @[`Document`] 对象列表作为输出。
 
-Note that all [vector stores](/oss/integrations/vectorstores) can be cast to retrievers. Refer to the vector store [integration docs](/oss/integrations/vectorstores/) for available vector stores.
-This page lists custom retrievers, implemented via subclassing BaseRetriever.
+请注意，所有[向量存储](/oss/integrations/vectorstores)都可以转换为检索器。有关可用的向量存储，请参阅向量存储的[集成文档](/oss/integrations/vectorstores/)。
+本页面列出了通过继承 BaseRetriever 实现的自定义检索器。
 
-## Bring-your-own documents
+## 自带文档
 
-The below retrievers allow you to index and search a custom corpus of documents.
+下面的检索器允许你为自定义文档语料库建立索引并进行搜索。
 
-| Retriever | Self-host | Cloud offering | Package |
+| 检索器 | 自托管 | 云服务 | 包 |
 |-----------|-----------|----------------|---------|
 | [`AmazonKnowledgeBasesRetriever`](/oss/integrations/retrievers/bedrock) | ❌ | ✅ | [`langchain-aws`](https://reference.langchain.com/python/langchain-aws/retrievers/bedrock/AmazonKnowledgeBasesRetriever) |
 | [`ElasticsearchRetriever`](/oss/integrations/retrievers/elasticsearch_retriever) | ✅ | ✅ | [`langchain-elasticsearch`](https://reference.langchain.com/python/langchain-elasticsearch/retrievers/ElasticsearchRetriever) |
@@ -26,18 +26,18 @@ The below retrievers allow you to index and search a custom corpus of documents.
 | [`VertexAISearchRetriever`](/oss/integrations/retrievers/google_vertex_ai_search) | ❌ | ✅ | [`langchain-google-community`](https://reference.langchain.com/python/langchain-google-community/vertex_ai_search/VertexAISearchRetriever) |
 
 
-## External index
+## 外部索引
 
-The below retrievers will search over an external index (e.g., constructed from Internet data or similar).
+下面的检索器会在外部索引上进行搜索（例如，由互联网数据或类似数据构建的索引）。
 
-| Retriever | Source | Package |
+| 检索器 | 来源 | 包 |
 |-----------|---------|---------|
-| [`ParallelSearchRetriever`](/oss/integrations/retrievers/parallel) | Internet search via the [Parallel Search API](https://docs.parallel.ai/search/search-quickstart) | [`langchain-parallel`](https://reference.langchain.com/python/langchain-parallel/retrievers/ParallelSearchRetriever) |
-| [`PerplexitySearchRetriever`](/oss/integrations/retrievers/perplexity_search) | Internet search via the [Perplexity Search API](https://docs.perplexity.ai/docs/search/quickstart) | [`langchain-perplexity`](https://reference.langchain.com/python/langchain-perplexity/retrievers/PerplexitySearchRetriever) |
-| [`YouRetriever`](/oss/integrations/retrievers/you-retriever) | Internet search | [`langchain-youdotcom`](https://pypi.org/project/langchain-youdotcom/) |
+| [`ParallelSearchRetriever`](/oss/integrations/retrievers/parallel) | 通过 [Parallel Search API](https://docs.parallel.ai/search/search-quickstart) 进行互联网搜索 | [`langchain-parallel`](https://reference.langchain.com/python/langchain-parallel/retrievers/ParallelSearchRetriever) |
+| [`PerplexitySearchRetriever`](/oss/integrations/retrievers/perplexity_search) | 通过 [Perplexity Search API](https://docs.perplexity.ai/docs/search/quickstart) 进行互联网搜索 | [`langchain-perplexity`](https://reference.langchain.com/python/langchain-perplexity/retrievers/PerplexitySearchRetriever) |
+| [`YouRetriever`](/oss/integrations/retrievers/you-retriever) | 互联网搜索 | [`langchain-youdotcom`](https://pypi.org/project/langchain-youdotcom/) |
 
 
-## All retrievers
+## 所有检索器
 
 <Columns cols={3}>
 <Card title="AgentMail" icon="link" href="/oss/integrations/retrievers/agentmail" arrow="true" cta="View guide" />

@@ -1,20 +1,20 @@
 ---
-title: "Fmp data integration"
-description: "Integrate with the Fmp data tool using LangChain Python."
+title: "FMP 数据集成"
+description: "使用 LangChain Python 与 FMP 数据工具集成。"
 ---
 
-Access financial market data through natural language queries.
+通过自然语言查询访问金融市场数据。
 
-## Overview
+## 概览
 
-The FMP (Financial Modeling Prep) LangChain integration provides a seamless way to access financial market data through natural language queries. This integration offers two main components:
+FMP（Financial Modeling Prep）LangChain 集成提供了一种无缝方式，可通过自然语言查询访问金融市场数据。该集成提供两个主要组件：
 
-- `FMPDataToolkit`: Creates collections of tools based on natural language queries
-- `FMPDataTool`: A single unified tool that automatically selects and uses the appropriate endpoints
+- `FMPDataToolkit`：基于自然语言查询创建工具集合
+- `FMPDataTool`：一个统一工具，可自动选择并使用合适的端点
 
-The integration leverages LangChain's semantic search capabilities to match user queries with the most relevant FMP API endpoints, making financial data access more intuitive and efficient.
+该集成利用 LangChain 的语义搜索能力，将用户查询与最相关的 FMP API 端点进行匹配，让金融数据访问更直观、更高效。
 
-## Setup
+## 设置
 
 ```python
 !pip install -U langchain-fmp-data
@@ -23,134 +23,134 @@ The integration leverages LangChain's semantic search capabilities to match user
 ```python
 import os
 
-# Replace with your actual API keys
+# 替换为你的实际 API 密钥
 os.environ["FMP_API_KEY"] = "your-fmp-api-key"  # pragma: allowlist secret
 os.environ["OPENAI_API_KEY"] = "your-openai-api-key"  # pragma: allowlist secret
 ```
 
-It's also helpful (but not needed) to set up [LangSmith](https://smith.langchain.com) for best-in-class observability:
+同时，设置 [LangSmith](https://smith.langchain.com) 以获得一流的可观测性也很有帮助（但不是必需的）：
 
 ```python
 os.environ["LANGSMITH_TRACING"] = "true"
 # os.environ["LANGSMITH_API_KEY"] = getpass.getpass()
 ```
 
-## Instantiation
+## 实例化
 
-There are two main ways to instantiate the FMP LangChain integration:
+实例化 FMP LangChain 集成主要有两种方式：
 
-1. Using FMPDataToolkit
+1. 使用 FMPDataToolkit
 
 ```python
 from langchain_fmp_data import FMPDataToolkit
 
-query = "Get stock market prices and technical indicators"
-# Basic instantiation
+query = "获取股票市场价格和技术指标"
+# 基础实例化
 toolkit = FMPDataToolkit(query=query)
 
-# Instantiation with specific query focus
+# 使用特定查询重点进行实例化
 market_toolkit = FMPDataToolkit(
     query=query,
     num_results=5,
 )
 
-# Instantiation with custom configuration
+# 使用自定义配置进行实例化
 custom_toolkit = FMPDataToolkit(
-    query="Financial analysis",
+    query="财务分析",
     num_results=3,
     similarity_threshold=0.4,
     cache_dir="/custom/cache/path",
 )
 ```
 
-2. Using FMPDataTool
+2. 使用 FMPDataTool
 
 ```python
 from langchain_fmp_data import FMPDataTool
 from langchain_fmp_data.tools import ResponseFormat
 
-# Basic instantiation
+# 基础实例化
 tool = FMPDataTool()
 
-# Advanced instantiation with custom settings
+# 使用自定义设置进行高级实例化
 advanced_tool = FMPDataTool(
     max_iterations=50,
     temperature=0.2,
 )
 ```
 
-## Invocation
+## 调用
 
-The tools can be invoked in several ways:
+这些工具可以通过多种方式调用：
 
-### Direct invocation
+### 直接调用
 
 ```python
-# Using FMPDataTool
+# 使用 FMPDataTool
 tool_direct = FMPDataTool()
 
-# Basic query
+# 基础查询
 # fmt: off
-result = tool.invoke({"query": "What's Apple's current stock price?"})
+result = tool.invoke({"query": "苹果公司当前的股价是多少？"})
 # fmt: on
 
-# Advanced query with specific format
+# 使用特定格式的高级查询
 # fmt: off
 detailed_result = tool_direct.invoke(
     {
-        "query": "Compare Tesla and Ford's profit margins",
+        "query": "比较特斯拉和福特的利润率",
         "response_format": ResponseFormat.BOTH,
     }
 )
 # fmt: on
 ```
 
-### Using with LangChain agents
+### 与 LangChain agent 一起使用
 
 ```python
 from langchain.agents import AgentExecutor, create_openai_functions_agent
 from langchain_openai import ChatOpenAI
 
-# Setup
+# 设置
 llm = ChatOpenAI(temperature=0)
 toolkit = FMPDataToolkit(
-    query="Stock analysis",
+    query="股票分析",
     num_results=3,
 )
 tools = toolkit.get_tools()
 
-# Create agent
-prompt = "You are a helpful assistant. Answer the user's questions based on the provided context."
+# 创建 agent
+prompt = "你是一个乐于助人的助手。请根据提供的上下文回答用户的问题。"
 agent = create_openai_functions_agent(llm, tools, prompt)
 agent_executor = AgentExecutor(
     agent=agent,
     tools=tools,
 )
 
-# Run query
+# 运行查询
 # fmt: off
-response = agent_executor.invoke({"input": "What's the PE ratio of Microsoft?"})
+response = agent_executor.invoke({"input": "微软的市盈率是多少？"})
 # fmt: on
 ```
 
-## Advanced usage
+## 高级用法
 
-You can customize the tool's behavior:
+你可以自定义工具的行为：
 
 ```python
-# Initialize with custom settings
+# 使用自定义设置初始化
 advanced_tool = FMPDataTool(
-    max_iterations=50,  # Increase max iterations for complex queries
-    temperature=0.2,  # Adjust temperature for more/less focused responses
+    max_iterations=50,  # 针对复杂查询增加最大迭代次数
+    temperature=0.2,  # 调整 temperature，使回答更聚焦或更发散
 )
 
-# Example of a complex multi-part analysis
+# 复杂多部分分析示例
 query = """
-Analyze Apple's financial health by:
-1. Examining current ratios and debt levels
-2. Comparing profit margins to industry average
-3. Looking at cash flow trends
-4. Assessing growth metrics
+通过以下方面分析苹果公司的财务健康状况：
+1. 检查当前比率和债务水平
+2. 将利润率与行业平均水平进行比较
+3. 查看现金流趋势
+4. 评估增长指标
 """
 # fmt: off
 response = advanced_tool.invoke(
@@ -159,43 +159,43 @@ response = advanced_tool.invoke(
         "response_format": ResponseFormat.BOTH}
 )
 # fmt: on
-print("Detailed Financial Analysis:")
+print("详细财务分析：")
 print(response)
 ```
 
-## Chaining
+## 链式调用
 
-You can chain the tool similar to other tools simply by creating a chain with desired model.
+你可以像使用其他工具一样，将该工具与所需模型创建成链来进行链式调用。
 
 ```python
 from langchain_core.output_parsers import StrOutputParser
 from langchain_openai import ChatOpenAI
 
-# Setup
+# 设置
 llm = ChatOpenAI(temperature=0)
-toolkit = FMPDataToolkit(query="Stock analysis", num_results=3)
+toolkit = FMPDataToolkit(query="股票分析", num_results=3)
 tools = toolkit.get_tools()
 
 llm_with_tools = llm.bind(functions=tools)
 output_parser = StrOutputParser()
-# Create chain
+# 创建链
 runner = llm_with_tools | output_parser
 
-# Run chain
+# 运行链
 # fmt: off
 response = runner.invoke(
     {
-        "input": "What's the PE ratio of Microsoft?"
+        "input": "微软的市盈率是多少？"
     }
 )
 # fmt: on
 ```
 
-## API reference
+## API 参考
 
 ### FMPDataToolkit
 
-Main class for creating collections of FMP API tools:
+用于创建 FMP API 工具集合的主类：
 
 ```python
 from typing import Any
@@ -204,7 +204,7 @@ from langchain.tools import BaseTool
 
 
 class FMPDataToolkit:
-    """Creates a collection of FMP data tools based on queries."""
+    """基于查询创建 FMP 数据工具集合。"""
 
     def __init__(
         self,
@@ -215,18 +215,18 @@ class FMPDataToolkit:
     ): ...
 
     def get_tools(self) -> list[BaseTool]:
-        """Returns a list of relevant FMP API tools based on the query."""
+        """根据查询返回相关 FMP API 工具列表。"""
         ...
 ```
 
 ### FMPDataTool
 
-Unified tool that automatically selects appropriate FMP endpoints:
+可自动选择合适 FMP 端点的统一工具：
 
 ```python
 # fmt: off
 class FMPDataTool:
-    """Single unified tool for accessing FMP data through natural language."""
+    """用于通过自然语言访问 FMP 数据的单一统一工具。"""
 
     def __init__(
             self,
@@ -238,7 +238,7 @@ class FMPDataTool:
             self,
             input: dict[str, Any],
     ) -> str | dict[str, Any]:
-        """Execute a natural language query against FMP API."""
+        """针对 FMP API 执行自然语言查询。"""
         ...
 
 # fmt: on
@@ -246,14 +246,14 @@ class FMPDataTool:
 
 ### ResponseFormat
 
-Enum for controlling response format:
+用于控制响应格式的枚举：
 
 ```python
 from enum import Enum
 
 
 class ResponseFormat(str, Enum):
-    RAW = "raw"  # Raw API response
-    ANALYSIS = "text"  # Natural language analysis
-    BOTH = "both"  # Both raw data and analysis
+    RAW = "raw"  # 原始 API 响应
+    ANALYSIS = "text"  # 自然语言分析
+    BOTH = "both"  # 同时包含原始数据和分析
 ```

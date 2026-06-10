@@ -1,131 +1,131 @@
 ---
-title: "Stardog integration"
-description: "Integrate with the Stardog tool using LangChain Python."
+title: "Stardog 集成"
+description: "使用 LangChain Python 与 Stardog 工具集成。"
 ---
 
->[Stardog](https://www.stardog.com) is an enterprise knowledge graph platform that enables organizations to unify, query, and analyze their data.  
-> This integration package provides langchain tools and runnables for interacting with Stardog Voicebox, which is a natural language answering agent providing hallucination-free insights from your enterprise data.
+>[Stardog](https://www.stardog.com) 是一个企业级知识图谱平台，可帮助组织统一、查询和分析其数据。  
+> 该集成包提供了用于与 Stardog Voicebox 交互的 langchain 工具和 runnable。Stardog Voicebox 是一个自然语言问答代理，能够基于你的企业数据提供无幻觉的洞察。
 
-## Overview
+## 概述
 
-The Stardog LangChain integration package provides the following tools for working with Stardog Voicebox:
-- `VoiceboxAskTool` - Ask questions and get natural language answers
-- `VoiceboxGenerateQueryTool` - Generate SPARQL queries from natural language
-- `VoiceboxSettingsTool` - Retrieve Voicebox application settings
+Stardog LangChain 集成包提供了以下用于操作 Stardog Voicebox 的工具：
+- `VoiceboxAskTool` - 提问并获取自然语言答案
+- `VoiceboxGenerateQueryTool` - 根据自然语言生成 SPARQL 查询
+- `VoiceboxSettingsTool` - 获取 Voicebox 应用设置
 
-All tools support both synchronous and asynchronous execution modes, making them suitable for various application architectures.
+所有工具都支持同步和异步执行模式，因此适用于各种应用架构。
 
-For complete details, see the [GitHub repository](https://github.com/stardog-union/stardog-langchain).
+有关完整详情，请参阅 [GitHub 仓库](https://github.com/stardog-union/stardog-langchain)。
 
-## Setup
+## 设置
 
-### Installation
+### 安装
 
 ```bash
 pip install langchain-stardog
 ```
 
-### Prerequisites
+### 前提条件
 
-- A [Stardog Cloud](https://cloud.stardog.com) account
-- A Voicebox application configured with your data
-- A Voicebox API token
+- 一个 [Stardog Cloud](https://cloud.stardog.com) 账号
+- 一个已使用你的数据配置好的 Voicebox 应用
+- 一个 Voicebox API 令牌
 
-### Getting your API token
+### 获取你的 API 令牌
 
-1. Log in to [Stardog Cloud](https://cloud.stardog.com)
-2. Click on your profile icon and select **Manage API Keys**.
-3. Create a new application and generate a secret.
-4. Copy the API token and keep it secure.
-5. For more details, see Stardog Voicebox API access.
+1. 登录 [Stardog Cloud](https://cloud.stardog.com)
+2. 点击你的个人资料图标，然后选择 **Manage API Keys**。
+3. 创建一个新应用并生成密钥。
+4. 复制 API 令牌并妥善保管。
+5. 如需更多详情，请参阅 Stardog Voicebox API 访问说明。
 
-### Credentials
+### 凭据
 
-Set your API token as an environment variable:
+将你的 API 令牌设置为环境变量：
 
 ```python
 import getpass
 import os
 
 if not os.environ.get("SD_VOICEBOX_API_TOKEN"):
-    os.environ["SD_VOICEBOX_API_TOKEN"] = getpass.getpass("Enter your Voicebox API token: ")
+    os.environ["SD_VOICEBOX_API_TOKEN"] = getpass.getpass("请输入你的 Voicebox API 令牌：")
 ```
 
-Optional environment variables:
+可选环境变量：
 
 ```python
-os.environ["SD_VOICEBOX_CLIENT_ID"] = "my-app"  # Client identifier (default: VBX-LANGCHAIN)
-os.environ["SD_CLOUD_ENDPOINT"] = "https://cloud.stardog.com/api"  # Custom endpoint (optional)
+os.environ["SD_VOICEBOX_CLIENT_ID"] = "my-app"  # 客户端标识符（默认值：VBX-LANGCHAIN）
+os.environ["SD_CLOUD_ENDPOINT"] = "https://cloud.stardog.com/api"  # 自定义端点（可选）
 ```
 
-## Instantiation and examples
+## 实例化和示例
 
 ### VoiceboxAskTool
 
-Ask natural language questions relevant to the knowledge graph configured with your API token, and receive hallucination-free answers.
+提出与你的 API 令牌所配置的知识图谱相关的自然语言问题，并获得无幻觉的答案。
 
 ```python
 from langchain_stardog.voicebox import VoiceboxAskTool
 
-# Tools automatically load credentials from environment variables
+# 工具会自动从环境变量加载凭据
 ask_tool = VoiceboxAskTool()
 
-# Ask a question
-result = ask_tool.invoke({"question": "What are all flights from San Francisco to New York?"})
+# 提出一个问题
+result = ask_tool.invoke({"question": "从旧金山到纽约的所有航班有哪些？"})
 print(result)
-# Returns: Natural language answer
+# 返回：自然语言答案
 ```
 
 ### VoiceboxSettingsTool
 
-Retrieve Voicebox application configuration and metadata.
+获取 Voicebox 应用配置和元数据。
 
 ```python
 from langchain_stardog.voicebox import VoiceboxSettingsTool
 
 settings_tool = VoiceboxSettingsTool()
 
-# Get application settings
+# 获取应用设置
 settings = settings_tool.invoke({})
 print(settings)
-# Returns: Configuration details like data sources, schema info, and capabilities
+# 返回：配置详情，例如数据源、模式信息和功能能力
 ```
 
 ### VoiceboxGenerateQueryTool
 
-Generate SPARQL queries for the natural language question without executing them.
+为自然语言问题生成 SPARQL 查询，但不执行这些查询。
 
 ```python
 from langchain_stardog.voicebox import VoiceboxGenerateQueryTool
 
 query_tool = VoiceboxGenerateQueryTool()
 
-# Generate a SPARQL query
-query = query_tool.invoke({"question": "Which flights are delayed by more than 30 minutes?"})
+# 生成一个 SPARQL 查询
+query = query_tool.invoke({"question": "哪些航班延误超过 30 分钟？"})
 print(query)
-# Returns: Generated SPARQL query without executing it
+# 返回：生成的 SPARQL 查询，但不执行它
 ```
 
-Refer to the [Examples](https://github.com/stardog-union/stardog-langchain?tab=readme-ov-file#examples) section for different ways to use these tools and runnables.
+请参阅 [Examples](https://github.com/stardog-union/stardog-langchain?tab=readme-ov-file#examples) 部分，了解使用这些工具和 runnable 的不同方式。
 
-## Class reference
+## 类参考
 
-For more details, see [Class Reference](https://github.com/stardog-union/stardog-langchain?tab=readme-ov-file#class-reference)
+如需更多详情，请参阅 [Class Reference](https://github.com/stardog-union/stardog-langchain?tab=readme-ov-file#class-reference)
 
-**Available classes:**
+**可用类：**
 
-- `VoiceboxAskTool` - Ask questions and get answers
-- `VoiceboxSettingsTool` - Retrieve application settings
-- `VoiceboxGenerateQueryTool` - Generate SPARQL queries
-- `VoiceboxAskRunnable` - Runnable for asking natural language questions
-- `VoiceboxSettingsRunnable` - Settings retrieval runnable
-- `VoiceboxGenerateQueryRunnable` - Query generation runnable
-- `VoiceboxClient` - Core client for Voicebox API
+- `VoiceboxAskTool` - 提问并获取答案
+- `VoiceboxSettingsTool` - 获取应用设置
+- `VoiceboxGenerateQueryTool` - 生成 SPARQL 查询
+- `VoiceboxAskRunnable` - 用于提出自然语言问题的 runnable
+- `VoiceboxSettingsRunnable` - 设置获取 runnable
+- `VoiceboxGenerateQueryRunnable` - 查询生成 runnable
+- `VoiceboxClient` - Voicebox API 的核心客户端
 
 
-## Learn more
+## 了解更多
 
-- [Stardog Voicebox Documentation](https://docs.stardog.com/voicebox)
+- [Stardog Voicebox 文档](https://docs.stardog.com/voicebox)
 - [Stardog Cloud](https://cloud.stardog.com)
-- [GitHub Repository](https://github.com/stardog-union/stardog-langchain)
-- [Stardog Community](https://community.stardog.com/)
+- [GitHub 仓库](https://github.com/stardog-union/stardog-langchain)
+- [Stardog 社区](https://community.stardog.com/)

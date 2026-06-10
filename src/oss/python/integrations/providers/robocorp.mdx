@@ -1,14 +1,14 @@
 ---
-title: "Sema4 (fka robocorp) integrations"
-description: "Integrate with Sema4 (fka robocorp) using LangChain Python."
+title: "Sema4（原 robocorp）集成"
+description: "使用 LangChain Python 与 Sema4（原 robocorp）集成。"
 ---
 
->[Robocorp](https://robocorp.com/) helps build and operate Python workers that run seamlessly anywhere at any scale
+>[Robocorp](https://robocorp.com/) 可帮助构建和运行 Python worker，使其能够在任何规模、任何环境中无缝运行
 
 
-## Installation and setup
+## 安装和设置
 
-You need to install `langchain-robocorp` python package:
+你需要安装 `langchain-robocorp` Python 包：
 
 <CodeGroup>
 ```bash pip
@@ -20,10 +20,10 @@ uv add langchain-robocorp
 ```
 </CodeGroup>
 
-You will need a running instance of `Action Server` to communicate with from your agent application.
-See the [Robocorp Quickstart](https://github.com/robocorp/robocorp#quickstart) on how to setup Action Server and create your Actions.
+你需要一个正在运行的 `Action Server` 实例，以便你的代理应用程序与其通信。
+请参阅 [Robocorp 快速入门](https://github.com/robocorp/robocorp#quickstart)，了解如何设置 Action Server 并创建你的 Actions。
 
-You can bootstrap a new project using Action Server `new` command.
+你可以使用 Action Server 的 `new` 命令来初始化一个新项目。
 
 ```bash
 action-server new
@@ -31,15 +31,15 @@ cd ./your-project-name
 action-server start
 ```
 
-## Tool
+## 工具
 
 ```python
 from langchain_robocorp.toolkits import ActionServerRequestTool
 ```
 
-## Toolkit
+## 工具包
 
-See a [usage example](/oss/integrations/tools/robocorp).
+查看[使用示例](/oss/integrations/tools/robocorp)。
 
 ```python
 from langchain_robocorp import ActionServerToolkit

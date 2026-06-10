@@ -1,72 +1,72 @@
 ---
-title: "Robocorp toolkit integration"
-description: "Integrate with the Robocorp toolkit using LangChain Python."
+title: "Robocorp 工具包集成"
+description: "使用 LangChain Python 与 Robocorp 工具包集成。"
 ---
 
-This notebook covers how to get started with [Robocorp Action Server](https://github.com/robocorp/robocorp) action toolkit and LangChain.
+本笔记本介绍如何开始使用 [Robocorp Action Server](https://github.com/robocorp/robocorp) 动作工具包和 LangChain。
 
-Robocorp is the easiest way to extend the capabilities of AI agents, assistants and copilots with custom actions.
+Robocorp 是通过自定义动作扩展 AI 智能体、助手和 copilots 能力的最简单方式。
 
-## Installation
+## 安装
 
-First, see the [Robocorp Quickstart](https://github.com/robocorp/robocorp#quickstart) on how to setup `Action Server` and create your Actions.
+首先，请查看 [Robocorp 快速入门](https://github.com/robocorp/robocorp#quickstart)，了解如何设置 `Action Server` 并创建你的 Actions。
 
-In your LangChain application, install the `langchain-robocorp` package:
+在你的 LangChain 应用中，安装 `langchain-robocorp` 包：
 
 ```python
-# Install package
+# 安装包
 pip install -qU langchain-robocorp
 ```
 
-When you create the new `Action Server` following the above quickstart.
+当你按照上面的快速入门创建新的 `Action Server` 时。
 
-It will create a directory with files, including `action.py`.
+它会创建一个包含多个文件的目录，其中包括 `action.py`。
 
-We can add python function as actions as shown in the [Robocorp actions documentation](https://github.com/robocorp/robocorp/tree/master/actions#describe-your-action).
+我们可以像 [Robocorp actions 文档](https://github.com/robocorp/robocorp/tree/master/actions#describe-your-action)中展示的那样，将 Python 函数添加为动作。
 
-Let's add a dummy function to `action.py`.
+让我们向 `action.py` 添加一个虚拟函数。
 
 ```python
 @action
 def get_weather_forecast(city: str, days: int, scale: str = "celsius") -> str:
     """
-    Returns weather conditions forecast for a given city.
+    返回给定城市的天气状况预报。
 
     Args:
-        city (str): Target city to get the weather conditions for
-        days: How many day forecast to return
-        scale (str): Temperature scale to use, should be one of "celsius" or "fahrenheit"
+        city (str): 要获取天气状况的目标城市
+        days: 要返回多少天的预报
+        scale (str): 要使用的温度单位，应为 "celsius" 或 "fahrenheit" 之一
 
     Returns:
-        str: The requested weather conditions forecast
+        str: 请求的天气状况预报
     """
-    return "75F and sunny :)"
+    return "75F 且晴朗 :)"
 ```
 
-We then start the server:
+然后启动服务器：
 
 ```bash
 action-server start
 ```
 
-And we can see:
+我们可以看到：
 
 ```
 Found new action: get_weather_forecast
 
 ```
 
-Test locally by going to the server running at `http://localhost:8080` and use the UI to run the function.
+可以通过访问运行在 `http://localhost:8080` 的服务器，并使用 UI 运行该函数来在本地进行测试。
 
-## Environment setup
+## 环境设置
 
-Optionally you can set the following environment variables:
+你也可以选择设置以下环境变量：
 
-- `LANGSMITH_TRACING=true`: To enable LangSmith log run tracing that can also be bind to respective Action Server action run logs. See [LangSmith documentation](/langsmith/observability-quickstart) for more.
+- `LANGSMITH_TRACING=true`：用于启用 LangSmith 日志运行追踪，该追踪也可以绑定到对应的 Action Server 动作运行日志。更多信息请参阅 [LangSmith 文档](/langsmith/observability-quickstart)。
 
-## Usage
+## 用法
 
-We started the local action server, above, running on `http://localhost:8080`.
+上面我们启动了本地 action server，它运行在 `http://localhost:8080`。
 
 ```python
 from langchain.agents import AgentExecutor, OpenAIFunctionsAgent
@@ -74,21 +74,21 @@ from langchain.messages import SystemMessage
 from langchain_openai import ChatOpenAI
 from langchain_robocorp import ActionServerToolkit
 
-# Initialize LLM chat model
+# 初始化 LLM 聊天模型
 llm = ChatOpenAI(model="gpt-4", temperature=0)
 
-# Initialize Action Server Toolkit
+# 初始化 Action Server Toolkit
 toolkit = ActionServerToolkit(url="http://localhost:8080", report_trace=True)
 tools = toolkit.get_tools()
 
-# Initialize Agent
-system_message = SystemMessage(content="You are a helpful assistant")
+# 初始化 Agent
+system_message = SystemMessage(content="你是一个乐于助人的助手")
 prompt = OpenAIFunctionsAgent.create_prompt(system_message)
 agent = OpenAIFunctionsAgent(llm=llm, prompt=prompt, tools=tools)
 
 executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
 
-executor.invoke("What is the current weather today in San Francisco in fahrenheit?")
+executor.invoke("今天旧金山的当前天气如何？请用华氏度表示。")
 ```
 
 ```text
@@ -107,14 +107,14 @@ Invoking: `robocorp_action_server_get_weather_forecast` with `{'city': 'San Fran
  'output': 'The current weather today in San Francisco is 75F and sunny.'}
 ```
 
-### Single input tools
+### 单输入工具
 
-By default `toolkit.get_tools()` will return the actions as Structured Tools.
+默认情况下，`toolkit.get_tools()` 会将动作作为 Structured Tools 返回。
 
-To return single input tools, pass a Chat model to be used for processing the inputs.
+要返回单输入工具，请传入一个用于处理输入的 Chat 模型。
 
 ```python
-# Initialize single input Action Server Toolkit
+# 初始化单输入 Action Server Toolkit
 toolkit = ActionServerToolkit(url="http://localhost:8080")
 tools = toolkit.get_tools(llm=llm)
 ```

@@ -1,62 +1,62 @@
 ---
-title: "Tavily crawl integration"
-description: "Integrate with the Tavily crawl tool using LangChain Python."
+title: "Tavily 爬取集成"
+description: "使用 LangChain Python 集成 Tavily 爬取工具。"
 ---
 
-[Tavily](https://tavily.com) is a search engine built specifically for AI agents (LLMs), delivering real-time, accurate, and factual results at speed. Tavily offers a [Crawl](https://docs.tavily.com/documentation/api-reference/endpoint/crawl) endpoint that performs a structured web traversal from a starting URL, with built-in content extraction and intelligent discovery.
+[Tavily](https://tavily.com) 是一个专为 AI 智能体（LLM）构建的搜索引擎，能够快速提供实时、准确且基于事实的结果。Tavily 提供了一个 [Crawl](https://docs.tavily.com/documentation/api-reference/endpoint/crawl) 端点，可从起始 URL 开始执行结构化网页遍历，并内置内容提取和智能发现功能。
 
-## Overview
+## 概述
 
-### Integration details
+### 集成详情
 
-| Class                                                            | Package                                                          | Serializable | [JS support](https://js.langchain.com/docs/integrations/tools/tavily_crawl) |  Version |
+| 类                                                            | 包                                                          | 可序列化 | [JS 支持](https://js.langchain.com/docs/integrations/tools/tavily_crawl) |  版本 |
 |:-----------------------------------------------------------------|:-----------------------------------------------------------------| :---: | :---: | :---: |
-| @[`TavilyCrawl`] | @[`langchain-tavily`] | ✅ | ✅  |  ![PyPI - Version](https://img.shields.io/pypi/v/langchain-tavily?style=flat-square&label=%20) |
+| @[`TavilyCrawl`] | @[`langchain-tavily`] | ✅ | ✅  |  ![PyPI - 版本](https://img.shields.io/pypi/v/langchain-tavily?style=flat-square&label=%20) |
 
-### Tool features
+### 工具特性
 
-| [Returns artifact](/oss/langchain/tools) | Native async |                       Return data                        | Pricing |
+| [返回工件](/oss/langchain/tools) | 原生异步 |                       返回数据                        | 定价 |
 | :---: | :---: |:--------------------------------------------------------:| :---: |
-| ❌ | ✅ | base URL, page URL, raw content, images, favicon | 1,000 free credits / month |
+| ❌ | ✅ | 基础 URL、页面 URL、原始内容、图片、favicon | 每月 1,000 个免费额度 |
 
-## Setup
+## 设置
 
-The integration lives in the `langchain-tavily` package.
+该集成位于 `langchain-tavily` 包中。
 
 ```python
 pip install -qU langchain-tavily
 ```
 
-### Credentials
+### 凭据
 
-We also need to set our Tavily API key. You can get an API key by visiting [this site](https://app.tavily.com/sign-in) and creating an account.
+我们还需要设置 Tavily API 密钥。你可以访问[此网站](https://app.tavily.com/sign-in)并创建账户来获取 API 密钥。
 
 ```python
 import getpass
 import os
 
 if not os.environ.get("TAVILY_API_KEY"):
-    os.environ["TAVILY_API_KEY"] = getpass.getpass("Tavily API key:\n")
+    os.environ["TAVILY_API_KEY"] = getpass.getpass("Tavily API 密钥:\n")
 ```
 
-## Instantiation
+## 实例化
 
-The tool accepts the following parameters during instantiation:
+该工具在实例化时接受以下参数：
 
-- `max_depth` (optional, int): Maximum number of hops from the starting URL. Default is 1.
-- `max_breadth` (optional, int): Maximum number of pages to crawl per level. Default is 20.
-- `limit` (optional, int): Maximum total number of pages to crawl. Default is 50.
-- `instructions` (optional, str): Natural-language instructions that guide the crawler.
-- `select_paths` (optional, list[str]): Only crawl URLs containing these path regexes.
-- `select_domains` (optional, list[str]): Only crawl these domain regexes.
-- `exclude_paths` (optional, list[str]): Skip URLs containing these path regexes.
-- `exclude_domains` (optional, list[str]): Skip URLs from these domain regexes.
-- `allow_external` (optional, bool): Allow the crawler to follow external links.
-- `extract_depth` (optional, str): `"basic"` or `"advanced"` extraction depth for each crawled page.
-- `format` (optional, str): `"markdown"` or `"text"` content format.
-- `include_images` (optional, bool): Include images discovered on each page.
+- `max_depth`（可选，int）：从起始 URL 开始的最大跳数。默认值为 1。
+- `max_breadth`（可选，int）：每一层最多爬取的页面数量。默认值为 20。
+- `limit`（可选，int）：最多爬取的页面总数。默认值为 50。
+- `instructions`（可选，str）：用于指导爬虫的自然语言指令。
+- `select_paths`（可选，list[str]）：只爬取包含这些路径正则表达式的 URL。
+- `select_domains`（可选，list[str]）：只爬取这些域名正则表达式。
+- `exclude_paths`（可选，list[str]）：跳过包含这些路径正则表达式的 URL。
+- `exclude_domains`（可选，list[str]）：跳过来自这些域名正则表达式的 URL。
+- `allow_external`（可选，bool）：允许爬虫跟随外部链接。
+- `extract_depth`（可选，str）：每个被爬取页面的提取深度，可为 `"basic"` 或 `"advanced"`。
+- `format`（可选，str）：内容格式，可为 `"markdown"` 或 `"text"`。
+- `include_images`（可选，bool）：包含在每个页面上发现的图片。
 
-For a comprehensive overview of the available parameters, refer to the [Tavily Crawl API documentation](https://docs.tavily.com/documentation/api-reference/endpoint/crawl).
+如需全面了解可用参数，请参阅 [Tavily Crawl API 文档](https://docs.tavily.com/documentation/api-reference/endpoint/crawl)。
 
 ```python
 from langchain_tavily import TavilyCrawl
@@ -72,16 +72,16 @@ tool = TavilyCrawl(
 )
 ```
 
-## Invocation
+## 调用
 
-### [Invoke directly with args](/oss/langchain/tools)
+### [直接使用参数调用](/oss/langchain/tools)
 
-The Tavily crawl tool accepts the following arguments during invocation:
+Tavily 爬取工具在调用时接受以下参数：
 
-- `url` (required): The base URL to start crawling from.
-- The following arguments can also be set during invocation: `instructions`, `select_paths`, `select_domains`, `exclude_paths`, `exclude_domains`, `allow_external`.
+- `url`（必填）：开始爬取的基础 URL。
+- 以下参数也可以在调用时设置：`instructions`、`select_paths`、`select_domains`、`exclude_paths`、`exclude_domains`、`allow_external`。
 
-NOTE: The optional arguments are available for agents to dynamically set. If you set an argument during instantiation and then invoke the tool with a different value, the tool will use the value you passed during invocation.
+注意：这些可选参数可供智能体动态设置。如果你在实例化时设置了某个参数，然后在调用工具时传入了不同的值，工具将使用你在调用时传入的值。
 
 ```python
 tool.invoke({"url": "https://docs.tavily.com"})
@@ -93,22 +93,22 @@ tool.invoke({"url": "https://docs.tavily.com"})
   "results": [
     {
       "url": "https://docs.tavily.com/",
-      "raw_content": "![light logo](https://mintcdn.com/tavilyai/HY1Rnt85q4usR4-R/logo/light.svg?fit=max&auto=format&n=HY1Rnt85q4usR4-R&q=85&s=c5c878011f13d458af0997f3a540eb4f)\n![dark logo](https://mintcdn.com/tavilyai/HY1Rnt85q4usR4-R/logo/dark.svg?fit=max&auto=format&n=HY1Rnt85q4usR4-R&q=85&s=1521677768a1f26b34a9ad86d04c62cc)\n\n##### Welcome\n\n## Documentation Index\n\nFetch the complete documentation index at: <https://docs.tavily.com/llms.txt>\n\nUse this file to discover all available pages before exploring further.\n\n# Build with Tavily\n\nYour journey to state-of-the-art web search starts right here.\n\n## Python SDK\n\n`pip install tavily-python`\n\n## JavaScript SDK\n\n`npm i @tavily/core`\n`from tavily import TavilyClient\n\ntavily_client = TavilyClient(api_key=\"tvly-YOUR_API_KEY\")\nresponse = tavily_client.search(\"Who is Leo Messi?\")\n\nprint(response)`\n`from tavily import TavilyClient\n\ntavily_client = TavilyClient(api_key=\"tvly-YOUR_API_KEY\")\nresponse = tavily_client.extract(\"https://en.wikipedia.org/wiki/Artificial_intelligence\")\n\nprint(response)`\n`from tavily import TavilyClient\n\ntavily_client = TavilyClient(api_key=\"tvly-YOUR_API_KEY\")\nresponse = tavily_client.crawl(\"https://docs.tavily.com\", instructions=\"Find all pages on the Python SDK\")\n\nprint(response)`\n`from tavily import TavilyClient\n\ntavily_client = TavilyClient(api_key=\"tvly-YOUR_API_KEY\")\nresponse = tavily_client.map(\"https://docs.tavily.com\")\n\nprint(response)`\n`from tavily import TavilyClient\n\ntavily_client = TavilyClient(api_key=\"tvly-YOUR_API_KEY\")\nresponse = tavily_client.research(\"What are the latest developments in AI?\")\n\nprint(response)`\n\n### Developer Resources\n\n## API Credits Overview\n\n## Rate Limits\n\n## Playground",
+      "raw_content": "![浅色 logo](https://mintcdn.com/tavilyai/HY1Rnt85q4usR4-R/logo/light.svg?fit=max&auto=format&n=HY1Rnt85q4usR4-R&q=85&s=c5c878011f13d458af0997f3a540eb4f)\n![深色 logo](https://mintcdn.com/tavilyai/HY1Rnt85q4usR4-R/logo/dark.svg?fit=max&auto=format&n=HY1Rnt85q4usR4-R&q=85&s=1521677768a1f26b34a9ad86d04c62cc)\n\n##### 欢迎\n\n## 文档索引\n\n在以下位置获取完整文档索引：<https://docs.tavily.com/llms.txt>\n\n在进一步探索之前，使用此文件发现所有可用页面。\n\n# 使用 Tavily 构建\n\n你的先进网页搜索之旅就从这里开始。\n\n## Python SDK\n\n`pip install tavily-python`\n\n## JavaScript SDK\n\n`npm i @tavily/core`\n`from tavily import TavilyClient\n\ntavily_client = TavilyClient(api_key=\"tvly-YOUR_API_KEY\")\nresponse = tavily_client.search(\"Who is Leo Messi?\")\n\nprint(response)`\n`from tavily import TavilyClient\n\ntavily_client = TavilyClient(api_key=\"tvly-YOUR_API_KEY\")\nresponse = tavily_client.extract(\"https://en.wikipedia.org/wiki/Artificial_intelligence\")\n\nprint(response)`\n`from tavily import TavilyClient\n\ntavily_client = TavilyClient(api_key=\"tvly-YOUR_API_KEY\")\nresponse = tavily_client.crawl(\"https://docs.tavily.com\", instructions=\"Find all pages on the Python SDK\")\n\nprint(response)`\n`from tavily import TavilyClient\n\ntavily_client = TavilyClient(api_key=\"tvly-YOUR_API_KEY\")\nresponse = tavily_client.map(\"https://docs.tavily.com\")\n\nprint(response)`\n`from tavily import TavilyClient\n\ntavily_client = TavilyClient(api_key=\"tvly-YOUR_API_KEY\")\nresponse = tavily_client.research(\"What are the latest developments in AI?\")\n\nprint(response)`\n\n### 开发者资源\n\n## API 额度概览\n\n## 速率限制\n\n## Playground",
       "favicon": "https://docs.tavily.com/mintlify-assets/_mintlify/favicons/tavilyai/SXaxSfweEU3ftIlh/_generated/favicon/apple-touch-icon.png"
     },
     {
       "url": "https://docs.tavily.com/documentation/about",
-      "raw_content": "Performance\n\nCommitted to speed and efficiency, our API guarantees real-time and trusted information. Our team works hard to improve Tavily’s performance over time.\n\nIntegration-friendly\n\nWe appreciate the essence of adaptability. That’s why integrating our API with your existing setup is a breeze. You can choose our Python library, JavaScript package or a simple API call. You can also use Tavily through any of our supported partners such as LangChain and LlamaIndex.\n\nTransparent & Informative\n\nOur detailed documentation ensures you’re never left in the dark. From setup basics to nuanced features, we’ve got you covered.\n\n## ​\n\nHow does the Search API work? [...] With LLM hallucinations, it’s crucial to optimize for RAG with the right context and information. This is where Tavily comes in, delivering accurate and precise information for your RAG applications.\n\n## ​\n\nGetting started\n\nSign up for Tavily to get your API key. You get 1,000 free API Credits every month. No credit card required.\n\n## Get your free API key You get 1,000 free API Credits every month. No credit card required.\n\nHead to our API Playground to familiarize yourself with our API.To get started with Tavily’s APIs and SDKs using code, head to our Quickstart Guide and follow the steps.\n\nGot questions? Stumbled upon an issue? Simply intrigued? Don’t hesitate! Our support team is always on standby, eager to assist. Join us, dive deep, and redefine your search experience! Contact us! [...] # About - Tavily Docs\n\nSkip to main content\n\nTavily Docs home pageImage 1: light logoImage 2: dark logo\n\nSearch...\n\nCtrl K Ask AI\n\n   Support\n   Get an API key\n   Get an API key\n\nSearch...\n\nNavigation\n\nGetting Started\n\nAbout\n\nHomeIntroductionAPI & SDKsEcosystemExamplesChangelogHelp\n\n   API Playground\n   Community\n   Blog\n\n##### Getting Started\n\n   About\n   Quickstart\n   Credits & Pricing\n   Rate Limits\n\n##### FAQ\n\n   Frequently Asked Questions\n\nOn this page\n\n   Who are we?\n   What is the Tavily Search Engine?\n   Why choose Tavily?\n   How does the Search API work?\n   Getting started\n\nGetting Started\n\n# About\n\nCopy page\n\nWelcome to Tavily!\n\nCopy page\n\nLooking for a step-by-step tutorial to get started in under 5 minutes? Head to our Quickstart guide and start coding!\n\n## ​\n\nWho are we?",
+      "raw_content": "性能\n\n我们致力于速度和效率，API 能够保证实时且可信的信息。我们的团队会持续努力提升 Tavily 的性能。\n\n易于集成\n\n我们重视适应性的本质。因此，将我们的 API 集成到你现有的设置中非常轻松。你可以选择我们的 Python 库、JavaScript 包，或简单的 API 调用。你也可以通过我们支持的任何合作伙伴使用 Tavily，例如 LangChain 和 LlamaIndex。\n\n透明且信息丰富\n\n我们详细的文档确保你不会摸不着头脑。从基础设置到细致功能，我们都为你准备好了。\n\n## ​\n\nSearch API 是如何工作的？[...] 面对 LLM 幻觉问题，为 RAG 优化合适的上下文和信息至关重要。这正是 Tavily 的用武之地，它能为你的 RAG 应用提供准确而精确的信息。\n\n## ​\n\n开始使用\n\n注册 Tavily 以获取你的 API 密钥。你每月可获得 1,000 个免费 API 额度。无需信用卡。\n\n## 获取你的免费 API 密钥 你每月可获得 1,000 个免费 API 额度。无需信用卡。\n\n前往我们的 API Playground，熟悉我们的 API。要开始通过代码使用 Tavily 的 API 和 SDK，请前往我们的快速入门指南并按照步骤操作。\n\n有问题？遇到故障？只是好奇？不要犹豫！我们的支持团队随时待命，乐意提供帮助。加入我们，深入探索，并重新定义你的搜索体验！联系我们！[...] # 关于 - Tavily 文档\n\n跳至主要内容\n\nTavily 文档主页图片 1：浅色 logo图片 2：深色 logo\n\n搜索...\n\nCtrl K 询问 AI\n\n   支持\n   获取 API 密钥\n   获取 API 密钥\n\n搜索...\n\n导航\n\n开始使用\n\n关于\n\n首页简介API 与 SDK生态系统示例更新日志帮助\n\n   API Playground\n   社区\n   博客\n\n##### 开始使用\n\n   关于\n   快速入门\n   额度与定价\n   速率限制\n\n##### 常见问题\n\n   常见问题\n\n本页内容\n\n   我们是谁？\n   什么是 Tavily 搜索引擎？\n   为什么选择 Tavily？\n   Search API 是如何工作的？\n   开始使用\n\n开始使用\n\n# 关于\n\n复制页面\n\n欢迎使用 Tavily！\n\n复制页面\n\n想找一个不到 5 分钟即可上手的分步教程？请前往我们的快速入门指南并开始编码！\n\n## ​\n\n我们是谁？",
       "favicon": "https://docs.tavily.com/mintlify-assets/_mintlify/favicons/tavilyai/SXaxSfweEU3ftIlh/_generated/favicon/apple-touch-icon.png"
     },
     {
       "url": "https://docs.tavily.com/documentation/api-reference/introduction",
-      "raw_content": "# Introduction - Tavily Docs\n\nSkip to main content\n\nTavily Docs home pageImage 1: light logoImage 2: dark logo\n\nSearch...\n\n⌘K Ask AI\n\n   Support\n   Get an API key\n   Get an API key\n\nSearch...\n\nNavigation\n\nAPI Reference\n\nIntroduction\n\nHomeIntroductionAPI & SDKsEcosystemExamplesChangelogHelp\n\n   API Playground\n   Community\n   Blog\n\n##### API Reference\n\n   Introduction\n   POST Search\n   POST Extract\n   POST Crawl\n   POST Map\n   Research  \n   GET Usage\n\n##### Enterprise API Reference\n\n   API Key Generator  \n\n##### Python SDK\n\n   Quickstart\n   SDK Reference\n\n##### JavaScript SDK\n\n   Quickstart\n   SDK Reference\n\n##### Best Practices\n\n   Search\n   Extract\n   Crawl\n   Research\n   API Key Management\n\nOn this page\n\n   Base URL\n   Authentication\n   Endpoints\n   Project Tracking\n\nAPI Reference [...] When using the SDKs, you can specify a project using the `project_id` parameter when instantiating the client, or by setting the `TAVILY_PROJECT` environment variable.\n\nTavily Search Next\n\n⌘I\n\nTavily Docs home pageImage 3: light logoImage 4: dark logo\n\nlinkedinxgithubyoutube\n\nResources\n\nAboutTavily Search CrawlerTavily Status\n\nLegal\n\nSecurity & CompliancePrivacy PolicyWebsite Terms of UsePlatform Terms of UseCookie Notice\n\nlinkedinxgithubyoutube\n\nPowered by This documentation is built and hosted on Mintlify, a developer documentation platform\n\nAssistant\n\nResponses are generated using AI and may contain mistakes. [...] API Reference\n\n# Introduction\n\nCopy page\n\nEasily integrate our APIs with your services.\n\nCopy page\n\n> ## Documentation Index\n> \n> \n> Fetch the complete documentation index at: \n> \n> \n> Use this file to discover all available pages before exploring further.\n\n## ​\n\nBase URL\n\nThe base URL for all requests to the Tavily API is:\n\n```\n\n```\n\n## ​\n\nAuthentication\n\nAll Tavily endpoints are authenticated using API keys. Get your free API key.\n\n```\ncurl -X POST  \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Authorization: Bearer tvly-YOUR_API_KEY\" \\\n  -d '{\"query\": \"Who is Leo Messi?\"}'\n```\n\n## ​\n\nEndpoints\n\n`/search`Tavily’s powerful web search API.\n\n`/extract`Tavily’s powerful content extraction API.\n\n`/crawl` , `/map`Tavily’s intelligent sitegraph navigation and extraction tools.",
+      "raw_content": "# 简介 - Tavily 文档\n\n跳至主要内容\n\nTavily 文档主页图片 1：浅色 logo图片 2：深色 logo\n\n搜索...\n\n⌘K 询问 AI\n\n   支持\n   获取 API 密钥\n   获取 API 密钥\n\n搜索...\n\n导航\n\nAPI 参考\n\n简介\n\n首页简介API 与 SDK生态系统示例更新日志帮助\n\n   API Playground\n   社区\n   博客\n\n##### API 参考\n\n   简介\n   POST Search\n   POST Extract\n   POST Crawl\n   POST Map\n   Research  \n   GET Usage\n\n##### 企业 API 参考\n\n   API 密钥生成器  \n\n##### Python SDK\n\n   快速入门\n   SDK 参考\n\n##### JavaScript SDK\n\n   快速入门\n   SDK 参考\n\n##### 最佳实践\n\n   Search\n   Extract\n   Crawl\n   Research\n   API 密钥管理\n\n本页内容\n\n   基础 URL\n   身份验证\n   端点\n   项目跟踪\n\nAPI 参考 [...] 使用 SDK 时，你可以在实例化客户端时使用 `project_id` 参数指定项目，或设置 `TAVILY_PROJECT` 环境变量。\n\nTavily Search 下一步\n\n⌘I\n\nTavily 文档主页图片 3：浅色 logo图片 4：深色 logo\n\nlinkedinxgithubyoutube\n\n资源\n\n关于Tavily Search 爬虫Tavily 状态\n\n法律\n\n安全与合规隐私政策网站使用条款平台使用条款Cookie 通知\n\nlinkedinxgithubyoutube\n\n由 Mintlify 提供支持 本文档构建并托管在 Mintlify，这是一个开发者文档平台\n\n助手\n\n响应由 AI 生成，可能包含错误。[...] API 参考\n\n# 简介\n\n复制页面\n\n轻松将我们的 API 集成到你的服务中。\n\n复制页面\n\n> ## 文档索引\n> \n> \n> 在以下位置获取完整文档索引：\n> \n> \n> 在进一步探索之前，使用此文件发现所有可用页面。\n\n## ​\n\n基础 URL\n\n所有 Tavily API 请求的基础 URL 是：\n\n```\n\n```\n\n## ​\n\n身份验证\n\n所有 Tavily 端点都使用 API 密钥进行身份验证。获取你的免费 API 密钥。\n\n```\ncurl -X POST  \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Authorization: Bearer tvly-YOUR_API_KEY\" \\\n  -d '{\"query\": \"Who is Leo Messi?\"}'\n```\n\n## ​\n\n端点\n\n`/search`Tavily 强大的网页搜索 API。\n\n`/extract`Tavily 强大的内容提取 API。\n\n`/crawl`、`/map`Tavily 的智能站点图导航和提取工具。",
       "favicon": "https://docs.tavily.com/mintlify-assets/_mintlify/favicons/tavilyai/SXaxSfweEU3ftIlh/_generated/favicon/apple-touch-icon.png"
     },
     {
       "url": "https://github.com/tavily-ai",
-      "raw_content": "JavaScript1.8k239  \n2.   tavily-pythontavily-python Public \nThe Tavily Python SDK allows for easy interaction with the Tavily API, offering the full range of our search, extract, crawl, map, and research functionalities directly from your Python programs. E…\n\nPython1.2k148  \n3.   skillsskills Public \nPython23321  \n4.   meeting-prep-agentmeeting-prep-agent Public \nPrepare for meetings with company and attendee research notes, integrated with Google Calendar through MCP\n\nPython19334  \n5.   tavily-jstavily-js Public \nOfficial TypeScript/JavaScript library for Tavily.\n\nTypeScript839  \n6.   tavily-chattavily-chat Public \nConversational agent that fuses chat data with live web results through Tavily search, extract, and crawl.\n\nTypeScript7216  \n\n### Repositories\n\nLoading\n\nType\n\nSelect type [...] ### Repositories\n\nLoading\n\nType\n\nSelect type\n\nAll Public Sources Forks Archived Mirrors Templates \n\nLanguage\n\nSelect language\n\nAll JavaScript Jupyter Notebook Python TypeScript \n\nSort\n\nSelect order\n\nLast updated Name Stars \n\nShowing 10 of 33 repositories [...] langchain-tavily Public  ### Uh oh! There was an error while loading. [Please reload this page.]( past year of commit activity Python22MIT 1511 Updated Apr 16, 2026  \n   langchainjs Public  Forked from langchain-ai/langchainjs\n🦜🔗 Build context-aware reasoning applications ### Uh oh! There was an error while loading. [Please reload this page.]( past year of commit activity TypeScript 0 MIT 3,20800 Updated Apr 16, 2026",
+      "raw_content": "JavaScript1.8k239  \n2.   tavily-pythontavily-python Public \nTavily Python SDK 可让你轻松与 Tavily API 交互，并直接从 Python 程序中使用我们完整的搜索、提取、爬取、映射和研究功能。E…\n\nPython1.2k148  \n3.   skillsskills Public \nPython23321  \n4.   meeting-prep-agentmeeting-prep-agent Public \n通过 MCP 与 Google Calendar 集成，为会议准备公司和参会者研究笔记\n\nPython19334  \n5.   tavily-jstavily-js Public \nTavily 的官方 TypeScript/JavaScript 库。\n\nTypeScript839  \n6.   tavily-chattavily-chat Public \n一个会话式智能体，通过 Tavily search、extract 和 crawl 将聊天数据与实时网页结果融合。\n\nTypeScript7216  \n\n### 仓库\n\n加载中\n\n类型\n\n选择类型 [...] ### 仓库\n\n加载中\n\n类型\n\n选择类型\n\n全部 Public Sources Forks Archived Mirrors Templates \n\n语言\n\n选择语言\n\n全部 JavaScript Jupyter Notebook Python TypeScript \n\n排序\n\n选择顺序\n\n最近更新 名称 Stars \n\n显示 33 个仓库中的 10 个 [...] langchain-tavily Public  ### 哎呀！加载时出错。[请重新加载此页面。]( past year of commit activity Python22MIT 1511 更新于 2026 年 4 月 16 日  \n   langchainjs Public  Forked from langchain-ai/langchainjs\n🦜🔗 构建具备上下文感知能力的推理应用 ### 哎呀！加载时出错。[请重新加载此页面。]( past year of commit activity TypeScript 0 MIT 3,20800 更新于 2026 年 4 月 16 日",
       "favicon": "https://github.githubassets.com/favicons/favicon.svg"
     }
   ],
@@ -116,13 +116,13 @@ tool.invoke({"url": "https://docs.tavily.com"})
 }
 ```
 
-### [Invoke with ToolCall](/oss/langchain/tools)
+### [使用 ToolCall 调用](/oss/langchain/tools)
 
-We can also invoke the tool with a model-generated ToolCall, in which case a ToolMessage will be returned:
+我们也可以使用模型生成的 ToolCall 调用该工具，在这种情况下会返回一个 ToolMessage：
 
 ```python
 model_generated_tool_call = {
-    "args": {"url": "https://docs.tavily.com", "instructions": "Find API reference pages"},
+    "args": {"url": "https://docs.tavily.com", "instructions": "查找 API 参考页面"},
     "id": "1",
     "name": "tavily_crawl",
     "type": "tool_call",
@@ -132,9 +132,9 @@ tool_msg = tool.invoke(model_generated_tool_call)
 print(tool_msg.content[:400])
 ```
 
-## Use within an agent
+## 在智能体中使用
 
-We can use the crawl tool directly with an agent by binding it to the model. The agent can then dynamically set the available arguments to control where and how deep to crawl.
+我们可以通过将爬取工具绑定到模型，直接在智能体中使用它。随后，智能体可以动态设置可用参数，以控制爬取的位置和深度。
 
 <ChatModelTabs customVarName="llm" />
 
@@ -158,7 +158,7 @@ tavily_crawl_tool = TavilyCrawl(max_depth=1, max_breadth=10, limit=10)
 
 agent = create_agent(model, [tavily_crawl_tool])
 
-user_input = "Crawl https://docs.tavily.com and find the API reference for the search endpoint."
+user_input = "爬取 https://docs.tavily.com，并查找 search 端点的 API 参考。"
 
 for step in agent.stream(
     {"messages": user_input},
@@ -169,6 +169,6 @@ for step in agent.stream(
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all Tavily Crawl API features and configurations head to the API reference: [docs.tavily.com/documentation/api-reference/endpoint/crawl](https://docs.tavily.com/documentation/api-reference/endpoint/crawl)
+如需了解所有 Tavily Crawl API 功能和配置的详细文档，请前往 API 参考：[docs.tavily.com/documentation/api-reference/endpoint/crawl](https://docs.tavily.com/documentation/api-reference/endpoint/crawl)

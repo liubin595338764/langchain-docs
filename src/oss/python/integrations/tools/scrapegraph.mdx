@@ -1,66 +1,66 @@
 ---
-title: "ScrapeGraph integration"
-description: "Integrate with the ScrapeGraph tool using LangChain Python."
+title: "ScrapeGraph 集成"
+description: "使用 LangChain Python 集成 ScrapeGraph 工具。"
 ---
 
-This guide provides a quick overview for getting started with ScrapeGraph [tools](/oss/integrations/tools/). For detailed documentation of all ScrapeGraph features and configurations head to the [API reference](https://python.langchain.com/docs/integrations/tools/scrapegraph).
+本指南提供了 ScrapeGraph [工具](/oss/integrations/tools/)的快速入门概览。有关所有 ScrapeGraph 功能和配置的详细文档，请参阅 [API 参考](https://python.langchain.com/docs/integrations/tools/scrapegraph)。
 
-For more information about ScrapeGraph AI:
+有关 ScrapeGraph AI 的更多信息：
 
-- [ScrapeGraph AI Website](https://scrapegraphai.com)
-- [Open Source Project](https://github.com/ScrapeGraphAI/ScrapeGraph-ai)
+- [ScrapeGraph AI 网站](https://scrapegraphai.com)
+- [开源项目](https://github.com/ScrapeGraphAI/ScrapeGraph-ai)
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | JS support | Version |
+| 类 | 包 | 可序列化 | JS 支持 | 版本 |
 | :--- | :--- | :---: | :---: | :---: |
-| [`SmartScraperTool`](https://python.langchain.com/docs/integrations/tools/scrapegraph) | langchain-scrapegraph | ✅ | ❌ | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-scrapegraph?style=flat-square&label=%20) |
-| [`SmartCrawlerTool`](https://python.langchain.com/docs/integrations/tools/scrapegraph) | langchain-scrapegraph | ✅ | ❌ | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-scrapegraph?style=flat-square&label=%20) |
-| [`MarkdownifyTool`](https://python.langchain.com/docs/integrations/tools/scrapegraph) | langchain-scrapegraph | ✅ | ❌ | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-scrapegraph?style=flat-square&label=%20) |
-| [`AgenticScraperTool`](https://python.langchain.com/docs/integrations/tools/scrapegraph) | langchain-scrapegraph | ✅ | ❌ | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-scrapegraph?style=flat-square&label=%20) |
-| [`GetCreditsTool`](https://python.langchain.com/docs/integrations/tools/scrapegraph) | langchain-scrapegraph | ✅ | ❌ | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-scrapegraph?style=flat-square&label=%20) |
+| [`SmartScraperTool`](https://python.langchain.com/docs/integrations/tools/scrapegraph) | langchain-scrapegraph | ✅ | ❌ | ![PyPI - 版本](https://img.shields.io/pypi/v/langchain-scrapegraph?style=flat-square&label=%20) |
+| [`SmartCrawlerTool`](https://python.langchain.com/docs/integrations/tools/scrapegraph) | langchain-scrapegraph | ✅ | ❌ | ![PyPI - 版本](https://img.shields.io/pypi/v/langchain-scrapegraph?style=flat-square&label=%20) |
+| [`MarkdownifyTool`](https://python.langchain.com/docs/integrations/tools/scrapegraph) | langchain-scrapegraph | ✅ | ❌ | ![PyPI - 版本](https://img.shields.io/pypi/v/langchain-scrapegraph?style=flat-square&label=%20) |
+| [`AgenticScraperTool`](https://python.langchain.com/docs/integrations/tools/scrapegraph) | langchain-scrapegraph | ✅ | ❌ | ![PyPI - 版本](https://img.shields.io/pypi/v/langchain-scrapegraph?style=flat-square&label=%20) |
+| [`GetCreditsTool`](https://python.langchain.com/docs/integrations/tools/scrapegraph) | langchain-scrapegraph | ✅ | ❌ | ![PyPI - 版本](https://img.shields.io/pypi/v/langchain-scrapegraph?style=flat-square&label=%20) |
 
-### Tool features
+### 工具功能
 
-| Tool | Purpose | Input | Output |
+| 工具 | 用途 | 输入 | 输出 |
 | :--- | :--- | :--- | :--- |
-| `SmartScraperTool` | Extract structured data from websites | URL + prompt | JSON |
-| `SmartCrawlerTool` | Extract data from multiple pages with crawling | URL + prompt + crawl options | JSON |
-| `MarkdownifyTool` | Convert webpages to markdown | URL | Markdown text |
-| `GetCreditsTool` | Check API credits | None | Credit info |
+| `SmartScraperTool` | 从网站提取结构化数据 | URL + 提示词 | JSON |
+| `SmartCrawlerTool` | 通过爬取从多个页面提取数据 | URL + 提示词 + 爬取选项 | JSON |
+| `MarkdownifyTool` | 将网页转换为 markdown | URL | Markdown 文本 |
+| `GetCreditsTool` | 检查 API 额度 | 无 | 额度信息 |
 
-## Setup
+## 设置
 
-The integration requires the following packages:
+该集成需要以下包：
 
 ```python
 pip install --quiet -U langchain-scrapegraph
 ```
 
-### Credentials
+### 凭证
 
-You'll need a ScrapeGraph AI API key to use these tools. Get one at [scrapegraphai.com](https://scrapegraphai.com).
+你需要一个 ScrapeGraph AI API 密钥才能使用这些工具。请在 [scrapegraphai.com](https://scrapegraphai.com) 获取。
 
 ```python
 import getpass
 import os
 
 if not os.environ.get("SGAI_API_KEY"):
-    os.environ["SGAI_API_KEY"] = getpass.getpass("ScrapeGraph AI API key:\n")
+    os.environ["SGAI_API_KEY"] = getpass.getpass("ScrapeGraph AI API 密钥：\n")
 ```
 
-It's also helpful (but not needed) to set up [LangSmith](https://smith.langchain.com) for best-in-class observability:
+设置 [LangSmith](https://smith.langchain.com) 以获得一流的可观测性也很有帮助（但不是必需的）：
 
 ```python
 os.environ["LANGSMITH_TRACING"] = "true"
 os.environ["LANGSMITH_API_KEY"] = getpass.getpass()
 ```
 
-## Instantiation
+## 实例化
 
-Here we show how to instantiate instances of the ScrapeGraph tools:
+这里我们展示如何实例化 ScrapeGraph 工具的实例：
 
 ```python
 from scrapegraph_py.logger import sgai_logger
@@ -81,37 +81,37 @@ markdownify = MarkdownifyTool()
 credits = GetCreditsTool()
 ```
 
-## Invocation
+## 调用
 
-### [Invoke directly with args](/oss/langchain/tools)
+### [直接使用参数调用](/oss/langchain/tools)
 
-Let's try each tool individually:
+我们来逐个尝试每个工具：
 
-### SmartCrawler tool
+### SmartCrawler 工具
 
-The SmartCrawlerTool allows you to crawl multiple pages from a website and extract structured data with advanced crawling options like depth control, page limits, and domain restrictions.
+SmartCrawlerTool 允许你从网站爬取多个页面，并使用高级爬取选项（如深度控制、页面限制和域名限制）提取结构化数据。
 
 ```python
 # SmartScraper
 result = smartscraper.invoke(
     {
-        "user_prompt": "Extract the company name and description",
+        "user_prompt": "提取公司名称和描述",
         "website_url": "https://scrapegraphai.com",
     }
 )
-print("SmartScraper Result:", result)
+print("SmartScraper 结果：", result)
 
 # Markdownify
 markdown = markdownify.invoke({"website_url": "https://scrapegraphai.com"})
-print("\nMarkdownify Result (first 200 chars):", markdown[:200])
+print("\nMarkdownify 结果（前 200 个字符）：", markdown[:200])
 
 # SmartCrawler
 url = "https://scrapegraphai.com/"
 prompt = (
-    "What does the company do? and I need text content from their privacy and terms"
+    "这家公司是做什么的？我还需要他们的隐私政策和条款中的文本内容"
 )
 
-# Use the tool with crawling parameters
+# 使用带有爬取参数的工具
 result_crawler = smartcrawler.invoke(
     {
         "url": url,
@@ -123,12 +123,12 @@ result_crawler = smartcrawler.invoke(
     }
 )
 
-print("\nSmartCrawler Result:")
+print("\nSmartCrawler 结果：")
 print(json.dumps(result_crawler, indent=2))
 
-# Check credits
+# 检查额度
 credits_info = credits.invoke({})
-print("\nCredits Info:", credits_info)
+print("\n额度信息：", credits_info)
 ```
 
 ```text
@@ -145,7 +145,7 @@ Credits Info: {'remaining_credits': 49679, 'total_credits_used': 914}
 ```
 
 ```python
-# SmartCrawler example
+# SmartCrawler 示例
 from scrapegraph_py.logger import sgai_logger
 import json
 
@@ -153,16 +153,16 @@ from langchain_scrapegraph.tools import SmartCrawlerTool
 
 sgai_logger.set_logging(level="INFO")
 
-# Will automatically get SGAI_API_KEY from environment
+# 将自动从环境中获取 SGAI_API_KEY
 tool = SmartCrawlerTool()
 
-# Example based on the provided code snippet
+# 基于所提供代码片段的示例
 url = "https://scrapegraphai.com/"
 prompt = (
-    "What does the company do? and I need text content from their privacy and terms"
+    "这家公司是做什么的？我还需要他们的隐私政策和条款中的文本内容"
 )
 
-# Use the tool with crawling parameters
+# 使用带有爬取参数的工具
 result = tool.invoke(
     {
         "url": url,
@@ -177,14 +177,14 @@ result = tool.invoke(
 print(json.dumps(result, indent=2))
 ```
 
-### [Invoke with ToolCall](/oss/langchain/tools)
+### [使用 ToolCall 调用](/oss/langchain/tools)
 
-We can also invoke the tool with a model-generated ToolCall:
+我们也可以使用模型生成的 ToolCall 来调用该工具：
 
 ```python
 model_generated_tool_call = {
     "args": {
-        "user_prompt": "Extract the main heading and description",
+        "user_prompt": "提取主标题和描述",
         "website_url": "https://scrapegraphai.com",
     },
     "id": "1",
@@ -198,9 +198,9 @@ smartscraper.invoke(model_generated_tool_call)
 ToolMessage(content='{"main_heading": "Get the data you need from any website", "description": "Easily extract and gather information with just a few lines of code with a simple api. Turn websites into clean and usable structured data."}', name='SmartScraper', tool_call_id='1')
 ```
 
-## Chaining
+## 链接
 
-Let's use our tools with an LLM to analyze a website:
+让我们将工具与 LLM 一起使用来分析一个网站：
 
 <ChatModelTabs customVarName="llm" />
 
@@ -222,7 +222,7 @@ prompt = ChatPromptTemplate(
     [
         (
             "system",
-            "You are a helpful assistant that can use tools to extract structured information from websites.",
+            "你是一个有帮助的助手，可以使用工具从网站中提取结构化信息。",
         ),
         ("human", "{user_input}"),
         ("placeholder", "{messages}"),
@@ -242,7 +242,7 @@ def tool_chain(user_input: str, config: RunnableConfig):
 
 
 tool_chain.invoke(
-    "What does ScrapeGraph AI do? Extract this information from their website https://scrapegraphai.com"
+    "ScrapeGraph AI 是做什么的？请从他们的网站 https://scrapegraphai.com 提取这些信息"
 )
 ```
 
@@ -252,8 +252,8 @@ AIMessage(content='ScrapeGraph AI is an AI-powered web scraping tool that effici
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all ScrapeGraph features and configurations head to [the LangChain API reference](https://python.langchain.com/docs/integrations/tools/scrapegraph).
+有关所有 ScrapeGraph 功能和配置的详细文档，请参阅 [LangChain API 参考](https://python.langchain.com/docs/integrations/tools/scrapegraph)。
 
-Or to [the official SDK repo](https://github.com/ScrapeGraphAI/langchain-scrapegraph).
+或者查看[官方 SDK 仓库](https://github.com/ScrapeGraphAI/langchain-scrapegraph)。

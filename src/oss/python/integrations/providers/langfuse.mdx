@@ -1,17 +1,17 @@
 ---
-title: "Langfuse integrations"
-description: "Integrate with Langfuse using LangChain Python."
+title: "Langfuse 集成"
+description: "使用 LangChain Python 与 Langfuse 集成。"
 ---
 
-> **What is Langfuse?** [Langfuse](https://langfuse.com) is an open source LLM engineering platform that helps teams trace API calls, monitor performance, and debug issues in their AI applications.
+> **什么是 Langfuse？** [Langfuse](https://langfuse.com) 是一个开源的 LLM 工程平台，可帮助团队跟踪 API 调用、监控性能，并调试 AI 应用中的问题。
 
-## Tracing LangChain
+## 跟踪 LangChain
 
-[Langfuse Tracing](https://langfuse.com/docs/tracing) integrates with LangChain using LangChain Callbacks ([Python](https://python.langchain.com/docs/how_to/#callbacks), [JS](https://js.langchain.com/docs/how_to/#callbacks)). Thereby, the Langfuse SDK automatically creates a nested trace for every run of your LangChain applications. This allows you to log, analyze and debug your LangChain application.
+[Langfuse Tracing](https://langfuse.com/docs/tracing) 通过 LangChain Callbacks（[Python](https://python.langchain.com/docs/how_to/#callbacks)、[JS](https://js.langchain.com/docs/how_to/#callbacks)）与 LangChain 集成。因此，Langfuse SDK 会自动为你的 LangChain 应用的每次运行创建一个嵌套跟踪。这使你能够记录、分析和调试你的 LangChain 应用。
 
-You can configure the integration via (1) constructor arguments or (2) environment variables. Get your Langfuse credentials by signing up at [cloud.langfuse.com](https://cloud.langfuse.com) or [self-hosting Langfuse](https://langfuse.com/self-hosting).
+你可以通过（1）构造函数参数或（2）环境变量来配置该集成。你可以在 [cloud.langfuse.com](https://cloud.langfuse.com) 注册，或通过[自托管 Langfuse](https://langfuse.com/self-hosting) 获取 Langfuse 凭据。
 
-### Constructor arguments
+### 构造函数参数
 
 ```python
 pip install langfuse
@@ -20,36 +20,36 @@ pip install langfuse
 ```python
 from langfuse import Langfuse, get_client
 from langfuse.langchain import CallbackHandler
-from langchain_openai import ChatOpenAI  # Example LLM
+from langchain_openai import ChatOpenAI  # 示例 LLM
 from langchain_core.prompts import ChatPromptTemplate
 
-# Initialize Langfuse client with constructor arguments
+# 使用构造函数参数初始化 Langfuse 客户端
 Langfuse(
     public_key="your-public-key",
     secret_key="your-secret-key",
-    host="https://cloud.langfuse.com"  # Optional: defaults to https://cloud.langfuse.com
+    host="https://cloud.langfuse.com"  # 可选：默认值为 https://cloud.langfuse.com
 )
 
-# Get the configured client instance
+# 获取已配置的客户端实例
 langfuse = get_client()
 
-# Initialize the Langfuse handler
+# 初始化 Langfuse handler
 langfuse_handler = CallbackHandler()
 
-# Create your LangChain components
+# 创建你的 LangChain 组件
 llm = ChatOpenAI(model_name="gpt-5.4")
-prompt = ChatPromptTemplate.from_template("Tell me a joke about {topic}")
+prompt = ChatPromptTemplate.from_template("给我讲一个关于 {topic} 的笑话")
 chain = prompt | llm
 
-# Run your chain with Langfuse tracing
-response = chain.invoke({"topic": "cats"}, config={"callbacks": [langfuse_handler]})
+# 使用 Langfuse 跟踪运行你的 chain
+response = chain.invoke({"topic": "猫"}, config={"callbacks": [langfuse_handler]})
 print(response.content)
 
-# Flush events to Langfuse in short-lived applications
+# 在短生命周期应用中将事件刷新到 Langfuse
 langfuse.flush()
 ```
 
-### Environment variables
+### 环境变量
 
 ```bash filename=".env"
 LANGFUSE_SECRET_KEY="sk-lf-..."
@@ -60,27 +60,27 @@ LANGFUSE_HOST="https://cloud.langfuse.com"
 # LANGFUSE_HOST="https://us.cloud.langfuse.com"
 ```
 ```python
-# Initialize Langfuse handler
+# 初始化 Langfuse handler
 from langfuse.langchain import CallbackHandler
 langfuse_handler = CallbackHandler()
 
-# Your LangChain code
+# 你的 LangChain 代码
 
-# Add Langfuse handler as callback (classic and LCEL)
+# 将 Langfuse handler 添加为 callback（classic 和 LCEL）
 chain.invoke({"input": "<user_input>"}, config={"callbacks": [langfuse_handler]})
 ```
 
-To see how to use this integration together with other Langfuse features, check out [this end-to-end example](https://langfuse.com/docs/integrations/langchain/example-python).
+若想了解如何将此集成与其他 Langfuse 功能一起使用，请查看[这个端到端示例](https://langfuse.com/docs/integrations/langchain/example-python)。
 
-## Tracing LangGraph
+## 跟踪 LangGraph
 
-This part demonstrates how [Langfuse](https://langfuse.com/docs) helps to debug, analyze, and iterate on your LangGraph application using the [LangChain integration](https://langfuse.com/docs/integrations/langchain/tracing).
+本部分演示 [Langfuse](https://langfuse.com/docs) 如何通过 [LangChain 集成](https://langfuse.com/docs/integrations/langchain/tracing)，帮助你调试、分析并迭代 LangGraph 应用。
 
-### Initialize langfuse
+### 初始化 langfuse
 
-**Note:** You need to run at least Python 3.11 ([GitHub Issue](https://github.com/langfuse/langfuse/issues/1926)).
+**注意：** 你需要至少运行 Python 3.11（[GitHub Issue](https://github.com/langfuse/langfuse/issues/1926)）。
 
-Initialize the Langfuse client with your [API keys](https://langfuse.com/faq/all/where-are-langfuse-api-keys) from the project settings in the Langfuse UI and add them to your environment.
+使用 Langfuse UI 中项目设置里的 [API keys](https://langfuse.com/faq/all/where-are-langfuse-api-keys) 初始化 Langfuse 客户端，并将它们添加到你的环境中。
 
 
 ```python
@@ -92,28 +92,28 @@ pip install langchain langgraph langchain_openai
 ```python
 import os
 
-# get keys for your project from https://cloud.langfuse.com
+# 从 https://cloud.langfuse.com 获取你的项目密钥
 os.environ["LANGFUSE_PUBLIC_KEY"] = "pk-lf-***"
 os.environ["LANGFUSE_SECRET_KEY"] = "sk-lf-***"
-os.environ["LANGFUSE_HOST"] = "https://cloud.langfuse.com" # for EU data region
-# os.environ["LANGFUSE_HOST"] = "https://us.cloud.langfuse.com" # for US data region
+os.environ["LANGFUSE_HOST"] = "https://cloud.langfuse.com" # 用于欧盟数据区域
+# os.environ["LANGFUSE_HOST"] = "https://us.cloud.langfuse.com" # 用于美国数据区域
 
-# your openai key
+# 你的 openai 密钥
 os.environ["OPENAI_API_KEY"] = "***"
 ```
 
-### Simple chat app with LangGraph
+### 使用 LangGraph 构建简单聊天应用
 
-**What we will do in this section:**
+**本节我们将做什么：**
 
-*   Build a support chatbot in LangGraph that can answer common questions
-*   Tracing the chatbot's input and output using Langfuse
+*   在 LangGraph 中构建一个支持聊天机器人，用于回答常见问题
+*   使用 Langfuse 跟踪聊天机器人的输入和输出
 
-We will start with a basic chatbot and build a more advanced multi agent setup in the next section, introducing key LangGraph concepts along the way.
+我们将从一个基础聊天机器人开始，并在下一节构建一个更高级的多 Agent 设置，同时介绍关键的 LangGraph 概念。
 
-#### Create Agent
+#### 创建 Agent
 
-Start by creating a `StateGraph`. A `StateGraph` object defines our chatbot's structure as a state machine. We will add nodes to represent the LLM and functions the chatbot can call, and edges to specify how the bot transitions between these functions.
+首先创建一个 `StateGraph`。`StateGraph` 对象将我们的聊天机器人结构定义为一个状态机。我们会添加节点来表示 LLM 以及聊天机器人可以调用的函数，并添加边来指定机器人如何在这些函数之间转换。
 
 
 ```python
@@ -127,57 +127,57 @@ from langgraph.graph import StateGraph
 from langgraph.graph.message import add_messages
 
 class State(TypedDict):
-    # Messages have the type "list". The `add_messages` function in the annotation defines how this state key should be updated
-    # (in this case, it appends messages to the list, rather than overwriting them)
+    # Messages 的类型是 "list"。注解中的 `add_messages` 函数定义了应如何更新这个状态键
+    # （在本例中，它会将消息追加到列表中，而不是覆盖它们）
     messages: Annotated[list, add_messages]
 
 graph_builder = StateGraph(State)
 
 llm = ChatOpenAI(model = "gpt-5.4", temperature = 0.2)
 
-# The chatbot node function takes the current State as input and returns an updated messages list. This is the basic pattern for all LangGraph node functions.
+# 聊天机器人节点函数以当前 State 作为输入，并返回更新后的 messages 列表。这是所有 LangGraph 节点函数的基本模式。
 def chatbot(state: State):
     return {"messages": [llm.invoke(state["messages"])]}
 
-# Add a "chatbot" node. Nodes represent units of work. They are typically regular python functions.
+# 添加一个 "chatbot" 节点。节点表示工作单元。它们通常是普通的 python 函数。
 graph_builder.add_node("chatbot", chatbot)
 
-# Add an entry point. This tells our graph where to start its work each time we run it.
+# 添加入口点。这会告诉我们的图每次运行时从哪里开始执行。
 graph_builder.set_entry_point("chatbot")
 
-# Set a finish point. This instructs the graph "any time this node is run, you can exit."
+# 设置结束点。这会指示图：“每当运行到这个节点时，就可以退出。”
 graph_builder.set_finish_point("chatbot")
 
-# To be able to run our graph, call "compile()" on the graph builder. This creates a "CompiledGraph" we can use invoke on our state.
+# 为了能够运行我们的图，需要在 graph builder 上调用 "compile()"。这会创建一个 "CompiledGraph"，我们可以在 state 上使用 invoke。
 graph = graph_builder.compile()
 ```
 
-#### Add langfuse as callback to the invocation
+#### 将 langfuse 作为 callback 添加到调用中
 
-Now, we will add then [Langfuse callback handler for LangChain](https://langfuse.com/docs/integrations/langchain/tracing) to trace the steps of our application: `config={"callbacks": [langfuse_handler]}`
+现在，我们将添加 [Langfuse callback handler for LangChain](https://langfuse.com/docs/integrations/langchain/tracing) 来跟踪应用的各个步骤：`config={"callbacks": [langfuse_handler]}`
 
 
 ```python
 from langfuse.langchain import CallbackHandler
 
-# Initialize Langfuse CallbackHandler for LangChain (tracing)
+# 为 LangChain 初始化 Langfuse CallbackHandler（跟踪）
 langfuse_handler = CallbackHandler()
 
-for s in graph.stream({"messages": [HumanMessage(content = "What is Langfuse?")]},
+for s in graph.stream({"messages": [HumanMessage(content = "什么是 Langfuse？")]},
                       config={"callbacks": [langfuse_handler]}):
     print(s)
 ```
 
 ```
-{'chatbot': {'messages': [AIMessage(content='Langfuse is a tool designed to help developers monitor and observe the performance of their Large Language Model (LLM) applications. It provides detailed insights into how these applications are functioning, allowing for better debugging, optimization, and overall management. Langfuse offers features such as tracking key metrics, visualizing data, and identifying potential issues in real-time, making it easier for developers to maintain and improve their LLM-based solutions.', response_metadata={'token_usage': {'completion_tokens': 86, 'prompt_tokens': 13, 'total_tokens': 99}, 'model_name': 'gpt-4o-2024-05-13', 'system_fingerprint': 'fp_400f27fa1f', 'finish_reason': 'stop', 'logprobs': None}, id='run-9a0c97cb-ccfe-463e-902c-5a5900b796b4-0', usage_metadata={'input_tokens': 13, 'output_tokens': 86, 'total_tokens': 99})]}}
+{'chatbot': {'messages': [AIMessage(content='Langfuse 是一个旨在帮助开发者监控和观察其大型语言模型（LLM）应用性能的工具。它可以提供关于这些应用如何运行的详细洞察，从而更好地进行调试、优化和整体管理。Langfuse 提供的功能包括跟踪关键指标、可视化数据，以及实时识别潜在问题，使开发者更容易维护和改进基于 LLM 的解决方案。', response_metadata={'token_usage': {'completion_tokens': 86, 'prompt_tokens': 13, 'total_tokens': 99}, 'model_name': 'gpt-4o-2024-05-13', 'system_fingerprint': 'fp_400f27fa1f', 'finish_reason': 'stop', 'logprobs': None}, id='run-9a0c97cb-ccfe-463e-902c-5a5900b796b4-0', usage_metadata={'input_tokens': 13, 'output_tokens': 86, 'total_tokens': 99})]}}
 ```
 
 
-#### View traces in langfuse
+#### 在 langfuse 中查看跟踪
 
-Example trace in Langfuse: https://cloud.langfuse.com/project/cloramnkj0002jz088vzn1ja4/traces/d109e148-d188-4d6e-823f-aac0864afbab
+Langfuse 中的示例跟踪：https://cloud.langfuse.com/project/cloramnkj0002jz088vzn1ja4/traces/d109e148-d188-4d6e-823f-aac0864afbab
 
-![Trace view of chat app in Langfuse](https://langfuse.com/images/cookbook/integration-langgraph/integration_langgraph_chatapp_trace.png)
+![Langfuse 中聊天应用的跟踪视图](https://langfuse.com/images/cookbook/integration-langgraph/integration_langgraph_chatapp_trace.png)
 
-- Check out the [full notebook](https://langfuse.com/docs/integrations/langchain/example-python-langgraph) to see more examples.
-- To learn how to evaluate the performance of your LangGraph application, check out the [LangGraph evaluation guide](https://langfuse.com/docs/integrations/langchain/example-langgraph-agents).
+- 查看[完整 notebook](https://langfuse.com/docs/integrations/langchain/example-python-langgraph)，了解更多示例。
+- 若想了解如何评估 LangGraph 应用的性能，请查看 [LangGraph 评估指南](https://langfuse.com/docs/integrations/langchain/example-langgraph-agents)。

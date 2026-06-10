@@ -1,11 +1,11 @@
 ---
-title: "RunloopSandbox integration"
-description: "Integrate with the RunloopSandbox sandbox backend using LangChain Python."
+title: "RunloopSandbox 集成"
+description: "使用 LangChain Python 与 RunloopSandbox 沙盒后端集成。"
 ---
 
-[Runloop](https://www.runloop.ai/) provides disposable devboxes for running code in isolated environments. See the [Runloop docs](https://docs.runloop.ai/) for signup, authentication, and platform details.
+[Runloop](https://www.runloop.ai/) 提供一次性的 devbox，用于在隔离环境中运行代码。有关注册、身份验证和平台详情，请参阅 [Runloop 文档](https://docs.runloop.ai/)。
 
-## Installation
+## 安装
 
 <CodeGroup>
 ```bash pip
@@ -17,9 +17,9 @@ uv add langchain-runloop
 ```
 </CodeGroup>
 
-## Create a sandbox backend
+## 创建沙盒后端
 
-In Python, you create the devbox using the provider SDK, then wrap it with the [deepagents backend](/oss/deepagents/backends).
+在 Python 中，你可以使用提供商 SDK 创建 devbox，然后用 [deepagents 后端](/oss/deepagents/backends)对其进行封装。
 
 ```python
 from runloop_api_client import RunloopSDK
@@ -39,7 +39,7 @@ finally:
     devbox.shutdown()
 ```
 
-## Use with Deep Agents
+## 与 Deep Agents 搭配使用
 
 ```python
 from runloop_api_client import RunloopSDK
@@ -56,20 +56,20 @@ backend = RunloopSandbox(devbox=devbox)
 
 agent = create_deep_agent(
     model=ChatAnthropic(model="claude-sonnet-4-20250514"),
-    system_prompt="You are a coding assistant with sandbox access.",
+    system_prompt="你是一个可以访问沙盒的编程助手。",
     backend=backend,
 )
 
 try:
     result = agent.invoke(
-        {"messages": [{"role": "user", "content": "Create a small Python project and run tests"}]}
+        {"messages": [{"role": "user", "content": "创建一个小型 Python 项目并运行测试"}]}
     )
 finally:
     devbox.shutdown()
 ```
 
-## Cleanup
+## 清理
 
-Always shut down devboxes when you are done to avoid ongoing resource usage.
+使用完毕后，请始终关闭 devbox，以避免持续占用资源。
 
-See also: [Sandboxes](/oss/deepagents/sandboxes).
+另请参阅：[Sandboxes](/oss/deepagents/sandboxes)。

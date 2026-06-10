@@ -1,12 +1,12 @@
 ---
-title: "Hugging Face integrations"
-description: "Integrate with Hugging Face using LangChain Python."
+title: "Hugging Face 集成"
+description: "使用 LangChain Python 与 Hugging Face 集成。"
 sidebarTitle: "Hugging Face"
 ---
 
-This page covers all LangChain integrations with [Hugging Face Hub](https://huggingface.co/) and libraries like [transformers](https://huggingface.co/docs/transformers/index), [sentence transformers](https://sbert.net/), and [datasets](https://huggingface.co/docs/datasets/index).
+本页涵盖 LangChain 与 [Hugging Face Hub](https://huggingface.co/) 以及 [transformers](https://huggingface.co/docs/transformers/index)、[sentence transformers](https://sbert.net/) 和 [datasets](https://huggingface.co/docs/datasets/index) 等库的所有集成。
 
-{/* ## Installation and setup
+{/* ## 安装和设置
 
 <CodeGroup>
     ```bash pip
@@ -18,13 +18,13 @@ This page covers all LangChain integrations with [Hugging Face Hub](https://hugg
     ```
 </CodeGroup> */}
 
-## Chat models
+## 聊天模型
 
 ### ChatHuggingFace
 
-We can use the `Hugging Face` LLM classes or directly use the `ChatHuggingFace` class.
+我们可以使用 `Hugging Face` LLM 类，也可以直接使用 `ChatHuggingFace` 类。
 
-See a [usage example](/oss/integrations/chat/huggingface).
+查看[使用示例](/oss/integrations/chat/huggingface)。
 
 ```python
 from langchain_huggingface import ChatHuggingFace
@@ -34,9 +34,9 @@ from langchain_huggingface import ChatHuggingFace
 
 ### HuggingFaceEndpoint
 
-We can use the `HuggingFaceEndpoint` class to run open source models via serverless [Inference Providers](https://huggingface.co/docs/inference-providers) or via dedicated [Inference Endpoints](https://huggingface.co/inference-endpoints/dedicated).
+我们可以使用 `HuggingFaceEndpoint` 类，通过无服务器 [Inference Providers](https://huggingface.co/docs/inference-providers) 或专用 [Inference Endpoints](https://huggingface.co/inference-endpoints/dedicated) 来运行开源模型。
 
-See a [usage example](/oss/integrations/llms/huggingface_endpoint).
+查看[使用示例](/oss/integrations/llms/huggingface_endpoint)。
 
 ```python
 from langchain_huggingface import HuggingFaceEndpoint
@@ -44,21 +44,21 @@ from langchain_huggingface import HuggingFaceEndpoint
 
 ### HuggingFacePipeline
 
-We can use the `HuggingFacePipeline` class to run open source models locally.
+我们可以使用 `HuggingFacePipeline` 类在本地运行开源模型。
 
-See a [usage example](/oss/integrations/llms/huggingface_pipelines).
+查看[使用示例](/oss/integrations/llms/huggingface_pipelines)。
 
 ```python
 from langchain_huggingface import HuggingFacePipeline
 ```
 
-## Embedding models
+## 嵌入模型
 
 ### HuggingFaceEmbeddings
 
-We can use the `HuggingFaceEmbeddings` class to run open source embedding models locally.
+我们可以使用 `HuggingFaceEmbeddings` 类在本地运行开源嵌入模型。
 
-See a [usage example](/oss/integrations/embeddings/huggingfacehub).
+查看[使用示例](/oss/integrations/embeddings/huggingfacehub)。
 
 ```python
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -66,9 +66,9 @@ from langchain_huggingface import HuggingFaceEmbeddings
 
 ### HuggingFaceEndpointEmbeddings
 
-We can use the `HuggingFaceEndpointEmbeddings` class to run open source embedding models via a dedicated [Inference Endpoint](https://huggingface.co/inference-endpoints/dedicated).
+我们可以使用 `HuggingFaceEndpointEmbeddings` 类，通过专用 [Inference Endpoint](https://huggingface.co/inference-endpoints/dedicated) 运行开源嵌入模型。
 
-See a [usage example](/oss/integrations/embeddings/huggingfacehub).
+查看[使用示例](/oss/integrations/embeddings/huggingfacehub)。
 
 ```python
 from langchain_huggingface import HuggingFaceEndpointEmbeddings
@@ -76,10 +76,10 @@ from langchain_huggingface import HuggingFaceEndpointEmbeddings
 
 ### Text Embeddings Inference (TEI)
 
-For self-hosted production serving of Sentence Transformers models, Hugging Face publishes [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference), a dedicated inference server with batching and GPU support. Point LangChain at a TEI deployment via `HuggingFaceEndpointEmbeddings` or see the dedicated [TEI integration guide](/oss/integrations/embeddings/text_embeddings_inference).
+对于 Sentence Transformers 模型的自托管生产环境服务，Hugging Face 发布了 [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference)，这是一个专用推理服务器，支持批处理和 GPU。可以通过 `HuggingFaceEndpointEmbeddings` 将 LangChain 指向 TEI 部署，或查看专门的 [TEI 集成指南](/oss/integrations/embeddings/text_embeddings_inference)。
 
-### BGE embedding models
+### BGE 嵌入模型
 
->[BGE models on Hugging Face](https://huggingface.co/BAAI) are a strong open-source embedding family from the [Beijing Academy of Artificial Intelligence (BAAI)](https://en.wikipedia.org/wiki/Beijing_Academy_of_Artificial_Intelligence).
+>[Hugging Face 上的 BGE 模型](https://huggingface.co/BAAI)是来自[北京智源人工智能研究院（BAAI）](https://en.wikipedia.org/wiki/Beijing_Academy_of_Artificial_Intelligence)的强大开源嵌入模型系列。
 
-BGE models are Sentence Transformers models, so use `HuggingFaceEmbeddings` with `encode_kwargs={"normalize_embeddings": True}`. See a [usage example](/oss/integrations/embeddings/bge_huggingface).
+BGE 模型是 Sentence Transformers 模型，因此请将 `HuggingFaceEmbeddings` 与 `encode_kwargs={"normalize_embeddings": True}` 一起使用。查看[使用示例](/oss/integrations/embeddings/bge_huggingface)。

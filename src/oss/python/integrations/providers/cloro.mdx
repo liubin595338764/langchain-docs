@@ -2,26 +2,26 @@
 title: cloro
 ---
 
-This page covers how to use the [cloro](https://cloro.dev/) monitoring APIs within LangChain.
+本页面介绍如何在 LangChain 中使用 [cloro](https://cloro.dev/) 监控 API。
 
-## Installation and setup
-- Install requirements with `pip install -U langchain-cloro`
-- Get a cloro API key from the [cloro dashboard](https://dashboard.cloro.dev/) and set it as an environment variable (`CLORO_API_KEY`)
+## 安装和设置
+- 使用 `pip install -U langchain-cloro` 安装所需依赖
+- 从 [cloro dashboard](https://dashboard.cloro.dev/) 获取 cloro API 密钥，并将其设置为环境变量（`CLORO_API_KEY`）
 
-## Tools
+## 工具
 
-cloro provides several tools for scraping AI platforms and extracting structured data. To use these tools:
+cloro 提供了多个用于抓取 AI 平台并提取结构化数据的工具。要使用这些工具：
 
 ```python
 from langchain_cloro import CloroGoogleSearch, CloroChatGPT, CloroGemini, CloroPerplexity, CloroGrok, CloroCopilot
 ```
 
-For detailed documentation and examples, see:
-- [Google Search scraper](/oss/integrations/tools/cloro#google-search-scraper)
-- [ChatGPT scraper](/oss/integrations/tools/cloro#chatgpt-scraper)
-- [Gemini scraper](/oss/integrations/tools/cloro#gemini-scraper)
-- [Perplexity scraper](/oss/integrations/tools/cloro#perplexity-scraper)
-- [Grok scraper](/oss/integrations/tools/cloro#grok-scraper)
-- [Copilot scraper](/oss/integrations/tools/cloro#copilot-scraper)
+有关详细文档和示例，请参阅：
+- [Google Search 抓取器](/oss/integrations/tools/cloro#google-search-scraper)
+- [ChatGPT 抓取器](/oss/integrations/tools/cloro#chatgpt-scraper)
+- [Gemini 抓取器](/oss/integrations/tools/cloro#gemini-scraper)
+- [Perplexity 抓取器](/oss/integrations/tools/cloro#perplexity-scraper)
+- [Grok 抓取器](/oss/integrations/tools/cloro#grok-scraper)
+- [Copilot 抓取器](/oss/integrations/tools/cloro#copilot-scraper)
 
-For more information, visit the [cloro documentation](https://docs.cloro.dev).
+如需了解更多信息，请访问 [cloro 文档](https://docs.cloro.dev)。

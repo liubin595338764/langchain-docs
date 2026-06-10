@@ -1,21 +1,21 @@
 ---
-title: "Permit integration"
-description: "Integrate with the Permit tool using LangChain Python."
+title: "Permit 集成"
+description: "使用 LangChain Python 与 Permit 工具集成。"
 ---
 
-Permit is an access control platform that provides fine-grained, real-time permission management using various models such as RBAC, ABAC, and ReBAC. It enables organizations to enforce dynamic policies across their applications, ensuring that only authorized users can access specific resources.
+Permit 是一个访问控制平台，使用 RBAC、ABAC 和 ReBAC 等多种模型提供细粒度的实时权限管理。它使组织能够在应用程序中执行动态策略，确保只有获得授权的用户才能访问特定资源。
 
-## Overview
+## 概览
 
-This package provides two LangChain tools for JWT validation and permission checking using Permit:
+此包提供了两个 LangChain 工具，用于通过 Permit 进行 JWT 验证和权限检查：
 
-* LangchainJWTValidationTool: Validates JWT tokens against a JWKS endpoint
+* LangchainJWTValidationTool：根据 JWKS 端点验证 JWT 令牌
 
-* LangchainPermissionsCheckTool: Checks user permissions using Permit
+* LangchainPermissionsCheckTool：使用 Permit 检查用户权限
 
-## Setup
+## 设置
 
-Set up the following environment variables:
+设置以下环境变量：
 
 ```bash
 PERMIT_API_KEY=your_permit_api_key
@@ -23,10 +23,10 @@ JWKS_URL=your_jwks_endpoint_url
 PERMIT_PDP_URL=your_permit_pdp_url  # Usually http://localhost:7766 for local development or your real deployment
 ```
 
-Make sure your PDP (Policy Decision Point) is running at PERMIT_PDP_URL.
-See [Permit docs](https://docs.permit.io/concepts/pdp/overview/) for details on policy setup and how to launch the PDP container.
+确保你的 PDP（Policy Decision Point，策略决策点）正在 PERMIT_PDP_URL 上运行。
+有关策略设置以及如何启动 PDP 容器的详细信息，请参阅 [Permit 文档](https://docs.permit.io/concepts/pdp/overview/)。
 
-### Credentials
+### 凭据
 
 ```bash
 PERMIT_API_KEY=
@@ -35,33 +35,33 @@ PERMIT_PDP_URL=your_pdp_url # or your deployed url
 TEST_JWT_TOKEN= # for quick test purposes
 ```
 
-It's also helpful (but not needed) to set up [LangSmith](https://smith.langchain.com) for best-in-class observability:
+设置 [LangSmith](https://smith.langchain.com) 也很有帮助（但不是必需的），可获得一流的可观测性：
 
-## Instantiation
+## 实例化
 
-### JWT validation tool
+### JWT 验证工具
 
-The JWT Validation tool verifies JWT tokens against a JWKS (JSON Web Key Set) endpoint.
+JWT 验证工具会根据 JWKS（JSON Web Key Set）端点验证 JWT 令牌。
 
 ```python
 from langchain_permit.tools import LangchainJWTValidationTool
 
-# Initialize the tool
+# 初始化工具
 jwt_validator = LangchainJWTValidationTool(
-    jwks_url=#your url endpoint
+    jwks_url=#你的 URL 端点
 )
 ```
 
-### Configuration options
+### 配置选项
 
-You can initialize the tool with either:
+你可以使用以下任一方式初始化该工具：
 
-* A JWKS URL
-* Direct JWKS JSON data
-* Environment variable (JWKS_URL)
+* JWKS URL
+* 直接提供 JWKS JSON 数据
+* 环境变量（JWKS_URL）
 
 ```python
-# Using direct JWKS JSON
+# 使用直接提供的 JWKS JSON
 jwt_validator = LangchainJWTValidationTool(
     jwks_json={
         "keys": [
@@ -75,47 +75,47 @@ jwt_validator = LangchainJWTValidationTool(
 )
 ```
 
-### Permissions check tool
+### 权限检查工具
 
-The Permissions Check tool integrates with Permit.io to verify user permissions against resources.
+权限检查工具与 Permit.io 集成，用于验证用户对资源的权限。
 
 ```python
 from permit import Permit
 from langchain_permit.tools import LangchainPermissionsCheckTool
 
-# Initialize Permit client
+# 初始化 Permit 客户端
 permit_client = Permit(
     token="your_permit_api_key",
-    pdp=# Your PDP URL
+    pdp=# 你的 PDP URL
 )
 
-# Initialize the tool
+# 初始化工具
 permissions_checker = LangchainPermissionsCheckTool(
     permit=permit_client
 )
 ```
 
-This documentation demonstrates the key features and usage patterns of both tools.
+本文档演示了这两个工具的主要功能和使用模式。
 
-## Invocation
+## 调用
 
-### [Invoke directly with args](https://docs.permit.io/)
+### [使用参数直接调用](https://docs.permit.io/)
 
-### JWT validation tool
+### JWT 验证工具
 
 ```python
-# Validate a token
+# 验证令牌
 async def validate_token():
     claims = await jwt_validator._arun(
-        "..."  # Your JWT token
+        "..."  # 你的 JWT 令牌
     )
-    print("Validated Claims:", claims)
+    print("已验证的声明:", claims)
 ```
 
-### Permissions check tool
+### 权限检查工具
 
 ```python
-# Check permissions
+# 检查权限
 async def check_user_permission():
     result = await permissions_checker._arun(
         user={
@@ -128,14 +128,14 @@ async def check_user_permission():
             "tenant": "default"
         }
     )
-    print("Permission granted:", result)
+    print("已授予权限:", result)
 ```
 
-#### Input formats
+#### 输入格式
 
-The permissions checker accepts different input formats:
+权限检查器接受不同的输入格式：
 
-1. Simple string for user (converts to user key):
+1. 用户使用简单字符串（会转换为用户 key）：
 
 ```python
 result = await permissions_checker._arun(
@@ -145,7 +145,7 @@ result = await permissions_checker._arun(
 )
 ```
 
-2. Full user object:
+2. 完整用户对象：
 
 ```python
 result = await permissions_checker._arun(
@@ -166,30 +166,30 @@ result = await permissions_checker._arun(
 )
 ```
 
-### [Invoke with ToolCall](https://docs.permit.io/)
+### [使用 ToolCall 调用](https://docs.permit.io/)
 
-(TODO)
+（TODO）
 
-## Chaining
+## 链式调用
 
-* TODO: Add user question and run cells
+* TODO：添加用户问题并运行单元格
 
-We can use our tool in a chain by first binding it to a [tool-calling model](https://docs.permit.io/) and then calling it:
+我们可以先将工具绑定到一个[支持工具调用的模型](https://docs.permit.io/)，然后调用它，从而在链中使用该工具：
 
 <ChatModelTabs customVarName="llm" />
 
-### Additional demo scripts
+### 其他演示脚本
 
-For fully runnable demos, check out the `/langchain_permit/examples/demo_scripts` folder in this [repository](https://github.com/permitio/langchain-permit). You’ll find:
+如需可完整运行的演示，请查看此[代码仓库](https://github.com/permitio/langchain-permit)中的 `/langchain_permit/examples/demo_scripts` 文件夹。你会看到：
 
-* demo_jwt_validation.py – A quick script showing how to validate JWTs using LangchainJWTValidationTool.
+* demo_jwt_validation.py – 一个快速脚本，展示如何使用 LangchainJWTValidationTool 验证 JWT。
 
-* demo_permissions_check.py – A script that performs Permit.io permission checks using LangchainPermissionsCheckTool.
+* demo_permissions_check.py – 一个使用 LangchainPermissionsCheckTool 执行 Permit.io 权限检查的脚本。
 
-Just run `python demo_jwt_validation.py` or `python demo_permissions_check.py` (after setting your environment variables) to see these tools in action.
+只需运行 `python demo_jwt_validation.py` 或 `python demo_permissions_check.py`（在设置好环境变量之后），即可查看这些工具的实际效果。
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all Permit features and configurations head to the API reference: [docs.permit.io/](https://docs.permit.io/)
+有关所有 Permit 功能和配置的详细文档，请前往 API 参考：[docs.permit.io/](https://docs.permit.io/)

@@ -1,11 +1,11 @@
 ---
-title: "AgentCoreSandbox integration"
-description: "Integrate with the AgentCoreSandbox sandbox backend using LangChain Python."
+title: "AgentCoreSandbox 集成"
+description: "使用 LangChain Python 与 AgentCoreSandbox 沙盒后端集成。"
 ---
 
-[Amazon Bedrock AgentCore Code Interpreter](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-tool.html) is a sandbox backend for [Deep Agents](https://github.com/langchain-ai/deepagents), enabling secure code execution in isolated MicroVM environments.
+[Amazon Bedrock AgentCore Code Interpreter](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-tool.html) 是 [Deep Agents](https://github.com/langchain-ai/deepagents) 的一个沙盒后端，可在隔离的 MicroVM 环境中安全执行代码。
 
-## Installation
+## 安装
 
 <CodeGroup>
 ```bash pip
@@ -17,9 +17,9 @@ uv add langchain-agentcore-codeinterpreter
 ```
 </CodeGroup>
 
-## Create a sandbox backend
+## 创建沙盒后端
 
-See the [sandboxes guide](/oss/deepagents/sandboxes) for usage, file operations, and lifecycle details.
+有关用法、文件操作和生命周期详情，请参阅[沙盒指南](/oss/deepagents/sandboxes)。
 
 ```python
 from bedrock_agentcore.tools.code_interpreter_client import CodeInterpreter
@@ -35,7 +35,7 @@ print(result.output)
 interpreter.stop()
 ```
 
-## Use with Deep Agents
+## 与 Deep Agents 一起使用
 
 ```python
 from bedrock_agentcore.tools.code_interpreter_client import CodeInterpreter
@@ -51,20 +51,20 @@ backend = AgentCoreSandbox(interpreter=interpreter)
 
 agent = create_deep_agent(
     model=ChatAnthropic(model="claude-sonnet-4-20250514"),
-    system_prompt="You are a coding assistant with sandbox access.",
+    system_prompt="你是一个可以访问沙盒的编程助手。",
     backend=backend,
 )
 
 try:
     result = agent.invoke(
-        {"messages": [{"role": "user", "content": "Write and run a Python script"}]}
+        {"messages": [{"role": "user", "content": "编写并运行一个 Python 脚本"}]}
     )
 finally:
     interpreter.stop()
 ```
 
-## Cleanup
+## 清理
 
-Always stop the interpreter when you are done to release resources.
+使用完成后，请务必停止解释器以释放资源。
 
-See also: [Sandboxes](/oss/deepagents/sandboxes).
+另请参阅：[沙盒](/oss/deepagents/sandboxes)。

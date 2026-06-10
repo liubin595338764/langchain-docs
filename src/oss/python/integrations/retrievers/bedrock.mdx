@@ -1,42 +1,42 @@
 ---
-title: "Bedrock (knowledge bases) integration"
-description: "Integrate with the Bedrock (knowledge bases) retriever using LangChain Python."
+title: "Bedrock（知识库）集成"
+description: "使用 LangChain Python 与 Bedrock（知识库）检索器集成。"
 ---
 
-This guide will help you get started with the AWS Knowledge Bases [retriever](/oss/langchain/retrieval).
+本指南将帮助你开始使用 AWS Knowledge Bases [检索器](/oss/langchain/retrieval)。
 
-[Knowledge Bases for Amazon Bedrock](https://aws.amazon.com/bedrock/knowledge-bases/) is an Amazon Web Services (AWS) offering which lets you quickly build RAG applications by using your private data to customize FM response.
+[Knowledge Bases for Amazon Bedrock](https://aws.amazon.com/bedrock/knowledge-bases/) 是 Amazon Web Services（AWS）提供的一项服务，可让你使用私有数据来定制 FM 响应，从而快速构建 RAG 应用。
 
-Implementing `RAG` requires organizations to perform several cumbersome steps to convert data into embeddings (vectors), store the embeddings in a specialized vector database, and build custom integrations into the database to search and retrieve text relevant to the user’s query. This can be time-consuming and inefficient.
+实现 `RAG` 需要组织执行多个繁琐步骤：将数据转换为嵌入（向量）、将嵌入存储到专用的向量数据库中，并构建与数据库的自定义集成，以搜索和检索与用户查询相关的文本。这可能既耗时又低效。
 
-With `Knowledge Bases for Amazon Bedrock`, simply point to the location of your data in `Amazon S3`, and `Knowledge Bases for Amazon Bedrock` takes care of the entire ingestion workflow into your vector database. If you do not have an existing vector database, Amazon Bedrock creates an Amazon OpenSearch Serverless vector store for you. For retrievals, use the LangChain - Amazon Bedrock integration via the Retrieve API to retrieve relevant results for a user query from knowledge bases.
+使用 `Knowledge Bases for Amazon Bedrock` 时，只需指向你在 `Amazon S3` 中的数据位置，`Knowledge Bases for Amazon Bedrock` 就会负责将数据摄取到向量数据库中的整个工作流程。如果你没有现有的向量数据库，Amazon Bedrock 会为你创建一个 Amazon OpenSearch Serverless 向量存储。对于检索，可以通过 Retrieve API 使用 LangChain - Amazon Bedrock 集成，从知识库中检索与用户查询相关的结果。
 
-### Integration details
+### 集成详情
 
 <ItemTable category="document_retrievers" item="AmazonKnowledgeBasesRetriever" />
 
-## Setup
+## 设置
 
-Knowledge Bases can be configured through [AWS Console](https://aws.amazon.com/console/) or by using [AWS SDKs](https://aws.amazon.com/developer/tools/). We will need the `knowledge_base_id` to instantiate the retriever.
+知识库可以通过 [AWS Console](https://aws.amazon.com/console/) 或使用 [AWS SDKs](https://aws.amazon.com/developer/tools/) 进行配置。我们需要 `knowledge_base_id` 来实例化检索器。
 
-If you want to get automated tracing from individual queries, you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果你想从单个查询中获取自动追踪，也可以取消下面的注释来设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```python
-os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
+os.environ["LANGSMITH_API_KEY"] = getpass.getpass("输入你的 LangSmith API 密钥：")
 os.environ["LANGSMITH_TRACING"] = "true"
 ```
 
-### Installation
+### 安装
 
-This retriever lives in the `langchain-aws` package:
+此检索器位于 `langchain-aws` 包中：
 
 ```python
 pip install -qU langchain-aws
 ```
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our retriever:
+现在我们可以实例化检索器：
 
 ```python
 from langchain_aws.retrievers import AmazonKnowledgeBasesRetriever
@@ -47,15 +47,15 @@ retriever = AmazonKnowledgeBasesRetriever(
 )
 ```
 
-## Usage
+## 用法
 
 ```python
-query = "What did the president say about Ketanji Brown?"
+query = "总统关于 Ketanji Brown 说了什么？"
 
 retriever.invoke(query)
 ```
 
-## Use within a chain
+## 在链中使用
 
 ```python
 from botocore.client import Config
@@ -75,6 +75,6 @@ qa(query)
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `AmazonKnowledgeBasesRetriever` features and configurations head to the [API reference](https://reference.langchain.com/python/langchain-aws/retrievers/bedrock/AmazonKnowledgeBasesRetriever).
+有关所有 `AmazonKnowledgeBasesRetriever` 功能和配置的详细文档，请前往 [API 参考](https://reference.langchain.com/python/langchain-aws/retrievers/bedrock/AmazonKnowledgeBasesRetriever)。

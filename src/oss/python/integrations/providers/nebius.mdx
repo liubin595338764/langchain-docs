@@ -1,15 +1,15 @@
 ---
-title: "Nebius integrations"
-description: "Integrate with Nebius using LangChain Python."
+title: "Nebius 集成"
+description: "使用 LangChain Python 与 Nebius 集成。"
 ---
 
-All functionality related to Nebius Token Factory
+与 Nebius Token Factory 相关的所有功能
 
->[Nebius Token Factory](https://tokenfactory.nebius.com/) provides API access to a wide range of state-of-the-art large language models and embedding models for various use cases.
+>[Nebius Token Factory](https://tokenfactory.nebius.com/) 提供 API，可访问多种先进的大语言模型和嵌入模型，适用于各种使用场景。
 
-## Installation and setup
+## 安装和设置
 
-The Nebius integration can be installed via pip:
+Nebius 集成可以通过 pip 安装：
 
 <CodeGroup>
 ```bash pip
@@ -21,107 +21,107 @@ uv add langchain-nebius
 ```
 </CodeGroup>
 
-To use Nebius Token Factory, you'll need an API key which you can obtain from [Nebius Token Factory](https://tokenfactory.nebius.com/). The API key can be passed as an initialization parameter `api_key` or set as the environment variable `NEBIUS_API_KEY`.
+要使用 Nebius Token Factory，你需要一个 API 密钥，可以从 [Nebius Token Factory](https://tokenfactory.nebius.com/) 获取。API 密钥可以作为初始化参数 `api_key` 传入，也可以设置为环境变量 `NEBIUS_API_KEY`。
 
 ```python
 import os
 os.environ["NEBIUS_API_KEY"] = "YOUR-NEBIUS-API-KEY"
 ```
 
-### Available models
+### 可用模型
 
-The full list of supported models can be found in the [Nebius Token Factory Models Page](https://tokenfactory.nebius.com/models).
+支持的完整模型列表可在 [Nebius Token Factory 模型页面](https://tokenfactory.nebius.com/models)中找到。
 
 
-## Chat models
+## 聊天模型
 
 ### ChatNebius
 
-The `ChatNebius` class allows you to interact with Nebius Token Factory's chat models.
+`ChatNebius` 类允许你与 Nebius Token Factory 的聊天模型进行交互。
 
-See a [usage example](/oss/integrations/chat/nebius).
+请参阅[用法示例](/oss/integrations/chat/nebius)。
 
 ```python
 from langchain_nebius import ChatNebius
 
-# Initialize the chat model
+# 初始化聊天模型
 chat = ChatNebius(
-    model="moonshotai/Kimi-K2.5",  # Choose from available models
+    model="moonshotai/Kimi-K2.5",  # 从可用模型中选择
     temperature=0.6,
     top_p=0.95
 )
 ```
 
-## Embedding models
+## 嵌入模型
 
 ### NebiusEmbeddings
 
-The `NebiusEmbeddings` class allows you to generate vector embeddings using Nebius Token Factory's embedding models.
+`NebiusEmbeddings` 类允许你使用 Nebius Token Factory 的嵌入模型生成向量嵌入。
 
-See a [usage example](/oss/integrations/embeddings/nebius).
+请参阅[用法示例](/oss/integrations/embeddings/nebius)。
 
 ```python
 from langchain_nebius import NebiusEmbeddings
 
-# Initialize embeddings
+# 初始化嵌入
 embeddings = NebiusEmbeddings(
-    model="Qwen/Qwen3-Embedding-8B"  # Default embedding model
+    model="Qwen/Qwen3-Embedding-8B"  # 默认嵌入模型
 )
 ```
 
-## Retrievers
+## 检索器
 
 ### NebiusRetriever
 
-The `NebiusRetriever` enables efficient similarity search using embeddings from Nebius Token Factory. It leverages high-quality embedding models to enable semantic search over documents.
+`NebiusRetriever` 可以使用来自 Nebius Token Factory 的嵌入进行高效的相似度搜索。它利用高质量的嵌入模型，在文档上实现语义搜索。
 
-See a [usage example](/oss/integrations/retrievers/nebius).
+请参阅[用法示例](/oss/integrations/retrievers/nebius)。
 
 ```python
 from langchain_core.documents import Document
 from langchain_nebius import NebiusEmbeddings, NebiusRetriever
 
-# Create sample documents
+# 创建示例文档
 docs = [
-    Document(page_content="Paris is the capital of France"),
-    Document(page_content="Berlin is the capital of Germany"),
+    Document(page_content="巴黎是法国的首都"),
+    Document(page_content="柏林是德国的首都"),
 ]
 
-# Initialize embeddings
+# 初始化嵌入
 embeddings = NebiusEmbeddings()
 
-# Create retriever
+# 创建检索器
 retriever = NebiusRetriever(
     embeddings=embeddings,
     docs=docs,
-    k=2  # Number of documents to return
+    k=2  # 要返回的文档数量
 )
 ```
 
-## Tools
+## 工具
 
 ### NebiusRetrievalTool
 
-The `NebiusRetrievalTool` allows you to create a tool for agents based on the NebiusRetriever.
+`NebiusRetrievalTool` 允许你基于 NebiusRetriever 为代理创建一个工具。
 
 ```python
 from langchain_nebius import NebiusEmbeddings, NebiusRetriever, NebiusRetrievalTool
 from langchain_core.documents import Document
 
-# Create sample documents
+# 创建示例文档
 docs = [
-    Document(page_content="Paris is the capital of France and has the Eiffel Tower"),
-    Document(page_content="Berlin is the capital of Germany and has the Brandenburg Gate"),
+    Document(page_content="巴黎是法国的首都，并且有埃菲尔铁塔"),
+    Document(page_content="柏林是德国的首都，并且有勃兰登堡门"),
 ]
 
-# Create embeddings and retriever
+# 创建嵌入和检索器
 embeddings = NebiusEmbeddings()
 retriever = NebiusRetriever(embeddings=embeddings, docs=docs)
 
-# Create retrieval tool
+# 创建检索工具
 tool = NebiusRetrievalTool(
     retriever=retriever,
     name="nebius_search",
-    description="Search for information about European capitals"
+    description="搜索有关欧洲首都的信息"
 )
 ```

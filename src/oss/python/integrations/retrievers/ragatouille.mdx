@@ -1,33 +1,33 @@
 ---
-title: "Ragatouille integration"
-description: "Integrate with the Ragatouille retriever using LangChain Python."
+title: "Ragatouille 集成"
+description: "使用 LangChain Python 与 Ragatouille 检索器集成。"
 ---
 
->[RAGatouille](https://github.com/bclavie/RAGatouille) makes it as simple as can be to use `ColBERT`!
+>[RAGatouille](https://github.com/bclavie/RAGatouille) 让使用 `ColBERT` 变得尽可能简单！
 >
->[ColBERT](https://github.com/stanford-futuredata/ColBERT) is a fast and accurate retrieval model, enabling scalable BERT-based search over large text collections in tens of milliseconds.
+>[ColBERT](https://github.com/stanford-futuredata/ColBERT) 是一种快速且准确的检索模型，可以在数十毫秒内对大型文本集合进行可扩展的、基于 BERT 的搜索。
 >
->See the [ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction](https://arxiv.org/abs/2112.01488) paper.
+>请参阅论文 [ColBERTv2: Effective and Efficient Retrieval via Lightweight Late Interaction](https://arxiv.org/abs/2112.01488)。
 
-We can use this as a [retriever](/oss/langchain/retrieval). It will show functionality specific to this integration. After going through, it may be useful to explore [relevant use-case pages](/oss/langchain/rag) to learn how to use this vector store as part of a larger chain.
+我们可以将它用作[检索器](/oss/langchain/retrieval)。这里将展示此集成特有的功能。阅读完之后，你可能会想继续浏览[相关用例页面](/oss/langchain/rag)，了解如何将这个向量存储作为更大链的一部分来使用。
 
-This page covers how to use [RAGatouille](https://github.com/bclavie/RAGatouille) as a retriever in a LangChain chain.
+本页介绍如何在 LangChain 链中将 [RAGatouille](https://github.com/bclavie/RAGatouille) 用作检索器。
 
 > [!WARNING]
-> This integration works when using a ragatouille version less than 0.0.10
-> If you want to use `ColBERT`, you can use [Pylate](https://lightonai.github.io/pylate/) - Checkout the usage [example](https://huggingface.co/LiquidAI/LFM2-ColBERT-350M).
+> 此集成适用于 ragatouille 版本低于 0.0.10 的情况
+> 如果你想使用 `ColBERT`，可以使用 [Pylate](https://lightonai.github.io/pylate/)——查看其用法[示例](https://huggingface.co/LiquidAI/LFM2-ColBERT-350M)。
 
-## Setup
+## 设置
 
-The integration lives in the `ragatouille` package.
+该集成位于 `ragatouille` 包中。
 
 ```bash
 pip install -U ragatouille
 ```
 
-## Usage
+## 用法
 
-This example is taken from their documentation
+此示例取自他们的文档
 
 ```python
 from ragatouille import RAGPretrainedModel
@@ -41,15 +41,15 @@ import requests
 
 def get_wikipedia_page(title: str):
     """
-    Retrieve the full text content of a Wikipedia page.
+    获取维基百科页面的完整文本内容。
 
-    :param title: str - Title of the Wikipedia page.
-    :return: str - Full text content of the page as raw string.
+    :param title: str - 维基百科页面的标题。
+    :return: str - 页面完整文本内容，以原始字符串形式返回。
     """
-    # Wikipedia API endpoint
+    # Wikipedia API 端点
     URL = "https://en.wikipedia.org/w/api.php"
 
-    # Parameters for the API request
+    # API 请求参数
     params = {
         "action": "query",
         "format": "json",
@@ -58,13 +58,13 @@ def get_wikipedia_page(title: str):
         "explaintext": True,
     }
 
-    # Custom User-Agent header to comply with Wikipedia's best practices
+    # 自定义 User-Agent 请求头，以符合 Wikipedia 的最佳实践
     headers = {"User-Agent": "RAGatouille_tutorial/0.0.1 (ben@clavie.eu)"}
 
     response = requests.get(URL, params=params, headers=headers)
     data = response.json()
 
-    # Extracting page content
+    # 提取页面内容
     page = next(iter(data["query"]["pages"].values()))
     return page["extract"] if "extract" in page else None
 ```
@@ -155,7 +155,7 @@ Done indexing!
 ```
 
 ```python
-results = RAG.search(query="What animation studio did Miyazaki found?", k=3)
+results = RAG.search(query="宫崎骏创办了哪家动画工作室？", k=3)
 ```
 
 ```text
@@ -218,14 +218,14 @@ results
   'rank': 3}]
 ```
 
-We can then convert easily to a LangChain retriever! We can pass in any kwargs we want when creating (like `k`)
+然后我们可以很轻松地将它转换为 LangChain 检索器！创建时可以传入任意想要的 kwargs（比如 `k`）
 
 ```python
 retriever = RAG.as_langchain_retriever(k=3)
 ```
 
 ```python
-retriever.invoke("What animation studio did Miyazaki found?")
+retriever.invoke("宫崎骏创办了哪家动画工作室？")
 ```
 
 ```text
@@ -234,14 +234,14 @@ retriever.invoke("What animation studio did Miyazaki found?")
 ```
 
 ```python
-[Document(page_content='In April 1984, Miyazaki opened his own office in Suginami Ward, naming it Nibariki.\n\n\n=== Studio Ghibli ===\n\n\n==== Early films (1985–1996) ====\nIn June 1985, Miyazaki, Takahata, Tokuma and Suzuki founded the animation production company Studio Ghibli, with funding from Tokuma Shoten. Studio Ghibli\'s first film, Laputa: Castle in the Sky (1986), employed the same production crew of Nausicaä. Miyazaki\'s designs for the film\'s setting were inspired by Greek architecture and "European urbanistic templates".'),
- Document(page_content='Hayao Miyazaki (宮崎 駿 or 宮﨑 駿, Miyazaki Hayao, [mijaꜜzaki hajao]; born January 5, 1941) is a Japanese animator, filmmaker, and manga artist. A co-founder of Studio Ghibli, he has attained international acclaim as a masterful storyteller and creator of Japanese animated feature films, and is widely regarded as one of the most accomplished filmmakers in the history of animation.\nBorn in Tokyo City in the Empire of Japan, Miyazaki expressed interest in manga and animation from an early age, and he joined Toei Animation in 1963. During his early years at Toei Animation he worked as an in-between artist and later collaborated with director Isao Takahata.'),
- Document(page_content='Glen Keane said Miyazaki is a "huge influence" on Walt Disney Animation Studios and has been "part of our heritage" ever since The Rescuers Down Under (1990). The Disney Renaissance era was also prompted by competition with the development of Miyazaki\'s films. Artists from Pixar and Aardman Studios signed a tribute stating, "You\'re our inspiration, Miyazaki-san!"')]
+[Document(page_content='1984 年 4 月，宫崎骏在杉并区开设了自己的办公室，并将其命名为 Nibariki。\n\n\n=== 吉卜力工作室 ===\n\n\n==== 早期电影（1985–1996）====\n1985 年 6 月，宫崎骏、高畑、德间和铃木在德间书店的资助下创立了动画制作公司吉卜力工作室。吉卜力工作室的第一部电影《天空之城》（1986）沿用了《风之谷》的同一制作团队。宫崎骏对影片场景的设计灵感来自希腊建筑和“欧洲城市主义模板”。'),
+ Document(page_content='宫崎骏（宮崎 駿 或 宮﨑 駿，Miyazaki Hayao，[mijaꜜzaki hajao]；1941 年 1 月 5 日出生）是一位日本动画师、电影制作人和漫画家。作为吉卜力工作室的联合创始人，他以杰出的叙事能力和日本动画长片创作者身份获得国际赞誉，并被广泛认为是动画史上最有成就的电影制作人之一。\n宫崎骏出生于日本帝国时期的东京市，从小就对漫画和动画表现出兴趣，并于 1963 年加入东映动画。在东映动画早期，他担任中间画师，后来与导演高畑勋合作。'),
+ Document(page_content='格兰·基恩表示，宫崎骏对华特迪士尼动画工作室产生了“巨大影响”，自《救难小英雄澳洲历险记》（1990）以来，他一直是“我们传统的一部分”。迪士尼复兴时期也受到与宫崎骏电影发展竞争的推动。皮克斯和阿德曼工作室的艺术家们签署了一份致敬声明，写道：“你是我们的灵感来源，宫崎骏先生！”')]
 ```
 
-## Chaining
+## 链式调用
 
-We can easily combine this retriever in to a chain.
+我们可以很轻松地将这个检索器组合进链中。
 
 ```python
 from langchain_classic.chains import create_retrieval_chain
@@ -250,13 +250,13 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
 prompt = ChatPromptTemplate.from_template(
-    """Answer the following question based only on the provided context:
+    """仅根据提供的上下文回答以下问题：
 
 <context>
 {context}
 </context>
 
-Question: {input}"""
+问题：{input}"""
 )
 
 llm = ChatOpenAI()
@@ -266,7 +266,7 @@ retrieval_chain = create_retrieval_chain(retriever, document_chain)
 ```
 
 ```python
-retrieval_chain.invoke({"input": "What animation studio did Miyazaki found?"})
+retrieval_chain.invoke({"input": "宫崎骏创办了哪家动画工作室？"})
 ```
 
 ```text
@@ -283,7 +283,7 @@ retrieval_chain.invoke({"input": "What animation studio did Miyazaki found?"})
 ```
 
 ```python
-for s in retrieval_chain.stream({"input": "What animation studio did Miyazaki found?"}):
+for s in retrieval_chain.stream({"input": "宫崎骏创办了哪家动画工作室？"}):
     print(s.get("answer", ""), end="")
 ```
 

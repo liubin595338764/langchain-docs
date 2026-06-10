@@ -1,24 +1,24 @@
 ---
-title: "Intel's visual data management system (VDMS) integration"
-description: "Integrate with the Intel's visual data management system (VDMS) vector store using LangChain Python."
+title: "Intel 视觉数据管理系统（VDMS）集成"
+description: "使用 LangChain Python 集成 Intel 视觉数据管理系统（VDMS）向量存储。"
 ---
 
-This notebook covers how to get started with VDMS as a vector store.
+本笔记本介绍如何开始使用 VDMS 作为向量存储。
 
->Intel's [Visual Data Management System (VDMS)](https://github.com/IntelLabs/vdms) is a storage solution for efficient access of big-”visual”-data that aims to achieve cloud scale by searching for relevant visual data via visual metadata stored as a graph and enabling machine friendly enhancements to visual data for faster access. VDMS is licensed under MIT. For more information on `VDMS`, visit [the VDMS wiki](https://github.com/IntelLabs/vdms/wiki).
+>Intel 的 [Visual Data Management System (VDMS)](https://github.com/IntelLabs/vdms) 是一种存储解决方案，用于高效访问大规模“视觉”数据。它旨在通过搜索以图形式存储的视觉元数据来查找相关视觉数据，并支持对视觉数据进行更适合机器处理的增强，从而实现更快访问并达到云规模。VDMS 基于 MIT 许可证发布。有关 `VDMS` 的更多信息，请访问 [VDMS wiki](https://github.com/IntelLabs/vdms/wiki)。
 
-VDMS supports:
+VDMS 支持：
 
-* K nearest neighbor search
-* Euclidean distance (L2) and inner product (IP)
-* Libraries for indexing and computing distances: FaissFlat (Default), FaissHNSWFlat, FaissIVFFlat, Flinng, TileDBDense, TileDBSparse
-* Embeddings for text, images, and video
-* Vector and metadata searches
+* K 近邻搜索
+* 欧氏距离（L2）和内积（IP）
+* 用于索引和计算距离的库：FaissFlat（默认）、FaissHNSWFlat、FaissIVFFlat、Flinng、TileDBDense、TileDBSparse
+* 文本、图像和视频的嵌入
+* 向量和元数据搜索
 
-## Setup
+## 设置
 
-To access VDMS vector stores you'll need to install the `langchain-vdms` integration package and deploy a VDMS server via the publicly available Docker image.
-For simplicity, this notebook will deploy a VDMS server on local host using port 55555.
+要访问 VDMS 向量存储，你需要安装 `langchain-vdms` 集成包，并通过公开可用的 Docker 镜像部署 VDMS 服务器。
+为简单起见，本笔记本将在本地主机上使用端口 55555 部署 VDMS 服务器。
 
 ```python
 pip install -qU "langchain-vdms>=0.1.3"
@@ -26,20 +26,20 @@ pip install -qU "langchain-vdms>=0.1.3"
 !sleep 5
 ```
 
-### Credentials
+### 凭证
 
-You can use `VDMS` without any credentials.
+你可以在没有任何凭证的情况下使用 `VDMS`。
 
-To enable automated tracing of your model calls, set your [LangSmith](/langsmith/home) API key:
+要启用对模型调用的自动追踪，请设置你的 [LangSmith](/langsmith/home) API 密钥：
 
 ```python
-os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
+os.environ["LANGSMITH_API_KEY"] = getpass.getpass("请输入你的 LangSmith API 密钥：")
 os.environ["LANGSMITH_TRACING"] = "true"
 ```
 
-## Initialization
+## 初始化
 
-Use the VDMS Client to connect to a VDMS vectorstore using FAISS IndexFlat indexing (default) and Euclidean distance (default) as the distance metric for similarity search.
+使用 VDMS Client 连接到 VDMS 向量存储，其中使用 FAISS IndexFlat 索引（默认），并使用欧氏距离（默认）作为相似性搜索的距离度量。
 
 <EmbeddingTabs/>
 
@@ -69,9 +69,9 @@ vector_store = VDMS(
 )
 ```
 
-## Manage vector store
+## 管理向量存储
 
-### Add items to vector store
+### 向向量存储添加项目
 
 ```python
 import logging
@@ -82,61 +82,61 @@ logging.getLogger("langchain_vdms.vectorstores").setLevel(logging.INFO)
 from langchain_core.documents import Document
 
 document_1 = Document(
-    page_content="I had chocolate chip pancakes and scrambled eggs for breakfast this morning.",
+    page_content="今天早上我早餐吃了巧克力豆煎饼和炒鸡蛋。",
     metadata={"source": "tweet"},
     id=1,
 )
 
 document_2 = Document(
-    page_content="The weather forecast for tomorrow is cloudy and overcast, with a high of 62 degrees.",
+    page_content="明天的天气预报是多云且阴天，最高气温为 62 度。",
     metadata={"source": "news"},
     id=2,
 )
 
 document_3 = Document(
-    page_content="Building an exciting new project with LangChain - come check it out!",
+    page_content="正在用 LangChain 构建一个令人兴奋的新项目——快来看看！",
     metadata={"source": "tweet"},
     id=3,
 )
 
 document_4 = Document(
-    page_content="Robbers broke into the city bank and stole $1 million in cash.",
+    page_content="劫匪闯入城市银行，偷走了 100 万美元现金。",
     metadata={"source": "news"},
     id=4,
 )
 
 document_5 = Document(
-    page_content="Wow! That was an amazing movie. I can't wait to see it again.",
+    page_content="哇！那真是一部精彩的电影。我迫不及待想再看一遍。",
     metadata={"source": "tweet"},
     id=5,
 )
 
 document_6 = Document(
-    page_content="Is the new iPhone worth the price? Read this review to find out.",
+    page_content="新款 iPhone 值得这个价格吗？阅读这篇评测来找答案。",
     metadata={"source": "website"},
     id=6,
 )
 
 document_7 = Document(
-    page_content="The top 10 soccer players in the world right now.",
+    page_content="当今世界排名前 10 的足球运动员。",
     metadata={"source": "website"},
     id=7,
 )
 
 document_8 = Document(
-    page_content="LangGraph is the best framework for building stateful, agentic applications!",
+    page_content="LangGraph 是构建有状态、智能体应用的最佳框架！",
     metadata={"source": "tweet"},
     id=8,
 )
 
 document_9 = Document(
-    page_content="The stock market is down 500 points today due to fears of a recession.",
+    page_content="由于对经济衰退的担忧，今天股市下跌了 500 点。",
     metadata={"source": "news"},
     id=9,
 )
 
 document_10 = Document(
-    page_content="I have a bad feeling I am going to get deleted :(",
+    page_content="我有种不好的预感，我要被删除了 :(",
     metadata={"source": "tweet"},
     id=10,
 )
@@ -162,7 +162,7 @@ vector_store.add_documents(documents=documents, ids=doc_ids)
 ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']
 ```
 
-If an id is provided multiple times, `add_documents` does not check whether the ids are unique. For this reason, use `upsert` to delete existing id entries prior to adding.
+如果同一个 id 被多次提供，`add_documents` 不会检查这些 id 是否唯一。因此，请使用 `upsert` 在添加之前删除已有的 id 条目。
 
 ```python
 vector_store.upsert(documents, ids=doc_ids)
@@ -173,17 +173,17 @@ vector_store.upsert(documents, ids=doc_ids)
  'failed': []}
 ```
 
-### Update items in vector store
+### 更新向量存储中的项目
 
 ```python
 updated_document_1 = Document(
-    page_content="I had chocolate chip pancakes and fried eggs for breakfast this morning.",
+    page_content="今天早上我早餐吃了巧克力豆煎饼和煎鸡蛋。",
     metadata={"source": "tweet"},
     id=1,
 )
 
 updated_document_2 = Document(
-    page_content="The weather forecast for tomorrow is sunny and warm, with a high of 82 degrees.",
+    page_content="明天的天气预报是晴朗且温暖，最高气温为 82 度。",
     metadata={"source": "news"},
     id=2,
 )
@@ -195,7 +195,7 @@ vector_store.update_documents(
 )
 ```
 
-### Delete items from vector store
+### 从向量存储中删除项目
 
 ```python
 vector_store.delete(ids=doc_ids[-1])
@@ -205,17 +205,17 @@ vector_store.delete(ids=doc_ids[-1])
 True
 ```
 
-## Query vector store
+## 查询向量存储
 
-Once your vector store has been created and the relevant documents have been added you will most likely wish to query it during the running of your chain or agent.
+创建向量存储并添加相关文档后，你很可能希望在运行链或智能体时查询它。
 
-### Query directly
+### 直接查询
 
-Performing a simple similarity search can be done as follows:
+可以按如下方式执行简单的相似性搜索：
 
 ```python
 results = vector_store.similarity_search(
-    "LangChain provides abstractions to make working with LLMs easy",
+    "LangChain 提供抽象，让使用 LLM 变得简单",
     k=2,
     filter={"source": ["==", "tweet"]},
 )
@@ -231,11 +231,11 @@ INFO:langchain_vdms.vectorstores:VDMS similarity search took 0.0063 seconds
 * ID=8: LangGraph is the best framework for building stateful, agentic applications! [{'source': 'tweet'}]
 ```
 
-If you want to execute a similarity search and receive the corresponding scores you can run:
+如果你想执行相似性搜索并接收对应的分数，可以运行：
 
 ```python
 results = vector_store.similarity_search_with_score(
-        "Will it be hot tomorrow?", k=1, filter={"source": ["==", "news"]}
+        "明天会热吗？", k=1, filter={"source": ["==", "news"]}
 )
 for doc, score in results:
         print(f"* [SIM={score:3f}] {doc.page_content} [{doc.metadata}]")
@@ -248,11 +248,11 @@ INFO:langchain_vdms.vectorstores:VDMS similarity search took 0.0460 seconds
 * [SIM=0.753577] The weather forecast for tomorrow is sunny and warm, with a high of 82 degrees. [{'source': 'news'}]
 ```
 
-If you want to execute a similarity search using an embedding you can run:
+如果你想使用嵌入执行相似性搜索，可以运行：
 
 ```python
 results = vector_store.similarity_search_by_vector(
-    embedding=embeddings.embed_query("I love green eggs and ham!"), k=1
+    embedding=embeddings.embed_query("我喜欢绿色鸡蛋和火腿！"), k=1
 )
 for doc in results:
     print(f"* {doc.page_content} [{doc.metadata}]")
@@ -265,16 +265,16 @@ INFO:langchain_vdms.vectorstores:VDMS similarity search took 0.0044 seconds
 * The weather forecast for tomorrow is sunny and warm, with a high of 82 degrees. [{'source': 'news'}]
 ```
 
-### Query by turning into retriever
+### 通过转换为检索器进行查询
 
-You can also transform the vector store into a retriever for easier usage in your chains.
+你也可以将向量存储转换为检索器，以便在链中更轻松地使用。
 
 ```python
 retriever = vector_store.as_retriever(
         search_type="similarity",
         search_kwargs={"k": 3},
 )
-results = retriever.invoke("Stealing from the bank is a crime")
+results = retriever.invoke("从银行偷东西是一种犯罪")
 for doc in results:
     print(f"* {doc.page_content} [{doc.metadata}]")
 ```
@@ -296,7 +296,7 @@ retriever = vector_store.as_retriever(
         "score_threshold": 0.0,  # >= score_threshold
     },
 )
-results = retriever.invoke("Stealing from the bank is a crime")
+results = retriever.invoke("从银行偷东西是一种犯罪")
 for doc in results:
     print(f"* {doc.page_content} [{doc.metadata}]")
 ```
@@ -314,7 +314,7 @@ retriever = vector_store.as_retriever(
         search_kwargs={"k": 1, "fetch_k": 10},
 )
 results = retriever.invoke(
-        "Stealing from the bank is a crime", filter={"source": ["==", "news"]}
+        "从银行偷东西是一种犯罪", filter={"source": ["==", "news"]}
 )
 for doc in results:
     print(f"* {doc.page_content} [{doc.metadata}]")
@@ -327,16 +327,16 @@ INFO:langchain_vdms.vectorstores:VDMS mmr search took 0.0042 secs
 * Robbers broke into the city bank and stole $1 million in cash. [{'source': 'news'}]
 ```
 
-### Delete collection
+### 删除集合
 
-Previously, we removed documents based on its `id`. Here, all documents are removed since no ID is provided.
+之前，我们根据文档的 `id` 删除了文档。这里，由于没有提供 ID，因此会删除所有文档。
 
 ```python
-print("Documents before deletion: ", vector_store.count())
+print("删除前的文档数量：", vector_store.count())
 
 vector_store.delete(collection_name=collection_name)
 
-print("Documents after deletion: ", vector_store.count())
+print("删除后的文档数量：", vector_store.count())
 ```
 
 ```text
@@ -344,24 +344,24 @@ Documents before deletion:  10
 Documents after deletion:  0
 ```
 
-## Usage for retrieval-augmented generation
+## 用于检索增强生成的用法
 
-For guides on how to use this vector store for retrieval-augmented generation (RAG), see the following sections:
+有关如何将此向量存储用于检索增强生成（RAG）的指南，请参阅以下部分：
 
-- [Retrieval docs](/oss/langchain/retrieval)
-* [Multi-modal RAG using VDMS](https://github.com/langchain-ai/langchain/blob/v0.3/cookbook/multi_modal_RAG_vdms.ipynb)
-* [Visual RAG using VDMS](https://github.com/langchain-ai/langchain/blob/v0.3/cookbook/visual_RAG_vdms.ipynb)
-- [Build a RAG app with LangChain](/oss/langchain/rag)
-- [Agentic RAG](/oss/langgraph/agentic-rag)
+- [检索文档](/oss/langchain/retrieval)
+* [使用 VDMS 的多模态 RAG](https://github.com/langchain-ai/langchain/blob/v0.3/cookbook/multi_modal_RAG_vdms.ipynb)
+* [使用 VDMS 的视觉 RAG](https://github.com/langchain-ai/langchain/blob/v0.3/cookbook/visual_RAG_vdms.ipynb)
+- [使用 LangChain 构建 RAG 应用](/oss/langchain/rag)
+- [智能体式 RAG](/oss/langgraph/agentic-rag)
 
-## Similarity search using other engines
+## 使用其他引擎进行相似性搜索
 
-VDMS supports various libraries for indexing and computing distances: FaissFlat (Default), FaissHNSWFlat, FaissIVFFlat, Flinng, TileDBDense, and TileDBSparse.
-By default, the vectorstore uses FaissFlat. Below we show a few examples using the other engines.
+VDMS 支持多种用于索引和计算距离的库：FaissFlat（默认）、FaissHNSWFlat、FaissIVFFlat、Flinng、TileDBDense 和 TileDBSparse。
+默认情况下，向量存储使用 FaissFlat。下面我们展示几个使用其他引擎的示例。
 
-### Similarity search using faiss HNSWFlat and euclidean distance
+### 使用 faiss HNSWFlat 和欧氏距离进行相似性搜索
 
-Here, we add the documents to VDMS using Faiss IndexHNSWFlat indexing and L2 as the distance metric for similarity search. We search for three documents (`k=3`) related to a query and also return the score along with the document.
+这里，我们使用 Faiss IndexHNSWFlat 索引将文档添加到 VDMS，并使用 L2 作为相似性搜索的距离度量。我们搜索与查询相关的三个文档（`k=3`），并同时返回文档及其分数。
 
 ```python
 db_FaissHNSWFlat = VDMS.from_documents(
@@ -373,9 +373,9 @@ db_FaissHNSWFlat = VDMS.from_documents(
     engine="FaissHNSWFlat",
     distance_strategy="L2",
 )
-# Query
+# 查询
 k = 3
-query = "LangChain provides abstractions to make working with LLMs easy"
+query = "LangChain 提供抽象，让使用 LLM 变得简单"
 docs_with_score = db_FaissHNSWFlat.similarity_search_with_score(query, k=k, filter=None)
 
 for res, score in docs_with_score:
@@ -392,9 +392,9 @@ INFO:langchain_vdms.vectorstores:VDMS similarity search took 0.1272 seconds
 * [SIM=1.834110] Is the new iPhone worth the price? Read this review to find out. [{'source': 'website'}]
 ```
 
-### Similarity search using faiss IVFFlat and inner product (IP) Distance
+### 使用 faiss IVFFlat 和内积（IP）距离进行相似性搜索
 
-We add the documents to VDMS using Faiss IndexIVFFlat indexing and IP as the distance metric for similarity search. We search for three documents (`k=3`) related to a query and also return the score along with the document.
+我们使用 Faiss IndexIVFFlat 索引将文档添加到 VDMS，并使用 IP 作为相似性搜索的距离度量。我们搜索与查询相关的三个文档（`k=3`），并同时返回文档及其分数。
 
 ```python
 db_FaissIVFFlat = VDMS.from_documents(
@@ -408,7 +408,7 @@ db_FaissIVFFlat = VDMS.from_documents(
 )
 
 k = 3
-query = "LangChain provides abstractions to make working with LLMs easy"
+query = "LangChain 提供抽象，让使用 LLM 变得简单"
 docs_with_score = db_FaissIVFFlat.similarity_search_with_score(query, k=k, filter=None)
 for res, score in docs_with_score:
         print(f"* [SIM={score:3f}] {res.page_content} [{res.metadata}]")
@@ -424,9 +424,9 @@ INFO:langchain_vdms.vectorstores:VDMS similarity search took 0.0052 seconds
 * [SIM=0.082945] Is the new iPhone worth the price? Read this review to find out. [{'source': 'website'}]
 ```
 
-### Similarity search using FLINNG and IP distance
+### 使用 FLINNG 和 IP 距离进行相似性搜索
 
-In this section, we add the documents to VDMS using Filters to Identify Near-Neighbor Groups (FLINNG) indexing and IP as the distance metric for similarity search. We search for three documents (`k=3`) related to a query and also return the score along with the document.
+在本节中，我们使用 Filters to Identify Near-Neighbor Groups（FLINNG）索引将文档添加到 VDMS，并使用 IP 作为相似性搜索的距离度量。我们搜索与查询相关的三个文档（`k=3`），并同时返回文档及其分数。
 
 ```python
 db_Flinng = VDMS.from_documents(
@@ -438,9 +438,9 @@ db_Flinng = VDMS.from_documents(
     engine="Flinng",
     distance_strategy="IP",
 )
-# Query
+# 查询
 k = 3
-query = "LangChain provides abstractions to make working with LLMs easy"
+query = "LangChain 提供抽象，让使用 LLM 变得简单"
 docs_with_score = db_Flinng.similarity_search_with_score(query, k=k, filter=None)
 for res, score in docs_with_score:
     print(f"* [SIM={score:3f}] {res.page_content} [{res.metadata}]")
@@ -456,13 +456,13 @@ INFO:langchain_vdms.vectorstores:VDMS similarity search took 0.0042 seconds
 * [SIM=0.000000] I had chocolate chip pancakes and scrambled eggs for breakfast this morning. [{'source': 'tweet'}]
 ```
 
-## Filtering on metadata
+## 按元数据过滤
 
-It can be helpful to narrow down the collection before working with it.
+在处理集合之前，先缩小集合范围会很有帮助。
 
-For example, collections can be filtered on metadata using the `get_by_constraints` method. A dictionary is used to filter metadata. Here we retrieve the document where `langchain_id = "2"` and remove it from the vector store.
+例如，可以使用 `get_by_constraints` 方法按元数据过滤集合。这里使用字典来过滤元数据。我们在此检索 `langchain_id = "2"` 的文档，并将其从向量存储中移除。
 
-***NOTE:*** `id` was generated as additional metadata as an integer while `langchain_id` (the internal ID) is an unique string for each entry.
+***注意：*** `id` 是作为额外元数据生成的整数，而 `langchain_id`（内部 ID）是每个条目的唯一字符串。
 
 ```python
 response, response_array = db_FaissIVFFlat.get_by_constraints(
@@ -472,10 +472,10 @@ response, response_array = db_FaissIVFFlat.get_by_constraints(
         constraints={"langchain_id": ["==", "2"]},
 )
 
-# Delete id=2
+# 删除 id=2
 db_FaissIVFFlat.delete(collection_name=db_FaissIVFFlat.collection_name, ids=["2"])
 
-print("Deleted entry:")
+print("已删除的条目：")
 for doc in response:
         print(f"* ID={doc.id}: {doc.page_content} [{doc.metadata}]")
 ```
@@ -506,7 +506,7 @@ for doc in response:
 * ID=1: I had chocolate chip pancakes and scrambled eggs for breakfast this morning. [{'source': 'tweet'}]
 ```
 
-Here we use `id` to filter for a range of IDs since it is an integer.
+这里我们使用 `id` 按 ID 范围进行过滤，因为它是整数。
 
 ```python
 response, response_array = db_FaissIVFFlat.get_by_constraints(
@@ -523,7 +523,7 @@ for doc in response:
 * ID=4: Robbers broke into the city bank and stole $1 million in cash. [{'source': 'news'}]
 ```
 
-## Stop VDMS Server
+## 停止 VDMS 服务器
 
 ```python
 !docker kill vdms_vs_test_nb

@@ -1,20 +1,20 @@
 ---
-title: "Kinetica vectorstore based retriever integration"
-description: "Integrate with the Kinetica vectorstore based retriever using LangChain Python."
+title: "基于 Kinetica vectorstore 的检索器集成"
+description: "使用 LangChain Python 集成基于 Kinetica vectorstore 的检索器。"
 ---
 
 import LangchainCommunityUnmaintained from '/snippets/oss/langchain-community-unmaintained.mdx';
 
-[Kinetica](https://www.kinetica.com/) is a database with integrated support for vector similarity search.
+[Kinetica](https://www.kinetica.com/) 是一个内置支持向量相似度搜索的数据库。
 
-It supports:
+它支持：
 
-- exact and approximate nearest neighbor search
-- L2 distance, inner product, and cosine distance
+- 精确和近似最近邻搜索
+- L2 距离、内积和余弦距离
 
-This notebook shows how to use a retriever based on Kinetica vector store (`Kinetica`).
+本 notebook 展示如何使用基于 Kinetica 向量存储（`Kinetica`）的检索器。
 
-Please ensure that this connector is installed in your working environment:
+请确保此连接器已安装在你的工作环境中：
 
 <LangchainCommunityUnmaintained />
 
@@ -22,7 +22,7 @@ Please ensure that this connector is installed in your working environment:
 pip install -qU langchain-kinetica langchain-community langchain-openai
 ```
 
-We want to use `OpenAIEmbeddings` so we have to get the OpenAI API Key.
+我们想使用 `OpenAIEmbeddings`，因此需要获取 OpenAI API Key。
 
 ```python
 import getpass
@@ -31,16 +31,16 @@ import os
 from langchain_openai import OpenAIEmbeddings
 
 if "OPENAI_API_KEY" not in os.environ:
-    os.environ["OPENAI_API_KEY"] = getpass.getpass("OpenAI API Key:")
+    os.environ["OPENAI_API_KEY"] = getpass.getpass("OpenAI API 密钥：")
 
 embeddings = OpenAIEmbeddings()
 ```
 
-You must set the database connection in the following environment variables. If you are using a virtual environment you can set them in the `.env` file of the project:
+你必须在以下环境变量中设置数据库连接。如果你使用的是虚拟环境，可以在项目的 `.env` 文件中设置它们：
 
-* `KINETICA_URL`: Database connection URL (e.g. `http://localhost:9191`)
-* `KINETICA_USER`: Database user
-* `KINETICA_PASSWD`: Secure password.
+* `KINETICA_URL`：数据库连接 URL（例如 `http://localhost:9191`）
+* `KINETICA_USER`：数据库用户
+* `KINETICA_PASSWD`：安全密码。
 
 
 ```python
@@ -60,7 +60,7 @@ k_config
 KineticaSettings(kdbc=<gpudb.gpudb.GPUdb object at 0x1141e7b90>, database='langchain', table='langchain_kinetica_embeddings', metric='l2')
 ```
 
-## Create the Vectorstore
+## 创建 Vectorstore
 
 ```python
 from langchain_community.document_loaders import TextLoader
@@ -71,9 +71,9 @@ documents = loader.load()
 text_splitter = CharacterTextSplitter(chunk_size=1000, chunk_overlap=0)
 results = text_splitter.split_documents(documents)
 
-# The Kinetica Module will try to create a table with the name of the collection.
-# So, make sure that the collection name is unique and the user has the
-# permission to create a table.
+# Kinetica 模块会尝试创建一个以 collection 名称命名的表。
+# 因此，请确保 collection 名称是唯一的，并且用户拥有
+# 创建表的权限。
 
 COLLECTION_NAME = "state_of_the_union_test"
 
@@ -86,16 +86,16 @@ vectorstore = KineticaVectorstore.from_documents(
 )
 ```
 
-## Search with retriever
+## 使用检索器进行搜索
 
 
 ```python
 from langchain_core.vectorstores import VectorStoreRetriever
 
-# create retriever from the vector store
+# 从向量存储创建检索器
 retriever: VectorStoreRetriever = vectorstore.as_retriever(search_kwargs={"k": 2})
 
-results = retriever.invoke("What did the president say about Ketanji Brown Jackson")
+results = retriever.invoke("总统对 Ketanji Brown Jackson 说了什么")
 
 print(results[0].page_content)
 ```

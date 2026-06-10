@@ -1,54 +1,53 @@
 ---
-title: "Bodo DataFrames integrations"
-description: "Integrate with Bodo DataFrames using LangChain Python."
+title: "Bodo DataFrames 集成"
+description: "使用 LangChain Python 与 Bodo DataFrames 集成。"
 ---
 
-[Bodo DataFrames](https://github.com/bodo-ai/Bodo) is a high performance DataFrame library
-for large scale Python data processing and drop-in replacement for Pandas; simply replace:
+[Bodo DataFrames](https://github.com/bodo-ai/Bodo) 是一个高性能 DataFrame 库，
+用于大规模 Python 数据处理，并且可以作为 Pandas 的直接替代品；只需将：
 
 ```python
 import pandas as pd
 ```
 
-with:
+替换为：
 
 ```python
 import bodo.pandas as pd
 ```
 
-to automatically scale and accelerate Pandas workloads.
-Since Bodo DataFrames is compatible with Pandas, it is an ideal target for LLM code generation
-that's easy to verify, efficient, and scalable beyond the typical limitations of Pandas.
+即可自动扩展并加速 Pandas 工作负载。
+由于 Bodo DataFrames 与 Pandas 兼容，因此它非常适合用于 LLM 代码生成，
+生成的代码易于验证、高效，并且可扩展，突破 Pandas 的典型限制。
 
-Our integration package provides a toolkit for asking agents questions about large datasets
-using Bodo DataFrames for efficiency and scalability.
+我们的集成包提供了一个工具包，可让代理使用 Bodo DataFrames 高效且可扩展地查询大型数据集。
 
-Under the hood, Bodo DataFrames uses lazy evaluation to optimize sequences of Pandas operations,
-streams data through operators to enable processing larger-than-memory datasets, and
-leverages MPI-based high-performance computing technology for efficient parallel execution that can
-easily scale from laptop to large cluster.
+在底层，Bodo DataFrames 使用延迟求值来优化一系列 Pandas 操作，
+通过算子流式传输数据，以支持处理大于内存的数据集，并且
+利用基于 MPI 的高性能计算技术实现高效并行执行，
+可以轻松地从笔记本电脑扩展到大型集群。
 
-## Installation and setup
+## 安装和设置
 
 ```bash pip
 pip install -U langchain_bodo
 ```
 
-## Toolkit
+## 工具包
 
-The [langchain-bodo package](https://pypi.org/project/langchain-bodo/) provides functionality for creating agents that can answer questions about large datasets using Bodo DataFrames.
-See the [Bodo DataFrames tools page](/oss/integrations/tools/bodo) for more detailed usage examples.
+[langchain-bodo package](https://pypi.org/project/langchain-bodo/) 提供了创建代理的功能，这些代理可以使用 Bodo DataFrames 回答有关大型数据集的问题。
+有关更详细的用法示例，请参阅 [Bodo DataFrames tools page](/oss/integrations/tools/bodo)。
 
-**NOTE: This feature uses the `Python` agent under the hood, which executes LLM generated Python code - this can be bad if the LLM generated Python code is harmful. Use cautiously.**
+**注意：此功能在底层使用 `Python` 代理，该代理会执行 LLM 生成的 Python 代码——如果 LLM 生成的 Python 代码有害，可能会带来风险。请谨慎使用。**
 
 ```python
 from langchain_bodo import create_bodo_dataframes_agent
 ```
 
-### Usage example
+### 使用示例
 
-Before running the code below, copy the [titanic dataset](https://raw.githubusercontent.com/pandas-dev/pandas/main/doc/data/titanic.csv)
-and save locally as `titanic.csv`.
+运行下面的代码之前，请复制 [titanic dataset](https://raw.githubusercontent.com/pandas-dev/pandas/main/doc/data/titanic.csv)
+并在本地保存为 `titanic.csv`。
 
 ```python
 import bodo.pandas as pd
@@ -61,7 +60,7 @@ agent = create_bodo_dataframes_agent(
 ```
 
 ```python
-agent.invoke("how many rows are there?")
+agent.invoke("有多少行？")
 ```
 
 ```text
@@ -75,5 +74,5 @@ Final Answer: 891
 ```
 
 ```python
-{'input': 'how many rows are there?', 'output': '891'}
+{'input': '有多少行？', 'output': '891'}
 ```

@@ -1,20 +1,20 @@
 ---
-title: "Azure AI integrations"
-description: "Integrate with Azure AI using LangChain Python."
+title: "Azure AI 集成"
+description: "使用 LangChain Python 与 Azure AI 集成。"
 ---
 
-This page covers all LangChain integrations with [Microsoft Azure](https://azure.microsoft.com/) and its related projects.
+本页涵盖 LangChain 与 [Microsoft Azure](https://azure.microsoft.com/) 及其相关项目的所有集成。
 
-Integration packages for Azure AI, Dynamic Sessions, SQL Server are maintained in
-the [langchain-azure](https://github.com/langchain-ai/langchain-azure) repository.
+Azure AI、Dynamic Sessions、SQL Server 的集成包维护在
+[langchain-azure](https://github.com/langchain-ai/langchain-azure) 仓库中。
 
-## Chat models
+## 聊天模型
 
-We recommend developers start with the (`langchain-azure-ai`) to access all the models available in [Azure AI Foundry](https://learn.microsoft.com/en-us/azure/ai-studio/how-to/model-catalog-overview).
+我们建议开发者从 (`langchain-azure-ai`) 开始，以访问 [Azure AI Foundry](https://learn.microsoft.com/en-us/azure/ai-studio/how-to/model-catalog-overview) 中可用的所有模型。
 
-### Azure AI chat completions
+### Azure AI 聊天补全
 
-Access models like Azure OpenAI, DeepSeek R1, Cohere, Phi and Mistral using the `AzureAIOpenAIApiChatModel` class.
+使用 `AzureAIOpenAIApiChatModel` 类访问 Azure OpenAI、DeepSeek R1、Cohere、Phi 和 Mistral 等模型。
 
 <CodeGroup>
 ```bash pip
@@ -26,7 +26,7 @@ uv add langchain-azure-ai
 ```
 </CodeGroup>
 
-Configure your endpoint. You can use a project endpoint with `DefaultAzureCredential`, or set an API key directly.
+配置你的端点。你可以使用带有 `DefaultAzureCredential` 的项目端点，或直接设置 API 密钥。
 
 ```bash
 export AZURE_AI_PROJECT_ENDPOINT=your-project-endpoint
@@ -41,12 +41,12 @@ llm = AzureAIOpenAIApiChatModel(
     credential=DefaultAzureCredential(),
 )
 
-llm.invoke('Tell me a joke and include some emojis')
+llm.invoke('给我讲个笑话，并加上一些表情符号')
 ```
 
-## Embedding models
+## 嵌入模型
 
-### Azure AI model inference for embeddings
+### 用于嵌入的 Azure AI 模型推理
 
 <CodeGroup>
 ```bash pip
@@ -58,7 +58,7 @@ uv add langchain-azure-ai
 ```
 </CodeGroup>
 
-Configure your endpoint. You can use a project endpoint with `DefaultAzureCredential`, or set an API key directly.
+配置你的端点。你可以使用带有 `DefaultAzureCredential` 的项目端点，或直接设置 API 密钥。
 
 ```bash
 export AZURE_AI_PROJECT_ENDPOINT=your-project-endpoint
@@ -74,20 +74,19 @@ embed_model = AzureAIOpenAIApiEmbeddingsModel(
 )
 ```
 
-## Vector stores
+## 向量存储
 
-### Azure CosmosDB NoSQL vector search
+### Azure CosmosDB NoSQL 向量搜索
 
-> [Azure CosmosDB NoSQL](https://azure.microsoft.com/en-us/products/cosmos-db/) is a fully managed,
-> globally distributed, serverless document database for modern applications. It stores data in flexible
-> JSON documents and uses a SQL-like query language. This provides high performance, low latency, and automatic,
-> elastic scalability. It also features integrated vector search capabilities for AI workloads
-> like generative AI and RAG. This allows you to store, index, and query vector embeddings alongside
-> your operational data in the same database. You can combine vector similarity search with traditional
-> keyword-based search for relevant results and choose from various indexing methods for optimal performance.
-> This unified approach simplifies application architecture and ensures data consistency.
+> [Azure CosmosDB NoSQL](https://azure.microsoft.com/en-us/products/cosmos-db/) 是一个完全托管、
+> 全球分布式、无服务器的文档数据库，适用于现代应用程序。它将数据存储在灵活的
+> JSON 文档中，并使用类似 SQL 的查询语言。这提供了高性能、低延迟以及自动、
+> 弹性可扩展性。它还具备面向生成式 AI 和 RAG 等 AI 工作负载的集成向量搜索能力。
+> 这让你可以在同一个数据库中，将向量嵌入与你的业务数据一起存储、索引和查询。
+> 你可以将向量相似度搜索与传统的基于关键词的搜索结合起来，以获得相关结果，并从多种索引方法中选择最适合性能需求的方法。
+> 这种统一的方法简化了应用程序架构，并确保数据一致性。
 
-We need to install the `langchain-azure-cosmosdb` and `azure-cosmos` packages to use this vector store.
+我们需要安装 `langchain-azure-cosmosdb` 和 `azure-cosmos` 包来使用此向量存储。
 
 <CodeGroup>
     ```bash pip
@@ -117,17 +116,14 @@ vector_search = AzureCosmosDBNoSqlVectorSearch.from_documents(
 )
 ```
 
-See a [usage example](/oss/integrations/vectorstores/azure_cosmos_db_no_sql).
+参见[用法示例](/oss/integrations/vectorstores/azure_cosmos_db_no_sql)。
 
 
-### Azure CosmosDB mongo vCore vector search
+### Azure CosmosDB mongo vCore 向量搜索
 
-> [Azure CosmosDB Mongo vCore](https://learn.microsoft.com/en-us/azure/cosmos-db/mongodb/vcore/) architecture makes
-it easy to create a database with full native MongoDB support. You can apply your MongoDB experience and continue
-to use your favorite MongoDB drivers, SDKs, and tools by pointing your application to the API for MongoDB (vCore)
-cluster's connection string.
+> [Azure CosmosDB Mongo vCore](https://learn.microsoft.com/en-us/azure/cosmos-db/mongodb/vcore/) 架构可以让你轻松创建一个完全原生支持 MongoDB 的数据库。你可以运用自己的 MongoDB 经验，并通过将应用程序指向 API for MongoDB (vCore) 集群的连接字符串，继续使用你喜欢的 MongoDB 驱动程序、SDK 和工具。
 
-We need to install the `pymongo` package to use this vector store.
+我们需要安装 `pymongo` 包来使用此向量存储。
 
 <CodeGroup>
     ```bash pip
@@ -152,4 +148,4 @@ vectorstore = AzureCosmosDBMongoVCoreVectorSearch.from_documents(
 )
 ```
 
-See a [usage example](/oss/integrations/vectorstores/azure_cosmos_db_mongo_vcore).
+参见[用法示例](/oss/integrations/vectorstores/azure_cosmos_db_mongo_vcore)。

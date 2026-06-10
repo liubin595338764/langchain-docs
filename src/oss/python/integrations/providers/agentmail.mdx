@@ -1,11 +1,11 @@
 ---
-title: "AgentMail integrations"
-description: "Integrate with AgentMail using LangChain Python."
+title: "AgentMail 集成"
+description: "使用 LangChain Python 与 AgentMail 集成。"
 ---
 
-[AgentMail](https://agentmail.to) is an inbox-as-an-API platform built for AI agents—provisioning, sending, replying, drafting, and inbound webhooks all available over a single HTTP API. The `langchain-agentmail` package wraps the AgentMail SDK as LangChain tools, plus a document loader and a retriever over an inbox.
+[AgentMail](https://agentmail.to) 是一个为 AI 代理构建的 inbox-as-an-API 平台——配置、发送、回复、草稿和入站 Webhook 都可以通过单个 HTTP API 使用。`langchain-agentmail` 包将 AgentMail SDK 封装为 LangChain 工具，并提供一个文档加载器和一个基于收件箱的检索器。
 
-## Installation and setup
+## 安装和设置
 
 <CodeGroup>
 ```bash pip
@@ -17,20 +17,20 @@ uv add langchain-agentmail
 ```
 </CodeGroup>
 
-Get your API key from [agentmail.to](https://agentmail.to) and set it as an environment variable:
+从 [agentmail.to](https://agentmail.to) 获取你的 API 密钥，并将其设置为环境变量：
 
 ```bash
 export AGENTMAIL_API_KEY="your-api-key"
 ```
 
-## Tools
+## 工具
 
-See the [AgentMail Toolkit](/oss/integrations/tools/agentmail) guide for details on the available tools, including sending and replying to messages, managing drafts, attachments, and labels.
+有关可用工具的详细信息，请参阅 [AgentMail Toolkit](/oss/integrations/tools/agentmail) 指南，包括发送和回复消息、管理草稿、附件和标签。
 
-## Document loader
+## 文档加载器
 
-See the [AgentMail Document Loader](/oss/integrations/document_loaders/agentmail) guide for loading messages from an inbox as LangChain `Document`s—useful for indexing into a vector store for RAG over email.
+请参阅 [AgentMail Document Loader](/oss/integrations/document_loaders/agentmail) 指南，了解如何从收件箱中将消息加载为 LangChain `Document`——这对于将邮件索引到向量存储中，以便对电子邮件进行 RAG 非常有用。
 
-## Retriever
+## 检索器
 
-See the [AgentMail Retriever](/oss/integrations/retrievers/agentmail) guide for keyword search over an inbox.
+请参阅 [AgentMail Retriever](/oss/integrations/retrievers/agentmail) 指南，了解如何对收件箱进行关键词搜索。

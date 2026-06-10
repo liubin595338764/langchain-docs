@@ -1,11 +1,11 @@
 ---
-title: "ScraperAPI integrations"
-description: "Integrate with ScraperAPI using LangChain Python."
+title: "ScraperAPI 集成"
+description: "使用 LangChain Python 与 ScraperAPI 集成。"
 ---
 
-[ScraperAPI](https://www.scraperapi.com/) enables data collection from any public website with its web scraping API, without worrying about proxies, browsers, or CAPTCHA handling. [langchain-scraperapi](https://github.com/scraperapi/langchain-scraperapi) wraps this service, making it easy for AI agents to browse the web and scrape data from it.
+[ScraperAPI](https://www.scraperapi.com/) 通过其网页抓取 API，可以从任何公开网站收集数据，而无需担心代理、浏览器或 CAPTCHA 处理。[langchain-scraperapi](https://github.com/scraperapi/langchain-scraperapi) 对该服务进行了封装，让 AI 智能体能够轻松浏览网页并从中抓取数据。
 
-## Installation and setup
+## 安装和设置
 
 <CodeGroup>
 ```bash pip
@@ -17,7 +17,7 @@ uv add langchain-scraperapi
 ```
 </CodeGroup>
 
-Get an API key from [ScraperAPI](https://www.scraperapi.com/) and set it as an environment variable:
+从 [ScraperAPI](https://www.scraperapi.com/) 获取 API 密钥，并将其设置为环境变量：
 
 ```python
 import os
@@ -25,13 +25,13 @@ import os
 os.environ["SCRAPERAPI_API_KEY"] = "your-api-key"
 ```
 
-## Tools
+## 工具
 
-The package offers 3 tools to scrape any website, get structured Google search results, and get structured Amazon search results respectively.
+该包提供 3 个工具，分别用于抓取任意网站、获取结构化的 Google 搜索结果，以及获取结构化的 Amazon 搜索结果。
 
-See detailed documentation for each tool:
-- [ScraperAPITool](/oss/integrations/tools/scraperapi) - Browse and scrape any website
-- ScraperAPIGoogleSearchTool - Get structured Google Search SERP data
-- ScraperAPIAmazonSearchTool - Get structured Amazon product search data
+查看每个工具的详细文档：
+- [ScraperAPITool](/oss/integrations/tools/scraperapi) - 浏览并抓取任意网站
+- ScraperAPIGoogleSearchTool - 获取结构化的 Google 搜索 SERP 数据
+- ScraperAPIAmazonSearchTool - 获取结构化的 Amazon 商品搜索数据
 
-For a more detailed walkthrough, see the [official repository](https://github.com/scraperapi/langchain-scraperapi).
+如需更详细的演练，请参阅[官方仓库](https://github.com/scraperapi/langchain-scraperapi)。

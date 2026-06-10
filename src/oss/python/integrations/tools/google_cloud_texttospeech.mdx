@@ -1,29 +1,29 @@
 ---
-title: "Google cloud text-to-speech integration"
-description: "Integrate with the Google cloud text-to-speech tool using LangChain Python."
+title: "Google Cloud 文本转语音集成"
+description: "使用 LangChain Python 集成 Google Cloud 文本转语音工具。"
 ---
 
 import LangchainCommunityUnmaintained from '/snippets/oss/langchain-community-unmaintained.mdx';
 
->[Google Cloud Text-to-Speech](https://cloud.google.com/text-to-speech) enables developers to synthesize natural-sounding speech with 100+ voices, available in multiple languages and variants. It applies DeepMind’s groundbreaking research in WaveNet and Google’s powerful neural networks to deliver the highest fidelity possible.
+>[Google Cloud Text-to-Speech](https://cloud.google.com/text-to-speech) 让开发者能够使用 100 多种语音合成自然流畅的语音，并支持多种语言和变体。它应用了 DeepMind 在 WaveNet 方面的突破性研究以及 Google 强大的神经网络，以提供尽可能高的保真度。
 >
->It supports multiple languages, including English, German, Polish, Spanish, Italian, French, Portuguese, and Hindi.
+>它支持多种语言，包括英语、德语、波兰语、西班牙语、意大利语、法语、葡萄牙语和印地语。
 
-This notebook shows how to interact with the `Google Cloud Text-to-Speech API` to achieve speech synthesis capabilities.
+本笔记本展示了如何与 `Google Cloud Text-to-Speech API` 交互，以实现语音合成功能。
 
-First, you need to set up an Google Cloud project. You can follow the [Google Cloud Text-to-Speech setup instructions](https://cloud.google.com/text-to-speech/docs/before-you-begin).
+首先，你需要设置一个 Google Cloud 项目。你可以参考 [Google Cloud Text-to-Speech 设置说明](https://cloud.google.com/text-to-speech/docs/before-you-begin)。
 
 ```python
 !pip install -U langchain-google-community[texttospeech]
 ```
 
-## Instantiation
+## 实例化
 
 ```python
 from langchain_google_community import TextToSpeechTool
 ```
 
-## Deprecated GoogleCloudTextToSpeechTool
+## 已弃用的 GoogleCloudTextToSpeechTool
 
 <LangchainCommunityUnmaintained />
 
@@ -32,13 +32,13 @@ from langchain_community.tools import GoogleCloudTextToSpeechTool
 ```
 
 ```python
-text_to_speak = "Hello world!"
+text_to_speak = "你好，世界！"
 
 tts = GoogleCloudTextToSpeechTool()
 tts.name
 ```
 
-We can generate audio, save it to the temporary file and then play it.
+我们可以生成音频，将其保存到临时文件中，然后播放它。
 
 ```python
 speech_file = tts.run(text_to_speak)

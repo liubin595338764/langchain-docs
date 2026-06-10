@@ -1,11 +1,11 @@
 ---
-title: "Nia integrations"
-description: "Integrate with Nia using LangChain Python."
+title: "Nia 集成"
+description: "使用 LangChain Python 与 Nia 集成。"
 ---
 
-[Nia](https://trynia.ai) is a search and index API that continuously provides context from docs, research papers, datasets, codebases, and more—so agents never rely on stale data. Scalable, 5x cheaper, and reliable.
+[Nia](https://trynia.ai) 是一个搜索和索引 API，可以持续从文档、研究论文、数据集、代码库等来源提供上下文，因此智能体不会依赖过时数据。它具备可扩展性，成本低 5 倍，并且可靠。
 
-## Installation and setup
+## 安装和设置
 
 <CodeGroup>
 ```bash pip
@@ -17,21 +17,21 @@ uv add langchain-nia
 ```
 </CodeGroup>
 
-Set your API key:
+设置你的 API 密钥：
 
 ```bash
 export NIA_API_KEY="nk_..."
 ```
 
-## Tools
+## 工具
 
-The `langchain-nia` package provides 20 tools organized into a configurable toolkit.
+`langchain-nia` 包提供了 20 个工具，并组织在一个可配置的工具包中。
 
-See the [Nia Toolkit integration guide](/oss/integrations/tools/nia) for full details, usage examples, and the complete list of available tools.
+查看 [Nia Toolkit 集成指南](/oss/integrations/tools/nia)，了解完整详情、使用示例以及可用工具的完整列表。
 
 ```python
 from langchain_nia import NiaToolkit
 
 toolkit = NiaToolkit()
-tools = toolkit.get_tools()  # 20 tools
+tools = toolkit.get_tools()  # 20 个工具
 ```

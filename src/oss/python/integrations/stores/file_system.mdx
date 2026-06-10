@@ -1,45 +1,45 @@
 ---
-title: "LocalFileStore integration"
-description: "Integrate with the LocalFileStore store using LangChain Python."
+title: "LocalFileStore 集成"
+description: "使用 LangChain Python 与 LocalFileStore 存储集成。"
 ---
 
-This will help you get started with local filesystem [key-value stores](/oss/integrations/stores). For detailed documentation of all `LocalFileStore` features and configurations head to the [API reference](https://reference.langchain.com/python/langchain-classic/storage/file_system/LocalFileStore).
+这将帮助你开始使用本地文件系统[键值存储](/oss/integrations/stores)。有关所有 `LocalFileStore` 功能和配置的详细文档，请参阅 [API reference](https://reference.langchain.com/python/langchain-classic/storage/file_system/LocalFileStore)。
 
-## Overview
+## 概览
 
-The `LocalFileStore` is a persistent implementation of `ByteStore` that stores everything in a folder of your choosing. It's useful if you're using a single machine and are tolerant of files being added or deleted.
+`LocalFileStore` 是 `ByteStore` 的一种持久化实现，它会将所有内容存储在你选择的文件夹中。如果你使用的是单台机器，并且可以接受文件被添加或删除，那么它会很有用。
 
-### Integration details
+### 集成详情
 
 | Class | Package | Local | [JS support](https://js.langchain.com/docs/integrations/stores/file_system) | Downloads | Version |
 | :--- | :--- | :---: | :---: |  :---: | :---: |
 | [`LocalFileStore`](https://reference.langchain.com/python/langchain-classic/storage/file_system/LocalFileStore) | [langchain](https://reference.langchain.com/python/langchain) | ✅ | ✅ | ![PyPI - Downloads](https://img.shields.io/pypi/dm/langchain?style=flat-square&label=%20) | ![PyPI - Version](https://img.shields.io/pypi/v/langchain?style=flat-square&label=%20) |
 
-### Installation
+### 安装
 
-The LangChain `LocalFileStore` integration lives in the `langchain` package:
+LangChain 的 `LocalFileStore` 集成位于 `langchain` 包中：
 
 ```python
 pip install -qU langchain-classic
 ```
 
-## Instantiation
+## 实例化
 
-Now we can instantiate our byte store:
+现在我们可以实例化字节存储：
 
 ```python
 from pathlib import Path
 
 from langchain_classic.storage import LocalFileStore
 
-root_path = Path.cwd() / "data"  # can also be a path set by a string
+root_path = Path.cwd() / "data"  # 也可以是由字符串设置的路径
 
 kv_store = LocalFileStore(root_path)
 ```
 
-## Usage
+## 用法
 
-You can set data under keys like this using the `mset` method:
+你可以像这样使用 `mset` 方法在键下设置数据：
 
 ```python
 kv_store.mset(
@@ -61,7 +61,7 @@ kv_store.mget(
 [b'value1', b'value2']
 ```
 
-You can see the created files in your `data` folder:
+你可以在 `data` 文件夹中看到创建的文件：
 
 ```python
 !ls {root_path}
@@ -71,7 +71,7 @@ You can see the created files in your `data` folder:
 key1 key2
 ```
 
-And you can delete data using the `mdelete` method:
+你还可以使用 `mdelete` 方法删除数据：
 
 ```python
 kv_store.mdelete(
@@ -95,6 +95,6 @@ kv_store.mget(
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `LocalFileStore` features and configurations, head to the [API reference](https://reference.langchain.com/python/langchain-classic/storage/file_system/LocalFileStore)
+有关所有 `LocalFileStore` 功能和配置的详细文档，请参阅 [API reference](https://reference.langchain.com/python/langchain-classic/storage/file_system/LocalFileStore)

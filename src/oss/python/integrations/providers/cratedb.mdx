@@ -1,25 +1,24 @@
 ---
-title: "CrateDB integrations"
-description: "Integrate with CrateDB using LangChain Python."
+title: "CrateDB 集成"
+description: "使用 LangChain Python 与 CrateDB 集成。"
 ---
 
 import LangchainCommunityUnmaintained from '/snippets/oss/langchain-community-unmaintained.mdx';
 
-> [CrateDB] is a distributed and scalable SQL database for storing and
-> analyzing massive amounts of data in near real-time, even with complex
-> queries. It is PostgreSQL-compatible, based on Lucene, and inheriting
-> from Elasticsearch.
+> [CrateDB] 是一个分布式且可扩展的 SQL 数据库，用于近实时地存储和
+> 分析海量数据，即使是复杂查询也能胜任。它兼容 PostgreSQL，基于 Lucene，
+> 并继承自 Elasticsearch。
 
 
-## Installation and setup
+## 安装和设置
 
-### Setup CrateDB
-There are two ways to get started with CrateDB quickly. Alternatively,
-choose other [CrateDB installation options].
+### 设置 CrateDB
+有两种方式可以快速开始使用 CrateDB。或者，
+选择其他 [CrateDB 安装选项][CrateDB installation options]。
 
-#### Start CrateDB on your local machine
-Example: Run a single-node CrateDB instance with security disabled,
-using Docker or Podman. This is not recommended for production use.
+#### 在本地机器上启动 CrateDB
+示例：使用 Docker 或 Podman 运行一个禁用安全功能的单节点 CrateDB 实例。
+不建议将此方式用于生产环境。
 
 ```bash
 docker run --name=cratedb --rm \
@@ -27,13 +26,13 @@ docker run --name=cratedb --rm \
   crate:latest -Cdiscovery.type=single-node
 ```
 
-#### Deploy cluster on CrateDB cloud
-[CrateDB Cloud] is a managed CrateDB service. Sign up for a
-[free trial][CrateDB Cloud Console].
+#### 在 CrateDB Cloud 上部署集群
+[CrateDB Cloud] 是一项托管式 CrateDB 服务。注册即可获得
+[免费试用][CrateDB Cloud Console]。
 
-### Install client
-Install the most recent version of the [langchain-cratedb] package
-and a few others that are needed for this tutorial.
+### 安装客户端
+安装最新版本的 [langchain-cratedb] 包，
+以及本教程所需的其他几个包。
 
 <CodeGroup>
 ```bash pip
@@ -46,21 +45,21 @@ uv add langchain-cratedb langchain-openai unstructured
 </CodeGroup>
 
 
-## Documentation
-For a more detailed walkthrough of the CrateDB wrapper, see
-[using LangChain with CrateDB]. See also [all features of CrateDB]
-to learn about other functionality provided by CrateDB.
+## 文档
+如需更详细地了解 CrateDB 封装器，请参阅
+[将 LangChain 与 CrateDB 配合使用][using LangChain with CrateDB]。另请参阅 [CrateDB 的所有功能][all features of CrateDB]，
+了解 CrateDB 提供的其他功能。
 
 
-## Features
-The CrateDB adapter for LangChain provides APIs to use CrateDB as vector store,
-document loader, and storage for chat messages.
+## 功能
+LangChain 的 CrateDB 适配器提供了 API，可将 CrateDB 用作向量存储、
+文档加载器以及聊天消息的存储。
 
-### Vector store
-Use the CrateDB vector store functionality around `FLOAT_VECTOR` and `KNN_MATCH`
-for similarity search and other purposes. See also [CrateDBVectorStore Tutorial].
+### 向量存储
+围绕 `FLOAT_VECTOR` 和 `KNN_MATCH` 使用 CrateDB 向量存储功能，
+用于相似度搜索及其他用途。另请参阅 [CrateDBVectorStore 教程][CrateDBVectorStore Tutorial]。
 
-Make sure you've configured a valid OpenAI API key.
+请确保你已配置有效的 OpenAI API 密钥。
 ```bash
 export OPENAI_API_KEY=sk-XJZ...
 ```
@@ -80,7 +79,7 @@ docs = text_splitter.split_documents(documents)
 
 embeddings = OpenAIEmbeddings()
 
-# Connect to a self-managed CrateDB instance on localhost.
+# 连接到本地主机上的自管理 CrateDB 实例。
 CONNECTION_STRING = "crate://?schema=testdrive"
 
 store = CrateDBVectorStore.from_documents(
@@ -90,15 +89,15 @@ store = CrateDBVectorStore.from_documents(
     connection=CONNECTION_STRING,
 )
 
-query = "What did the president say about Ketanji Brown Jackson"
+query = "总统关于 Ketanji Brown Jackson 说了什么"
 docs_with_score = store.similarity_search_with_score(query)
 ```
 
-### Document loader
-Load load documents from a CrateDB database table, using the document loader
-`CrateDBLoader`, which is based on SQLAlchemy. See also [CrateDBLoader Tutorial].
+### 文档加载器
+使用基于 SQLAlchemy 的文档加载器 `CrateDBLoader`，
+从 CrateDB 数据库表中加载文档。另请参阅 [CrateDBLoader 教程][CrateDBLoader Tutorial]。
 
-To use the document loader in your applications:
+要在你的应用程序中使用文档加载器：
 
 <LangchainCommunityUnmaintained />
 
@@ -107,7 +106,7 @@ import sqlalchemy as sa
 from langchain_community.utilities import SQLDatabase
 from langchain_cratedb import CrateDBLoader
 
-# Connect to a self-managed CrateDB instance on localhost.
+# 连接到本地主机上的自管理 CrateDB 实例。
 CONNECTION_STRING = "crate://?schema=testdrive"
 
 db = SQLDatabase(engine=sa.create_engine(CONNECTION_STRING))
@@ -119,15 +118,15 @@ loader = CrateDBLoader(
 documents = loader.load()
 ```
 
-### Chat message history
-Use CrateDB as the storage for your chat messages.
-See also [CrateDBChatMessageHistory Tutorial].
+### 聊天消息历史
+使用 CrateDB 作为聊天消息的存储。
+另请参阅 [CrateDBChatMessageHistory 教程][CrateDBChatMessageHistory Tutorial]。
 
-To use the chat message history in your applications:
+要在你的应用程序中使用聊天消息历史：
 ```python
 from langchain_cratedb import CrateDBChatMessageHistory
 
-# Connect to a self-managed CrateDB instance on localhost.
+# 连接到本地主机上的自管理 CrateDB 实例。
 CONNECTION_STRING = "crate://?schema=testdrive"
 
 message_history = CrateDBChatMessageHistory(
@@ -135,54 +134,53 @@ message_history = CrateDBChatMessageHistory(
     connection=CONNECTION_STRING,
 )
 
-message_history.add_user_message("hi!")
+message_history.add_user_message("你好！")
 ```
 
-### Full cache
-The standard / full cache avoids invoking the LLM when the supplied
-prompt is exactly the same as one encountered already.
-See also [CrateDBCache Example].
+### 完整缓存
+标准/完整缓存会在所提供的提示词与之前遇到过的提示词完全相同时，
+避免调用 LLM。
+另请参阅 [CrateDBCache 示例][CrateDBCache Example]。
 
-To use the full cache in your applications:
+要在你的应用程序中使用完整缓存：
 ```python
 import sqlalchemy as sa
 from langchain.globals import set_llm_cache
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_cratedb import CrateDBCache
 
-# Configure cache.
+# 配置缓存。
 engine = sa.create_engine("crate://crate@localhost:4200/?schema=testdrive")
 set_llm_cache(CrateDBCache(engine))
 
-# Invoke LLM conversation.
+# 调用 LLM 对话。
 llm = ChatOpenAI(
     model_name="gpt-5.4",
     temperature=0.7,
 )
 print()
-print("Asking with full cache:")
-answer = llm.invoke("What is the answer to everything?")
+print("使用完整缓存提问：")
+answer = llm.invoke("一切问题的答案是什么？")
 print(answer.content)
 ```
 
-### Semantic cache
+### 语义缓存
 
-The semantic cache allows users to retrieve cached prompts based on semantic
-similarity between the user input and previously cached inputs. It also avoids
-invoking the LLM when not needed.
-See also [CrateDBSemanticCache Example].
+语义缓存允许用户根据用户输入与之前缓存输入之间的语义相似度，
+检索已缓存的提示词。它还会在不需要时避免调用 LLM。
+另请参阅 [CrateDBSemanticCache 示例][CrateDBSemanticCache Example]。
 
-To use the semantic cache in your applications:
+要在你的应用程序中使用语义缓存：
 ```python
 import sqlalchemy as sa
 from langchain.globals import set_llm_cache
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_cratedb import CrateDBSemanticCache
 
-# Configure embeddings.
+# 配置嵌入。
 embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
 
-# Configure cache.
+# 配置缓存。
 engine = sa.create_engine("crate://crate@localhost:4200/?schema=testdrive")
 set_llm_cache(
     CrateDBSemanticCache(
@@ -192,11 +190,11 @@ set_llm_cache(
     )
 )
 
-# Invoke LLM conversation.
+# 调用 LLM 对话。
 llm = ChatOpenAI(model_name="gpt-5.4")
 print()
-print("Asking with semantic cache:")
-answer = llm.invoke("What is the answer to everything?")
+print("使用语义缓存提问：")
+answer = llm.invoke("一切问题的答案是什么？")
 print(answer.content)
 ```
 

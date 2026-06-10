@@ -1,18 +1,17 @@
 ---
-title: "AI21 labs integrations"
-description: "Integrate with AI21 labs using LangChain Python."
+title: "AI21 labs 集成"
+description: "使用 LangChain Python 与 AI21 labs 集成。"
 ---
 
->[AI21 Labs](https://www.ai21.com/about) is a company specializing in Natural
-> Language Processing (NLP), which develops AI systems
-> that can understand and generate natural language.
+>[AI21 Labs](https://www.ai21.com/about) 是一家专注于自然语言处理（NLP）的公司，
+> 开发能够理解和生成自然语言的 AI 系统。
 
-This page covers how to use the `AI21` ecosystem within `LangChain`.
+本页介绍如何在 `LangChain` 中使用 `AI21` 生态系统。
 
-## Installation and setup
+## 安装和设置
 
-- Get an AI21 api key and set it as an environment variable (`AI21_API_KEY`)
-- Install the Python package:
+- 获取 AI21 API 密钥，并将其设置为环境变量（`AI21_API_KEY`）
+- 安装 Python 包：
 
 <CodeGroup>
 ```bash pip
@@ -24,19 +23,19 @@ uv add langchain-ai21
 ```
 </CodeGroup>
 
-## Chat models
+## 聊天模型
 
-### AI21 chat
+### AI21 聊天
 
-See a [usage example](/oss/integrations/chat/ai21).
+请参阅[使用示例](/oss/integrations/chat/ai21)。
 
 ```python
 from langchain_ai21 import ChatAI21
 ```
 
-## Deprecated features
+## 已弃用的功能
 
-:::caution The following features are deprecated.
+:::caution 以下功能已弃用。
 :::
 
 ### AI21 LLM
@@ -45,15 +44,15 @@ from langchain_ai21 import ChatAI21
 from langchain_ai21 import AI21LLM
 ```
 
-### AI21 contextual answer
+### AI21 上下文回答
 
 ```python
 from langchain_ai21 import AI21ContextualAnswers
 ```
 
-## Text splitters
+## 文本分割器
 
-### AI21 Semantic text splitter
+### AI21 语义文本分割器
 
 ```python
 from langchain_ai21 import AI21SemanticTextSplitter

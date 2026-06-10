@@ -1,106 +1,106 @@
 ---
-title: "Nebius integration"
-description: "Integrate with the Nebius retriever using LangChain Python."
+title: "Nebius 集成"
+description: "使用 LangChain Python 与 Nebius 检索器集成。"
 ---
 
-The `NebiusRetriever` enables efficient similarity search using embeddings from [Nebius Token Factory](https://tokenfactory.nebius.com/). It leverages high-quality embedding models to enable semantic search over documents.
+`NebiusRetriever` 支持使用来自 [Nebius Token Factory](https://tokenfactory.nebius.com/) 的嵌入进行高效的相似度搜索。它利用高质量的嵌入模型，对文档进行语义搜索。
 
-This retriever is optimized for scenarios where you need to perform similarity search over a collection of documents, but don't need to persist the vectors to a vector database. It performs vector similarity search in-memory using matrix operations, making it efficient for medium-sized document collections.
+此检索器针对以下场景进行了优化：你需要对一组文档执行相似度搜索，但不需要将向量持久化到向量数据库中。它会使用矩阵运算在内存中执行向量相似度搜索，因此非常适合中等规模的文档集合。
 
-## Setup
+## 设置
 
-### Installation
+### 安装
 
-The Nebius integration can be installed via pip:
+可以通过 pip 安装 Nebius 集成：
 
 ```python
 pip install -U langchain-nebius
 ```
 
-### Credentials
+### 凭证
 
-Nebius requires an API key that can be passed as an initialization parameter `api_key` or set as the environment variable `NEBIUS_API_KEY`. You can obtain an API key by creating an account on [Nebius Token Factory](https://tokenfactory.nebius.com/).
+Nebius 需要一个 API 密钥，可以通过初始化参数 `api_key` 传入，也可以设置为环境变量 `NEBIUS_API_KEY`。你可以在 [Nebius Token Factory](https://tokenfactory.nebius.com/) 创建账号来获取 API 密钥。
 
 ```python
 import getpass
 import os
 
-# Make sure you've set your API key as an environment variable
+# 确保你已将 API 密钥设置为环境变量
 if "NEBIUS_API_KEY" not in os.environ:
-    os.environ["NEBIUS_API_KEY"] = getpass.getpass("Enter your Nebius API key: ")
+    os.environ["NEBIUS_API_KEY"] = getpass.getpass("请输入你的 Nebius API 密钥：")
 ```
 
-## Instantiation
+## 实例化
 
-The `NebiusRetriever` requires a `NebiusEmbeddings` instance and a list of documents. Here's how to initialize it:
+`NebiusRetriever` 需要一个 `NebiusEmbeddings` 实例和一个文档列表。下面是初始化方法：
 
 ```python
 from langchain_core.documents import Document
 from langchain_nebius import NebiusEmbeddings, NebiusRetriever
 
-# Create sample documents
+# 创建示例文档
 docs = [
     Document(
-        page_content="Paris is the capital of France", metadata={"country": "France"}
+        page_content="巴黎是法国的首都", metadata={"country": "法国"}
     ),
     Document(
-        page_content="Berlin is the capital of Germany", metadata={"country": "Germany"}
+        page_content="柏林是德国的首都", metadata={"country": "德国"}
     ),
     Document(
-        page_content="Rome is the capital of Italy", metadata={"country": "Italy"}
+        page_content="罗马是意大利的首都", metadata={"country": "意大利"}
     ),
     Document(
-        page_content="Madrid is the capital of Spain", metadata={"country": "Spain"}
+        page_content="马德里是西班牙的首都", metadata={"country": "西班牙"}
     ),
     Document(
-        page_content="London is the capital of the United Kingdom",
-        metadata={"country": "UK"},
+        page_content="伦敦是英国的首都",
+        metadata={"country": "英国"},
     ),
     Document(
-        page_content="Moscow is the capital of Russia", metadata={"country": "Russia"}
+        page_content="莫斯科是俄罗斯的首都", metadata={"country": "俄罗斯"}
     ),
     Document(
-        page_content="Washington DC is the capital of the United States",
-        metadata={"country": "USA"},
+        page_content="华盛顿特区是美国的首都",
+        metadata={"country": "美国"},
     ),
     Document(
-        page_content="Tokyo is the capital of Japan", metadata={"country": "Japan"}
+        page_content="东京是日本的首都", metadata={"country": "日本"}
     ),
     Document(
-        page_content="Beijing is the capital of China", metadata={"country": "China"}
+        page_content="北京是中国的首都", metadata={"country": "中国"}
     ),
     Document(
-        page_content="Canberra is the capital of Australia",
-        metadata={"country": "Australia"},
+        page_content="堪培拉是澳大利亚的首都",
+        metadata={"country": "澳大利亚"},
     ),
 ]
 
-# Initialize embeddings
+# 初始化嵌入
 embeddings = NebiusEmbeddings()
 
-# Create retriever
+# 创建检索器
 retriever = NebiusRetriever(
     embeddings=embeddings,
     docs=docs,
-    k=3,  # Number of documents to return
+    k=3,  # 要返回的文档数量
 )
 ```
 
-## Usage
+## 用法
 
-### Retrieve relevant documents
+### 检索相关文档
 
-You can use the retriever to find documents related to a query:
+你可以使用检索器查找与查询相关的文档：
 
 ```python
-# Query for European capitals
-query = "What are some capitals in Europe?"
+# 查询欧洲首都
+query = "欧洲有哪些首都？"
 results = retriever.invoke(query)
 
-print(f"Query: {query}")
-print(f"Top {len(results)} results:")
+print(f"查询：{query}")
+print(f"前 {len(results)} 个结果：")
 for i, doc in enumerate(results):
-    print(f"{i + 1}. {doc.page_content} (Country: {doc.metadata['country']})")
+    print(f"{i + 1}. {doc.page_content}（国家：{doc.metadata['country']}）")
 ```
 
 ```text
@@ -111,19 +111,19 @@ Top 3 results:
 3. Rome is the capital of Italy (Country: Italy)
 ```
 
-### Using get_relevant_documents
+### 使用 get_relevant_documents
 
-You can also use the `get_relevant_documents` method directly (though `invoke` is the preferred interface):
+你也可以直接使用 `get_relevant_documents` 方法（不过 `invoke` 是更推荐的接口）：
 
 ```python
-# Query for Asian countries
-query = "What are the capitals in Asia?"
+# 查询亚洲国家
+query = "亚洲有哪些国家的首都？"
 results = retriever.get_relevant_documents(query)
 
-print(f"Query: {query}")
-print(f"Top {len(results)} results:")
+print(f"查询：{query}")
+print(f"前 {len(results)} 个结果：")
 for i, doc in enumerate(results):
-    print(f"{i + 1}. {doc.page_content} (Country: {doc.metadata['country']})")
+    print(f"{i + 1}. {doc.page_content}（国家：{doc.metadata['country']}）")
 ```
 
 ```text
@@ -134,19 +134,19 @@ Top 3 results:
 3. Canberra is the capital of Australia (Country: Australia)
 ```
 
-### Customizing number of results
+### 自定义结果数量
 
-You can adjust the number of results at query time by passing `k` as a parameter:
+你可以在查询时通过传入 `k` 参数来调整结果数量：
 
 ```python
-# Query for a specific country, with custom k
-query = "Where is France?"
-results = retriever.invoke(query, k=1)  # Override default k
+# 查询特定国家，并自定义 k
+query = "法国在哪里？"
+results = retriever.invoke(query, k=1)  # 覆盖默认的 k
 
-print(f"Query: {query}")
-print(f"Top {len(results)} result:")
+print(f"查询：{query}")
+print(f"前 {len(results)} 个结果：")
 for i, doc in enumerate(results):
-    print(f"{i + 1}. {doc.page_content} (Country: {doc.metadata['country']})")
+    print(f"{i + 1}. {doc.page_content}（国家：{doc.metadata['country']}）")
 ```
 
 ```text
@@ -155,22 +155,22 @@ Top 1 result:
 1. Paris is the capital of France (Country: France)
 ```
 
-### Async support
+### 异步支持
 
-NebiusRetriever supports async operations:
+NebiusRetriever 支持异步操作：
 
 ```python
 import asyncio
 
 
 async def retrieve_async():
-    query = "What are some capital cities?"
+    query = "有哪些首都城市？"
     results = await retriever.ainvoke(query)
 
-    print(f"Async query: {query}")
-    print(f"Top {len(results)} results:")
+    print(f"异步查询：{query}")
+    print(f"前 {len(results)} 个结果：")
     for i, doc in enumerate(results):
-        print(f"{i + 1}. {doc.page_content} (Country: {doc.metadata['country']})")
+        print(f"{i + 1}. {doc.page_content}（国家：{doc.metadata['country']}）")
 
 
 await retrieve_async()
@@ -184,28 +184,28 @@ Top 3 results:
 3. Paris is the capital of France (Country: France)
 ```
 
-### Handling empty documents
+### 处理空文档
 
 ```python
-# Create a retriever with empty documents
+# 创建一个文档为空的检索器
 empty_retriever = NebiusRetriever(
     embeddings=embeddings,
     docs=[],
-    k=2,  # Empty document list
+    k=2,  # 空文档列表
 )
 
-# Test the retriever with empty docs
-results = empty_retriever.invoke("What are the capitals of European countries?")
-print(f"Number of results: {len(results)}")
+# 使用空文档测试检索器
+results = empty_retriever.invoke("欧洲国家的首都有哪一些？")
+print(f"结果数量：{len(results)}")
 ```
 
 ```text
 Number of results: 0
 ```
 
-## Use within a chain
+## 在链中使用
 
-NebiusRetriever works seamlessly in LangChain RAG pipelines. Here's an example of creating a simple RAG chain with the NebiusRetriever:
+NebiusRetriever 可以无缝用于 LangChain RAG 管道。下面是一个使用 NebiusRetriever 创建简单 RAG 链的示例：
 
 ```python
 from langchain_core.output_parsers import StrOutputParser
@@ -213,28 +213,28 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 from langchain_nebius import ChatNebius
 
-# Initialize LLM
+# 初始化 LLM
 llm = ChatNebius(model="meta-llama/Llama-3.3-70B-Instruct-fast")
 
-# Create a prompt template
+# 创建提示模板
 prompt = ChatPromptTemplate.from_template(
     """
-Answer the question based only on the following context:
+请仅根据以下上下文回答问题：
 
-Context:
+上下文：
 {context}
 
-Question: {question}
+问题：{question}
 """
 )
 
 
-# Format documents function
+# 格式化文档函数
 def format_docs(docs):
     return "\n\n".join(doc.page_content for doc in docs)
 
 
-# Create RAG chain
+# 创建 RAG 链
 rag_chain = (
     {"context": retriever | format_docs, "question": RunnablePassthrough()}
     | prompt
@@ -242,8 +242,8 @@ rag_chain = (
     | StrOutputParser()
 )
 
-# Run the chain
-answer = rag_chain.invoke("What are three European capitals?")
+# 运行该链
+answer = rag_chain.invoke("请列举三个欧洲首都。")
 print(answer)
 ```
 
@@ -255,23 +255,23 @@ Based on the context provided, three European capitals are:
 3. Rome
 ```
 
-### Creating a search tool
+### 创建搜索工具
 
-You can use the `NebiusRetrievalTool` to create a tool for agents:
+你可以使用 `NebiusRetrievalTool` 为代理创建一个工具：
 
 ```python
 from langchain_nebius import NebiusRetrievalTool
 
-# Create a retrieval tool
+# 创建检索工具
 tool = NebiusRetrievalTool(
     retriever=retriever,
     name="capital_search",
-    description="Search for information about capital cities around the world",
+    description="搜索世界各地首都城市的相关信息",
 )
 
-# Use the tool
-result = tool.invoke({"query": "capitals in Europe", "k": 3})
-print("Tool results:")
+# 使用该工具
+result = tool.invoke({"query": "欧洲的首都", "k": 3})
+print("工具结果：")
 print(result)
 ```
 
@@ -287,24 +287,24 @@ Document 3:
 Rome is the capital of Italy
 ```
 
-## How it works
+## 工作原理
 
-The NebiusRetriever works by:
+NebiusRetriever 的工作方式如下：
 
-1. During initialization:
-   - It stores the provided documents
-   - It uses the provided NebiusEmbeddings to compute embeddings for all documents
-   - These embeddings are stored in memory for quick retrieval
+1. 初始化期间：
+   - 它会存储提供的文档
+   - 它会使用提供的 NebiusEmbeddings 为所有文档计算嵌入
+   - 这些嵌入会存储在内存中，以便快速检索
 
-2. During retrieval (`invoke` or `get_relevant_documents`):
-   - It embeds the query using the same embedding model
-   - It computes similarity scores between the query embedding and all document embeddings
-   - It returns the top-k documents sorted by similarity
+2. 检索期间（`invoke` 或 `get_relevant_documents`）：
+   - 它会使用同一个嵌入模型对查询进行嵌入
+   - 它会计算查询嵌入与所有文档嵌入之间的相似度分数
+   - 它会返回按相似度排序后的 top-k 文档
 
-This approach is efficient for medium-sized document collections, as it avoids the need for a separate vector database while still providing high-quality semantic search.
+这种方法非常适合中等规模的文档集合，因为它无需单独的向量数据库，同时仍能提供高质量的语义搜索。
 
 ---
 
-## API reference
+## API 参考
 
-For more details about the Nebius Token Factory API, visit the [Nebius Token Factory Documentation](https://docs.tokenfactory.nebius.com/quickstart).
+如需了解 Nebius Token Factory API 的更多详细信息，请访问 [Nebius Token Factory 文档](https://docs.tokenfactory.nebius.com/quickstart)。

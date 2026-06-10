@@ -1,32 +1,32 @@
 ---
-title: "Google drive integration"
-description: "Integrate with the Google drive retriever using LangChain Python."
+title: "Google Drive 集成"
+description: "使用 LangChain Python 与 Google Drive 检索器集成。"
 ---
 
-This notebook covers how to retrieve documents from `Google Drive`.
+本笔记本介绍如何从 `Google Drive` 检索文档。
 
-## Prerequisites
+## 前提条件
 
-1. Create a Google Cloud project or use an existing project
-1. Enable the [Google Drive API](https://console.cloud.google.com/flows/enableapi?apiid=drive.googleapis.com)
-1. [Authorize credentials for desktop app](https://developers.google.com/drive/api/quickstart/python#authorize_credentials_for_a_desktop_application)
+1. 创建一个 Google Cloud 项目或使用现有项目
+1. 启用 [Google Drive API](https://console.cloud.google.com/flows/enableapi?apiid=drive.googleapis.com)
+1. [为桌面应用授权凭据](https://developers.google.com/drive/api/quickstart/python#authorize_credentials_for_a_desktop_application)
 1. `pip install -U google-api-python-client google-auth-httplib2 google-auth-oauthlib`
 
-## Retrieve the Google docs
+## 检索 Google 文档
 
-By default, the `GoogleDriveRetriever` expects the `credentials.json` file to be `~/.credentials/credentials.json`, but this is configurable using the `GOOGLE_ACCOUNT_FILE` environment variable.
-The location of `token.json` uses the same directory (or use the parameter `token_path`). Note that `token.json` will be created automatically the first time you use the retriever.
+默认情况下，`GoogleDriveRetriever` 期望 `credentials.json` 文件位于 `~/.credentials/credentials.json`，但可以使用 `GOOGLE_ACCOUNT_FILE` 环境变量进行配置。
+`token.json` 的位置使用同一个目录（也可以使用参数 `token_path`）。请注意，首次使用检索器时会自动创建 `token.json`。
 
-`GoogleDriveRetriever` can retrieve a selection of files with some requests.
+`GoogleDriveRetriever` 可以通过一些请求检索选定的文件。
 
-By default, If you use a `folder_id`, all the files inside this folder can be retrieved to `Document`.
+默认情况下，如果你使用 `folder_id`，此文件夹内的所有文件都可以被检索为 `Document`。
 
-You can obtain your folder and document id from the URL:
+你可以从 URL 中获取文件夹和文档 ID：
 
-* Folder: [drive.google.com/drive/u/0/folders/1yucgL9WGgWZdM1TOuKkeghlPizuzMYb5](https://drive.google.com/drive/u/0/folders/1yucgL9WGgWZdM1TOuKkeghlPizuzMYb5) -> folder id is `"1yucgL9WGgWZdM1TOuKkeghlPizuzMYb5"`
-* Document: [docs.google.com/document/d/1bfaMQ18_i56204VaQDVeAFpqEijJTgvurupdEDiaUQw/edit](https://docs.google.com/document/d/1bfaMQ18_i56204VaQDVeAFpqEijJTgvurupdEDiaUQw/edit) -> document id is `"1bfaMQ18_i56204VaQDVeAFpqEijJTgvurupdEDiaUQw"`
+* 文件夹：[drive.google.com/drive/u/0/folders/1yucgL9WGgWZdM1TOuKkeghlPizuzMYb5](https://drive.google.com/drive/u/0/folders/1yucgL9WGgWZdM1TOuKkeghlPizuzMYb5) -> 文件夹 ID 是 `"1yucgL9WGgWZdM1TOuKkeghlPizuzMYb5"`
+* 文档：[docs.google.com/document/d/1bfaMQ18_i56204VaQDVeAFpqEijJTgvurupdEDiaUQw/edit](https://docs.google.com/document/d/1bfaMQ18_i56204VaQDVeAFpqEijJTgvurupdEDiaUQw/edit) -> 文档 ID 是 `"1bfaMQ18_i56204VaQDVeAFpqEijJTgvurupdEDiaUQw"`
 
-The special value `root` is for your personal home.
+特殊值 `root` 表示你的个人主页目录。
 
 ```python
 from langchain_googledrive.retrievers import GoogleDriveRetriever
@@ -39,7 +39,7 @@ retriever = GoogleDriveRetriever(
 )
 ```
 
-By default, all files with these MIME types can be converted to `Document`.
+默认情况下，所有具有以下 MIME 类型的文件都可以转换为 `Document`。
 
 * `text/text`
 * `text/plain`
@@ -58,42 +58,42 @@ By default, all files with these MIME types can be converted to `Document`.
 * `application/vnd.openxmlformats-officedocument.presentationml.presentation` (PPTX)
 * `application/vnd.openxmlformats-officedocument.wordprocessingml.document` (DOCX)
 
-It's possible to update or customize this. See the documentation of `GoogleDriveRetriever`.
+可以对其进行更新或自定义。请参阅 `GoogleDriveRetriever` 的文档。
 
-The corresponding packages must be installed.
+必须安装对应的软件包。
 
 ```python
 pip install -qU  unstructured
 ```
 
 ```python
-retriever.invoke("machine learning")
+retriever.invoke("机器学习")
 ```
 
-You can customize the criteria to select the files. A set of predefined filter are proposed:
+你可以自定义选择文件的条件。这里提供了一组预定义过滤器：
 
-| Template                                 | Description                                                           |
+| 模板                                   | 描述                                                                  |
 | --------------------------------------   | --------------------------------------------------------------------- |
-| `gdrive-all-in-folder`                   | Return all compatible files from a `folder_id`                        |
-| `gdrive-query`                           | Search `query` in all drives                                          |
-| `gdrive-by-name`                         | Search file with name `query`                                         |
-| `gdrive-query-in-folder`                 | Search `query` in `folder_id` (and sub-folders in `_recursive=true`)  |
-| `gdrive-mime-type`                       | Search a specific `mime_type`                                         |
-| `gdrive-mime-type-in-folder`             | Search a specific `mime_type` in `folder_id`                          |
-| `gdrive-query-with-mime-type`            | Search `query` with a specific `mime_type`                            |
-| `gdrive-query-with-mime-type-and-folder` | Search `query` with a specific `mime_type` and in `folder_id`         |
+| `gdrive-all-in-folder`                   | 从 `folder_id` 返回所有兼容文件                                       |
+| `gdrive-query`                           | 在所有云端硬盘中搜索 `query`                                         |
+| `gdrive-by-name`                         | 搜索名称为 `query` 的文件                                             |
+| `gdrive-query-in-folder`                 | 在 `folder_id` 中搜索 `query`（当 `_recursive=true` 时也搜索子文件夹） |
+| `gdrive-mime-type`                       | 搜索特定的 `mime_type`                                                |
+| `gdrive-mime-type-in-folder`             | 在 `folder_id` 中搜索特定的 `mime_type`                               |
+| `gdrive-query-with-mime-type`            | 使用特定的 `mime_type` 搜索 `query`                                   |
+| `gdrive-query-with-mime-type-and-folder` | 使用特定的 `mime_type` 并在 `folder_id` 中搜索 `query`                |
 
 ```python
 retriever = GoogleDriveRetriever(
-    template="gdrive-query",  # Search everywhere
-    num_results=2,  # But take only 2 documents
+    template="gdrive-query",  # 到处搜索
+    num_results=2,  # 但只取 2 个文档
 )
-for doc in retriever.invoke("machine learning"):
+for doc in retriever.invoke("机器学习"):
     print("---")
     print(doc.page_content.strip()[:60] + "...")
 ```
 
-Else, you can customize the prompt with a specialized `PromptTemplate`
+否则，你可以使用专门的 `PromptTemplate` 自定义提示词
 
 ```python
 from langchain_core.prompts import PromptTemplate
@@ -101,37 +101,37 @@ from langchain_core.prompts import PromptTemplate
 retriever = GoogleDriveRetriever(
     template=PromptTemplate(
         input_variables=["query"],
-        # See https://developers.google.com/drive/api/guides/search-files
+        # 请参阅 https://developers.google.com/drive/api/guides/search-files
         template="(fullText contains '{query}') "
         "and mimeType='application/vnd.google-apps.document' "
         "and modifiedTime > '2000-01-01T00:00:00' "
         "and trashed=false",
     ),
     num_results=2,
-    # See https://developers.google.com/drive/api/v3/reference/files/list
+    # 请参阅 https://developers.google.com/drive/api/v3/reference/files/list
     includeItemsFromAllDrives=False,
     supportsAllDrives=False,
 )
-for doc in retriever.invoke("machine learning"):
+for doc in retriever.invoke("机器学习"):
     print(f"{doc.metadata['name']}:")
     print("---")
     print(doc.page_content.strip()[:60] + "...")
 ```
 
-## Use Google drive 'description' metadata
+## 使用 Google Drive 的 `description` 元数据
 
-Each Google Drive has a `description` field in metadata (see the *details of a file*).
-Use the `snippets` mode to return the description of selected files.
+每个 Google Drive 文件在元数据中都有一个 `description` 字段（请参阅*文件详情*）。
+使用 `snippets` 模式返回所选文件的描述。
 
 ```python
 retriever = GoogleDriveRetriever(
     template="gdrive-mime-type-in-folder",
     folder_id=folder_id,
-    mime_type="application/vnd.google-apps.document",  # Only Google Docs
+    mime_type="application/vnd.google-apps.document",  # 仅 Google Docs
     num_results=2,
     mode="snippets",
     includeItemsFromAllDrives=False,
     supportsAllDrives=False,
 )
-retriever.invoke("machine learning")
+retriever.invoke("机器学习")
 ```

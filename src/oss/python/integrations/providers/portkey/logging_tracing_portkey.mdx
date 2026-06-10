@@ -1,13 +1,13 @@
 ---
-title: "Log, trace, and monitor Portkey integrations"
-description: "Integrate with Log, trace, and monitor Portkey using LangChain Python."
+title: "记录、追踪和监控 Portkey 集成"
+description: "使用 LangChain Python 集成 Portkey 的记录、追踪和监控功能。"
 ---
 
-When building apps or agents using LangChain, you end up making multiple API calls to fulfill a single user request. However, these requests are not chained when you want to analyse them. With [**Portkey**](/oss/integrations/providers/portkey/), all the embeddings, completions, and other requests from a single user request will get logged and traced to a common ID, enabling you to gain full visibility of user interactions.
+使用 LangChain 构建应用或智能体时，你最终会发起多次 API 调用来完成单个用户请求。不过，当你想分析这些请求时，它们并不会自动串联起来。借助 [**Portkey**](/oss/integrations/providers/portkey/)，来自单个用户请求的所有 embeddings、completions 以及其他请求都会被记录并追踪到同一个 ID，让你能够全面了解用户交互。
 
-This notebook serves as a step-by-step guide on how to log, trace, and monitor LangChain LLM calls using `Portkey` in your LangChain app.
+本笔记本将分步骤指导你如何在 LangChain 应用中使用 `Portkey` 记录、追踪和监控 LangChain LLM 调用。
 
-First, let's import Portkey, OpenAI, and Agent tools
+首先，让我们导入 Portkey、OpenAI 和 Agent 工具
 
 ```python
 import os
@@ -17,32 +17,32 @@ from langchain_openai import ChatOpenAI
 from portkey_ai import PORTKEY_GATEWAY_URL, createHeaders
 ```
 
-Paste your OpenAI API key below. [(You can find it here)](https://platform.openai.com/account/api-keys)
+在下方粘贴你的 OpenAI API key。[(你可以在这里找到它)](https://platform.openai.com/account/api-keys)
 
 ```python
 os.environ["OPENAI_API_KEY"] = "..."
 ```
 
-## Get portkey API Key
+## 获取 portkey API Key
 
-1. Sign up for [Portkey here](https://app.portkey.ai/signup)
-2. On your [dashboard](https://app.portkey.ai/), click on the profile icon on the bottom left, then click on "Copy API Key"
-3. Paste it below
-
-```python
-PORTKEY_API_KEY = "..."  # Paste your Portkey API Key here
-```
-
-## Set trace ID
-
-1. Set the trace id for your request below
-2. The Trace ID can be common for all API calls originating from a single request
+1. 在[这里注册 Portkey](https://app.portkey.ai/signup)
+2. 在你的[仪表盘](https://app.portkey.ai/)中，点击左下角的个人资料图标，然后点击“Copy API Key”
+3. 将它粘贴到下方
 
 ```python
-TRACE_ID = "uuid-trace-id"  # Set trace id here
+PORTKEY_API_KEY = "..."  # 在这里粘贴你的 Portkey API Key
 ```
 
-## Generate portkey headers
+## 设置 trace ID
+
+1. 在下方为你的请求设置 trace id
+2. 对于来自同一个请求的所有 API 调用，Trace ID 可以是相同的
+
+```python
+TRACE_ID = "uuid-trace-id"  # 在这里设置 trace id
+```
+
+## 生成 portkey headers
 
 ```python
 portkey_headers = createHeaders(
@@ -50,7 +50,7 @@ portkey_headers = createHeaders(
 )
 ```
 
-Define the prompts and the tools to use
+定义要使用的 prompts 和 tools
 
 ```python
 from langchain_classic import hub
@@ -61,35 +61,35 @@ prompt = hub.pull("hwchase17/openai-tools-agent")
 
 @tool
 def multiply(first_int: int, second_int: int) -> int:
-    """Multiply two integers together."""
+    """将两个整数相乘。"""
     return first_int * second_int
 
 
 @tool
 def exponentiate(base: int, exponent: int) -> int:
-    "Exponentiate the base to the exponent power."
+    "将底数提升到指数次幂。"
     return base**exponent
 
 
 tools = [multiply, exponentiate]
 ```
 
-Run your agent as usual. The **only** change is that we will **include the above headers** in the request now.
+像往常一样运行你的 agent。**唯一**的变化是，现在我们会在请求中**包含上面的 headers**。
 
 ```python
 model = ChatOpenAI(
     base_url=PORTKEY_GATEWAY_URL, default_headers=portkey_headers, temperature=0
 )
 
-# Construct the OpenAI Tools agent
+# 构造 OpenAI Tools agent
 agent = create_openai_tools_agent(model, tools, prompt)
 
-# Create an agent executor by passing in the agent and tools
+# 通过传入 agent 和 tools 创建 agent executor
 agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
 
 agent_executor.invoke(
     {
-        "input": "Take 3 to the fifth power and multiply that by thirty six, then square the result"
+        "input": "计算 3 的五次方并乘以三十六，然后将结果平方"
     }
 )
 ```
@@ -118,34 +118,34 @@ Invoking: `exponentiate` with `{'base': 8748, 'exponent': 2}`
  'output': 'The result of taking 3 to the fifth power, multiplying it by 36, and then squaring the result is 76,527,504.'}
 ```
 
-## How logging & tracing works on portkey
+## portkey 上的日志记录和追踪如何工作
 
-**Logging**
+**日志记录**
 
-- Sending your request through Portkey ensures that all of the requests are logged by default
-- Each request log contains `timestamp`, `model name`, `total cost`, `request time`, `request json`, `response json`, and additional Portkey features
+- 通过 Portkey 发送请求可以确保所有请求默认都会被记录
+- 每条请求日志都包含 `timestamp`、`model name`、`total cost`、`request time`、`request json`、`response json` 以及其他 Portkey 功能
 
-**[Tracing](https://portkey.ai/docs/product/observability-modern-monitoring-for-llms/traces)**
+**[追踪](https://portkey.ai/docs/product/observability-modern-monitoring-for-llms/traces)**
 
-- Trace id is passed along with each request and is visible on the logs on Portkey dashboard
-- You can also set a **distinct trace id** for each request if you want
-- You can append user feedback to a trace id as well. [More info on this here](https://portkey.ai/docs/product/observability-modern-monitoring-for-llms/feedback)
+- Trace id 会随每个请求一起传递，并显示在 Portkey 仪表盘的日志中
+- 如果你愿意，也可以为每个请求设置一个**不同的 trace id**
+- 你还可以将用户反馈追加到某个 trace id。 [更多信息请见这里](https://portkey.ai/docs/product/observability-modern-monitoring-for-llms/feedback)
 
-For the above request, you will be able to view the entire log trace like this
-![View LangChain traces on Portkey](https://assets.portkey.ai/docs/agent_tracing.gif)
+对于上面的请求，你将能够像这样查看完整的日志追踪
+![在 Portkey 上查看 LangChain traces](https://assets.portkey.ai/docs/agent_tracing.gif)
 
-## Advanced LLMOps features - caching, tagging, retries
+## 高级 LLMOps 功能 - 缓存、标记、重试
 
-In addition to logging and tracing, Portkey provides more features that add production capabilities to your existing workflows:
+除了日志记录和追踪之外，Portkey 还提供更多功能，为你现有的工作流增加生产级能力：
 
-**Caching**
+**缓存**
 
-Respond to previously served customers queries from cache instead of sending them again to OpenAI. Match exact strings OR semantically similar strings. Cache can save costs and reduce latencies by 20x. [Docs](https://portkey.ai/docs/product/ai-gateway-streamline-llm-integrations/cache-simple-and-semantic)
+直接从缓存中响应之前已服务过的客户查询，而不是再次将它们发送给 OpenAI。可以匹配完全相同的字符串，或语义相似的字符串。缓存可节省成本，并将延迟降低 20 倍。 [文档](https://portkey.ai/docs/product/ai-gateway-streamline-llm-integrations/cache-simple-and-semantic)
 
-**Retries**
+**重试**
 
-Automatically reprocess any unsuccessful API requests **`upto 5`** times. Uses an **`exponential backoff`** strategy, which spaces out retry attempts to prevent network overload. [Docs](https://portkey.ai/docs/product/ai-gateway-streamline-llm-integrations)
+自动重新处理任何未成功的 API 请求，最多 **`upto 5`** 次。使用 **`exponential backoff`** 策略，该策略会拉开重试间隔，以防止网络过载。 [文档](https://portkey.ai/docs/product/ai-gateway-streamline-llm-integrations)
 
-**Tagging**
+**标记**
 
-Track and audit each user interaction in high detail with predefined tags. [Docs](https://portkey.ai/docs/product/observability-modern-monitoring-for-llms/metadata)
+使用预定义标签对每次用户交互进行高细粒度的跟踪和审计。 [文档](https://portkey.ai/docs/product/observability-modern-monitoring-for-llms/metadata)

@@ -1,61 +1,61 @@
 ---
-title: "Galaxia integration"
-description: "Integrate with the Galaxia retriever using LangChain Python."
+title: "Galaxia 集成"
+description: "使用 LangChain Python 与 Galaxia 检索器集成。"
 ---
 
-Galaxia is GraphRAG solution, which automates document processing, knowledge base (Graph Language Model) creation and retrieval:
+Galaxia 是一个 GraphRAG 解决方案，可自动完成文档处理、知识库（图语言模型）创建和检索：
 [galaxia-rag](https://smabbler.gitbook.io/smabbler/api-rag/smabblers-api-rag)
 
-To use Galaxia first upload your texts and create a Graph Language Model here: [smabbler-cloud](https://beta.cloud.smabbler.com)
+要使用 Galaxia，请先在这里上传你的文本并创建图语言模型：[smabbler-cloud](https://beta.cloud.smabbler.com)
 
-After the model is built and activated, you will be able to use this integration to retrieve what you need.
+模型构建并激活后，你就可以使用此集成来检索所需内容。
 
-The module repository is located here: [github](https://github.com/rrozanski-smabbler/galaxia-langchain)
+模块仓库位于这里：[github](https://github.com/rrozanski-smabbler/galaxia-langchain)
 
-### Integration details
+### 集成详情
 
-| Retriever | Self-host | Cloud offering | Package |
+| 检索器 | 自托管 | 云服务 | 包 |
 | :--- | :--- | :---: | :---: |
 [Galaxia Retriever](https://github.com/rrozanski-smabbler/galaxia-langchain) | ❌ | ✅ | __langchain-galaxia-retriever__ |
 
-## Setup
+## 设置
 
-Before you can retrieve anything you need to create your Graph Language Model here: [smabbler-cloud](https://beta.cloud.smabbler.com)
+在检索任何内容之前，你需要先在这里创建图语言模型：[smabbler-cloud](https://beta.cloud.smabbler.com)
 
-following these 3 simple steps: [rag-instruction](https://smabbler.gitbook.io/smabbler/api-rag/build-rag-model-in-3-steps)
+按照以下 3 个简单步骤操作：[rag-instruction](https://smabbler.gitbook.io/smabbler/api-rag/build-rag-model-in-3-steps)
 
-Don't forget to activate the model after building it!
+构建完成后别忘了激活模型！
 
-### Installation
+### 安装
 
-The retriever is implemented in the following package: [pypi](https://pypi.org/project/langchain-galaxia-retriever/)
+该检索器在以下包中实现：[pypi](https://pypi.org/project/langchain-galaxia-retriever/)
 
 ```python
 pip install -qU langchain-galaxia-retriever
 ```
 
-## Instantiation
+## 实例化
 
 ```python
 from langchain_galaxia_retriever.retriever import GalaxiaRetriever
 
 gr = GalaxiaRetriever(
     api_url="beta.api.smabbler.com",
-    api_key="<key>",  # you can find it here: https://beta.cloud.smabbler.com/user/account
-    knowledge_base_id="<knowledge_base_id>",  # you can find it in https://beta.cloud.smabbler.com , in the model table
+    api_key="<key>",  # 你可以在这里找到它：https://beta.cloud.smabbler.com/user/account
+    knowledge_base_id="<knowledge_base_id>",  # 你可以在 https://beta.cloud.smabbler.com 的模型表中找到它
     n_retries=10,
     wait_time=5,
 )
 ```
 
-## Usage
+## 用法
 
 ```python
-result = gr.invoke("<test question>")
+result = gr.invoke("<测试问题>")
 print(result)
 ```
 
-## Use within a chain
+## 在链中使用
 
 ```python
 # | output: false
@@ -72,11 +72,11 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 
 prompt = ChatPromptTemplate.from_template(
-    """Answer the question based only on the context provided.
+    """仅根据提供的上下文回答问题。
 
-Context: {context}
+上下文：{context}
 
-Question: {question}"""
+问题：{question}"""
 )
 
 
@@ -93,11 +93,11 @@ chain = (
 ```
 
 ```python
-chain.invoke("<test question>")
+chain.invoke("<测试问题>")
 ```
 
 ---
 
-## API reference
+## API 参考
 
-For more information about Galaxia Retriever check its implementation on [GitHub](https://github.com/rrozanski-smabbler/galaxia-langchain)
+有关 Galaxia Retriever 的更多信息，请查看其在 [GitHub](https://github.com/rrozanski-smabbler/galaxia-langchain) 上的实现。

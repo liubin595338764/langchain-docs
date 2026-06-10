@@ -1,23 +1,23 @@
 ---
-title: "Parallel FindAll integration"
-description: "Integrate with the ParallelFindAllTool tool using LangChain Python."
+title: "Parallel FindAll 集成"
+description: "使用 LangChain Python 集成 ParallelFindAllTool 工具。"
 ---
 
->[Parallel](https://platform.parallel.ai/) is a real-time web search and content extraction platform built for LLMs and AI applications.
+>[Parallel](https://platform.parallel.ai/) 是一个为 LLM 和 AI 应用构建的实时网络搜索与内容提取平台。
 
-`ParallelFindAllTool` calls Parallel's [FindAll API](https://docs.parallel.ai/findall-api/findall-quickstart) for entity discovery. Given a natural-language objective and a list of boolean match conditions, it returns ranked candidates that satisfy every condition.
+`ParallelFindAllTool` 会调用 Parallel 的 [FindAll API](https://docs.parallel.ai/findall-api/findall-quickstart) 来发现实体。给定一个自然语言目标和一组布尔匹配条件后，它会返回满足所有条件的候选项，并按相关性排序。
 
-## Overview
+## 概览
 
-### Integration details
+### 集成详情
 
-| Class | Package | Serializable | JS support | Package latest |
+| 类 | 包 | 可序列化 | JS 支持 | 包最新版本 |
 | :--- | :--- | :---: | :---: | :---: |
-| @[`ParallelFindAllTool`] | @[`langchain-parallel`] | ❌ | ❌ | <a href="https://pypi.org/project/langchain-parallel/" target="_blank"><img src="https://img.shields.io/pypi/v/langchain-parallel?style=flat-square&label=%20&color=orange" alt="PyPI - Latest version" noZoom height="100" class="rounded" /></a> |
+| @[`ParallelFindAllTool`] | @[`langchain-parallel`] | ❌ | ❌ | <a href="https://pypi.org/project/langchain-parallel/" target="_blank"><img src="https://img.shields.io/pypi/v/langchain-parallel?style=flat-square&label=%20&color=orange" alt="PyPI - 最新版本" noZoom height="100" class="rounded" /></a> |
 
-## Setup
+## 设置
 
-The integration lives in the `langchain-parallel` package.
+该集成位于 `langchain-parallel` 包中。
 
 <CodeGroup>
     ```bash pip
@@ -28,21 +28,21 @@ The integration lives in the `langchain-parallel` package.
     ```
 </CodeGroup>
 
-### Credentials
+### 凭据
 
-Head to [Parallel](https://platform.parallel.ai) to sign up and generate an API key. Set `PARALLEL_API_KEY` in your environment:
+前往 [Parallel](https://platform.parallel.ai) 注册并生成 API 密钥。请在你的环境中设置 `PARALLEL_API_KEY`：
 
 ```python
 import getpass
 import os
 
 if not os.environ.get("PARALLEL_API_KEY"):
-    os.environ["PARALLEL_API_KEY"] = getpass.getpass("Parallel API key:\n")
+    os.environ["PARALLEL_API_KEY"] = getpass.getpass("Parallel API 密钥：\n")
 ```
 
-## Instantiation
+## 实例化
 
-`generator` is a tool-level setting. Use `"preview"` (free, capped at 10 candidates) for rapid iteration; switch to `"base"` (the default), `"core"`, or `"pro"` for higher-quality runs.
+`generator` 是工具级别的设置。使用 `"preview"`（免费，最多 10 个候选项）可以快速迭代；如需更高质量的运行，请切换到 `"base"`（默认值）、`"core"` 或 `"pro"`。
 
 ```python
 from langchain_parallel import ParallelFindAllTool
@@ -50,26 +50,26 @@ from langchain_parallel import ParallelFindAllTool
 tool = ParallelFindAllTool(generator="preview")
 ```
 
-## Invocation
+## 调用
 
-### Quick discovery (preview generator)
+### 快速发现（preview 生成器）
 
-The `preview` generator returns in seconds and is capped at 10 candidates. `match_limit` is required; for `preview` it must be in `[5, 10]`.
+`preview` 生成器会在数秒内返回结果，最多返回 10 个候选项。`match_limit` 是必需的；对于 `preview`，它必须在 `[5, 10]` 范围内。
 
 ```python
 from langchain_parallel import FindAllMatchCondition
 
 result = await tool.ainvoke({
-    "objective": "Pure-play public LLM API providers",
-    "entity_type": "company",
+    "objective": "纯粹以 LLM API 为主业的上市提供商",
+    "entity_type": "公司",
     "match_conditions": [
         FindAllMatchCondition(
             name="public_us",
-            description="Company is publicly traded on a US exchange",
+            description="公司在美国交易所公开上市",
         ),
         FindAllMatchCondition(
             name="llm_api_revenue",
-            description="Primary revenue is selling LLM inference via API",
+            description="主要收入来自通过 API 销售 LLM 推理服务",
         ),
     ],
     "match_limit": 5,
@@ -85,44 +85,44 @@ OpenAI — https://www.openai.com
 ...
 ```
 
-### Higher-quality runs
+### 更高质量的运行
 
-Switch to `"base"`, `"core"`, or `"pro"` for `match_limit` up to 1000. These take minutes; the tool polls until the run hits a terminal status (`completed`, `cancelled`, or `failed`).
+切换到 `"base"`、`"core"` 或 `"pro"` 后，`match_limit` 最高可达 1000。这些运行需要数分钟；工具会轮询，直到运行进入终止状态（`completed`、`cancelled` 或 `failed`）。
 
 ```python
 deep = ParallelFindAllTool(generator="core")
 
 result = await deep.ainvoke({
-    "objective": "Independent solar-installer companies based in the EU",
-    "entity_type": "company",
+    "objective": "总部位于欧盟的独立太阳能安装公司",
+    "entity_type": "公司",
     "match_conditions": [
         FindAllMatchCondition(
             name="eu_hq",
-            description="Headquartered in an EU country",
+            description="总部位于某个欧盟国家",
         ),
         FindAllMatchCondition(
             name="residential_solar_pv",
-            description="Primarily installs residential solar PV",
+            description="主要安装住宅太阳能光伏系统",
         ),
     ],
     "match_limit": 50,
 })
 ```
 
-### Excluding seen candidates
+### 排除已见过的候选项
 
-Pass `exclude_list=[FindAllExcludeEntry(name=..., url=...)]` to drop candidates you've already processed. Both `name` and `url` are required.
+传入 `exclude_list=[FindAllExcludeEntry(name=..., url=...)]`，即可排除你已经处理过的候选项。`name` 和 `url` 都是必需的。
 
 ```python
 from langchain_parallel import FindAllExcludeEntry
 
 result = await tool.ainvoke({
-    "objective": "Pure-play public LLM API providers",
-    "entity_type": "company",
+    "objective": "纯粹以 LLM API 为主业的上市提供商",
+    "entity_type": "公司",
     "match_conditions": [
         FindAllMatchCondition(
             name="llm_api_revenue",
-            description="Primary revenue is selling LLM inference via API",
+            description="主要收入来自通过 API 销售 LLM 推理服务",
         ),
     ],
     "match_limit": 5,
@@ -133,35 +133,35 @@ result = await tool.ainvoke({
 })
 ```
 
-### Cancellation
+### 取消
 
-`cancel()` aborts an in-flight run by id. The id is returned to the caller that started the run; if you started it with `tool.ainvoke(...)` in a long-running task, capture `findall_id` from the run before awaiting completion.
+`cancel()` 会通过 id 中止正在运行的任务。该 id 会返回给启动运行的调用方；如果你是在长时间运行的任务中通过 `tool.ainvoke(...)` 启动它，请在等待完成之前从运行中捕获 `findall_id`。
 
 ```python
-# from another task / handler:
-tool.cancel(findall_id)        # sync
-await tool.acancel(findall_id) # async
+# 来自另一个任务 / 处理器：
+tool.cancel(findall_id)        # 同步
+await tool.acancel(findall_id) # 异步
 ```
 
-### Parameters
+### 参数
 
-#### Required
+#### 必需
 
-- `objective`: natural-language description of what to find.
-- `entity_type`: short noun describing the candidate class (`"company"`, `"researcher"`, `"product"`, etc.).
-- `match_conditions`: list of `FindAllMatchCondition(name=..., description=...)`. Both fields are required on each.
-- `match_limit`: integer in `[5, 1000]`. The `preview` generator further caps this at 10.
+- `objective`：描述要查找内容的自然语言说明。
+- `entity_type`：描述候选项类别的简短名词（`"公司"`、`"研究人员"`、`"产品"` 等）。
+- `match_conditions`：`FindAllMatchCondition(name=..., description=...)` 列表。每一项都必须包含这两个字段。
+- `match_limit`：范围为 `[5, 1000]` 的整数。`preview` 生成器会进一步将其限制为最多 10。
 
-#### Optional
+#### 可选
 
-- `exclude_list`: list of `FindAllExcludeEntry(name=..., url=...)` to skip.
-- `webhook`: `FindAllWebhook(url=..., event_types=[...])` to receive run/candidate events.
-- `metadata`: free-form metadata persisted on the run.
-- `timeout`: polling timeout in seconds (default 600).
+- `exclude_list`：要跳过的 `FindAllExcludeEntry(name=..., url=...)` 列表。
+- `webhook`：用于接收运行/候选项事件的 `FindAllWebhook(url=..., event_types=[...])`。
+- `metadata`：保存在运行上的自由格式元数据。
+- `timeout`：轮询超时时间，单位为秒（默认 600）。
 
-## Chaining
+## 链式调用
 
-Bind the tool to any tool-calling chat model and drive an agent with [`create_agent`](/oss/langchain/agents):
+将该工具绑定到任意支持工具调用的聊天模型，并使用 [`create_agent`](/oss/langchain/agents) 驱动代理：
 
 ```python
 from langchain.agents import create_agent
@@ -170,10 +170,10 @@ from langchain.chat_models import init_chat_model
 llm = init_chat_model(model="claude-haiku-4-5", model_provider="anthropic")
 agent = create_agent(model=llm, tools=[tool])
 
-agent.invoke({"messages": [("human", "Find me a few independent EU solar installers.")]})
+agent.invoke({"messages": [("human", "帮我找一些独立的欧盟太阳能安装商。")]})
 ```
 
-## Response format
+## 响应格式
 
 ```python
 {
@@ -183,7 +183,7 @@ agent.invoke({"messages": [("human", "Find me a few independent EU solar install
             "name": "Acme Solar",
             "url": "https://acmesolar.example",
             "description": "...",
-            "match_status": "matched",  # or "generated" / "unmatched"
+            "match_status": "matched",  # 或 "generated" / "unmatched"
             "output": {
                 "<condition_name>": {
                     "type": "match_condition",
@@ -191,14 +191,14 @@ agent.invoke({"messages": [("human", "Find me a few independent EU solar install
                     "is_matched": True,
                 },
             },
-            "basis": [...],  # citations + reasoning per output field
+            "basis": [...],  # 每个输出字段对应的引用 + 推理
         },
     ],
-    "run": {...},          # status info
+    "run": {...},          # 状态信息
     "last_event_id": "...",
 }
 ```
 
-## API reference
+## API 参考
 
-For detailed documentation, head to the @[`ParallelFindAllTool`] API reference or the [Parallel FindAll API guides](https://docs.parallel.ai/findall-api/findall-quickstart).
+如需详细文档，请查看 @[`ParallelFindAllTool`] API 参考或 [Parallel FindAll API 指南](https://docs.parallel.ai/findall-api/findall-quickstart)。

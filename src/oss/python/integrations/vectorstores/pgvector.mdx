@@ -1,49 +1,49 @@
 ---
-title: "PGVector integration"
-description: "Integrate with the PGVector vector store using LangChain Python."
+title: "PGVector 集成"
+description: "使用 LangChain Python 集成 PGVector 向量存储。"
 ---
 
-> An implementation of LangChain vectorstore abstraction using `postgres` as the backend and utilizing the `pgvector` extension.
+> 一个使用 `postgres` 作为后端，并利用 `pgvector` 扩展来实现 LangChain vectorstore 抽象的实现。
 
-The code lives in an integration package called: [langchain-postgres](https://github.com/langchain-ai/langchain-postgres/).
+代码位于名为 [langchain-postgres](https://github.com/langchain-ai/langchain-postgres/) 的集成包中。
 
-## Status
+## 状态
 
-This code has been ported over from `langchain-community` into a dedicated package called `langchain-postgres`. The following changes have been made:
+这段代码已从 `langchain-community` 移植到一个名为 `langchain-postgres` 的专用包中。已进行以下更改：
 
-* `langchain-postgres` works only with psycopg3. Please update your connnecion strings from `postgresql+psycopg2://...` to `postgresql+psycopg://langchain:langchain@...` (yes, it's the driver name is `psycopg` not `psycopg3`, but it'll use `psycopg3`.
-* The schema of the embedding store and collection have been changed to make add_documents work correctly with user specified ids.
-* One has to pass an explicit connection object now.
+* `langchain-postgres` 仅适用于 psycopg3。请将你的连接字符串从 `postgresql+psycopg2://...` 更新为 `postgresql+psycopg://langchain:langchain@...`（没错，驱动名称是 `psycopg`，不是 `psycopg3`，但它会使用 `psycopg3`）。
+* 嵌入存储和集合的 schema 已更改，以便让 add_documents 能够正确处理用户指定的 id。
+* 现在必须传入一个显式的连接对象。
 
-Currently, there is **no mechanism** that supports easy data migration on schema changes. Any schema changes in the vectorstore will require the user to recreate the tables and re-add the documents.
-If this is a concern, please use a different vectorstore. If not, this implementation should be fine for your use case.
+目前，**没有机制**支持在 schema 变更时轻松迁移数据。vectorstore 中的任何 schema 变更都需要用户重新创建表并重新添加文档。
+如果你对此有顾虑，请使用其他 vectorstore。如果没有，这个实现应该可以满足你的使用场景。
 
-## Setup
+## 设置
 
-First download the partner package:
+首先下载合作伙伴包：
 
 ```python
 pip install -qU langchain-postgres
 ```
 
-You can run the following command to spin up a postgres container with the `pgvector` extension:
+你可以运行以下命令来启动一个带有 `pgvector` 扩展的 postgres 容器：
 
 ```python
 %docker run --name pgvector-container -e POSTGRES_USER=langchain -e POSTGRES_PASSWORD=langchain -e POSTGRES_DB=langchain -p 6024:5432 -d pgvector/pgvector:pg16
 ```
 
-### Credentials
+### 凭证
 
-There are no credentials needed to run this notebook, just make sure you downloaded the `langchain-postgres` package and correctly started the postgres container.
+运行此 notebook 不需要凭证，只需确保你已下载 `langchain-postgres` 包，并正确启动了 postgres 容器。
 
-If you want to get best in-class automated tracing of your model calls you can also set your [LangSmith](/langsmith/home) API key by uncommenting below:
+如果你想为模型调用获得同类最佳的自动化追踪，也可以通过取消下面的注释来设置你的 [LangSmith](/langsmith/home) API key：
 
 ```python
-os.environ["LANGSMITH_API_KEY"] = getpass.getpass("Enter your LangSmith API key: ")
+os.environ["LANGSMITH_API_KEY"] = getpass.getpass("请输入你的 LangSmith API key：")
 os.environ["LANGSMITH_TRACING"] = "true"
 ```
 
-## Instantiation
+## 实例化
 
 <EmbeddingTabs/>
 
@@ -58,8 +58,8 @@ embeddings = OpenAIEmbeddings(model="text-embedding-3-large")
 ```python
 from langchain_postgres import PGVector
 
-# See docker command above to launch a postgres instance with pgvector enabled.
-connection = "postgresql+psycopg://langchain:langchain@localhost:6024/langchain"  # Uses psycopg3!
+# 请参见上面的 docker 命令，以启动一个启用了 pgvector 的 postgres 实例。
+connection = "postgresql+psycopg://langchain:langchain@localhost:6024/langchain"  # 使用 psycopg3！
 collection_name = "my_docs"
 
 vector_store = PGVector(
@@ -70,54 +70,54 @@ vector_store = PGVector(
 )
 ```
 
-## Manage vector store
+## 管理向量存储
 
-### Add items to vector store
+### 向向量存储添加条目
 
-Note that adding documents by ID will over-write any existing documents that match that ID.
+请注意，按 ID 添加文档会覆盖任何与该 ID 匹配的现有文档。
 
 ```python
 from langchain_core.documents import Document
 
 docs = [
     Document(
-        page_content="there are cats in the pond",
+        page_content="池塘里有猫",
         metadata={"id": 1, "location": "pond", "topic": "animals"},
     ),
     Document(
-        page_content="ducks are also found in the pond",
+        page_content="池塘里也能找到鸭子",
         metadata={"id": 2, "location": "pond", "topic": "animals"},
     ),
     Document(
-        page_content="fresh apples are available at the market",
+        page_content="市场上有新鲜苹果出售",
         metadata={"id": 3, "location": "market", "topic": "food"},
     ),
     Document(
-        page_content="the market also sells fresh oranges",
+        page_content="市场也出售新鲜橙子",
         metadata={"id": 4, "location": "market", "topic": "food"},
     ),
     Document(
-        page_content="the new art exhibit is fascinating",
+        page_content="新的艺术展非常吸引人",
         metadata={"id": 5, "location": "museum", "topic": "art"},
     ),
     Document(
-        page_content="a sculpture exhibit is also at the museum",
+        page_content="博物馆里也有一个雕塑展",
         metadata={"id": 6, "location": "museum", "topic": "art"},
     ),
     Document(
-        page_content="a new coffee shop opened on Main Street",
+        page_content="一家新的咖啡店在 Main Street 开业了",
         metadata={"id": 7, "location": "Main Street", "topic": "food"},
     ),
     Document(
-        page_content="the book club meets at the library",
+        page_content="读书俱乐部在图书馆聚会",
         metadata={"id": 8, "location": "library", "topic": "reading"},
     ),
     Document(
-        page_content="the library hosts a weekly story time for kids",
+        page_content="图书馆每周为孩子们举办故事时间",
         metadata={"id": 9, "location": "library", "topic": "reading"},
     ),
     Document(
-        page_content="a cooking class for beginners is offered at the community center",
+        page_content="社区中心开设了面向初学者的烹饪课",
         metadata={"id": 10, "location": "community center", "topic": "classes"},
     ),
 ]
@@ -129,43 +129,43 @@ vector_store.add_documents(docs, ids=[doc.metadata["id"] for doc in docs])
 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 ```
 
-### Delete items from vector store
+### 从向量存储中删除条目
 
 ```python
 vector_store.delete(ids=["3"])
 ```
 
-## Query vector store
+## 查询向量存储
 
-Once your vector store has been created and the relevant documents have been added you will most likely wish to query it during the running of your chain or agent.
+创建向量存储并添加相关文档后，你很可能希望在 chain 或 agent 运行期间查询它。
 
-### Filtering support
+### 过滤支持
 
-The vectorstore supports a set of filters that can be applied against the metadata fields of the documents.
+该 vectorstore 支持一组过滤器，可以应用于文档的 metadata 字段。
 
-| Operator | Meaning/Category        |
+| 运算符 | 含义/类别        |
 |----------|-------------------------|
-| \$eq      | Equality (==)           |
-| \$ne      | Inequality (!=)         |
-| \$lt      | Less than (&lt;)           |
-| \$lte     | Less than or equal (&lt;=) |
-| \$gt      | Greater than (>)        |
-| \$gte     | Greater than or equal (>=) |
-| \$in      | Special Cased (in)      |
-| \$nin     | Special Cased (not in)  |
-| \$between | Special Cased (between) |
-| \$like    | Text (like)             |
-| \$ilike   | Text (case-insensitive like) |
-| \$and     | Logical (and)           |
-| \$or      | Logical (or)            |
+| \$eq      | 等于 (==)           |
+| \$ne      | 不等于 (!=)         |
+| \$lt      | 小于 (&lt;)           |
+| \$lte     | 小于或等于 (&lt;=) |
+| \$gt      | 大于 (>)        |
+| \$gte     | 大于或等于 (>=) |
+| \$in      | 特殊处理 (in)      |
+| \$nin     | 特殊处理 (not in)  |
+| \$between | 特殊处理 (between) |
+| \$like    | 文本 (like)             |
+| \$ilike   | 文本（不区分大小写的 like） |
+| \$and     | 逻辑 (and)           |
+| \$or      | 逻辑 (or)            |
 
-### Query directly
+### 直接查询
 
-Performing a simple similarity search can be done as follows:
+可以按如下方式执行简单的相似度搜索：
 
 ```python
 results = vector_store.similarity_search(
-    "kitty", k=10, filter={"id": {"$in": [1, 5, 2, 9]}}
+    "小猫", k=10, filter={"id": {"$in": [1, 5, 2, 9]}}
 )
 for doc in results:
     print(f"* {doc.page_content} [{doc.metadata}]")
@@ -178,11 +178,11 @@ for doc in results:
 * the new art exhibit is fascinating [{'id': 5, 'topic': 'art', 'location': 'museum'}]
 ```
 
-If you provide a dict with multiple fields, but no operators, the top level will be interpreted as a logical **AND** filter
+如果你提供一个包含多个字段但没有运算符的 dict，顶层会被解释为逻辑 **AND** 过滤器
 
 ```python
 vector_store.similarity_search(
-    "ducks",
+    "鸭子",
     k=10,
     filter={"id": {"$in": [1, 5, 2, 9]}, "location": {"$in": ["pond", "market"]}},
 )
@@ -195,7 +195,7 @@ vector_store.similarity_search(
 
 ```python
 vector_store.similarity_search(
-    "ducks",
+    "鸭子",
     k=10,
     filter={
         "$and": [
@@ -211,10 +211,10 @@ vector_store.similarity_search(
  Document(metadata={'id': 2, 'topic': 'animals', 'location': 'pond'}, page_content='ducks are also found in the pond')]
 ```
 
-If you want to execute a similarity search and receive the corresponding scores you can run:
+如果你想执行相似度搜索并接收对应的分数，可以运行：
 
 ```python
-results = vector_store.similarity_search_with_score(query="cats", k=1)
+results = vector_store.similarity_search_with_score(query="猫", k=1)
 for doc, score in results:
     print(f"* [SIM={score:3f}] {doc.page_content} [{doc.metadata}]")
 ```
@@ -223,31 +223,31 @@ for doc, score in results:
 * [SIM=0.763449] there are cats in the pond [{'id': 1, 'topic': 'animals', 'location': 'pond'}]
 ```
 
-For a full list of the different searches you can execute on a `PGVector` vector store, please refer to the @[API reference][PGVector].
+如需查看可在 `PGVector` 向量存储上执行的不同搜索的完整列表，请参阅 @[API 参考][PGVector]。
 
-### Query by turning into retriever
+### 通过转换为 retriever 进行查询
 
-You can also transform the vector store into a retriever for easier usage in your chains.
+你也可以将向量存储转换为 retriever，以便在 chain 中更轻松地使用。
 
 ```python
 retriever = vector_store.as_retriever(search_type="mmr", search_kwargs={"k": 1})
-retriever.invoke("kitty")
+retriever.invoke("小猫")
 ```
 
 ```text
 [Document(metadata={'id': 1, 'topic': 'animals', 'location': 'pond'}, page_content='there are cats in the pond')]
 ```
 
-## Usage for retrieval-augmented generation
+## 用于检索增强生成的用法
 
-For guides on how to use this vector store for retrieval-augmented generation (RAG), see the following sections:
+有关如何将此向量存储用于检索增强生成（RAG）的指南，请参阅以下部分：
 
-- [Retrieval docs](/oss/langchain/retrieval)
-- [Build a RAG app with LangChain](/oss/langchain/rag)
+- [检索文档](/oss/langchain/retrieval)
+- [使用 LangChain 构建 RAG 应用](/oss/langchain/rag)
 - [Agentic RAG](/oss/langgraph/agentic-rag)
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `PGVector` VectorStore features and configurations head to the [API reference](https://reference.langchain.com/python/langchain-postgres/vectorstores/PGVector).
+有关所有 `PGVector` VectorStore 功能和配置的详细文档，请前往 [API 参考](https://reference.langchain.com/python/langchain-postgres/vectorstores/PGVector)。

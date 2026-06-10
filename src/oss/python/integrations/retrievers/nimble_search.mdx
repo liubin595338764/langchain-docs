@@ -1,12 +1,12 @@
 ---
-title: Nimble Search
+title: Nimble 搜索
 ---
 
->[Nimble's Search API](https://docs.nimbleway.com/nimble-sdk/search-api) provides real-time web search by browsing the live web with headless browsers rather than querying prebuilt indexes. This retriever handles JavaScript rendering, dynamic content, and complex navigation flows—making it suitable for RAG applications that need access to current web data, including content behind pagination, filters, and client-side rendering.
+>[Nimble 的搜索 API](https://docs.nimbleway.com/nimble-sdk/search-api) 通过使用无头浏览器浏览实时网页，而不是查询预先构建的索引，来提供实时 Web 搜索。这个检索器可以处理 JavaScript 渲染、动态内容和复杂的导航流程，因此适用于需要访问当前 Web 数据的 RAG 应用，包括分页、筛选器和客户端渲染背后的内容。
 
-We can use this as a [retriever](/oss/langchain/retrieval). It will show functionality specific to this integration. After going through, it may be useful to explore [relevant use-case pages](/oss/langchain/rag) to learn how to use this retriever as part of a larger chain.
+我们可以将它用作一个[检索器](/oss/langchain/retrieval)。本文将展示此集成特有的功能。阅读完之后，你可能还会想浏览[相关用例页面](/oss/langchain/rag)，了解如何将这个检索器作为更大链的一部分来使用。
 
-### Installation
+### 安装
 
 <CodeGroup>
 ```bash pip
@@ -17,30 +17,30 @@ uv add langchain-nimble
 ```
 </CodeGroup>
 
-We also need to set our Nimble API key. You can obtain an API key by signing up at [Nimble](https://www.nimbleway.com/).
+我们还需要设置 Nimble API 密钥。你可以通过在 [Nimble](https://www.nimbleway.com/) 注册来获取 API 密钥。
 
 ```python
 import getpass
 import os
 
 if not os.environ.get("NIMBLE_API_KEY"):
-    os.environ["NIMBLE_API_KEY"] = getpass.getpass("Nimble API key:\n")
+    os.environ["NIMBLE_API_KEY"] = getpass.getpass("Nimble API 密钥：\n")
 ```
 
-## Usage
+## 用法
 
-Now we can instantiate our retriever:
+现在我们可以实例化检索器：
 
 ```python
 from langchain_nimble import NimbleSearchRetriever
 
-# Basic retriever
+# 基础检索器
 retriever = NimbleSearchRetriever(k=5)
 ```
 
-## Use within a chain
+## 在链中使用
 
-We can easily combine this retriever into a RAG chain for question-answering:
+我们可以轻松地将这个检索器组合进用于问答的 RAG 链中：
 
 ```python
 from langchain_core.output_parsers import StrOutputParser
@@ -48,21 +48,21 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 from langchain_openai import ChatOpenAI
 
-# Create a RAG prompt
+# 创建一个 RAG 提示词
 prompt = ChatPromptTemplate.from_template(
-    """Answer the question based only on the provided context.
-If you cannot answer based on the context, say so.
+    """只根据提供的上下文回答问题。
+如果无法根据上下文回答，请说明这一点。
 
-Context: {context}
+上下文：{context}
 
-Question: {question}
+问题：{question}
 
-Answer:"""
+答案："""
 )
 
 llm = ChatOpenAI(model="gpt-4o-mini")
 
-# Configure retriever for comprehensive results
+# 配置检索器以获取全面的结果
 retriever = NimbleSearchRetriever(
     k=5,
     deep_search=True,
@@ -75,7 +75,7 @@ def format_docs(docs):
     return "\n\n".join(doc.page_content for doc in docs)
 
 
-# Build the RAG chain
+# 构建 RAG 链
 chain = (
     {"context": retriever | format_docs, "question": RunnablePassthrough()}
     | prompt
@@ -85,56 +85,56 @@ chain = (
 ```
 
 ```python
-# Ask a question
+# 提问
 response = chain.invoke("What are the key differences between renewable and non-renewable energy sources?")
 print(response)
 ```
 
 ```output
-Based on the provided context, here are the key differences between renewable and non-renewable energy sources:
+根据提供的上下文，以下是可再生能源和不可再生能源之间的主要区别：
 
-**Renewable Energy Sources:**
-- Naturally replenished on a human timescale (solar, wind, hydro, geothermal, biomass)
-- Sustainable and virtually inexhaustible
-- Generally produce little to no greenhouse gas emissions
-- Lower environmental impact
-- Costs have decreased significantly in recent years
+**可再生能源：**
+- 会在人类时间尺度内自然补充（太阳能、风能、水能、地热能、生物质能）
+- 可持续，并且几乎取之不尽
+- 通常几乎不产生温室气体排放
+- 对环境影响较小
+- 近年来成本已显著下降
 
-**Non-Renewable Energy Sources:**
-- Finite resources that cannot be replenished quickly (coal, oil, natural gas, nuclear)
-- Will eventually be depleted
-- Combustion releases significant greenhouse gases and pollutants
-- Major contributor to climate change
-- Currently still provide the majority of global energy but declining in competitiveness
+**不可再生能源：**
+- 属于无法快速补充的有限资源（煤炭、石油、天然气、核能）
+- 最终会被耗尽
+- 燃烧会释放大量温室气体和污染物
+- 是气候变化的主要原因之一
+- 目前仍提供全球大部分能源，但竞争力正在下降
 
-The context indicates that renewable energy is increasingly becoming cost-competitive with fossil fuels while offering environmental benefits.
+上下文表明，可再生能源在提供环境效益的同时，正越来越接近与化石燃料的成本竞争力。
 ```
 
-## Advanced configuration
+## 高级配置
 
-The retriever supports extensive configuration for different use cases:
+该检索器支持针对不同用例进行丰富的配置：
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `k` | int | 10 | Maximum number of results to return (1-20) |
-| `deep_search` | bool | True | **Deep mode** (default) for full content extraction, or **Fast mode** (False) for SERP-only results |
-| `topic` | str | "general" | Optimize search for specific content types: "general", "news", or "location" |
-| `include_answer` | bool | False | Generate AI-powered summary answer alongside search results |
-| `include_domains` | list[str] | None | Whitelist specific domains (e.g., ["wikipedia.org", ".edu"]) |
-| `exclude_domains` | list[str] | None | Blacklist specific domains to filter out |
-| `start_date` | str | None | Filter results after date (YYYY-MM-DD or YYYY) |
-| `end_date` | str | None | Filter results before date (YYYY-MM-DD or YYYY) |
-| `parsing_type` | str | "markdown" | Output format: "plain_text", "markdown", or "simplified_html" |
-| `locale` | str | "en" | Search locale (e.g., "en-US") |
-| `country` | str | "US" | Country code for localized results (e.g., "US") |
-| `api_key` | str | env var | Nimble API key (defaults to NIMBLE_API_KEY environment variable) |
+| `k` | int | 10 | 返回结果的最大数量（1-20） |
+| `deep_search` | bool | True | 用于完整内容提取的**深度模式**（默认），或用于仅 SERP 结果的**快速模式**（False） |
+| `topic` | str | "general" | 针对特定内容类型优化搜索："general"、"news" 或 "location" |
+| `include_answer` | bool | False | 在搜索结果旁生成 AI 驱动的摘要答案 |
+| `include_domains` | list[str] | None | 将特定域名加入白名单（例如 ["wikipedia.org", ".edu"]） |
+| `exclude_domains` | list[str] | None | 将特定域名加入黑名单以过滤掉 |
+| `start_date` | str | None | 筛选某日期之后的结果（YYYY-MM-DD 或 YYYY） |
+| `end_date` | str | None | 筛选某日期之前的结果（YYYY-MM-DD 或 YYYY） |
+| `parsing_type` | str | "markdown" | 输出格式："plain_text"、"markdown" 或 "simplified_html" |
+| `locale` | str | "en" | 搜索区域设置（例如 "en-US"） |
+| `country` | str | "US" | 用于本地化结果的国家/地区代码（例如 "US"） |
+| `api_key` | str | env var | Nimble API 密钥（默认使用 NIMBLE_API_KEY 环境变量） |
 
-**Example with advanced configuration:**
+**使用高级配置的示例：**
 
 ```python
 from langchain_nimble import NimbleSearchRetriever
 
-# Retriever optimized for academic research
+# 针对学术研究优化的检索器
 retriever = NimbleSearchRetriever(
     k=10,
     deep_search=True,
@@ -147,52 +147,52 @@ retriever = NimbleSearchRetriever(
 docs = retriever.invoke("recent advances in quantum computing")
 ```
 
-## Best Practices
+## 最佳实践
 
-### Fast mode vs Deep mode
+### 快速模式 vs 深度模式
 
-- **Deep mode** (`deep_search=True`, default):
-  - Full content extraction from web pages
-  - Ideal for RAG applications requiring complete content
-  - Best for detailed research and building knowledge bases
-  - Handles JavaScript rendering and dynamic content
+- **深度模式**（`deep_search=True`，默认）：
+  - 从网页中提取完整内容
+  - 非常适合需要完整内容的 RAG 应用
+  - 最适合详细研究和构建知识库
+  - 处理 JavaScript 渲染和动态内容
 
-- **Fast mode** (`deep_search=False`):
-  - Quick SERP-only results with titles and snippets
-  - Optimized for performance-sensitive applications
-  - Best for high-volume queries where speed is critical
-  - Lower cost per query
+- **快速模式**（`deep_search=False`）：
+  - 快速返回仅包含标题和摘要片段的 SERP 结果
+  - 针对性能敏感型应用进行优化
+  - 最适合对速度要求很高的大批量查询
+  - 每次查询成本更低
 
-### Filtering strategies
+### 筛选策略
 
-**Domain filtering:**
+**域名筛选：**
 
-- Use `include_domains` for focused research (academic, government, trusted sources)
-- Use `exclude_domains` to filter out forums, social media, or unreliable sources
-- Combine both for precise control over source quality
+- 使用 `include_domains` 进行聚焦研究（学术、政府、可信来源）
+- 使用 `exclude_domains` 过滤掉论坛、社交媒体或不可靠来源
+- 同时使用两者，以精确控制来源质量
 
-**Date filtering:**
+**日期筛选：**
 
-- Set `start_date` and `end_date` for time-sensitive queries
-- Essential for recent news, current events, or dated information
-- Formats: "YYYY-MM-DD" (specific) or "YYYY" (year-only)
+- 为时间敏感型查询设置 `start_date` 和 `end_date`
+- 对近期新闻、当前事件或带日期的信息至关重要
+- 格式："YYYY-MM-DD"（具体日期）或 "YYYY"（仅年份）
 
-**Topic routing:**
+**主题路由：**
 
-- Use `topic="news"` to optimize for current events and news articles
-- Use `topic="location"` to optimize for local business and geographic queries
-- Use `topic="general"` or omit for standard web search
+- 使用 `topic="news"` 针对当前事件和新闻文章进行优化
+- 使用 `topic="location"` 针对本地商家和地理位置查询进行优化
+- 使用 `topic="general"`，或省略该参数以进行标准 Web 搜索
 
-### Performance optimization
+### 性能优化
 
-1. **Choose the right mode**: Use **Fast mode** (`deep_search=False`) for high-volume queries where speed matters; **Deep mode** (default) for comprehensive content extraction
-2. **Tune result count**: Start with smaller `k` values and increase as needed
-3. **Use async**: Leverage `ainvoke()` for concurrent queries
-4. **Cache strategically**: Consider caching frequent queries
-5. **Filter wisely**: Domain and date filters reduce noise and improve relevance
+1. **选择合适的模式**：对于速度很重要的大批量查询，使用**快速模式**（`deep_search=False`）；对于全面的内容提取，使用**深度模式**（默认）
+2. **调整结果数量**：从较小的 `k` 值开始，并根据需要增加
+3. **使用异步**：利用 `ainvoke()` 进行并发查询
+4. **有策略地缓存**：考虑缓存常见查询
+5. **明智地筛选**：域名和日期筛选器可以减少噪声并提高相关性
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `NimbleSearchRetriever` features and configurations, visit the [Nimble API documentation](https://docs.nimbleway.com/nimble-sdk/search-api).
+有关所有 `NimbleSearchRetriever` 功能和配置的详细文档，请访问 [Nimble API 文档](https://docs.nimbleway.com/nimble-sdk/search-api)。

@@ -1,12 +1,12 @@
 ---
-title: Nimble Extract
+title: Nimble 提取
 ---
 
->[Nimble's Extract API](https://docs.nimbleway.com/nimble-sdk/extract-api) extracts rendered content from specific URLs by browsing them with headless browsers rather than relying on cached or API-limited data. This retriever handles JavaScript rendering, dynamic content, and complex navigation flows—making it suitable for RAG applications that need access to specific web pages, including content behind pagination, filters, and client-side rendering.
+>[Nimble 的 Extract API](https://docs.nimbleway.com/nimble-sdk/extract-api) 通过使用无头浏览器浏览特定 URL 来提取渲染后的内容，而不是依赖缓存数据或受 API 限制的数据。此检索器可以处理 JavaScript 渲染、动态内容和复杂的导航流程，因此适用于需要访问特定网页的 RAG 应用，包括分页、筛选器和客户端渲染背后的内容。
 
-We can use this as a [retriever](/oss/langchain/retrieval). It will show functionality specific to this integration. After going through, it may be useful to explore [relevant use-case pages](/oss/langchain/rag) to learn how to use this retriever as part of a larger chain.
+我们可以将其用作[检索器](/oss/langchain/retrieval)。本文将展示此集成特有的功能。阅读完之后，你可能还会想浏览[相关用例页面](/oss/langchain/rag)，了解如何将此检索器作为更大链的一部分来使用。
 
-### Installation
+### 安装
 
 <CodeGroup>
 ```bash pip
@@ -17,30 +17,30 @@ uv add langchain-nimble
 ```
 </CodeGroup>
 
-We also need to set our Nimble API key. You can obtain an API key by signing up at [Nimble](https://www.nimbleway.com/).
+我们还需要设置 Nimble API 密钥。你可以在 [Nimble](https://www.nimbleway.com/) 注册以获取 API 密钥。
 
 ```python
 import getpass
 import os
 
 if not os.environ.get("NIMBLE_API_KEY"):
-    os.environ["NIMBLE_API_KEY"] = getpass.getpass("Nimble API key:\n")
+    os.environ["NIMBLE_API_KEY"] = getpass.getpass("Nimble API 密钥：\n")
 ```
 
-## Usage
+## 用法
 
-Now we can instantiate our retriever:
+现在我们可以实例化检索器：
 
 ```python
 from langchain_nimble import NimbleExtractRetriever
 
-# Basic retriever - requires URLs to extract
+# 基础检索器 - 需要提供要提取的 URL
 retriever = NimbleExtractRetriever()
 ```
 
-## Use within a chain
+## 在链中使用
 
-We can easily combine this retriever into a RAG chain for extracting and analyzing specific web content:
+我们可以轻松地将此检索器组合到 RAG 链中，用于提取和分析特定网页内容：
 
 ```python
 from langchain_core.output_parsers import StrOutputParser
@@ -48,22 +48,22 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 from langchain_openai import ChatOpenAI
 
-# Create a RAG prompt
+# 创建 RAG 提示词
 prompt = ChatPromptTemplate.from_template(
-    """Analyze the extracted content from the provided URLs.
-Answer the question based only on the extracted content.
-If you cannot answer based on the content, say so.
+    """分析从所提供 URL 中提取的内容。
+仅根据提取的内容回答问题。
+如果无法根据内容回答，请如实说明。
 
-Content: {content}
+内容：{content}
 
-Question: {question}
+问题：{question}
 
-Answer:"""
+答案："""
 )
 
 llm = ChatOpenAI(model="gpt-4o-mini")
 
-# Configure retriever for content extraction
+# 配置用于内容提取的检索器
 retriever = NimbleExtractRetriever(
     parsing_type="markdown",
     wait=3000
@@ -74,20 +74,20 @@ def format_docs(docs):
     return "\n\n".join(doc.page_content for doc in docs)
 
 
-# Example: Extract and analyze content from LangChain documentation
+# 示例：从 LangChain 文档中提取并分析内容
 urls = [
     "https://python.langchain.com/docs/concepts/retrievers/",
     "https://python.langchain.com/docs/concepts/tools/",
     "https://python.langchain.com/docs/tutorials/agents/"
 ]
 
-# Create a custom runnable that passes URLs to retriever
+# 创建一个自定义 runnable，将 URL 传递给检索器
 def get_docs(question):
-    # In a real scenario, URLs might be determined by previous steps
+    # 在真实场景中，URL 可能由前面的步骤决定
     return retriever.invoke(urls)
 
 
-# Build the RAG chain
+# 构建 RAG 链
 chain = (
     {
         "content": lambda _: get_docs(_) | format_docs,
@@ -100,103 +100,103 @@ chain = (
 ```
 
 ```python
-# Ask a question about the extracted content
-response = chain.invoke("What are the key differences between retrievers and tools in LangChain?")
+# 询问有关提取内容的问题
+response = chain.invoke("LangChain 中的检索器和工具有哪些关键区别？")
 print(response)
 ```
 
 ```output
-Based on the extracted LangChain documentation, here are the key differences:
+根据提取到的 LangChain 文档，以下是关键区别：
 
-**Retrievers:**
-- Interface for document retrieval based on unstructured queries
-- Primary use case is RAG (Retrieval Augmented Generation)
-- Returns documents from various sources like vector stores
-- Focuses on semantic search and information retrieval
-- Core component for question-answering systems
+**检索器：**
+- 基于非结构化查询进行文档检索的接口
+- 主要用例是 RAG（检索增强生成）
+- 从向量存储等各种来源返回文档
+- 侧重于语义搜索和信息检索
+- 是问答系统的核心组件
 
-**Tools:**
-- Interface for agents to interact with external systems
-- Enables actions beyond text generation (API calls, calculations, web search)
-- Used by agents to extend capabilities dynamically
-- Supports both synchronous and asynchronous execution
-- Can be chained together for complex workflows
+**工具：**
+- 供智能体与外部系统交互的接口
+- 支持文本生成之外的操作（API 调用、计算、网页搜索）
+- 被智能体用于动态扩展能力
+- 同时支持同步和异步执行
+- 可以串联起来构建复杂工作流
 
-**Agents:**
-- High-level orchestrators that use tools to accomplish tasks
-- Make decisions about which tools to use and when
-- Can combine multiple tools to solve complex problems
-- Tutorial shows how to build agent workflows with tool integration
+**智能体：**
+- 使用工具完成任务的高级编排器
+- 决定使用哪些工具以及何时使用
+- 可以组合多个工具来解决复杂问题
+- 教程展示了如何通过工具集成构建智能体工作流
 
-The documentation emphasizes that retrievers are specialized for information retrieval, while tools provide broader action capabilities for agents.
+文档强调，检索器专门用于信息检索，而工具为智能体提供更广泛的行动能力。
 ```
 
-## Advanced configuration
+## 高级配置
 
-The retriever supports extensive configuration for URL extraction:
+此检索器支持针对 URL 提取的丰富配置：
 
-| Parameter | Type | Default | Description |
+| 参数 | 类型 | 默认值 | 描述 |
 |-----------|------|---------|-------------|
-| `parsing_type` | str | "plain_text" | Output format: "plain_text", "markdown", or "simplified_html" |
-| `driver` | str | "vx6" | Browser driver version: "vx6" (fast), "vx8" (balanced), or "vx10" (comprehensive) |
-| `wait` | int | None | Milliseconds to wait for page load (0-60000) |
-| `render` | bool | True | Enable JavaScript rendering |
-| `locale` | str | "en" | Page locale preference (e.g., "en-US") |
-| `country` | str | "US" | Country code for localized content (e.g., "US") |
-| `api_key` | str | env var | Nimble API key (defaults to NIMBLE_API_KEY environment variable) |
+| `parsing_type` | str | "plain_text" | 输出格式："plain_text"、"markdown" 或 "simplified_html" |
+| `driver` | str | "vx6" | 浏览器驱动版本："vx6"（快速）、"vx8"（均衡）或 "vx10"（全面） |
+| `wait` | int | None | 等待页面加载的毫秒数（0-60000） |
+| `render` | bool | True | 启用 JavaScript 渲染 |
+| `locale` | str | "en" | 页面语言区域偏好（例如 "en-US"） |
+| `country` | str | "US" | 本地化内容的国家/地区代码（例如 "US"） |
+| `api_key` | str | env var | Nimble API 密钥（默认为 NIMBLE_API_KEY 环境变量） |
 
-**Example with advanced configuration:**
+**高级配置示例：**
 
 ```python
 from langchain_nimble import NimbleExtractRetriever
 
-# Retriever optimized for JavaScript-heavy documentation sites
+# 针对 JavaScript 较重的文档站点优化的检索器
 retriever = NimbleExtractRetriever(
     parsing_type="markdown",
-    driver="vx10",  # Use comprehensive driver for complex SPAs
-    wait=5000,  # Wait up to 5 seconds for full page render
-    render=True,  # Enable JavaScript rendering
+    driver="vx10",  # 对复杂 SPA 使用全面驱动
+    wait=5000,  # 最多等待 5 秒，以完成整页渲染
+    render=True,  # 启用 JavaScript 渲染
     locale="en-US",
     country="US"
 )
 
-# Extract content from specific LangChain documentation pages
+# 从特定 LangChain 文档页面提取内容
 docs = retriever.invoke([
     "https://python.langchain.com/docs/concepts/chat_models/",
     "https://python.langchain.com/docs/concepts/prompts/"
 ])
 ```
 
-## Best Practices
+## 最佳实践
 
-### Driver selection
+### 驱动选择
 
-- **vx6** (default): Fast extraction for standard websites
-- **vx8**: Balanced performance for moderately complex sites
-- **vx10**: Comprehensive rendering for JavaScript-heavy SPAs and complex dynamic content
+- **vx6**（默认）：适用于标准网站的快速提取
+- **vx8**：适用于中等复杂站点的均衡性能
+- **vx10**：适用于 JavaScript 较重的 SPA 和复杂动态内容的全面渲染
 
-### Page load configuration
+### 页面加载配置
 
-- **No wait** (`wait=None`): Default for most modern websites
-- **Short wait** (`wait=1000-2000`): For pages with lazy loading or deferred content
-- **Longer wait** (`wait=5000+`): For slow-loading SPAs or heavy JavaScript that need time to fully render
+- **不等待**（`wait=None`）：适用于大多数现代网站的默认设置
+- **短暂等待**（`wait=1000-2000`）：适用于包含懒加载或延迟内容的页面
+- **较长等待**（`wait=5000+`）：适用于加载较慢的 SPA，或需要时间完成完整渲染的大量 JavaScript
 
-### Output format selection
+### 输出格式选择
 
-- **Plain text** (default): Fast extraction of raw text content
-- **Markdown**: Best for RAG - preserves structure with headers, lists, code blocks
-- **HTML**: When you need to preserve detailed styling or structure information
+- **纯文本**（默认）：快速提取原始文本内容
+- **Markdown**：最适合 RAG - 可通过标题、列表、代码块保留结构
+- **HTML**：当你需要保留详细样式或结构信息时使用
 
-### Performance optimization
+### 性能优化
 
-1. **Tune wait times**: Only use when necessary—fast sites don't need wait times
-2. **Batch related URLs**: Extract multiple pages from same domain in parallel
-3. **Choose right format**: Markdown for RAG, plain_text for simpler processing
-4. **Use async**: Leverage `ainvoke()` for concurrent URL extraction
-5. **Validate content**: Check that pages load successfully before processing
+1. **调整等待时间**：仅在必要时使用——加载快的网站不需要等待时间
+2. **批量处理相关 URL**：并行提取同一域名下的多个页面
+3. **选择合适格式**：RAG 使用 Markdown，更简单的处理使用 plain_text
+4. **使用异步**：利用 `ainvoke()` 进行并发 URL 提取
+5. **验证内容**：在处理前检查页面是否成功加载
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `NimbleExtractRetriever` features and configurations, visit the [Nimble API documentation](https://docs.nimbleway.com/nimble-sdk/search-api/extract-api-quick-start).
+有关所有 `NimbleExtractRetriever` 功能和配置的详细文档，请访问 [Nimble API 文档](https://docs.nimbleway.com/nimble-sdk/search-api/extract-api-quick-start)。

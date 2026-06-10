@@ -1,11 +1,11 @@
 ---
-title: "ModalSandbox integration"
-description: "Integrate with the ModalSandbox sandbox backend using LangChain Python."
+title: "ModalSandbox 集成"
+description: "使用 LangChain Python 与 ModalSandbox 沙盒后端集成。"
 ---
 
-[Modal](https://modal.com) provides serverless container infrastructure with GPU support. See the [Modal docs](https://modal.com/docs) for signup, authentication, and platform details.
+[Modal](https://modal.com) 提供支持 GPU 的无服务器容器基础设施。有关注册、身份验证和平台详情，请参阅 [Modal 文档](https://modal.com/docs)。
 
-## Installation
+## 安装
 
 <CodeGroup>
 ```bash pip
@@ -17,9 +17,9 @@ uv add langchain-modal
 ```
 </CodeGroup>
 
-## Create a sandbox backend
+## 创建沙盒后端
 
-In Python, you create the sandbox using the provider SDK, then wrap it with the [deepagents backend](/oss/deepagents/backends).
+在 Python 中，你可以使用提供方 SDK 创建沙盒，然后用 [deepagents 后端](/oss/deepagents/backends)对其进行封装。
 
 ```python
 import modal
@@ -34,7 +34,7 @@ result = backend.execute("echo hello")
 print(result.output)
 ```
 
-## Use with Deep Agents
+## 与 Deep Agents 一起使用
 
 ```python
 import modal
@@ -49,18 +49,18 @@ backend = ModalSandbox(sandbox=modal_sandbox)
 
 agent = create_deep_agent(
     model=ChatAnthropic(model="claude-sonnet-4-20250514"),
-    system_prompt="You are a coding assistant with sandbox access.",
+    system_prompt="你是一个可以访问沙盒的编程助手。",
     backend=backend,
 )
 
 result = agent.invoke(
-    {"messages": [{"role": "user", "content": "Install numpy and calculate pi"}]}
+    {"messages": [{"role": "user", "content": "安装 numpy 并计算 pi"}]}
 )
 ```
 
-## Cleanup
+## 清理
 
-You are responsible for managing the sandbox lifecycle via Modal.
-When you are done, terminate the sandbox.
+你需要通过 Modal 管理沙盒的生命周期。
+完成后，请终止该沙盒。
 
-See also: [Sandboxes](/oss/deepagents/sandboxes).
+另请参阅：[沙盒](/oss/deepagents/sandboxes)。

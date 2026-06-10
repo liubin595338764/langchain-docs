@@ -1,51 +1,51 @@
 ---
-title: "Opengradient integrations"
-description: "Integrate with Opengradient using LangChain Python."
+title: "Opengradient 集成"
+description: "使用 LangChain Python 与 Opengradient 集成。"
 ---
 
-[OpenGradient](https://www.opengradient.ai/) is a decentralized AI computing network enabling globally accessible, permissionless, and verifiable ML model inference.
+[OpenGradient](https://www.opengradient.ai/) 是一个去中心化的 AI 计算网络，支持全球可访问、无需许可且可验证的机器学习模型推理。
 
-The OpenGradient langchain package currently offers a toolkit that allows developers to build their own custom ML inference tools for models on the OpenGradient network. This was previously a challenge because of the context-window polluting nature of large model parameters -- imagine having to give your agent a 200x200 array of floating-point data!
+OpenGradient 的 langchain 包目前提供了一个工具包，允许开发者为 OpenGradient 网络上的模型构建自己的自定义机器学习推理工具。以前这很有挑战性，因为大型模型参数会污染上下文窗口——想象一下，你必须给你的 agent 提供一个 200x200 的浮点数据数组！
 
-The toolkit solves this problem by encapsulating all data processing logic within the tool definition itself. This approach keeps the agent's context window clean while giving developers complete flexibility to implement custom data processing and live-data retrieval for their ML models.
+该工具包通过将所有数据处理逻辑封装在工具定义内部来解决这个问题。这种方式既能保持 agent 的上下文窗口整洁，又能让开发者完全灵活地为其机器学习模型实现自定义数据处理和实时数据获取。
 
-## Installation and setup
+## 安装和设置
 
-Ensure that you have an OpenGradient API key in order to access the OpenGradient network. If you already have an API key, simply set the environment variable:
+请确保你拥有 OpenGradient API 密钥，以便访问 OpenGradient 网络。如果你已经有 API 密钥，只需设置环境变量：
 
 ```python
 !export OPENGRADIENT_PRIVATE_KEY="your-api-key"
 ```
 
-If you need to set up a new API key, download the opengradient SDK and follow the instructions to initialize a new configuration.
+如果你需要设置新的 API 密钥，请下载 opengradient SDK，并按照说明初始化新的配置。
 
 ```python
 !pip install opengradient
 !opengradient config init
 ```
 
-Once you have set up your API key, install the langchain-opengradient package.
+设置好 API 密钥后，安装 langchain-opengradient 包。
 
 ```python
 pip install -U langchain-opengradient
 ```
 
-## OpenGradient toolkit
+## OpenGradient 工具包
 
-The OpenGradientToolkit empowers developers to create specialized tools based on [ML models](https://hub.opengradient.ai/models) and [workflows](https://docs.opengradient.ai/developers/sdk/ml_workflows.html) deployed on the OpenGradient decentralized network. This integration enables LangChain agents to access powerful ML capabilities while maintaining efficient context usage.
+OpenGradientToolkit 让开发者能够基于部署在 OpenGradient 去中心化网络上的 [ML 模型](https://hub.opengradient.ai/models)和[工作流](https://docs.opengradient.ai/developers/sdk/ml_workflows.html)创建专用工具。该集成使 LangChain agent 能够访问强大的机器学习能力，同时保持高效的上下文使用。
 
-### Key benefits
+### 主要优势
 
-* 🔄 Real-time data integration - Process live data feeds within your tools
+* 🔄 实时数据集成 - 在你的工具中处理实时数据流
 
-* 🎯 Dynamic processing - Custom data pipelines that adapt to specific agent inputs
+* 🎯 动态处理 - 可根据特定 agent 输入进行调整的自定义数据管道
 
-* 🧠 Context efficiency - Handle complex ML operations without flooding your context window
+* 🧠 上下文高效 - 处理复杂机器学习操作，而不会让上下文窗口被大量内容淹没
 
-* 🔌 Seamless deployment - Easy integration with models already on the OpenGradient network
+* 🔌 无缝部署 - 轻松集成 OpenGradient 网络上已有的模型
 
-* 🔧 Full customization - Create and deploy your own specific models through the [OpenGradient SDK](https://docs.opengradient.ai/developers/sdk/model_management.html), then build custom tools from them
+* 🔧 完全自定义 - 通过 [OpenGradient SDK](https://docs.opengradient.ai/developers/sdk/model_management.html) 创建并部署你自己的特定模型，然后基于这些模型构建自定义工具
 
-* 🔐 Verifiable inference - All inferences run on the decentralized OpenGradient network, allowing users to choose various flavors of security such as ZKML and TEE for trustless, verifiable model execution
+* 🔐 可验证推理 - 所有推理都运行在去中心化的 OpenGradient 网络上，允许用户选择 ZKML 和 TEE 等多种安全方案，以实现无需信任且可验证的模型执行
 
-For detailed examples and implementation guides, check out our [comprehensive tutorial](/oss/integrations/tools/opengradient_toolkit.ipynb).
+如需详细示例和实现指南，请查看我们的[完整教程](/oss/integrations/tools/opengradient_toolkit.ipynb)。

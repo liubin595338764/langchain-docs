@@ -1,12 +1,12 @@
 ---
-title: "Airbyte integrations"
-description: "Integrate with Airbyte using LangChain Python."
+title: "Airbyte 集成"
+description: "使用 LangChain Python 与 Airbyte 集成。"
 ---
 
->[Airbyte](https://github.com/airbytehq/airbyte) is a data integration platform for ELT pipelines from APIs,
-> databases & files to warehouses & lakes. It has the largest catalog of ELT connectors to data warehouses and databases.
+>[Airbyte](https://github.com/airbytehq/airbyte) 是一个用于 ELT 管道的数据集成平台，可将 API、
+> 数据库和文件中的数据传输到数据仓库和数据湖。它拥有面向数据仓库和数据库的最大 ELT 连接器目录。
 
-## Installation and setup
+## 安装和设置
 
 <CodeGroup>
 ```bash pip
@@ -19,22 +19,21 @@ uv add langchain-airbyte
 </CodeGroup>
 
 <Note>
-**Currently, the `langchain-airbyte` library does not support Pydantic v2.**
+**目前，`langchain-airbyte` 库不支持 Pydantic v2。**
 
-Please downgrade to Pydantic v1 to use this package.
+请降级到 Pydantic v1 以使用此包。
 
-This package also currently requires Python 3.10+.
+此包目前还要求 Python 3.10+。
 
 </Note>
 
-The integration package doesn't require any global environment variables that need to be
-set, but some integrations (e.g. `source-github`) may need credentials passed in.
+该集成包不需要设置任何全局环境变量，但某些集成（例如 `source-github`）可能需要传入凭据。
 
-## Document loader
+## 文档加载器
 
 ### AirbyteLoader
 
-See a [usage example](/oss/integrations/document_loaders/airbyte).
+请参阅一个[使用示例](/oss/integrations/document_loaders/airbyte)。
 
 ```python
 from langchain_airbyte import AirbyteLoader

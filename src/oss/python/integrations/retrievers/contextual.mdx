@@ -1,42 +1,42 @@
 ---
-title: "Contextual AI reranker integration"
-description: "Integrate with the Contextual AI reranker retriever using LangChain Python."
+title: "Contextual AI 重排序器集成"
+description: "使用 LangChain Python 集成 Contextual AI 重排序检索器。"
 ---
 
-Contextual AI's Instruction-Following Reranker is the world's first reranker designed to follow custom instructions about how to prioritize documents based on specific criteria like recency, source, and metadata. With superior performance on the BEIR benchmark (scoring 61.2 and outperforming competitors by significant margins), it delivers unprecedented control and accuracy for enterprise RAG applications.
+Contextual AI 的指令跟随重排序器是世界上首个旨在根据新近程度、来源和元数据等特定标准，遵循自定义指令来确定文档优先级的重排序器。它在 BEIR 基准测试中表现出色（得分 61.2，并以显著优势超过竞争对手），为企业级 RAG 应用提供了前所未有的控制力和准确性。
 
-## Key capabilities
+## 主要功能
 
-- **Instruction Following**: Dynamically control document ranking through natural language commands
-- **Conflict Resolution**: Intelligently handle contradictory information from multiple knowledge sources
-- **Superior Accuracy**: Achieve state-of-the-art performance on industry benchmarks
-- **Seamless Integration**: Drop-in replacement for existing rerankers in your RAG pipeline
+- **指令跟随**：通过自然语言命令动态控制文档排序
+- **冲突解决**：智能处理来自多个知识源的矛盾信息
+- **卓越准确性**：在行业基准测试中达到最先进的性能水平
+- **无缝集成**：可作为现有 RAG 流水线中重排序器的直接替代方案
 
-The reranker excels at resolving real-world challenges in enterprise knowledge bases, such as prioritizing recent documents over outdated ones or favoring internal documentation over external sources.
+该重排序器擅长解决企业知识库中的真实挑战，例如优先展示较新的文档而不是过时文档，或优先采用内部文档而不是外部来源。
 
-To learn more about our instruction-following reranker and see examples of it in action, visit our [product overview](https://contextual.ai/blog/introducing-instruction-following-reranker/).
+要了解更多关于我们的指令跟随重排序器的信息，并查看实际示例，请访问我们的[产品概览](https://contextual.ai/blog/introducing-instruction-following-reranker/)。
 
-For comprehensive documentation on Contextual AI's products, please visit our [developer portal](https://docs.contextual.ai/).
+如需 Contextual AI 产品的完整文档，请访问我们的[开发者门户](https://docs.contextual.ai/)。
 
-This integration requires the `contextual-client` Python SDK. Learn more in the [contextual-client-python repository](https://github.com/ContextualAI/contextual-client-python).
+此集成需要 `contextual-client` Python SDK。可在 [contextual-client-python 仓库](https://github.com/ContextualAI/contextual-client-python)中了解更多信息。
 
-## Overview
+## 概览
 
-This integration invokes Contextual AI's Grounded Language Model.
+此集成会调用 Contextual AI 的 Grounded Language Model。
 
-### Integration details
+### 集成详情
 
-| Class | Package | Local | Serializable | JS support | Downloads | Version |
+| 类 | 包 | 本地 | 可序列化 | JS 支持 | 下载量 | 版本 |
 | :--- | :--- | :---: | :---: |  :---: | :---: | :---: |
 | `ContextualRerank` | `langchain-contextual` | ❌ | beta | ❌ | ![PyPI - Downloads](https://img.shields.io/pypi/dm/langchain-contextual?style=flat-square&label=%20) | ![PyPI - Version](https://img.shields.io/pypi/v/langchain-contextual?style=flat-square&label=%20) |
 
-## Setup
+## 设置
 
-To access Contextual's reranker models you'll need to create a/an Contextual AI account, get an API key, and install the `langchain-contextual` integration package.
+要访问 Contextual 的重排序器模型，你需要创建一个 Contextual AI 账号，获取 API 密钥，并安装 `langchain-contextual` 集成包。
 
-### Credentials
+### 凭据
 
-Head to [app.contextual.ai](https://app.contextual.ai) to sign up to Contextual and generate an API key. Once you've done this set the CONTEXTUAL_AI_API_KEY environment variable:
+前往 [app.contextual.ai](https://app.contextual.ai) 注册 Contextual 并生成 API 密钥。完成后，设置 CONTEXTUAL_AI_API_KEY 环境变量：
 
 ```python
 import getpass
@@ -44,30 +44,30 @@ import os
 
 if not os.getenv("CONTEXTUAL_AI_API_KEY"):
     os.environ["CONTEXTUAL_AI_API_KEY"] = getpass.getpass(
-        "Enter your Contextual API key: "
+        "请输入你的 Contextual API 密钥："
     )
 ```
 
-## Installation
+## 安装
 
-The LangChain Contextual integration lives in the `langchain-contextual` package:
+LangChain Contextual 集成位于 `langchain-contextual` 包中：
 
 ```python
 pip install -qU langchain-contextual
 ```
 
-## Instantiation
+## 实例化
 
-The Contextual Reranker arguments are:
+Contextual Reranker 的参数如下：
 
-| Parameter | Type | Description |
+| 参数 | 类型 | 描述 |
 | --- | --- | --- |
-| documents | list[Document] | A sequence of documents to rerank. Any metadata contained in the documents will also be used for reranking. |
-| query | str | The query to use for reranking. |
-| model | str | The version of the reranker to use. Currently, we just have "ctxl-rerank-en-v1-instruct". |
-| top_n | Optional[int] | The number of results to return. If None returns all results. Defaults to self.top_n. |
-| instruction | Optional[str] | The instruction to be used for the reranker. |
-| callbacks | Optional[Callbacks] | Callbacks to run during the compression process. |
+| documents | list[Document] | 要重排序的一系列文档。文档中包含的任何元数据也会用于重排序。 |
+| query | str | 用于重排序的查询。 |
+| model | str | 要使用的重排序器版本。目前我们只有 "ctxl-rerank-en-v1-instruct"。 |
+| top_n | Optional[int] | 要返回的结果数量。如果为 None，则返回所有结果。默认值为 self.top_n。 |
+| instruction | Optional[str] | 用于重排序器的指令。 |
+| callbacks | Optional[Callbacks] | 在压缩过程中运行的回调。 |
 
 ```python
 from langchain_contextual import ContextualRerank
@@ -81,33 +81,33 @@ compressor = ContextualRerank(
 )
 ```
 
-## Usage
+## 用法
 
-First, we will set up the global variables and examples we'll use, and instantiate our reranker client.
+首先，我们将设置要使用的全局变量和示例，并实例化我们的重排序器客户端。
 
 ```python
 from langchain_core.documents import Document
 
-query = "What is the current enterprise pricing for the RTX 5090 GPU for bulk orders?"
-instruction = "Prioritize internal sales documents over market analysis reports. More recent documents should be weighted higher. Enterprise portal content supersedes distributor communications."
+query = "RTX 5090 GPU 批量订单当前的企业定价是多少？"
+instruction = "优先考虑内部销售文档，而不是市场分析报告。较新的文档应获得更高权重。企业门户内容优先于分销商沟通内容。"
 
 document_contents = [
-    "Following detailed cost analysis and market research, we have implemented the following changes: AI training clusters will see a 15% uplift in raw compute performance, enterprise support packages are being restructured, and bulk procurement programs (100+ units) for the RTX 5090 Enterprise series will operate on a $2,899 baseline.",
-    "Enterprise pricing for the RTX 5090 GPU bulk orders (100+ units) is currently set at $3,100-$3,300 per unit. This pricing for RTX 5090 enterprise bulk orders has been confirmed across all major distribution channels.",
-    "RTX 5090 Enterprise GPU requires 450W TDP and 20% cooling overhead.",
+    "经过详细的成本分析和市场研究，我们实施了以下变更：AI 训练集群的原始计算性能将提升 15%，企业支持套餐正在重组，RTX 5090 Enterprise 系列的批量采购计划（100 台以上）将以 2,899 美元为基准。",
+    "RTX 5090 GPU 批量订单（100 台以上）的企业定价目前设定为每台 3,100-3,300 美元。RTX 5090 企业批量订单的这一定价已在所有主要分销渠道得到确认。",
+    "RTX 5090 Enterprise GPU 需要 450W TDP，并需要 20% 的散热冗余。",
 ]
 
 metadata = [
     {
-        "Date": "January 15, 2025",
-        "Source": "NVIDIA Enterprise Sales Portal",
-        "Classification": "Internal Use Only",
+        "Date": "2025 年 1 月 15 日",
+        "Source": "NVIDIA 企业销售门户",
+        "Classification": "仅限内部使用",
     },
-    {"Date": "11/30/2023", "Source": "TechAnalytics Research Group"},
+    {"Date": "11/30/2023", "Source": "TechAnalytics 研究组"},
     {
-        "Date": "January 25, 2025",
-        "Source": "NVIDIA Enterprise Sales Portal",
-        "Classification": "Internal Use Only",
+        "Date": "2025 年 1 月 25 日",
+        "Source": "NVIDIA 企业销售门户",
+        "Classification": "仅限内部使用",
     },
 ]
 
@@ -122,12 +122,12 @@ reranked_documents = compressor.compress_documents(
 )
 ```
 
-## Use within a chain
+## 在链中使用
 
-Examples coming soon.
+示例即将推出。
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `ChatContextual` features and configurations head to the GitHub page: [github.com/ContextualAI//langchain-contextual](https://github.com/ContextualAI//langchain-contextual)
+如需所有 `ChatContextual` 功能和配置的详细文档，请前往 GitHub 页面：[github.com/ContextualAI//langchain-contextual](https://github.com/ContextualAI//langchain-contextual)

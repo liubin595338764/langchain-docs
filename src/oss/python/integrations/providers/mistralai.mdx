@@ -1,16 +1,16 @@
 ---
-title: "MistralAI integrations"
-description: "Integrate with MistralAI using LangChain Python."
+title: "MistralAI 集成"
+description: "使用 LangChain Python 与 MistralAI 集成。"
 ---
 
->[Mistral AI](https://docs.mistral.ai/api/) is a platform that offers hosting for their powerful open source models.
+>[Mistral AI](https://docs.mistral.ai/api/) 是一个平台，为其强大的开源模型提供托管服务。
 
 
-## Installation and setup
+## 安装和设置
 
-A valid [API key](https://console.mistral.ai/users/api-keys/) is needed to communicate with the API.
+需要一个有效的 [API 密钥](https://console.mistral.ai/users/api-keys/) 才能与 API 通信。
 
-You will also need the `langchain-mistralai` package:
+你还需要安装 `langchain-mistralai` 包：
 
 <CodeGroup>
 ```bash pip
@@ -22,21 +22,21 @@ uv add langchain-mistralai
 ```
 </CodeGroup>
 
-## Chat models
+## 聊天模型
 
 ### ChatMistralAI
 
-See a [usage example](/oss/integrations/chat/mistralai).
+查看[使用示例](/oss/integrations/chat/mistralai)。
 
 ```python
 from langchain_mistralai.chat_models import ChatMistralAI
 ```
 
-## Embedding models
+## 嵌入模型
 
 ### MistralAIEmbeddings
 
-See a [usage example](/oss/integrations/embeddings/mistralai).
+查看[使用示例](/oss/integrations/embeddings/mistralai)。
 
 ```python
 from langchain_mistralai import MistralAIEmbeddings

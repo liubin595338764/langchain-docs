@@ -1,47 +1,47 @@
 ---
-title: "TeradataVectorStore integration"
-description: "Integrate with the TeradataVectorStore using LangChain Python."
+title: "TeradataVectorStore 集成"
+description: "使用 LangChain Python 与 TeradataVectorStore 集成。"
 ---
 
->Teradata Vector Store is designed to store, index, and search high-dimensional vector embeddings efficiently within your enterprise data platform.
+>Teradata Vector Store 旨在在企业数据平台中高效地存储、索引和搜索高维向量嵌入。
 
-This guide shows you how to quickly get up and running with TeradataVectorStore for your semantic search and RAG applications. Whether you're new to Teradata or looking to add AI capabilities to your existing data workflows, this guide will walk you through everything you need to know.
+本指南将向你展示如何快速上手 TeradataVectorStore，用于语义搜索和 RAG 应用。无论你是刚接触 Teradata，还是希望为现有数据工作流添加 AI 能力，本指南都会带你了解所需的一切内容。
 
-**What makes TeradataVectorStore special?**
-- Built on enterprise-grade Teradata Vantage platform.
-- Seamlessly integrates with your existing data warehouse.
-- Supports multiple vector search algorithms for different use cases.
-- Scales from prototype to production workloads.
+**TeradataVectorStore 有什么特别之处？**
+- 基于企业级 Teradata Vantage 平台构建。
+- 可与你现有的数据仓库无缝集成。
+- 支持多种向量搜索算法，适用于不同使用场景。
+- 可从原型扩展到生产工作负载。
 
-## Setup
+## 设置
 
-Before we dive in, you'll need to install the necessary packages. TeradataVectorStore is part of the `langchain-teradata` package, which also includes other Teradata integrations for LangChain.
+在开始之前，你需要安装必要的软件包。TeradataVectorStore 是 `langchain-teradata` 包的一部分，该包还包含其他用于 LangChain 的 Teradata 集成。
 
-**New to Teradata?** Refer to :
+**刚接触 Teradata？** 请参考：
 - [Teradata VantageCloud Lake](https://www.teradata.com/platform/vantagecloud)
-- Get started with [VantageCloud Lake](https://docs.teradata.com/r/Lake-Getting-Started-with-VantageCloud-Lake/)
+- 开始使用 [VantageCloud Lake](https://docs.teradata.com/r/Lake-Getting-Started-with-VantageCloud-Lake/)
 
-### Installation
+### 安装
 
 
     ```python pip
     pip install langchain-teradata
     ```
 
-### Credentials
+### 凭据
 
-**Connecting to Teradata:** The `create_context()` function establishes your connection to the Teradata Vantage system. This is how teradataml (and by extension, TeradataVectorStore) knows which database to connect to and authenticate with.
+**连接到 Teradata：** `create_context()` 函数会建立你与 Teradata Vantage 系统的连接。这就是 teradataml（以及进一步的 TeradataVectorStore）知道要连接到哪个数据库并进行身份验证的方式。
 
-**What you'll need:**
-- **hostname**: Your Teradata system's address
-- **username/password**: Your database credentials
-- **base_url**: API endpoint for your Teradata system
-- **pat_token**: Personal Access Token for API authentication
-- **pem_file**: SSL certificate file for secure connections
+**你需要准备：**
+- **hostname**：你的 Teradata 系统地址
+- **username/password**：你的数据库凭据
+- **base_url**：你的 Teradata 系统的 API 端点
+- **pat_token**：用于 API 身份验证的个人访问令牌
+- **pem_file**：用于安全连接的 SSL 证书文件
 
-**For more information** Check out the [Teradata Vector Store User Guide](https://docs.teradata.com/r/Enterprise_IntelliFlex_VMware/Teradata-Vector-Store-User-Guide/Setting-up-Vector-Store/Required-Privileges) for detailed setup instructions.
+**更多信息** 请查看 [Teradata Vector Store 用户指南](https://docs.teradata.com/r/Enterprise_IntelliFlex_VMware/Teradata-Vector-Store-User-Guide/Setting-up-Vector-Store/Required-Privileges)，了解详细的设置说明。
 
-**For information related to teradataml** Refer to [TeradataML User Guide](https://docs.teradata.com/r/Enterprise_IntelliFlex_VMware/Teradata-Package-for-Python-User-Guide/Introduction-to-Teradata-Package-for-Python)
+**有关 teradataml 的信息** 请参考 [TeradataML 用户指南](https://docs.teradata.com/r/Enterprise_IntelliFlex_VMware/Teradata-Package-for-Python-User-Guide/Introduction-to-Teradata-Package-for-Python)
 
 ```python
 import os
@@ -59,72 +59,72 @@ create_context()
 
 ---
 
-## Instantiation
+## 实例化
 
-**Initialize your embeddings**
+**初始化你的嵌入**
 
-**TeradataVectorStore supports three types of embedding objects:**
-1. **String identifiers** (e.g., "amazon.titan-embed-text-v1")
-2. **TeradataAI objects**
-3. **LangChain embedding objects** - LangChain-compatible embedding model objects
+**TeradataVectorStore 支持三种类型的嵌入对象：**
+1. **字符串标识符**（例如 "amazon.titan-embed-text-v1"）
+2. **TeradataAI 对象**
+3. **LangChain 嵌入对象** - 与 LangChain 兼容的嵌入模型对象
 
 ```python
-# Initialize embeddings
+# 初始化嵌入
 from langchain_aws import BedrockEmbeddings
 embeddings = BedrockEmbeddings(model_id="amazon.titan-embed-text-v1", region_name="us-west-2")
 ```
 
-**Create Your First Vector Store**
+**创建你的第一个向量存储**
 
-Let's start with some sample Documents and create a vector store. The `from_documents()` method is one of the most straightforward ways to get started - just pass in your documents and TeradataVectorStore handles the rest.
+我们从一些示例 Documents 开始并创建一个向量存储。`from_documents()` 方法是最直接的入门方式之一——只需传入你的文档，其余工作由 TeradataVectorStore 处理。
 
-**What happens under the hood:**
-- Your documents get converted to a Teradataml Dataframe and passed to the vector store
-- The embeddings are generated and stored for each Document object
-- Indexes are automatically created for fast similarity search and chat operations
+**幕后会发生什么：**
+- 你的文档会被转换为 Teradataml Dataframe，并传递给向量存储
+- 会为每个 Document 对象生成并存储嵌入
+- 会自动创建索引，用于快速相似性搜索和聊天操作
 
 ```python
 from langchain_teradata import TeradataVectorStore
 from langchain_core.documents import Document
-# Sample documents about different topics
+# 关于不同主题的示例文档
 docs = [
-    Document(page_content="Teradata provides scalable data analytics solutions for enterprises."),
-    Document(page_content="Machine learning models require high-quality training data to perform well."),
-    Document(page_content="Vector databases enable semantic search capabilities beyond keyword matching."),
-    Document(page_content="LangChain simplifies building applications with large language models."),
-    Document(page_content="Data warehousing has evolved to support real-time analytics and AI workloads.")
+    Document(page_content="Teradata 为企业提供可扩展的数据分析解决方案。"),
+    Document(page_content="机器学习模型需要高质量的训练数据才能表现良好。"),
+    Document(page_content="向量数据库支持超越关键词匹配的语义搜索能力。"),
+    Document(page_content="LangChain 简化了使用大型语言模型构建应用的过程。"),
+    Document(page_content="数据仓库已经发展到可以支持实时分析和 AI 工作负载。")
 ]
 
-# Create the vector store
+# 创建向量存储
 vs = TeradataVectorStore.from_documents(
     name="my_knowledge_base",
     documents=docs,
     embedding=embeddings
 )
 
-print("Vector store created successfully!")
+print("向量存储创建成功！")
 ```
 
-After creating your vector store, it's always good practice to verify that everything was set up correctly. TeradataVectorStore provides helpful methods to monitor your operations and understand what's happening behind the scenes.
+创建向量存储后，最好验证一切是否已正确设置。TeradataVectorStore 提供了有用的方法来监控操作，并了解幕后正在发生什么。
 
-**Why check status?**
-- **Operation tracking**: See exactly which stage your vector store creation is at.
-- **Troubleshooting**: Quickly identify if something went wrong during setup.
-- **Progress monitoring**: For large datasets, track embedding generation progress.
-- **Validation**: Confirm your vector store is ready for queries.
+**为什么要检查状态？**
+- **操作跟踪**：准确了解向量存储创建处于哪个阶段。
+- **故障排查**：如果设置过程中出现问题，可以快速识别。
+- **进度监控**：对于大型数据集，可跟踪嵌入生成进度。
+- **验证**：确认你的向量存储已准备好用于查询。
 
 ```python
-# Check the status of the store.
+# 检查存储的状态。
 vs.status()
 ```
 
-Want to see what's actually inside your vector store? The `get_details()` method gives you a comprehensive overview of your setup - think of it as your vector store's "dashboard."
+想看看你的向量存储中到底有什么？`get_details()` 方法会为你提供设置的全面概览——可以把它看作向量存储的“仪表盘”。
 
-**What you'll see:**
-- **Object inventory**: Number of tables or documents you have added.
-- **Search parameters**: Current algorithm settings (HNSW, K-means, etc.)
-- **Configuration details**: Embedding dimensions, distance metrics, and indexing options.
-- **Performance settings**: Top-k values, similarity thresholds, and other query parameters.
+**你会看到：**
+- **对象清单**：已添加的表或文档数量。
+- **搜索参数**：当前算法设置（HNSW、K-means 等）
+- **配置详情**：嵌入维度、距离度量和索引选项。
+- **性能设置**：Top-k 值、相似度阈值以及其他查询参数。
 
 ```python
 vs.get_details()
@@ -132,123 +132,123 @@ vs.get_details()
 
 ---
 
-## Manage vector store
+## 管理向量存储
 
-### Add items to vector store
+### 向向量存储添加条目
 
-One of the best features of TeradataVectorStore is how easy it is to expand your knowledge base. As your business grows and you have more documents, you can continuously add them without rebuilding everything from scratch.
+TeradataVectorStore 最出色的功能之一，就是可以轻松扩展你的知识库。随着业务增长、文档增加，你可以持续添加它们，而无需从头重建所有内容。
 
-**Real-world scenarios:**
-- Add new product documentation as it's created.
-- Include fresh research papers or industry reports.
-- Incorporate customer feedback and support documents.
-- Update with latest policy or procedure changes.
+**真实场景：**
+- 在新产品文档创建后添加它。
+- 纳入最新的研究论文或行业报告。
+- 整合客户反馈和支持文档。
+- 使用最新的政策或流程变更进行更新。
 
-**Enterprise advantage:** Since everything runs on Teradata, you can easily add data from your existing tables, data warehouses, or real-time feeds without complex data movement.
+**企业优势：** 由于所有内容都在 Teradata 上运行，你可以轻松地从现有表、数据仓库或实时数据流中添加数据，而不需要复杂的数据迁移。
 
 ```python
-# Add more documents
+# 添加更多文档
 additional_docs = [
-    Document(page_content="Retrieval-augmented generation combines the power of search with language models."),
-    Document(page_content="Teradata's vector capabilities support both structured and unstructured data analysis.")
+    Document(page_content="检索增强生成结合了搜索和语言模型的能力。"),
+    Document(page_content="Teradata 的向量能力同时支持结构化和非结构化数据分析。")
 ]
 
 vs.add_documents(documents=additional_docs)
-print("Added more knowledge to the vector store!")
+print("已向向量存储添加更多知识！")
 ```
 
 ```python
-# Check the status of the new store.
+# 检查新存储的状态。
 vs.status()
 ```
 
 ---
 
-## Query vector store
+## 查询向量存储
 
-Once your vector store has been created and the relevant documents have been added, you will most likely wish to query it during the running of your chain or agent.
+创建向量存储并添加相关文档后，你很可能希望在运行链或代理时查询它。
 
-### Query directly
+### 直接查询
 
-Now let's search for information in our vector store. Unlike traditional keyword search, vector search understands the meaning behind your questions. Ask about "AI applications" and it might return results about "machine learning models" because it understands these concepts are related.
+现在我们在向量存储中搜索信息。不同于传统关键词搜索，向量搜索能够理解问题背后的含义。你询问“AI 应用”时，它可能返回有关“机器学习模型”的结果，因为它理解这些概念是相关的。
 
-**How similarity search works:**
-- Your question gets converted to a vector embedding (just like your documents).
-- TeradataVectorStore calculates similarity scores between your question and stored documents.
-- The most relevant results are returned, ranked by similarity.
+**相似性搜索的工作方式：**
+- 你的问题会被转换为向量嵌入（就像你的文档一样）。
+- TeradataVectorStore 会计算你的问题与已存储文档之间的相似度分数。
+- 返回最相关的结果，并按相似度排序。
 
 ```python
-# Ask a question
-question = "What are vector databases?"
+# 提出一个问题
+question = "什么是向量数据库？"
 results = vs.similarity_search(question=question, return_type = "json")
 
-print("Found relevant information:")
+print("找到相关信息：")
 for result in results.similar_objects:
     print(f" {result}")
 ```
 
-### Query by turning into retriever
+### 通过转换为检索器进行查询
 
-You can also transform the vector store into a retriever for easier usage in your chains.
+你也可以将向量存储转换为检索器，以便在链中更轻松地使用。
 
 ```python
-# Create a retriever for your RAG pipeline
+# 为你的 RAG 管道创建检索器
 retriever = vs.as_retriever(search_type="similarity")
 
-# Test the retriever
-retrieved_docs = retriever.invoke("Tell me about Teradata's capabilities")
+# 测试检索器
+retrieved_docs = retriever.invoke("介绍一下 Teradata 的能力")
 
-print("Retrieved documents for RAG:")
+print("为 RAG 检索到的文档：")
 for doc in retrieved_docs:
     print(f"- {doc.page_content}")
 ```
 
 ---
 
-## Usage for retrieval-augmented generation
+## 用于检索增强生成
 
-The `ask()` combines the power of vector search with language model generation. Instead of just returning raw document chunks, you get coherent, contextual answers.
+`ask()` 结合了向量搜索和语言模型生成的能力。它不只是返回原始文档片段，而是给出连贯、具有上下文的答案。
 
-**The two-step process:**
-1. **Retrieval**: Find the most relevant documents from your vector store.
-2. **Generation**: Use those documents as context to generate a natural language response.
+**两步流程：**
+1. **检索**：从你的向量存储中找到最相关的文档。
+2. **生成**：使用这些文档作为上下文，生成自然语言响应。
 
-**Why this is powerful:** Your AI responses are grounded in your actual data, reducing hallucinations and ensuring accuracy. It's like having a knowledgeable assistant who actually read your company's documents!
+**为什么这很强大：** 你的 AI 响应基于实际数据，从而减少幻觉并确保准确性。这就像拥有一位真正读过公司文档的知识型助手！
 
 ```python
-# Get a comprehensive answer
-response = vs.ask(question="What are the benefits of using vector databases?")
-print("AI Response:")
+# 获取一个全面的答案
+response = vs.ask(question="使用向量数据库有哪些好处？")
+print("AI 响应：")
 print(response)
 ```
 
-Retrieval-Augmented Generation (RAG) is the technique that powers most modern AI assistants and chatbots. TeradataVectorStore integrates seamlessly with LangChain to make building RAG applications straightforward.
+检索增强生成（RAG）是支撑大多数现代 AI 助手和聊天机器人的技术。TeradataVectorStore 可与 LangChain 无缝集成，让构建 RAG 应用变得简单直接。
 
-**What makes a good RAG application:**
-- **Relevant retrieval**: Your vector store finds the right information.
-- **Contextual generation**: The language model uses that information effectively.
-- **Source transparency**: Users can see where answers come from.
-
-
-**How it works with TeradataVectorStore**:
-- You can use your vector store as a retriever to get the most relevant documents, then pass those documents to a RAG chain within LangChain workflows.
-- This gives you the flexibility to build custom pipelines while leveraging Teradata's powerful vector search capabilities.
-
-Now let's build a complete RAG pipeline that combines your TeradataVectorStore retriever with a language model. This demonstrates the full power of RAG - retrieving relevant information from your vector store and using it to generate informed responses.
-
-**What's happening in this pipeline:**
-
-- Retrieval: Your vector store finds the most relevant documents for the question.
-- Context preparation: Those documents become context for the language model.
-- Generation: The LM generates an answer based on your actual data.
-- Output parsing: Clean, formatted response ready for your application.
+**优秀的 RAG 应用应具备：**
+- **相关检索**：你的向量存储能够找到正确的信息。
+- **上下文生成**：语言模型能够有效使用这些信息。
+- **来源透明**：用户可以看到答案来自哪里。
 
 
-**Real-world applications:**
+**它如何与 TeradataVectorStore 配合工作**：
+- 你可以将向量存储用作检索器，以获取最相关的文档，然后在 LangChain 工作流中将这些文档传递给 RAG 链。
+- 这使你能够灵活构建自定义管道，同时利用 Teradata 强大的向量搜索能力。
 
-- Customer support: Answer questions using your product documentation.
-- Research assistance: Query your organization's knowledge repositories.
-- Compliance: Ensure responses are based on approved company information.
+现在我们来构建一个完整的 RAG 管道，将你的 TeradataVectorStore 检索器与语言模型结合起来。这展示了 RAG 的完整能力——从向量存储中检索相关信息，并用它生成有依据的响应。
+
+**这个管道中发生了什么：**
+
+- 检索：你的向量存储为问题找到最相关的文档。
+- 上下文准备：这些文档成为语言模型的上下文。
+- 生成：LM 基于你的实际数据生成答案。
+- 输出解析：得到整洁、格式化、可供应用使用的响应。
+
+
+**真实应用场景：**
+
+- 客户支持：使用你的产品文档回答问题。
+- 研究辅助：查询组织的知识库。
+- 合规：确保响应基于经批准的公司信息。
 
 ```python
 from langchain_core.runnables import RunnablePassthrough
@@ -256,8 +256,8 @@ from langchain_core.prompts import PromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain.chat_models import init_chat_model
 
-#Example: Simple RAG chain
-# Initialize the chat model
+# 示例：简单的 RAG 链
+# 初始化聊天模型
 llm = init_chat_model("anthropic.claude-3-5-sonnet-20240620-v1:0",
                       model_provider="bedrock_converse",
                       region_name="<ENTER REGION>",
@@ -266,12 +266,12 @@ llm = init_chat_model("anthropic.claude-3-5-sonnet-20240620-v1:0",
                       )
 
 
-# Create a prompt template for the LLM to format its response using retrieved context
+# 为 LLM 创建提示模板，使其使用检索到的上下文来格式化响应
 prompt = PromptTemplate.from_template(
-    "Use the following context to answer the question.\nContext:\n{context}\n\nQuestion: {question}\nAnswer:"
+    "使用以下上下文回答问题。\n上下文：\n{context}\n\n问题：{question}\n答案："
 )
 
-# Build the RAG chain: retrieve context, format prompt, generate answer, and parse output
+# 构建 RAG 链：检索上下文、格式化提示、生成答案并解析输出
 rag_chain = (
     {
         "context": retriever,
@@ -282,35 +282,35 @@ rag_chain = (
     | StrOutputParser()
 )
 
-# Invoke the RAG chain with a sample question and print the response
-response = rag_chain.invoke("Benefits of Vector Store")
+# 使用示例问题调用 RAG 链并打印响应
+response = rag_chain.invoke("向量存储的好处")
 print(response)
 ```
 
 ---
 
-## Working with different data types
+## 处理不同数据类型
 
-TeradataVectorStore's flexibility really shines when working with different types of data sources. Depending on what you're starting with, you can choose the most appropriate method.
+TeradataVectorStore 的灵活性在处理不同类型的数据源时尤为突出。根据你的起点不同，可以选择最合适的方法。
 
-**Choose your starting point:**
-- **Have PDF documents?** Use `from_documents()` with file paths
-- **Working with database tables?** Use `from_datasets()` with DataFrames
-- **Already have embeddings?** Use `from_embeddings()` to import them directly
+**选择你的起点：**
+- **有 PDF 文档？** 使用带文件路径的 `from_documents()`
+- **使用数据库表？** 使用带 DataFrame 的 `from_datasets()`
+- **已经有嵌入？** 使用 `from_embeddings()` 直接导入
 
-### From PDF files
+### 来自 PDF 文件
 ```python
-# File-based vector store from PDFs
+# 基于 PDF 文件的向量存储
 pdf_vs = TeradataVectorStore.from_documents(
     name="pdf_knowledge",
-    documents="path/to/your/document.pdf",  # or list of PDF paths
+    documents="path/to/your/document.pdf",  # 或 PDF 路径列表
     embedding=embeddings
 )
 ```
 
-### From Database tables
+### 来自数据库表
 ```python
-# Content-based from existing tables
+# 基于现有表内容创建
 from teradataml import DataFrame
 table_data = DataFrame('your_table_name')
 
@@ -322,9 +322,9 @@ table_vs = TeradataVectorStore.from_datasets(
 )
 ```
 
-### From pre-computed embeddings
+### 来自预先计算的嵌入
 ```python
-# If you already have embeddings
+# 如果你已经有嵌入
 embedding_vs = TeradataVectorStore.from_embeddings(
     name="embedding_store",
     data=your_embedding_data,
@@ -332,20 +332,20 @@ embedding_vs = TeradataVectorStore.from_embeddings(
 )
 ```
 
-***Note*** <br />
-When working with tables (and embedded tables), the `data_columns` parameter is mandatory. This tells TeradataVectorStore exactly which columns contain the text content you want to convert into embeddings. Think of it as pointing the service to the right information
+***注意*** <br />
+使用表（以及嵌入表）时，`data_columns` 参数是必需的。它会告诉 TeradataVectorStore 哪些列包含你想要转换为嵌入的文本内容。可以把它理解为为服务指明正确的信息位置
 
-For example, if your table has columns like id, title, description, and category, you'd specify data_columns=["description"] to embed only the description text, or data_columns=["title", "description"] to combine both fields.
+例如，如果你的表包含 id、title、description 和 category 等列，你可以指定 data_columns=["description"] 只嵌入 description 文本，或指定 data_columns=["title", "description"] 来合并两个字段。
 
-Below is a small example of loading sample table with `teradatagenai` and creating a content based store out of it. For the data_columns we will pass the "rev_text" column which will be used to generate the embeddings.
+下面是一个小示例，展示如何使用 `teradatagenai` 加载示例表，并基于它创建一个内容型存储。对于 data_columns，我们将传入 "rev_text" 列，该列将用于生成嵌入。
 
 ```python
 from teradatagenai import load_data
 
-# Load sample data into Teradata
+# 将示例数据加载到 Teradata
 load_data("byom", "amazon_reviews_25")
 
-# Create a vector store from the Teradata table
+# 从 Teradata 表创建向量存储
 td_vs = TeradataVectorStore.from_datasets(
     name="table_store_amazon",
     data="amazon_reviews_25",
@@ -354,32 +354,32 @@ td_vs = TeradataVectorStore.from_datasets(
 ```
 
 ```python
-# Check the status of the new store
+# 检查新存储的状态
 td_vs.status()
 ```
 
 ---
 
-## Next steps
+## 下一步
 
-Congratulations! You've just built your first AI-powered search and RAG system with TeradataVectorStore. You're now ready to scale this up to handle real enterprise workloads.
+恭喜！你刚刚使用 TeradataVectorStore 构建了第一个由 AI 驱动的搜索和 RAG 系统。现在你已经准备好将其扩展到处理真实的企业级工作负载。
 
-**Ready to go deeper?**
-- **Advanced search algorithms**: Try HNSW or K-means clustering for large-scale deployments
-- **Custom embedding models**: Experiment with domain-specific embeddings for your industry
-- **Real-time updates**: Set up pipelines to automatically update your vector store as new data arrives
+**准备深入了解？**
+- **高级搜索算法**：针对大规模部署尝试 HNSW 或 K-means 聚类
+- **自定义嵌入模型**：为你的行业尝试特定领域的嵌入
+- **实时更新**：设置管道，在新数据到达时自动更新你的向量存储
 
-**Production considerations:**
-- **Security**: Leverage Teradata's enterprise security features
-- **Monitoring**: Use Teradata's built-in performance monitoring
+**生产环境注意事项：**
+- **安全性**：利用 Teradata 的企业级安全功能
+- **监控**：使用 Teradata 内置的性能监控
 
-**Learn more:**
-- [LangChain RAG Tutorials](/oss/learn) - Deep dive into RAG patterns
-- [TeradataVectorStore Workflows](https://github.com/Teradata/langchain-teradata) - Complete examples and use cases
-- [VantageCloud Lake](https://www.teradata.com/platform/vantagecloud) - Cloud-native analytics platform
+**了解更多：**
+- [LangChain RAG 教程](/oss/learn) - 深入了解 RAG 模式
+- [TeradataVectorStore 工作流](https://github.com/Teradata/langchain-teradata) - 完整示例和用例
+- [VantageCloud Lake](https://www.teradata.com/platform/vantagecloud) - 云原生分析平台
 
 ---
 
-## API reference
+## API 参考
 
-For detailed documentation of all `TeradataVectorStore` features and configurations head to the [langchain-teradata User Guide](https://docs.teradata.com/search/documents?query=Teradata+Package+for+LangChain&sort=last_update&virtual-field=title_only&content-lang=en-US).
+有关所有 `TeradataVectorStore` 功能和配置的详细文档，请前往 [langchain-teradata 用户指南](https://docs.teradata.com/search/documents?query=Teradata+Package+for+LangChain&sort=last_update&virtual-field=title_only&content-lang=en-US)。

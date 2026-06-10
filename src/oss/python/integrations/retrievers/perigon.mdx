@@ -1,26 +1,26 @@
 ---
-title: "Perigon integration"
-description: "Integrate with the Perigon retriever using LangChain Python."
+title: "Perigon 集成"
+description: "使用 LangChain Python 与 Perigon 检索器集成。"
 ---
 
 import LangchainCommunityUnmaintained from '/snippets/oss/langchain-community-unmaintained.mdx';
 
-The Perigon API suite provides fast, structured access to global news and events, helping you build real-time, data-driven products. Whether you're tracking emerging risks, surfacing relevant articles, or uncovering key insights, Perigon gives you the tools to do it programmatically.
+Perigon API 套件提供对全球新闻和事件的快速、结构化访问，帮助你构建实时、数据驱动的产品。无论你是在跟踪新出现的风险、展示相关文章，还是挖掘关键洞察，Perigon 都能为你提供以编程方式完成这些工作的工具。
 
-Unlike traditional keyword-based search, Perigon's semantic search capabilities allow it to understand queries contextually and return relevant documents.
+不同于传统的基于关键词的搜索，Perigon 的语义搜索能力可以从上下文理解查询，并返回相关文档。
 
-This notebook demonstrates how to use Perigon's retrievers with LangChain for both news articles and Wikipedia content.
+本 notebook 演示如何在 LangChain 中使用 Perigon 的检索器来检索新闻文章和 Wikipedia 内容。
 
 ## Setup
 
 ### Installation
 
-Install the LangChain Perigon integration package:
+安装 LangChain Perigon 集成包：
 
 ```python
 pip install -qU langchain-perigon
 
-# and some deps for this notebook
+# 以及此 notebook 所需的一些依赖
 pip install -qU langchain langchain-openai langchain-community
 ```
 
@@ -28,99 +28,99 @@ pip install -qU langchain langchain-openai langchain-community
 
 ### Credentials
 
-You'll need a Perigon API key to use this integration. Sign up at [Perigon.io](https://perigon.io/) for your API key.
+你需要一个 Perigon API 密钥才能使用此集成。请在 [Perigon.io](https://perigon.io/) 注册以获取 API 密钥。
 
 ```python
 import getpass
 import os
 
 if not os.environ.get("PERIGON_API_KEY"):
-    os.environ["PERIGON_API_KEY"] = getpass.getpass("Perigon API key:\n")
+    os.environ["PERIGON_API_KEY"] = getpass.getpass("Perigon API 密钥：\n")
 ```
 
 ## Using ArticlesRetriever
 
-The ArticlesRetriever allows you to search through news articles using semantic search capabilities:
+ArticlesRetriever 允许你使用语义搜索能力搜索新闻文章：
 
 ### Basic usage
 
 ```python
 from langchain_perigon import ArticlesRetriever
 
-# Create a new instance of the ArticlesRetriever
-# PERIGON_API_KEY is automatically read from environment variables
+# 创建 ArticlesRetriever 的新实例
+# PERIGON_API_KEY 会自动从环境变量中读取
 retriever = ArticlesRetriever()
 
 try:
-    # Search for articles using semantic search
-    documents = retriever.invoke("artificial intelligence developments")
+    # 使用语义搜索来搜索文章
+    documents = retriever.invoke("人工智能发展")
 
-    # Check if we got results
+    # 检查是否获得了结果
     if not documents:
-        print("No articles found for the given query.")
+        print("未找到与给定查询相关的文章。")
     else:
-        print(f"Found {len(documents)} articles")
+        print(f"找到 {len(documents)} 篇文章")
 
-        # Display first 3 results with metadata
+        # 显示前 3 个结果及其元数据
         for doc in documents[:3]:
-            # Safely extract metadata with fallbacks
-            print(f"Title: {doc.metadata.get('title', 'N/A')}")
-            print(f"URL: {doc.metadata.get('url', 'N/A')}")
-            print(f"Published: {doc.metadata.get('publishedAt', 'N/A')}")
-            print(f"Content: {doc.page_content[:200]}...")
+            # 使用回退值安全地提取元数据
+            print(f"标题：{doc.metadata.get('title', 'N/A')}")
+            print(f"URL：{doc.metadata.get('url', 'N/A')}")
+            print(f"发布时间：{doc.metadata.get('publishedAt', 'N/A')}")
+            print(f"内容：{doc.page_content[:200]}...")
             print("-" * 80)
 except Exception as e:
-    print(f"Error retrieving articles: {e}")
+    print(f"检索文章时出错：{e}")
 ```
 
 ### Advanced features with filtering
 
-You can use advanced filtering options to narrow down your search results:
+你可以使用高级筛选选项来缩小搜索结果范围：
 
 ```python
 from langchain_perigon import ArticlesRetriever, ArticlesFilter
 
-# Create retriever with custom parameters
-# PERIGON_API_KEY is automatically read from environment variables
+# 使用自定义参数创建检索器
+# PERIGON_API_KEY 会自动从环境变量中读取
 retriever = ArticlesRetriever(
-    k=10  # Number of results to return
+    k=10  # 要返回的结果数量
 )
 
-# Define advanced filter options
+# 定义高级筛选选项
 options: ArticlesFilter = {
     "size": 10,
-    "showReprints": False,  # Exclude reprints
+    "showReprints": False,  # 排除转载内容
     "filter": {
-        "country": "us",  # Only US articles
-        "category": "tech",  # Technology category
-        "source": ["techcrunch.com", "wired.com"]  # Specific sources
+        "country": "us",  # 仅美国文章
+        "category": "tech",  # 技术类别
+        "source": ["techcrunch.com", "wired.com"]  # 指定来源
     }
 }
 
 try:
-    # Search with advanced filters applied
-    documents = retriever.invoke("machine learning breakthroughs", options=options)
+    # 应用高级筛选条件进行搜索
+    documents = retriever.invoke("机器学习突破", options=options)
 
     if not documents:
-        print("No articles found matching the filter criteria.")
+        print("未找到符合筛选条件的文章。")
     else:
-        print(f"Found {len(documents)} filtered articles")
+        print(f"找到 {len(documents)} 篇经过筛选的文章")
 
-        # Display results with relevant metadata
+        # 显示结果及相关元数据
         for doc in documents[:3]:
-            print(f"Title: {doc.metadata.get('title', 'N/A')}")
-            print(f"Source: {doc.metadata.get('source', 'N/A')}")
-            print(f"Category: {doc.metadata.get('category', 'N/A')}")
-            print(f"Content: {doc.page_content[:150]}...")
+            print(f"标题：{doc.metadata.get('title', 'N/A')}")
+            print(f"来源：{doc.metadata.get('source', 'N/A')}")
+            print(f"类别：{doc.metadata.get('category', 'N/A')}")
+            print(f"内容：{doc.page_content[:150]}...")
             print("-" * 80)
 
 except Exception as e:
-    print(f"Error retrieving filtered articles: {e}")
+    print(f"检索筛选后的文章时出错：{e}")
 ```
 
 ### Location-Based filtering
 
-You can filter articles by geographic relevance:
+你可以按地理相关性筛选文章：
 
 ```python
 from langchain_perigon.types import ArticlesFilter
@@ -128,118 +128,118 @@ from langchain_perigon import ArticlesRetriever
 
 retriever = ArticlesRetriever()
 
-# Filter by location
+# 按位置筛选
 location_options: ArticlesFilter = {
     "size": 5,
     "filter": {"country": "us", "state": "CA", "city": "San Francisco"},
 }
 
-documents = retriever.invoke("startup funding rounds", options=location_options)
+documents = retriever.invoke("初创公司融资轮次", options=location_options)
 
-print(f"Found {len(documents)} San Francisco startup articles")
+print(f"找到 {len(documents)} 篇旧金山初创公司相关文章")
 for doc in documents:
-    print(f"Title: {doc.metadata.get('title', 'N/A')}")
+    print(f"标题：{doc.metadata.get('title', 'N/A')}")
     print("-" * 60)
 ```
 
 ## Using WikipediaRetriever
 
-The WikipediaRetriever provides semantic search capabilities over Wikipedia content with rich metadata:
+WikipediaRetriever 提供针对 Wikipedia 内容的语义搜索能力，并带有丰富的元数据：
 
 ### Basic usage
 
 ```python
 from langchain_perigon import WikipediaRetriever
 
-# Create a new instance of the WikipediaRetriever
-# PERIGON_API_KEY is automatically read from environment variables
+# 创建 WikipediaRetriever 的新实例
+# PERIGON_API_KEY 会自动从环境变量中读取
 wiki_retriever = WikipediaRetriever()
 
 try:
-    # Search for Wikipedia articles using semantic search
-    documents = wiki_retriever.invoke("quantum computing")
+    # 使用语义搜索来搜索 Wikipedia 文章
+    documents = wiki_retriever.invoke("量子计算")
 
-    # Validate results before processing
+    # 在处理前验证结果
     if not documents:
-        print("No Wikipedia articles found for the given query.")
+        print("未找到与给定查询相关的 Wikipedia 文章。")
     else:
-        print(f"Found {len(documents)} Wikipedia articles")
+        print(f"找到 {len(documents)} 篇 Wikipedia 文章")
 
-        # Display first 3 results with rich metadata
+        # 显示前 3 个结果及其丰富的元数据
         for doc in documents[:3]:
-            # Extract Wikipedia-specific metadata safely
-            print(f"Title: {doc.metadata.get('title', 'N/A')}")
-            print(f"Pageviews: {doc.metadata.get('pageviews', 'N/A')}")
-            print(f"Wikidata ID: {doc.metadata.get('wikidataId', 'N/A')}")
-            print(f"Content: {doc.page_content[:200]}...")
+            # 安全地提取 Wikipedia 专用元数据
+            print(f"标题：{doc.metadata.get('title', 'N/A')}")
+            print(f"页面浏览量：{doc.metadata.get('pageviews', 'N/A')}")
+            print(f"Wikidata ID：{doc.metadata.get('wikidataId', 'N/A')}")
+            print(f"内容：{doc.page_content[:200]}...")
             print("-" * 80)
 except Exception as e:
-    print(f"Error retrieving Wikipedia articles: {e}")
+    print(f"检索 Wikipedia 文章时出错：{e}")
 ```
 
 ### Advanced wikipedia search
 
-You can filter Wikipedia results by popularity, categories, and other metadata:
+你可以按热度、类别和其他元数据筛选 Wikipedia 结果：
 
 ```python
 from langchain_perigon import WikipediaRetriever, WikipediaOptions
 
-# Create retriever with custom parameters
-# PERIGON_API_KEY is automatically read from environment variables
+# 使用自定义参数创建检索器
+# PERIGON_API_KEY 会自动从环境变量中读取
 wiki_retriever = WikipediaRetriever(k=5)
 
-# Define advanced filter options
+# 定义高级筛选选项
 wiki_options: WikipediaOptions = {
     "size": 5,
-    "pageviewsFrom": 100,  # Only popular pages with 100+ daily views
+    "pageviewsFrom": 100,  # 仅包含每日浏览量 100+ 的热门页面
     "filter": {
         "wikidataInstanceOfLabel": ["academic discipline"],
         "category": ["Computer science", "Physics"],
     },
 }
 
-# Search with filters
-documents = wiki_retriever.invoke("machine learning", options=wiki_options)
+# 使用筛选条件进行搜索
+documents = wiki_retriever.invoke("机器学习", options=wiki_options)
 
-print(f"Found {len(documents)} academic Wikipedia articles")
+print(f"找到 {len(documents)} 篇学术类 Wikipedia 文章")
 for doc in documents:
-    print(f"Title: {doc.metadata.get('title', 'N/A')}")
-    print(f"Daily pageviews: {doc.metadata.get('pageviews', 'N/A')}")
-    print(f"Instance of: {doc.metadata.get('wikidataInstanceOf', 'N/A')}")
-    print(f"Wiki code: {doc.metadata.get('wikiCode', 'N/A')}")
+    print(f"标题：{doc.metadata.get('title', 'N/A')}")
+    print(f"每日页面浏览量：{doc.metadata.get('pageviews', 'N/A')}")
+    print(f"所属实例：{doc.metadata.get('wikidataInstanceOf', 'N/A')}")
+    print(f"Wiki 代码：{doc.metadata.get('wikiCode', 'N/A')}")
     print("-" * 80)
 ```
 
 ### Time-Based wikipedia filtering
 
-Filter Wikipedia articles by revision dates:
+按修订日期筛选 Wikipedia 文章：
 
 ```python
 from langchain_perigon import WikipediaRetriever, WikipediaOptions
 
 wiki_retriever = WikipediaRetriever()
 
-# Filter by recent revisions
+# 按最近修订筛选
 recent_options: WikipediaOptions = {
     "size": 10,
-    "wiki_revision_from": "2025-09-22T00:00:00.000",  # Recently updated articles
-    "filter": {"with_pageviews": True},  # Only articles with pageview data
+    "wiki_revision_from": "2025-09-22T00:00:00.000",  # 最近更新的文章
+    "filter": {"with_pageviews": True},  # 仅包含有页面浏览量数据的文章
 }
 
-documents = wiki_retriever.invoke("artificial intelligence", options=recent_options)
+documents = wiki_retriever.invoke("人工智能", options=recent_options)
 
-print(f"Found {len(documents)} recently updated AI articles")
+print(f"找到 {len(documents)} 篇最近更新的 AI 文章")
 for doc in documents:
-    print(f"Title: {doc.metadata.get('title', 'N/A')}")
-    print(f"Last revision: {doc.metadata.get('wikiRevisionTs', 'N/A')}")
-    print(f"Pageviews: {doc.metadata.get('pageviews', 'N/A')}")
+    print(f"标题：{doc.metadata.get('title', 'N/A')}")
+    print(f"最后修订时间：{doc.metadata.get('wikiRevisionTs', 'N/A')}")
+    print(f"页面浏览量：{doc.metadata.get('pageviews', 'N/A')}")
     print("-" * 60)
 
 ```
 
 ## Async usage
 
-Both retrievers support asynchronous operations for better performance:
+两个检索器都支持异步操作，以获得更好的性能：
 
 ```python
 import asyncio
@@ -252,81 +252,81 @@ from langchain_perigon import (
 
 
 async def search_both():
-    """Perform concurrent searches across news articles and Wikipedia.
+    """在新闻文章和 Wikipedia 中并发执行搜索。
 
     Returns:
-        tuple: (news_articles, wikipedia_docs) - Results from both retrievers
+        tuple: (news_articles, wikipedia_docs) - 两个检索器返回的结果
 
     Raises:
-        Exception: If either retriever fails or API errors occur
+        Exception: 如果任一检索器失败或发生 API 错误
     """
-    # Initialize retrievers with automatic API key detection
+    # 初始化检索器，并自动检测 API 密钥
     articles_retriever = ArticlesRetriever()
     wiki_retriever = WikipediaRetriever()
 
-    # Configure search options for targeted results
+    # 配置搜索选项以获得目标结果
     articles_options: ArticlesFilter = {
-        "size": 3,  # Limit to 3 articles for faster response
+        "size": 3,  # 限制为 3 篇文章，以加快响应
         "filter": {
-            "country": "us",      # US-based news sources
-            "category": "tech",   # Technology category only
+            "country": "us",      # 美国新闻来源
+            "category": "tech",   # 仅技术类别
         },
     }
 
-    # Filter Wikipedia results by popularity (pageviews)
+    # 按热度（页面浏览量）筛选 Wikipedia 结果
     wiki_options: WikipediaOptions = {
-        "size": 3,           # Limit to 3 articles
-        "pageviewsFrom": 50  # Only articles with 50+ daily views
+        "size": 3,           # 限制为 3 篇文章
+        "pageviewsFrom": 50  # 仅包含每日浏览量 50+ 的文章
     }
 
     try:
-        # Perform concurrent async searches for better performance
+        # 执行并发异步搜索以获得更好的性能
         articles_task = articles_retriever.ainvoke(
-            "climate change", options=articles_options
+            "气候变化", options=articles_options
         )
         wiki_task = wiki_retriever.ainvoke(
-            "climate change", options=wiki_options
+            "气候变化", options=wiki_options
         )
 
-        # Wait for both searches to complete simultaneously
+        # 等待两个搜索同时完成
         articles, wiki_docs = await asyncio.gather(
             articles_task, wiki_task, return_exceptions=True
         )
 
-        # Handle potential exceptions from either retriever
+        # 处理任一检索器可能产生的异常
         if isinstance(articles, Exception):
-            print(f"Articles retrieval failed: {articles}")
+            print(f"文章检索失败：{articles}")
             articles = []
         if isinstance(wiki_docs, Exception):
-            print(f"Wikipedia retrieval failed: {wiki_docs}")
+            print(f"Wikipedia 检索失败：{wiki_docs}")
             wiki_docs = []
 
         return articles, wiki_docs
 
     except Exception as e:
-        print(f"Error in concurrent search: {e}")
+        print(f"并发搜索出错：{e}")
         return [], []
 
 
-# Run async search with error handling
+# 运行异步搜索并处理错误
 try:
     articles, wiki_docs = asyncio.run(search_both())
 
-    # Display results summary
-    print(f"Found {len(articles)} news articles and {len(wiki_docs)} Wikipedia articles")
+    # 显示结果摘要
+    print(f"找到 {len(articles)} 篇新闻文章和 {len(wiki_docs)} 篇 Wikipedia 文章")
 
-    # Show sample results if available
+    # 如果有可用结果，则显示示例结果
     if articles:
-        print(f"Sample article: {articles[0].metadata.get('title', 'N/A')}")
+        print(f"示例文章：{articles[0].metadata.get('title', 'N/A')}")
     if wiki_docs:
-        print(f"Sample Wikipedia: {wiki_docs[0].metadata.get('title', 'N/A')}")
+        print(f"示例 Wikipedia：{wiki_docs[0].metadata.get('title', 'N/A')}")
 
 except Exception as e:
-    print(f"Async search failed: {e}")
+    print(f"异步搜索失败：{e}")
 ```
 
 ---
 
 ## API reference
 
-For detailed documentation of all Perigon API features and configurations, visit the [Perigon API documentation](https://dev.perigon.io/docs).
+有关所有 Perigon API 功能和配置的详细文档，请访问 [Perigon API documentation](https://dev.perigon.io/docs)。
