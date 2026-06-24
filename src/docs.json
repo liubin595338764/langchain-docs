@@ -159,7 +159,7 @@
         {
           "product": "LangSmith",
           "icon": "/images/brand/observability-icon-dark.png",
-          "description": "LLM observability, evaluation, and deployment",
+          "description": "LLM可观察性、评估和部署",
           "tabs": [
             {
               "tab": "Get started",
@@ -1012,7 +1012,7 @@
         {
           "product": "LangSmith Fleet",
           "icon": "/images/brand/fleet-icon-dark.png",
-          "description": "Create helpful AI agents without code",
+          "description": "无需代码即可创建有用的AI代理",
           "pages": [
             "langsmith/fleet/index",
             {
@@ -1068,7 +1068,7 @@
         {
           "product": "Open source",
           "icon": "/images/brand/langchain-icon.png",
-          "description": "Build agents with our open source packages",
+          "description": "使用我们的开源软件包构建代理",
           "dropdowns": [
             {
               "dropdown": "Python",
@@ -2033,8 +2033,8 @@
   "errors": {
     "404": {
       "redirect": false,
-      "title": "Page not found",
-      "description": "We couldn't find the page you were looking for."
+      "title": "页面未找到",
+      "description": "我们找不到您要查找的页面。"
     }
   },
   "redirects": [
